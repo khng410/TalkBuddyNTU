@@ -6,7 +6,7 @@ import { db } from './db';
 import { AppError } from './errors';
 import { assertNotOver, getMeeting, ownMeeting, removeStudent, type Meeting } from './meetings';
 import { endMeeting } from './points';
-import { opensAt, RULES } from './settle';
+import { RULES } from './settle';
 
 export type HostAction =
   | { type: 'mute' | 'remove'; userId: string }
@@ -35,12 +35,10 @@ async function mayJoin(user: Profile, meeting: Meeting) {
   if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is closed');
   const start = Date.parse(meeting.starts_at);
   if (Date.now() < start - 10 * 60_000) throw new AppError('The room opens 10 minutes before the start');
+  if (Date.now() >= start + RULES.maxMinutes * 60_000) throw new AppError('This meeting is closed');
 
-  const { data: attended, error } = await db().from('attendance').select('user_id, joined_at').eq('meeting_id', meeting.id);
+  const { data: attended, error } = await db().from('attendance').select('user_id').eq('meeting_id', meeting.id);
   if (error) throw error;
-  const tutorJoins = attended.filter((a) => a.user_id === meeting.tutor_id && a.joined_at).map((a) => Date.parse(a.joined_at));
-  // closes 60 minutes after it began: the scheduled start, or later if the tutor arrived late
-  if (Date.now() >= opensAt(start, tutorJoins) + RULES.maxMinutes * 60_000) throw new AppError('This meeting is closed');
 
   if (user.id === meeting.tutor_id) {
     if (user.tutorStatus !== 'approved') throw new AppError('Your tutor approval was removed');
@@ -131,3 +129,11 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
 
 export const removeRoom = (meetingId: string) => rooms().deleteRoom(meetingId);
 export const removeFromRoom = (meetingId: string, userId: string) => rooms().removeParticipant(meetingId, userId);
+
+export const listInRoom = (meetingId: string) =>
+  rooms()
+    .listParticipants(meetingId)
+    .catch((e) => {
+      if (e?.code === 'not_found') return [];
+      throw e;
+    });

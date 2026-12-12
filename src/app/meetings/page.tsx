@@ -34,7 +34,7 @@ export default async function Meetings() {
           <h2>Your past meetings</h2>
           <ul>
             {past.map((m) => (
-              <li key={m.id}><Link href={`/meetings/${m.id}`}>{m.topic}</Link>, {formatVN(m.starts_at)}</li>
+              <li key={m.id}><Link href={`/meetings/${m.id}`}>{m.topic}</Link>, {formatVN(m.starts_at)}{m.status === 'cancelled' && ' (cancelled)'}</li>
             ))}
           </ul>
         </>

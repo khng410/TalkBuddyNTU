@@ -19,6 +19,7 @@ export type Meeting = {
   locked: boolean;
   screen_share: boolean;
   counted: boolean;
+  cancel_reason: string | null;
   created_at: string;
 };
 
@@ -80,12 +81,6 @@ export async function updateMeeting(tutorId: string, id: string, input: MeetingI
   if (error) throw error;
 }
 
-export async function cancelMeeting(tutorId: string, id: string) {
-  await scheduledOwnMeeting(tutorId, id);
-  const { error } = await db().from('meetings').update({ status: 'cancelled' }).eq('id', id);
-  if (error) throw error;
-}
-
 /** Holds a seat for 10 minutes; returns when the hold runs out. */
 export async function book(userId: string, meetingId: string) {
   return new Date(await rpc<string>('book', { p_user: userId, p_meeting: meetingId }));
@@ -142,7 +137,7 @@ export async function listPastMeetings(userId: string) {
   const { data, error } = await db()
     .from('meetings')
     .select('*')
-    .eq('status', 'ended')
+    .in('status', ['ended', 'cancelled'])
     .or(`tutor_id.eq.${userId}${ids.length ? `,id.in.(${ids.join(',')})` : ''}`)
     .order('starts_at', { ascending: false })
     .limit(50);

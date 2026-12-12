@@ -1,6 +1,7 @@
 'use server';
-import { requireUser } from '@/lib/auth';
-import { book, cancelMeeting, confirmBooking, updateMeeting, withdraw } from '@/lib/meetings';
+import { requireAdmin, requireUser } from '@/lib/auth';
+import { cancelByAdmin, cancelByTutor, cancelForTurnout } from '@/lib/cancel';
+import { book, confirmBooking, updateMeeting, withdraw } from '@/lib/meetings';
 import { hostAction } from '@/lib/livekit';
 import { block, rate, report } from '@/lib/safety';
 import { act } from '@/lib/web';
@@ -20,8 +21,16 @@ export async function leave(id: string) {
 export async function save(id: string, form: FormData) {
   await act(page(id), async () => updateMeeting((await requireUser()).id, id, readMeeting(form)));
 }
-export async function cancel(id: string) {
-  await act(page(id), async () => cancelMeeting((await requireUser()).id, id));
+export async function cancel(id: string, form: FormData) {
+  await act(page(id), async () => cancelByTutor((await requireUser()).id, id, String(form.get('reason') ?? '')));
+}
+export async function cancelTurnout(id: string, form: FormData) {
+  await act(page(id), async () =>
+    cancelForTurnout((await requireUser()).id, id, String(form.get('reason') ?? ''), form.getAll('flag').map(String)),
+  );
+}
+export async function adminCancel(id: string, form: FormData) {
+  await act(page(id), async () => cancelByAdmin((await requireAdmin()).id, id, String(form.get('reason') ?? '')));
 }
 export async function remove(id: string, studentId: string) {
   // hostAction also disconnects them if the meeting is running

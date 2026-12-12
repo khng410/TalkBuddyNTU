@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadProfile } from '@/lib/auth';
+import { turnout } from '@/lib/cancel';
 import { getMeeting, listSignups, seatsTaken } from '@/lib/meetings';
 import { looksFor } from '@/lib/shop';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 import { Name } from '../../name';
 import { MeetingFields } from '../fields';
-import { cancel, confirm, join, leave, remove, save } from './actions';
+import { adminCancel, cancel, cancelTurnout, confirm, join, leave, remove, save } from './actions';
 import { Countdown } from './countdown';
 import { Safety } from './safety';
 
@@ -23,12 +24,14 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   const hosting = meeting.tutor_id === user.id;
   const held = mine?.status === 'held' && Date.parse(mine.hold_expires_at!) > new Date().getTime();
   const open = meeting.status === 'scheduled' || meeting.status === 'live';
+  const poor = hosting && open ? await turnout(id) : null;
   const looks = await looksFor([meeting.tutor_id, ...joined.map((s) => s.user_id)]);
 
   return (
     <>
       <h1>{meeting.topic}</h1>
       {error && <p className="error" role="alert">{error}</p>}
+      {meeting.status === 'cancelled' && <p>Cancelled: {meeting.cancel_reason}</p>}
       <p>
         {meeting.language}, {meeting.level}. {formatVN(meeting.starts_at)}, {meeting.length_min} minutes, with{' '}
         <Name name={(await loadProfile(meeting.tutor_id)).fullName} look={looks[meeting.tutor_id]} />. {await seatsTaken(id)} of {meeting.seats} seats taken. Status: {meeting.status}.
@@ -50,6 +53,19 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
 
       {hosting && (
         <>
+          {poor?.allowed && (
+            <>
+              <h2>Poor turnout</h2>
+              <form action={cancelTurnout.bind(null, id)}>
+                <p>Fewer than 70% arrived by minute 15. You can cancel without a flag. Tick students to flag them.</p>
+                {poor.absent.map((s) => (
+                  <label key={s.id} className="row"><input type="checkbox" name="flag" value={s.id} /> {s.name}</label>
+                ))}
+                <label>Reason <input name="reason" maxLength={500} required /></label>
+                <button>Cancel for poor turnout</button>
+              </form>
+            </>
+          )}
           <h2>Students</h2>
           {joined.length === 0 && <p>Nobody has signed up yet.</p>}
           <ul>
@@ -67,10 +83,21 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
                 <MeetingFields meeting={meeting} />
                 <button>Save</button>
               </form>
-              <form action={cancel.bind(null, id)}><button>Cancel this meeting</button></form>
+              <h2>Cancel this class</h2>
+              <form action={cancel.bind(null, id)}>
+                <p>Less than 12 hours before the start, cancelling gives you a flag.</p>
+                <label>Reason <textarea name="reason" maxLength={500} required /></label>
+                <button>Cancel this class</button>
+              </form>
             </>
           )}
         </>
+      )}
+      {open && !hosting && user.adminLevel !== 'none' && (
+        <form action={adminCancel.bind(null, id)}>
+          <label>Admin: reason for cancelling <input name="reason" maxLength={500} required /></label>
+          <button>Cancel this class</button>
+        </form>
       )}
       <Safety meeting={meeting} user={user} />
     </>

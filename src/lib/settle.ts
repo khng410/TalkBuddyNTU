@@ -3,10 +3,6 @@ export type Interval = { joinedAt: number; leftAt: number | null };
 const MINUTE = 60_000;
 export const RULES = { minMinutes: 30, maxMinutes: 60, minStudents: 3, stayRatio: 0.75 };
 
-/** Counting starts when the tutor is there, but not before the scheduled start. */
-export const opensAt = (startsAt: number, tutorJoins: number[]) =>
-  tutorJoins.length ? Math.max(startsAt, Math.min(...tutorJoins)) : startsAt;
-
 /** Sorted, non-overlapping [from, to] pairs clipped to [start, end]. */
 function merge(intervals: Interval[], start: number, end: number): [number, number][] {
   const merged: [number, number][] = [];
@@ -23,7 +19,8 @@ function merge(intervals: Interval[], start: number, end: number): [number, numb
 }
 
 export function settle(input: { startsAt: number; endedAt: number; tutor: Interval[]; students: Record<string, Interval[]> }) {
-  const start = opensAt(input.startsAt, input.tutor.map((i) => i.joinedAt));
+  // time runs from the scheduled start; a late tutor gets no extra
+  const start = input.startsAt;
   const end = Math.min(input.endedAt, start + RULES.maxMinutes * MINUTE);
   const tutor = merge(input.tutor, start, end);
   const tutorMs = tutor.reduce((sum, [from, to]) => sum + to - from, 0);

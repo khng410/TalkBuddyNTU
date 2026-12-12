@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
-import { cancelMeeting, createMeeting, listOpenMeetings, removeStudent, updateMeeting, withdraw } from '@/lib/meetings';
+import { createMeeting, listOpenMeetings, removeStudent, updateMeeting, withdraw } from '@/lib/meetings';
+import { cancelByTutor } from '@/lib/cancel';
 import { formatVN, parseVN, toInputVN } from '@/lib/time';
 import { createUser, meetingInput, resetDb, bookAndConfirm } from './helpers';
 
@@ -40,10 +41,10 @@ describe('meetings', () => {
     const id = await createMeeting(owner.id, meetingInput());
     await bookAndConfirm(student.id, id);
     await expect(updateMeeting(other.id, id, meetingInput())).rejects.toThrow('your meeting');
-    await expect(cancelMeeting(other.id, id)).rejects.toThrow('your meeting');
+    await expect(cancelByTutor(other.id, id, 'Sick')).rejects.toThrow('your meeting');
     await expect(removeStudent(other.id, id, student.id)).rejects.toThrow('your meeting');
     await updateMeeting(owner.id, id, meetingInput({ topic: 'Food' }));
-    await cancelMeeting(owner.id, id);
+    await cancelByTutor(owner.id, id, 'Sick');
     const { data } = await db().from('meetings').select('topic, status').eq('id', id).single();
     expect(data).toEqual({ topic: 'Food', status: 'cancelled' });
   });
@@ -89,7 +90,7 @@ describe('meetings', () => {
     await bookAndConfirm(student.id, id);
     await withdraw(student.id, id);
     expect(await joined(id)).toHaveLength(0);
-    await cancelMeeting(t.id, id);
+    await cancelByTutor(t.id, id, 'Sick');
     await expect(bookAndConfirm(student.id, id)).rejects.toThrow('closed');
   });
 });

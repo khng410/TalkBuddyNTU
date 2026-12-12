@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { hostAction, joinToken } from '@/lib/livekit';
-import { cancelMeeting, createMeeting, removeStudent } from '@/lib/meetings';
+import { createMeeting, removeStudent } from '@/lib/meetings';
+import { cancelByTutor } from '@/lib/cancel';
 import { createUser, inHours, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({
@@ -55,7 +56,7 @@ describe('join token', () => {
     await db().from('meetings').update({ status: 'ended' }).eq('id', id);
     await expect(joinToken(tutor, id)).rejects.toThrow('closed');
     const other = await openMeeting();
-    await cancelMeeting(other.tutor.id, other.id);
+    await cancelByTutor(other.tutor.id, other.id, 'Sick');
     await expect(joinToken(other.student, other.id)).rejects.toThrow('closed');
   });
 
