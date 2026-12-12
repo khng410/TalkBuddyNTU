@@ -86,7 +86,8 @@ lecturers run the site with every action traceable.
 - When an admin confirms cheating, they give a reason, reverse the points from that class and issue an integrity warning.
   Both moderators and owners can do this. It applies to students and tutors.
 - A warning counts for 12 months.
-- **2 active warnings:** shop functions are off (no buying, no priority or worn items) while both still count. *(proposed: both shops)*
+- **2 active warnings:** shop functions are off for 6 months from the second warning (no buying, no priority or worn items),
+  in both shops.
 - **3 active warnings:** the account is blocked automatically for 1 year. Only an owner can end it early.
 - Reversing spent points may leave a negative balance, which must be earned back.
 - The person is emailed the reason and may appeal within 7 days. The penalty applies meanwhile *(proposed)*.
