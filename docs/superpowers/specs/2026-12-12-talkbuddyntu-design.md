@@ -4,7 +4,7 @@ Items marked *(proposed)* were filled in by Claude. Please check them.
 
 ## Intent
 
-A website where foreign-language students at Nha Trang University (NTU) practise speaking.
+A website where students at Nha Trang University (NTU) practise speaking.
 A tutor (a student or lecturer in a foreign-language major) hosts an online meeting room,
 students join, and both earn points to spend in their own shop.
 The purpose *(proposed reading)* is to get students speaking more often and give both sides a reason to return.
@@ -51,7 +51,8 @@ One person can be both student and tutor, with a separate point balance for each
 
 ### Tutor protection
 
-- Sign-in with NTU accounts only, shown under real names.
+- Sign-up with an NTU university email only, confirmed by a link or code sent to it. Real names are shown.
+  The exact email domain is a setting, to be confirmed.
 - A removed student cannot rejoin. A tutor can block a student from future meetings.
 - A tutor can report a student with a short reason.
 - Ratings are visible only to the tutor and admins and never change points.
@@ -60,7 +61,8 @@ One person can be both student and tutor, with a separate point balance for each
 
 ## Points
 
-- A meeting counts if it lasts at least 20 minutes with the tutor present and at least 3 students stay. *(proposed)*
+- A meeting is scheduled for 30 to 60 minutes.
+- It counts if it lasts at least 30 minutes with the tutor present and at least 3 students stay. The room closes at 60 minutes. *(proposed reading)*
 - A student "stays" by being present for at least 75% of the meeting. *(proposed)*
 - Fixed points, starting at 10 per student and 20 per tutor, adjustable by an admin. *(proposed)*
 - Points are earned for at most 2 meetings per person per day per role. *(proposed)*
@@ -92,7 +94,3 @@ A was chosen because points will later back study benefits, so attendance has to
 - Framework, database, hosting and video service. The video service must support server-side
   join and leave events and host controls (mute, remove, lock).
 - Page layout and visual style. Interface in English at first. *(proposed)*
-
-## Open question
-
-- How do we confirm someone belongs to NTU: does every student and lecturer have an NTU email address?
