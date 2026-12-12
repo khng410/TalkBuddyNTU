@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { listOpenMeetings } from '@/lib/meetings';
+import { listOpenMeetings, listPastMeetings } from '@/lib/meetings';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 
 export default async function Meetings() {
   const user = await signedIn();
   const meetings = await listOpenMeetings();
+  const past = await listPastMeetings(user.id);
   return (
     <>
       <h1>Meetings</h1>
@@ -27,6 +28,16 @@ export default async function Meetings() {
             ))}
           </tbody>
         </table>
+      )}
+      {past.length > 0 && (
+        <>
+          <h2>Your past meetings</h2>
+          <ul>
+            {past.map((m) => (
+              <li key={m.id}><Link href={`/meetings/${m.id}`}>{m.topic}</Link>, {formatVN(m.starts_at)}</li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );

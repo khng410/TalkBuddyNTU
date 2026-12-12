@@ -113,3 +113,19 @@ export async function listOpenMeetings() {
   if (error) throw error;
   return data as (Meeting & { profiles: { full_name: string } })[];
 }
+
+/** Finished meetings this person hosted or signed up for, newest first. */
+export async function listPastMeetings(userId: string) {
+  const mine = await db().from('signups').select('meeting_id').eq('user_id', userId);
+  if (mine.error) throw mine.error;
+  const ids = mine.data.map((s) => s.meeting_id);
+  const { data, error } = await db()
+    .from('meetings')
+    .select('*')
+    .eq('status', 'ended')
+    .or(`tutor_id.eq.${userId}${ids.length ? `,id.in.(${ids.join(',')})` : ''}`)
+    .order('starts_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return data as Meeting[];
+}

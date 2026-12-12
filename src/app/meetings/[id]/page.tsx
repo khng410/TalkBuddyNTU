@@ -8,6 +8,7 @@ import { signedIn } from '@/lib/web';
 import { Name } from '../../name';
 import { MeetingFields } from '../fields';
 import { cancel, join, leave, remove, save } from './actions';
+import { Safety } from './safety';
 
 export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const user = await signedIn();
@@ -62,6 +63,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           )}
         </>
       )}
+      <Safety meeting={meeting} user={user} />
     </>
   );
 }

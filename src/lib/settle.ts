@@ -43,3 +43,7 @@ export function settle(input: { startsAt: number; endedAt: number; tutor: Interv
     qualified,
   };
 }
+
+/** Total time present, counting overlapping connections once. */
+export const minutesPresent = (intervals: Interval[], openEnd: number) =>
+  merge(intervals, 0, Math.max(openEnd, ...intervals.map((i) => i.leftAt ?? 0))).reduce((sum, [a, b]) => sum + b - a, 0) / MINUTE;
