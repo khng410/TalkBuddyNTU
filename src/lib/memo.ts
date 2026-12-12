@@ -1,0 +1,129 @@
+import 'server-only';
+import { db } from './db';
+import { AppError } from './errors';
+import { assertNotOver, getMeeting, listSignups, ownMeeting, type Meeting } from './meetings';
+import { attendanceOf } from './points';
+import { minutesPresent } from './settle';
+
+/** The tutor, or a booked student of this class. */
+async function inClass(userId: string, meetingId: string) {
+  const meeting = await getMeeting(meetingId);
+  const signups = meeting ? await listSignups(meetingId) : [];
+  if (!meeting || (meeting.tutor_id !== userId && !signups.some((s) => s.user_id === userId && s.status === 'joined'))) {
+    throw new AppError('You are not in this class');
+  }
+  return meeting;
+}
+
+export async function sendChat(userId: string, meetingId: string, text: string) {
+  const meeting = await inClass(userId, meetingId);
+  assertNotOver(meeting);
+  if (Date.now() < Date.parse(meeting.starts_at) - 10 * 60_000) throw new AppError('The room is not open yet');
+  const message = text.trim();
+  if (!message) return;
+  if (message.length > 500) throw new AppError('A message can have up to 500 characters');
+  const { error } = await db().from('chat').insert({ meeting_id: meetingId, user_id: userId, text: message });
+  if (error) throw error;
+}
+
+async function chatOf(meetingId: string) {
+  const { data, error } = await db().from('chat').select('id, at, text, profiles(full_name)').eq('meeting_id', meetingId).order('id').limit(1000);
+  if (error) throw error;
+  const rows = data as unknown as { id: number; at: string; text: string; profiles: { full_name: string } }[];
+  return rows.map((r) => ({ id: r.id, at: r.at, text: r.text, name: r.profiles.full_name }));
+}
+
+export async function listChat(userId: string, meetingId: string) {
+  await inClass(userId, meetingId);
+  return chatOf(meetingId);
+}
+
+export type Notes = { words: string; mistakes: string; practise: string };
+
+export async function saveTutorNotes(tutorId: string, meetingId: string, notes: Notes) {
+  await ownMeeting(tutorId, meetingId);
+  const clip = (value: string) => value.trim().slice(0, 2000);
+  const row = { meeting_id: meetingId, words: clip(notes.words), mistakes: clip(notes.mistakes), practise: clip(notes.practise) };
+  const { error } = await db().from('tutor_notes').upsert(row);
+  if (error) throw error;
+}
+
+export async function tutorNotes(meetingId: string): Promise<Notes | null> {
+  const { data, error } = await db().from('tutor_notes').select('words, mistakes, practise').eq('meeting_id', meetingId).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** A finished class the person hosted, or was booked for and actually came to. */
+async function tookPart(userId: string, meetingId: string): Promise<Meeting> {
+  const meeting = await getMeeting(meetingId);
+  if (!meeting || meeting.status !== 'ended') throw new AppError('The memo is available after the class');
+  if (meeting.tutor_id === userId) return meeting;
+  const booked = (await listSignups(meetingId)).some((s) => s.user_id === userId && s.status === 'joined');
+  if (!booked || !(await attendanceOf(meetingId))[userId]) throw new AppError('Only those who took part can read this memo');
+  return meeting;
+}
+
+export async function saveStudentNote(userId: string, meetingId: string, text: string) {
+  await tookPart(userId, meetingId);
+  const { error } = await db().from('student_notes').upsert({ meeting_id: meetingId, user_id: userId, text: text.trim().slice(0, 4000) });
+  if (error) throw error;
+}
+
+export async function memo(viewerId: string, meetingId: string) {
+  const meeting = await tookPart(viewerId, meetingId);
+  const [attendance, signups, chat, notes, mine] = await Promise.all([
+    attendanceOf(meetingId),
+    listSignups(meetingId),
+    chatOf(meetingId),
+    tutorNotes(meetingId),
+    db().from('student_notes').select('text').eq('meeting_id', meetingId).eq('user_id', viewerId).maybeSingle(),
+  ]);
+  if (mine.error) throw mine.error;
+  const students = signups.filter((s) => s.status === 'joined' && attendance[s.user_id]);
+  return {
+    topic: meeting.topic,
+    language: meeting.language,
+    level: meeting.level,
+    startsAt: meeting.starts_at,
+    attended: students.map((s) => s.profiles.full_name),
+    spoke: students.filter((s) => s.spoke).map((s) => s.profiles.full_name),
+    minutes: Math.round(minutesPresent(attendance[viewerId] ?? [], Date.parse(meeting.ended_at!))),
+    chat,
+    notes,
+    myNote: (mine.data?.text as string | undefined) ?? '',
+  };
+}
+
+/** Your finished classes, newest first, optionally filtered by words in the topic, the tutor's notes or your own note. */
+export async function myMeetings(userId: string, query: string) {
+  // ponytail: filters your newest 200 in memory; a Postgres text search when someone has more than that
+  const [hosted, booked, attended, mine] = await Promise.all([
+    db().from('meetings').select('id').eq('tutor_id', userId),
+    db().from('signups').select('meeting_id').eq('user_id', userId).eq('status', 'joined'),
+    db().from('attendance').select('meeting_id').eq('user_id', userId),
+    db().from('student_notes').select('meeting_id, text').eq('user_id', userId),
+  ]);
+  const failed = hosted.error ?? booked.error ?? attended.error ?? mine.error;
+  if (failed) throw failed;
+  const came = new Set(attended.data!.map((a) => a.meeting_id));
+  const ids = [...hosted.data!.map((m) => m.id), ...booked.data!.map((s) => s.meeting_id).filter((id) => came.has(id))];
+  if (!ids.length) return [];
+  const { data, error } = await db()
+    .from('meetings')
+    .select('id, topic, language, starts_at, tutor_notes(words, mistakes, practise)')
+    .in('id', ids)
+    .eq('status', 'ended')
+    .order('starts_at', { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  const rows = data as unknown as { id: string; topic: string; language: string; starts_at: string; tutor_notes: Notes | null }[];
+  const wanted = query.trim().toLowerCase();
+  const notes = new Map(mine.data!.map((n) => [n.meeting_id, n.text as string]));
+  return rows.filter((m) =>
+    [m.topic, m.language, m.tutor_notes?.words, m.tutor_notes?.mistakes, m.tutor_notes?.practise, notes.get(m.id)]
+      .join('\n')
+      .toLowerCase()
+      .includes(wanted),
+  );
+}

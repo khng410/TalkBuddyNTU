@@ -1,6 +1,7 @@
 'use server';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
+import { listChat, sendChat } from '@/lib/memo';
 import { hostAction, type HostAction } from '@/lib/livekit';
 import { lowerHand, raiseHand, roomState, type RoomState } from '@/lib/room';
 
@@ -26,4 +27,21 @@ export async function hand(meetingId: string, raised: boolean) {
 }
 export async function state(meetingId: string) {
   return then(meetingId, async () => {});
+}
+
+async function messagesAfter(meetingId: string, run: (userId: string) => Promise<unknown>) {
+  try {
+    const { id } = await requireUser();
+    await run(id);
+    return { messages: await listChat(id, meetingId) };
+  } catch (e) {
+    if (e instanceof AppError) return { error: e.message };
+    throw e;
+  }
+}
+export async function chat(meetingId: string) {
+  return messagesAfter(meetingId, async () => {});
+}
+export async function say(meetingId: string, text: string) {
+  return messagesAfter(meetingId, (id) => sendChat(id, meetingId, text));
 }

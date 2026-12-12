@@ -5,6 +5,7 @@ import { joinToken } from '@/lib/livekit';
 import { getMeeting } from '@/lib/meetings';
 import { roomState } from '@/lib/room';
 import { signedIn } from '@/lib/web';
+import { Chat } from './chat';
 import { Hand } from './hand';
 import { Panel } from './panel';
 import { Room } from './room';
@@ -43,6 +44,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
         mic={hosting}
         camera={state.host || !state.camBlocked}
       />
+      <Chat meetingId={id} />
       {hosting && <Panel meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} />}
     </>
   );

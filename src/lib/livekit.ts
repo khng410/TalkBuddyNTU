@@ -39,7 +39,7 @@ function sources(meeting: Meeting, userId: string, seat: Seat | null) {
 function permission(meeting: Meeting, userId: string, seat: Seat | null) {
   const list = sources(meeting, userId, seat);
   // LiveKit reads an empty source list as "everything", so publishing is switched off instead
-  return { canSubscribe: true, canPublish: list.length > 0, canPublishData: true, canPublishSources: list };
+  return { canSubscribe: true, canPublish: list.length > 0, canPublishData: false, canPublishSources: list };
 }
 
 async function seatOf(meetingId: string, userId: string): Promise<Seat | null> {

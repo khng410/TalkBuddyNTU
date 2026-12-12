@@ -3,6 +3,7 @@ import { requireAdmin, requireUser } from '@/lib/auth';
 import { cancelByAdmin, cancelByTutor, cancelForTurnout } from '@/lib/cancel';
 import { book, confirmBooking, updateMeeting, withdraw } from '@/lib/meetings';
 import { hostAction } from '@/lib/livekit';
+import { saveStudentNote, saveTutorNotes } from '@/lib/memo';
 import { confirmParticipants } from '@/lib/points';
 import { block, rate, report } from '@/lib/safety';
 import { act } from '@/lib/web';
@@ -39,6 +40,15 @@ export async function remove(id: string, studentId: string) {
 }
 export async function confirmTicks(id: string, form: FormData) {
   await act(page(id), async () => confirmParticipants((await requireUser()).id, id, form.getAll('took').map(String)));
+}
+export async function saveNotes(id: string, form: FormData) {
+  const field = (name: string) => String(form.get(name) ?? '');
+  await act(page(id), async () =>
+    saveTutorNotes((await requireUser()).id, id, { words: field('words'), mistakes: field('mistakes'), practise: field('practise') }),
+  );
+}
+export async function saveNote(id: string, form: FormData) {
+  await act(page(id), async () => saveStudentNote((await requireUser()).id, id, String(form.get('note') ?? '')));
 }
 export async function rateMeeting(id: string, form: FormData) {
   await act(page(id), async () => rate((await requireUser()).id, id, Number(form.get('stars')), String(form.get('comment') ?? '')));

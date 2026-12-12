@@ -10,6 +10,7 @@ import { Name } from '../../name';
 import { MeetingFields } from '../fields';
 import { adminCancel, cancel, cancelTurnout, confirm, join, leave, remove, save } from './actions';
 import { Countdown } from './countdown';
+import { Memo } from './memo';
 import { Safety } from './safety';
 
 export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
@@ -99,6 +100,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           <button>Cancel this class</button>
         </form>
       )}
+      <Memo meeting={meeting} user={user} />
       <Safety meeting={meeting} user={user} />
     </>
   );

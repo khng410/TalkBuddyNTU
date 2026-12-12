@@ -22,6 +22,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {user && (
             <nav>
               <Link href="/meetings">Meetings</Link>
+              <Link href="/my-meetings">My meetings</Link>
               <Link href="/shop">Shop</Link>
               <Link href="/tutor/apply">{user.tutorStatus === 'approved' ? 'Tutoring' : 'Become a tutor'}</Link>
               {user.adminLevel !== 'none' && (
