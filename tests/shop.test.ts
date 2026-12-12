@@ -8,7 +8,7 @@ const give = async (userId: string, role: 'student' | 'tutor', amount: number) =
   const { error } = await db().from('ledger').insert({ user_id: userId, role, amount, kind: 'correction' });
   if (error) throw error;
 };
-const admin = () => createUser({ isAdmin: true });
+const admin = () => createUser({ adminLevel: 'owner' });
 const item = async (over: Record<string, unknown> = {}) =>
   createItem((await admin()).id, { shop: 'student', type: 'badge', name: 'Star', price: 10, look: '⭐', ...over });
 

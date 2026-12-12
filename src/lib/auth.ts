@@ -8,7 +8,7 @@ export type Profile = {
   email: string;
   fullName: string;
   tutorStatus: 'none' | 'pending' | 'approved';
-  isAdmin: boolean;
+  adminLevel: 'none' | 'moderator' | 'owner';
   suspended: boolean;
 };
 
@@ -20,7 +20,7 @@ export async function loadProfile(id: string): Promise<Profile> {
     email: data.email,
     fullName: data.full_name,
     tutorStatus: data.tutor_status,
-    isAdmin: data.is_admin,
+    adminLevel: data.admin_level,
     suspended: data.suspended,
   };
 }
@@ -41,6 +41,12 @@ export async function requireTutor() {
 
 export async function requireAdmin() {
   const user = await requireUser();
-  if (!user.isAdmin) throw new AppError('Only an admin can do this');
+  if (user.adminLevel === 'none') throw new AppError('Only an admin can do this');
+  return user;
+}
+
+export async function requireOwner() {
+  const user = await requireAdmin();
+  if (user.adminLevel !== 'owner') throw new AppError('Only an owner can do this');
   return user;
 }

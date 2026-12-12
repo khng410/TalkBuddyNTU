@@ -84,7 +84,7 @@ describe('a tutor who loses approval', () => {
   beforeAll(resetDb);
 
   test('scheduled meetings are cancelled, and a live one can no longer be run or earned from', async () => {
-    const admin = await createUser({ isAdmin: true });
+    const admin = await createUser({ adminLevel: 'owner' });
     const tutor = await createUser({ tutorStatus: 'approved' });
     const later = await createMeeting(tutor.id, meetingInput());
     const live = await held(new Date(Date.now() - 40 * min).toISOString(), { tutor: tutor.id, students: await three() });

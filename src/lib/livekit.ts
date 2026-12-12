@@ -1,5 +1,6 @@
 import 'server-only';
 import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk';
+import { log } from './audit';
 import type { Profile } from './auth';
 import { db } from './db';
 import { AppError } from './errors';
@@ -86,6 +87,7 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
   const meeting = await ownMeeting(tutorId, meetingId);
   assertNotOver(meeting);
   const service = rooms();
+  await log({ actorId: tutorId, action: `room.${action.type}`, meetingId, subjectId: 'userId' in action ? action.userId : undefined, new: 'on' in action ? action.on : undefined });
   switch (action.type) {
     case 'remove':
       await removeStudent(tutorId, meetingId, action.userId);

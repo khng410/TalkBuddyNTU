@@ -24,12 +24,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/meetings">Meetings</Link>
               <Link href="/shop">Shop</Link>
               <Link href="/tutor/apply">{user.tutorStatus === 'approved' ? 'Tutoring' : 'Become a tutor'}</Link>
-              {user.isAdmin && (
+              {user.adminLevel !== 'none' && (
                 <>
                   <Link href="/admin/users">People</Link>
                   <Link href="/admin/reports">Reports</Link>
-                  <Link href="/admin/items">Items</Link>
-                  <Link href="/admin/settings">Points</Link>
+                  <Link href="/admin/log">Log</Link>
+                  {user.adminLevel === 'owner' && (
+                    <>
+                      <Link href="/admin/items">Items</Link>
+                      <Link href="/admin/settings">Points</Link>
+                    </>
+                  )}
                 </>
               )}
               <Name name={user.fullName} look={(await looksFor([user.id]))[user.id]} />

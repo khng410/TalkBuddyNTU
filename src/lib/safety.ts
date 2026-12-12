@@ -1,6 +1,7 @@
 import 'server-only';
 import { loadProfile } from './auth';
-import { db } from './db';
+import { log } from './audit';
+import { db, rpc } from './db';
 import { AppError } from './errors';
 import { ignoreGone, removeFromRoom } from './livekit';
 import { getMeeting, listSignups, ownMeeting } from './meetings';
@@ -26,7 +27,7 @@ export async function rate(studentId: string, meetingId: string, stars: number, 
 export async function ratingsFor(viewerId: string, meetingId: string) {
   const meeting = await getMeeting(meetingId);
   const viewer = await loadProfile(viewerId);
-  if (!meeting || (meeting.tutor_id !== viewerId && !viewer.isAdmin)) throw new AppError('Only the tutor and admins see ratings');
+  if (!meeting || (meeting.tutor_id !== viewerId && viewer.adminLevel === 'none')) throw new AppError('Only the tutor and admins see ratings');
   // no names: a tutor should not be able to hold a rating against a student
   const { data, error } = await db().from('ratings').select('stars, comment').eq('meeting_id', meetingId);
   if (error) throw error;
@@ -49,6 +50,7 @@ export async function report(tutorId: string, meetingId: string, studentId: stri
   if (!text) throw new AppError('Give a short reason');
   const { error } = await db().from('reports').insert({ meeting_id: meetingId, tutor_id: tutorId, student_id: studentId, reason: text });
   if (error) throw error;
+  await log({ actorId: tutorId, action: 'report.file', subjectId: studentId, meetingId });
 }
 
 export async function block(tutorId: string, studentId: string) {
@@ -61,6 +63,7 @@ export async function block(tutorId: string, studentId: string) {
   if (!theirs.length) throw new AppError('You can only block students from your meetings');
   const added = await db().from('blocks').upsert({ tutor_id: tutorId, student_id: studentId });
   if (added.error) throw added.error;
+  await log({ actorId: tutorId, action: 'tutor.block', subjectId: studentId });
 
   for (const row of theirs as unknown as { meeting_id: string; meetings: { status: string } }[]) {
     if (row.meetings.status === 'live') {
@@ -79,6 +82,7 @@ export async function block(tutorId: string, studentId: string) {
 export async function unblock(tutorId: string, studentId: string) {
   const { error } = await db().from('blocks').delete().eq('tutor_id', tutorId).eq('student_id', studentId);
   if (error) throw error;
+  await log({ actorId: tutorId, action: 'tutor.unblock', subjectId: studentId });
 }
 
 export async function listBlocked(tutorId: string) {
@@ -114,8 +118,4 @@ export async function listReports(adminId: string) {
   }[];
 }
 
-export async function resolveReport(adminId: string, reportId: string) {
-  await assertAdmin(adminId);
-  const { error } = await db().from('reports').update({ status: 'resolved' }).eq('id', reportId);
-  if (error) throw error;
-}
+export const resolveReport = (adminId: string, reportId: string) => rpc<void>('resolve_report', { p_actor: adminId, p_report: reportId });

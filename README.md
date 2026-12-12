@@ -53,7 +53,7 @@ select vault.create_secret('THE-SAME-VALUE-AS-CRON_SECRET', 'cron_secret');
 Sign in once, then run this in the Supabase SQL editor:
 
 ```sql
-update public.profiles set is_admin = true where email = 'you@ntu.edu.vn';
+update public.profiles set admin_level = 'owner' where email = 'you@ntu.edu.vn';
 ```
 
 ## Correcting points

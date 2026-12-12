@@ -35,7 +35,7 @@ describe('role guards', () => {
   test('only an admin passes requireAdmin', async () => {
     as((await createUser()).id);
     await expect(requireAdmin()).rejects.toThrow('admin');
-    as((await createUser({ isAdmin: true })).id);
+    as((await createUser({ adminLevel: 'owner' })).id);
     await expect(requireAdmin()).resolves.toBeTruthy();
   });
 });

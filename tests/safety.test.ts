@@ -46,7 +46,7 @@ describe('ratings', () => {
   test('ratings are visible, without names, to that tutor and admins only', async () => {
     const m = await setup();
     await rate(m.student.id, m.id, 4, 'Very patient');
-    const admin = await createUser({ isAdmin: true });
+    const admin = await createUser({ adminLevel: 'owner' });
     for (const viewer of [m.tutor.id, admin.id]) expect(await ratingsFor(viewer, m.id)).toEqual([{ stars: 4, comment: 'Very patient' }]);
     const otherTutor = await createUser({ tutorStatus: 'approved' });
     for (const viewer of [m.student.id, otherTutor.id]) await expect(ratingsFor(viewer, m.id)).rejects.toThrow('tutor');
@@ -83,7 +83,7 @@ describe('reports and blocks', () => {
   });
 
   test('an admin reads and resolves reports', async () => {
-    const admin = await createUser({ isAdmin: true });
+    const admin = await createUser({ adminLevel: 'owner' });
     const [open] = await listReports(admin.id);
     expect(open).toMatchObject({ reason: 'Shouting', status: 'open' });
     await expect(resolveReport((await createUser()).id, open.id)).rejects.toThrow('admin');

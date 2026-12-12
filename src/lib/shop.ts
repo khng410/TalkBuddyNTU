@@ -1,7 +1,6 @@
 import 'server-only';
 import { db, rpc } from './db';
 import { AppError } from './errors';
-import { assertAdmin } from './users';
 
 export type Role = 'student' | 'tutor';
 export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean };
@@ -50,24 +49,25 @@ export async function looksFor(userIds: string[]) {
 }
 
 export async function createItem(adminId: string, input: { shop: string; type: string; name: string; price: number; look: string }) {
-  await assertAdmin(adminId);
   if (!(TYPES as readonly string[]).includes(input.type)) throw new AppError('That kind of item is not available yet');
   if (input.shop !== 'student' && input.shop !== 'tutor') throw new AppError('Choose a shop');
   if (input.type === 'priority_booking' && input.shop !== 'student') throw new AppError('Priority booking belongs in the student shop');
   const name = input.name.trim();
   if (!name || name.length > 60) throw new AppError('Enter a name (up to 60 characters)');
   if (!whole(input.price)) throw new AppError('The price must be a whole number of points');
-  const row = { shop: input.shop, type: input.type, name, price: input.price, look: input.look.trim().slice(0, 20) };
-  const { data, error } = await db().from('items').insert(row).select('id').single();
-  if (error) throw error;
-  return data.id as string;
+  return rpc<string>('create_item', {
+    p_actor: adminId,
+    p_shop: input.shop,
+    p_type: input.type,
+    p_name: name,
+    p_price: input.price,
+    p_look: input.look.trim().slice(0, 20),
+  });
 }
 
 export async function updateItem(adminId: string, itemId: string, change: { price: number; active: boolean }) {
-  await assertAdmin(adminId);
   if (!whole(change.price)) throw new AppError('The price must be a whole number of points');
-  const { error } = await db().from('items').update(change).eq('id', itemId);
-  if (error) throw error;
+  await rpc('update_item', { p_actor: adminId, p_item: itemId, p_price: change.price, p_active: change.active });
 }
 
 export async function getSettings() {
@@ -77,11 +77,6 @@ export async function getSettings() {
 }
 
 export async function updateSettings(adminId: string, s: { studentPoints: number; tutorPoints: number; dailyCap: number }) {
-  await assertAdmin(adminId);
   if (![s.studentPoints, s.tutorPoints, s.dailyCap].every(whole)) throw new AppError('Use whole numbers, zero or more');
-  const { error } = await db()
-    .from('settings')
-    .update({ student_points: s.studentPoints, tutor_points: s.tutorPoints, daily_cap: s.dailyCap })
-    .eq('id', true);
-  if (error) throw error;
+  await rpc('update_settings', { p_actor: adminId, p_student: s.studentPoints, p_tutor: s.tutorPoints, p_cap: s.dailyCap });
 }

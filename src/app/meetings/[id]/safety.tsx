@@ -10,7 +10,7 @@ export async function Safety({ meeting, user }: { meeting: Meeting; user: Profil
   const ended = meeting.status === 'ended';
   const signups = await listSignups(meeting.id);
   const attended = ended && !hosting && signups.some((s) => s.user_id === user.id && s.status === 'joined') && (await attendanceOf(meeting.id))[user.id];
-  const ratings = ended && (hosting || user.isAdmin) ? await ratingsFor(user.id, meeting.id) : null;
+  const ratings = ended && (hosting || user.adminLevel !== 'none') ? await ratingsFor(user.id, meeting.id) : null;
 
   return (
     <>

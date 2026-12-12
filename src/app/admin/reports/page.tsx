@@ -17,7 +17,7 @@ async function suspend(studentId: string) {
 
 export default async function Reports({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const me = await signedIn();
-  if (!me.isAdmin) notFound();
+  if (me.adminLevel === 'none') notFound();
   const { error } = await searchParams;
   const reports = await listReports(me.id);
   return (

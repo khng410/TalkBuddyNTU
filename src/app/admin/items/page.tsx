@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { requireAdmin } from '@/lib/auth';
+import { requireOwner } from '@/lib/auth';
 import { createItem, listItems, TYPES, updateItem } from '@/lib/shop';
 import { act, signedIn } from '@/lib/web';
 
@@ -7,18 +7,18 @@ async function add(form: FormData) {
   'use server';
   const text = (key: string) => String(form.get(key) ?? '');
   await act('/admin/items', async () =>
-    createItem((await requireAdmin()).id, { shop: text('shop'), type: text('type'), name: text('name'), price: Number(text('price')), look: text('look') }),
+    createItem((await requireOwner()).id, { shop: text('shop'), type: text('type'), name: text('name'), price: Number(text('price')), look: text('look') }),
   );
 }
 async function change(itemId: string, form: FormData) {
   'use server';
   await act('/admin/items', async () =>
-    updateItem((await requireAdmin()).id, itemId, { price: Number(form.get('price')), active: form.get('active') === 'on' }),
+    updateItem((await requireOwner()).id, itemId, { price: Number(form.get('price')), active: form.get('active') === 'on' }),
   );
 }
 
 export default async function Items({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (!(await signedIn()).isAdmin) notFound();
+  if ((await signedIn()).adminLevel !== 'owner') notFound();
   const { error } = await searchParams;
   return (
     <>

@@ -21,13 +21,15 @@ export async function sql(query: string, params: unknown[] = []) {
 export async function resetDb() {
   // truncate skips row triggers, so the append-only ledger does not block it
   await sql('truncate auth.users cascade');
+  await sql('truncate public.audit');
+  await sql('update settings set student_points = 10, tutor_points = 20, daily_cap = 2');
   await sql(`do $$ begin if to_regclass('public.items') is not null then truncate public.items cascade; end if; end $$`);
 }
 
 export type Opts = {
   fullName?: string;
   tutorStatus?: 'none' | 'pending' | 'approved';
-  isAdmin?: boolean;
+  adminLevel?: 'none' | 'moderator' | 'owner';
   suspended?: boolean;
 };
 
@@ -38,7 +40,7 @@ export async function createUser(opts: Opts = {}) {
   const profile = {
     full_name: opts.fullName ?? 'Test User',
     tutor_status: opts.tutorStatus ?? 'none',
-    is_admin: opts.isAdmin ?? false,
+    admin_level: opts.adminLevel ?? 'none',
     suspended: opts.suspended ?? false,
   };
   const updated = await db().from('profiles').update(profile).eq('id', data.user.id);
@@ -48,7 +50,7 @@ export async function createUser(opts: Opts = {}) {
     email,
     fullName: profile.full_name,
     tutorStatus: profile.tutor_status,
-    isAdmin: profile.is_admin,
+    adminLevel: profile.admin_level,
     suspended: profile.suspended,
   };
 }

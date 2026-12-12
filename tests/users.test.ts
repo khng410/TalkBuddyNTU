@@ -19,7 +19,7 @@ describe('tutor approval', () => {
   });
 
   test('admin approves', async () => {
-    const admin = await createUser({ isAdmin: true });
+    const admin = await createUser({ adminLevel: 'owner' });
     const user = await createUser({ tutorStatus: 'pending' });
     await setTutorStatus(admin.id, user.id, 'approved');
     expect((await loadProfile(user.id)).tutorStatus).toBe('approved');
@@ -33,7 +33,7 @@ describe('tutor approval', () => {
   });
 
   test('admin suspends a user but not themselves', async () => {
-    const admin = await createUser({ isAdmin: true });
+    const admin = await createUser({ adminLevel: 'owner' });
     const user = await createUser();
     await setSuspended(admin.id, user.id, true);
     expect((await loadProfile(user.id)).suspended).toBe(true);

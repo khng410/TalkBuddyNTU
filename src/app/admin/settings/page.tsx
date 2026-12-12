@@ -1,12 +1,12 @@
 import { notFound } from 'next/navigation';
-import { requireAdmin } from '@/lib/auth';
+import { requireOwner } from '@/lib/auth';
 import { getSettings, updateSettings } from '@/lib/shop';
 import { act, signedIn } from '@/lib/web';
 
 async function save(form: FormData) {
   'use server';
   await act('/admin/settings', async () =>
-    updateSettings((await requireAdmin()).id, {
+    updateSettings((await requireOwner()).id, {
       studentPoints: Number(form.get('studentPoints')),
       tutorPoints: Number(form.get('tutorPoints')),
       dailyCap: Number(form.get('dailyCap')),
@@ -15,7 +15,7 @@ async function save(form: FormData) {
 }
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (!(await signedIn()).isAdmin) notFound();
+  if ((await signedIn()).adminLevel !== 'owner') notFound();
   const { error } = await searchParams;
   const s = await getSettings();
   return (
