@@ -19,6 +19,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Link href="/"><strong>TalkBuddyNTU</strong></Link>
           {user && (
             <nav>
+              {user.tutorStatus !== 'approved' && <Link href="/tutor/apply">Become a tutor</Link>}
+              {user.isAdmin && <Link href="/admin/users">People</Link>}
               <span>{user.fullName}</span>
               <form action={signOut}><button>Sign out</button></form>
             </nav>
