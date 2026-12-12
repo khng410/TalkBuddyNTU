@@ -64,3 +64,9 @@ The ledger cannot be edited. To fix a mistake, add a new entry in the Supabase S
 insert into public.ledger (user_id, role, amount, kind)
 select id, 'student', -10, 'correction' from public.profiles where email = 'someone@ntu.edu.vn';
 ```
+
+## Logs
+
+The site keeps one log for a year and then deletes it. Once a month an owner should download it
+(Admin → Log → Download as CSV), keep the file somewhere private (it names people), and delete
+copies older than a year.

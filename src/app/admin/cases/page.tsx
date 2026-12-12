@@ -54,6 +54,7 @@ export default async function Cases({ searchParams }: { searchParams: Promise<{ 
           ) : (
             <p><Link href={`${PAGE}?open=${c.id}`}>Show the evidence</Link></p>
           )}
+          <p><Link href={`/admin/log?case=${c.id}`}>Log of this case</Link></p>
           {c.status === 'open' && (
             <div className="row">
               <form action={confirm.bind(null, c.id)} className="row">

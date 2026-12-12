@@ -1,6 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { log } from '@/lib/audit';
 import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { AppError } from '@/lib/errors';
@@ -27,8 +28,13 @@ export async function verifyCode(form: FormData) {
   await act(
     `/login?step=code&email=${encodeURIComponent(email)}`,
     async () => {
-      const { error } = await (await supabaseSession()).auth.verifyOtp({ email, token: text(form, 'token'), type: 'email' });
-      if (error) throw new AppError('That code is wrong or has expired');
+      const { data, error } = await (await supabaseSession()).auth.verifyOtp({ email, token: text(form, 'token'), type: 'email' });
+      if (error) {
+        const known = await db().from('profiles').select('id').eq('email', email.toLowerCase()).maybeSingle();
+        await log({ action: 'login.failed', subjectId: known.data?.id, reason: email.toLowerCase().slice(0, 200) });
+        throw new AppError('That code is wrong or has expired');
+      }
+      await log({ actorId: data.user!.id, action: 'login.ok', subjectId: data.user!.id });
     },
     '/',
   );

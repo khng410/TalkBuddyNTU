@@ -27,6 +27,7 @@ export async function ratingsFor(viewerId: string, meetingId: string) {
   const meeting = await getMeeting(meetingId);
   const viewer = await loadProfile(viewerId);
   if (!meeting || (meeting.tutor_id !== viewerId && viewer.adminLevel === 'none')) throw new AppError('Only the tutor and admins see ratings');
+  if (meeting.tutor_id !== viewerId) await log({ actorId: viewerId, action: 'view.ratings', meetingId });
   // no names: a tutor should not be able to hold a rating against a student
   const { data, error } = await db().from('ratings').select('stars, comment').eq('meeting_id', meetingId);
   if (error) throw error;

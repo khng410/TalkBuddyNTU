@@ -1,24 +1,17 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { namesOf, searchLog } from '@/lib/audit';
-import { db } from '@/lib/db';
-import { formatVN, parseVN } from '@/lib/time';
+import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
+import { readFilter } from './filter';
 
-export default async function Log({ searchParams }: { searchParams: Promise<{ email?: string; meeting?: string; from?: string; to?: string }> }) {
+export default async function Log({ searchParams }: { searchParams: Promise<{ email?: string; meeting?: string; case?: string; from?: string; to?: string }> }) {
   const me = await signedIn();
   if (me.adminLevel === 'none') notFound();
-  const { email = '', meeting = '', from = '', to = '' } = await searchParams;
-  const person = email ? (await db().from('profiles').select('id').eq('email', email.trim().toLowerCase()).maybeSingle()).data : null;
-  const day = (value: string, end = false) => (value ? new Date(parseVN(`${value}T00:00`).getTime() + (end ? 86_400_000 : 0)) : undefined);
-  const entries =
-    email && !person
-      ? []
-      : await searchLog(me.id, {
-          personId: person?.id,
-          meetingId: /^[0-9a-f-]{36}$/i.test(meeting) ? meeting : undefined,
-          from: day(from),
-          to: day(to, true),
-        });
+  const params = await searchParams;
+  const { email = '', meeting = '', from = '', to = '' } = params;
+  const filter = await readFilter(params);
+  const entries = filter ? await searchLog(me.id, filter) : [];
   const names = await namesOf(entries.flatMap((e) => [e.actor_id, e.subject_id]));
   const show = (v: unknown) => (v === null ? '' : JSON.stringify(v));
 
@@ -30,8 +23,13 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ em
         <label>Class ID <input name="meeting" defaultValue={meeting} /></label>
         <label>From <input type="date" name="from" defaultValue={from} /></label>
         <label>To <input type="date" name="to" defaultValue={to} /></label>
+        {params.case && <input type="hidden" name="case" value={params.case} />}
         <button>Search</button>
       </form>
+      {params.case && <p>Showing one case. <Link href="/admin/log">Show everything</Link></p>}
+      {me.adminLevel === 'owner' && (
+        <p><a href={`/admin/log/export?${new URLSearchParams(params as Record<string, string>)}`}>Download these entries as CSV</a></p>
+      )}
       {entries.length === 0 && <p>No entries.</p>}
       <table>
         <thead><tr><th>When</th><th>Who</th><th>Action</th><th>About</th><th>Change</th></tr></thead>

@@ -1,8 +1,10 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { logRefusal } from './audit';
 import { requireUser } from './auth';
 import { AppError } from './errors';
+import { currentUserId } from './session';
 
 /** For pages: the signed-in user, sent to /login when there is none or their name is missing. */
 export async function signedIn() {
@@ -20,6 +22,7 @@ export async function act(back: string, run: () => Promise<unknown>, next = back
     await run();
   } catch (e) {
     if (!(e instanceof AppError)) throw e;
+    await logRefusal(await currentUserId(), back, e.message);
     redirect(`${back}${back.includes('?') ? '&' : '?'}error=${encodeURIComponent(e.message)}`);
   }
   // the header (name, badge, links) lives in the layout, which is otherwise not re-rendered

@@ -1,11 +1,19 @@
 'use server';
+import { logRefusal } from '@/lib/audit';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
 import { listChat, sendChat } from '@/lib/memo';
 import { hostAction, type HostAction } from '@/lib/livekit';
 import { lowerHand, raiseHand, roomState, type RoomState } from '@/lib/room';
+import { currentUserId } from '@/lib/session';
 
 type Result = { state?: RoomState; error?: string };
+
+async function refused(e: unknown, meetingId: string) {
+  if (!(e instanceof AppError)) throw e;
+  await logRefusal(await currentUserId(), `/meetings/${meetingId}/room`, e.message);
+  return { error: e.message };
+}
 
 /** Runs one thing and returns the room as it then is. */
 async function then(meetingId: string, run: (userId: string) => Promise<unknown>): Promise<Result> {
@@ -14,8 +22,7 @@ async function then(meetingId: string, run: (userId: string) => Promise<unknown>
     await run(id);
     return { state: await roomState(id, meetingId) };
   } catch (e) {
-    if (e instanceof AppError) return { error: e.message };
-    throw e;
+    return refused(e, meetingId);
   }
 }
 

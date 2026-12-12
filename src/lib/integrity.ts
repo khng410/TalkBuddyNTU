@@ -1,4 +1,5 @@
 import 'server-only';
+import { log } from './audit';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 import { assertAdmin, removeFromLiveRooms } from './users';
@@ -72,6 +73,7 @@ async function involved(adminId: string, reportId: string) {
 export async function evidenceFor(adminId: string, reportId: string) {
   await assertAdmin(adminId);
   if (await involved(adminId, reportId)) throw new AppError('You cannot open a case about yourself or your class');
+  await log({ actorId: adminId, action: 'view.evidence', new: { report: reportId } });
   const { data, error } = await db().from('evidence').select('path, chat(at, text, profiles(full_name))').eq('report_id', reportId);
   if (error) throw error;
   const rows = data as unknown as { path: string | null; chat: { at: string; text: string; profiles: { full_name: string } } | null }[];
@@ -109,6 +111,7 @@ type Case = {
 /** Every case this admin is not part of, open ones first. */
 export async function listCases(adminId: string) {
   await assertAdmin(adminId);
+  await log({ actorId: adminId, action: 'view.cases' });
   const { data, error } = await db()
     .from('reports')
     .select(
@@ -156,4 +159,31 @@ export async function myWarning(userId: string, warningId: string) {
     removed_at: string | null;
     appeals: { text: string; upheld: boolean | null; decision_reason: string | null } | null;
   } | null;
+}
+
+/** Evidence goes a year after its report; uploads never attached to a report go after a day. */
+export async function purgeEvidence(now: Date) {
+  const before = new Date(now);
+  before.setFullYear(before.getFullYear() - 1);
+  const old = await db().from('evidence').select('id, path, reports!inner(created_at)').lt('reports.created_at', before.toISOString());
+  if (old.error) throw old.error;
+  const paths = old.data.flatMap((e) => (e.path ? [e.path as string] : []));
+  if (paths.length) await bucket().remove(paths);
+  if (old.data.length) {
+    const gone = await db().from('evidence').delete().in('id', old.data.map((e) => e.id));
+    if (gone.error) throw gone.error;
+  }
+
+  const attached = await db().from('evidence').select('path').not('path', 'is', null);
+  if (attached.error) throw attached.error;
+  const keep = new Set(attached.data.map((e) => e.path));
+  // ponytail: one page of 100 people and 100 files each per day; page through if uploads are ever abandoned faster
+  for (const folder of (await bucket().list('pending')).data ?? []) {
+    const files = (await bucket().list(`pending/${folder.name}`)).data ?? [];
+    const stale = files
+      .filter((f) => Date.parse(f.created_at!) < now.getTime() - 86_400_000)
+      .map((f) => `pending/${folder.name}/${f.name}`)
+      .filter((path) => !keep.has(path));
+    if (stale.length) await bucket().remove(stale);
+  }
 }

@@ -144,7 +144,7 @@ begin
   end;
   insert into public.evidence (report_id, path) select p_id, unnest(p_paths);
   insert into public.evidence (report_id, chat_id) select p_id, unnest(p_chat);
-  perform public.log_event(p_reporter, 'report.file', p_accused, p_meeting);
+  perform public.log_event(p_reporter, 'report.file', p_accused, p_meeting, null, jsonb_build_object('report', p_id));
 end $$;
 
 /** Cancels out what the person still holds from one class. The ledger is only ever added to. */
@@ -176,6 +176,7 @@ begin
     returning id into made;
   if made is null then return null; end if;
   perform public.reverse_earnings(r.accused_id, r.meeting_id);
+  perform public.log_event(p_actor, 'points.reverse', r.accused_id, r.meeting_id, null, jsonb_build_object('report', p_report));
   perform public.log_event(p_actor, 'case.confirm', r.accused_id, r.meeting_id, null,
     jsonb_build_object('report', p_report, 'warning', made), why);
   insert into public.emails (to_user, subject, body) values (r.accused_id, 'Integrity warning',
@@ -255,7 +256,9 @@ declare r public.reports;
 begin
   perform public.require_may_decide(p_actor, p_report);
   update public.reports set status = 'resolved' where id = p_report and status = 'open' returning * into r;
-  if found then perform public.log_event(p_actor, 'report.resolve', r.accused_id, r.meeting_id); end if;
+  if found then
+    perform public.log_event(p_actor, 'report.resolve', r.accused_id, r.meeting_id, null, jsonb_build_object('report', p_report));
+  end if;
 end $$;
 
 do $$

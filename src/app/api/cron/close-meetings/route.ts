@@ -1,16 +1,23 @@
+import { log, purgeLogs } from '@/lib/audit';
 import { cancelLate } from '@/lib/cancel';
+import { purgeEvidence } from '@/lib/integrity';
 import { db } from '@/lib/db';
 import { ignoreGone, removeRoom } from '@/lib/livekit';
 import { sendPendingMail } from '@/lib/mail';
 import { endMeeting, payOverdue } from '@/lib/points';
 import { RULES } from '@/lib/settle';
 
-/** Called every minute by pg_cron: cancels classes without a tutor, closes meetings, sends email. */
-export async function POST(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) return new Response('Unauthorised', { status: 401 });
+/** One failing job must not stop the others; the failure is logged without details that could hold a secret. */
+async function job(name: string, run: () => Promise<unknown>) {
+  try {
+    await run();
+  } catch (e) {
+    console.error(name, e);
+    await log({ action: 'job.failed', reason: name });
+  }
+}
 
-  await cancelLate(new Date());
+async function closeOverdue() {
   const { data, error } = await db().from('meetings').select('id, starts_at').eq('status', 'live');
   if (error) throw error;
   for (const meeting of data) {
@@ -19,7 +26,19 @@ export async function POST(request: Request) {
     await endMeeting(meeting.id, closesAt);
     await ignoreGone(removeRoom(meeting.id));
   }
-  await payOverdue(new Date());
-  await sendPendingMail();
+}
+
+/** Called every minute by pg_cron: cancels classes without a tutor, closes meetings, sends email. */
+export async function POST(request: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) return new Response('Unauthorised', { status: 401 });
+
+  await job('late tutors', () => cancelLate(new Date()));
+  await job('close meetings', closeOverdue);
+  await job('confirm after 24h', () => payOverdue(new Date()));
+  await job('email', sendPendingMail);
+  await job('purge', async () => {
+    if (await purgeLogs(new Date())) await purgeEvidence(new Date());
+  });
   return new Response('ok');
 }

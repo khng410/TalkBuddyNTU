@@ -31,6 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <Link href="/admin/cases">Cases</Link>
                   <Link href="/admin/log">Log</Link>
                   <Link href="/admin/flags">Flags</Link>
+                  <Link href="/admin/suspicious">Suspicious</Link>
                   {user.adminLevel === 'owner' && (
                     <>
                       <Link href="/admin/items">Items</Link>
