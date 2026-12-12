@@ -1,7 +1,7 @@
 import 'server-only';
 import type { WebhookEvent } from 'livekit-server-sdk';
 import { db } from './db';
-import { ignoreGone, removeFromRoom } from './livekit';
+import { applyPermissions, ignoreGone, removeFromRoom } from './livekit';
 import { getMeeting, type Meeting } from './meetings';
 import { RULES } from './settle';
 import { endMeeting } from './points';
@@ -64,6 +64,8 @@ export async function handleEvent(event: WebhookEvent): Promise<void> {
 
   const { error } = await db().from('attendance').upsert(row, { onConflict: 'participant_sid' });
   if (error) throw error;
+  // an old token may still grant a microphone the tutor has since taken away
+  if (joining && person.identity !== meeting.tutor_id) await applyPermissions(meeting, person.identity);
   if (joining && person.identity === meeting.tutor_id) {
     const live = await db().from('meetings').update({ status: 'live' }).eq('id', meeting.id).eq('status', 'scheduled');
     if (live.error) throw live.error;

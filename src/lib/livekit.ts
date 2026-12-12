@@ -9,7 +9,7 @@ import { endMeeting } from './points';
 import { RULES } from './settle';
 
 export type HostAction =
-  | { type: 'mute' | 'remove'; userId: string }
+  | { type: 'allowMic' | 'declineHand' | 'micOff' | 'cameraOff' | 'allowCamera' | 'remove'; userId: string }
   | { type: 'lock' | 'screenShare'; on: boolean }
   | { type: 'end' };
 
@@ -23,12 +23,66 @@ export async function ignoreGone(call: Promise<unknown>) {
   });
 }
 
-const sources = (meeting: Meeting, userId: string) => {
-  const basic = [TrackSource.CAMERA, TrackSource.MICROPHONE];
-  return userId === meeting.tutor_id || meeting.screen_share
-    ? [...basic, TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO]
-    : basic;
-};
+type Seat = { mic_allowed: boolean; cam_blocked: boolean };
+
+function sources(meeting: Meeting, userId: string, seat: Seat | null) {
+  const { CAMERA, MICROPHONE, SCREEN_SHARE, SCREEN_SHARE_AUDIO } = TrackSource;
+  if (userId === meeting.tutor_id) return [CAMERA, MICROPHONE, SCREEN_SHARE, SCREEN_SHARE_AUDIO];
+  return [
+    ...(seat?.cam_blocked ? [] : [CAMERA]),
+    ...(seat?.mic_allowed ? [MICROPHONE] : []),
+    // no screen-share audio: it would be a second microphone the tutor does not control
+    ...(meeting.screen_share ? [SCREEN_SHARE] : []),
+  ];
+}
+
+function permission(meeting: Meeting, userId: string, seat: Seat | null) {
+  const list = sources(meeting, userId, seat);
+  // LiveKit reads an empty source list as "everything", so publishing is switched off instead
+  return { canSubscribe: true, canPublish: list.length > 0, canPublishData: true, canPublishSources: list };
+}
+
+async function seatOf(meetingId: string, userId: string): Promise<Seat | null> {
+  const { data, error } = await db()
+    .from('signups')
+    .select('mic_allowed, cam_blocked')
+    .eq('meeting_id', meetingId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** Makes LiveKit match what is stored, whatever token the person came in with. */
+export async function applyPermissions(meeting: Meeting, userId: string) {
+  const seat = await seatOf(meeting.id, userId);
+  await ignoreGone(rooms().updateParticipant(meeting.id, userId, { permission: permission(meeting, userId, seat) }));
+}
+
+async function setSeat(meetingId: string, userId: string, change: Record<string, unknown>) {
+  const { data, error } = await db()
+    .from('signups')
+    .update(change)
+    .eq('meeting_id', meetingId)
+    .eq('user_id', userId)
+    .eq('status', 'joined')
+    .select('user_id');
+  if (error) throw error;
+  if (!data.length) throw new AppError('That student is not in this class');
+}
+
+/** Turns a student's track off. There is deliberately nothing here that turns one on. */
+async function silence(meetingId: string, userId: string, source: TrackSource) {
+  const person = await rooms()
+    .getParticipant(meetingId, userId)
+    .catch((e) => {
+      if (e?.code === 'not_found') return null;
+      throw e;
+    });
+  for (const track of person?.tracks.filter((t) => t.source === source) ?? []) {
+    await ignoreGone(rooms().mutePublishedTrack(meetingId, userId, track.sid, true));
+  }
+}
 
 async function mayJoin(user: Profile, meeting: Meeting) {
   if (!user.isActive) throw new AppError('Your account is deactivated');
@@ -66,13 +120,7 @@ export async function joinToken(user: Profile, meetingId: string): Promise<strin
     name: user.fullName,
     ttl: '10m',
   });
-  token.addGrant({
-    roomJoin: true,
-    room: meeting.id,
-    canSubscribe: true,
-    canPublish: true,
-    canPublishSources: sources(meeting, user.id),
-  });
+  token.addGrant({ roomJoin: true, room: meeting.id, ...permission(meeting, user.id, await seatOf(meeting.id, user.id)) });
   return token.toJwt();
 }
 
@@ -91,32 +139,29 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
       await removeStudent(tutorId, meetingId, action.userId);
       await ignoreGone(service.removeParticipant(meetingId, action.userId));
       return;
-    case 'mute': {
-      const person = await service.getParticipant(meetingId, action.userId).catch((e) => {
-        if (e?.code === 'not_found') throw new AppError('That student is not in the room');
-        throw e;
-      });
-      for (const track of person.tracks.filter((t) => t.source === TrackSource.MICROPHONE)) {
-        await service.mutePublishedTrack(meetingId, action.userId, track.sid, true);
-      }
-      return;
-    }
+    case 'declineHand':
+      return setSeat(meetingId, action.userId, { hand_raised_at: null });
+    case 'allowMic':
+      await setSeat(meetingId, action.userId, { mic_allowed: true, hand_raised_at: null, spoke: true });
+      return applyPermissions(meeting, action.userId);
+    case 'micOff':
+      await setSeat(meetingId, action.userId, { mic_allowed: false });
+      await silence(meetingId, action.userId, TrackSource.MICROPHONE);
+      return applyPermissions(meeting, action.userId);
+    case 'cameraOff':
+      await setSeat(meetingId, action.userId, { cam_blocked: true });
+      await silence(meetingId, action.userId, TrackSource.CAMERA);
+      return applyPermissions(meeting, action.userId);
+    case 'allowCamera':
+      await setSeat(meetingId, action.userId, { cam_blocked: false });
+      return applyPermissions(meeting, action.userId);
     case 'lock':
       return setMeeting(meetingId, { locked: action.on });
     case 'screenShare': {
       await setMeeting(meetingId, { screen_share: action.on });
       const present = await service.listParticipants(meetingId).catch(() => []);
       for (const person of present.filter((p) => p.identity !== meeting.tutor_id)) {
-        await ignoreGone(
-          service.updateParticipant(meetingId, person.identity, {
-            permission: {
-              canSubscribe: true,
-              canPublish: true,
-              canPublishData: true,
-              canPublishSources: sources({ ...meeting, screen_share: action.on }, person.identity),
-            },
-          }),
-        );
+        await applyPermissions({ ...meeting, screen_share: action.on }, person.identity);
       }
       return;
     }

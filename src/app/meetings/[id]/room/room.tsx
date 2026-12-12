@@ -4,21 +4,23 @@ import '@livekit/components-styles';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-export function Room({ serverUrl, token, meetingId }: { serverUrl: string; token: string; meetingId: string }) {
+type Props = { serverUrl: string; token: string; meetingId: string; mic: boolean; camera: boolean };
+
+export function Room({ serverUrl, token, meetingId, mic, camera }: Props) {
   const router = useRouter();
   // keep the first token: the page re-renders after tutor actions and must not reconnect
   const [first] = useState(token);
+  const [start] = useState({ mic, camera });
   const [problem, setProblem] = useState('');
   return (
     <>
       {problem && <p className="error" role="alert">{problem}</p>}
-      {/* camera off to start: this is speaking practice, and video is what uses up the free allowance */}
       <LiveKitRoom
         serverUrl={serverUrl}
         token={first}
         connect
-        audio
-        video={false}
+        audio={start.mic}
+        video={start.camera}
         onDisconnected={() => router.push(`/meetings/${meetingId}`)}
         onError={(e) => setProblem(e.message)}
         data-lk-theme="default"

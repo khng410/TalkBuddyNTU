@@ -1,23 +1,17 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
 import type { HostAction } from '@/lib/livekit';
+import type { RoomState } from '@/lib/room';
 import { host } from './actions';
+import { useRoomState } from './use-room-state';
 
-type Props = { meetingId: string; students: { id: string; name: string }[]; locked: boolean; screenShare: boolean };
+type Props = { meetingId: string; first: RoomState; locked: boolean; screenShare: boolean };
 
-export function Panel({ meetingId, students, locked, screenShare }: Props) {
+export function Panel({ meetingId, first, locked, screenShare }: Props) {
   const router = useRouter();
-  const [busy, start] = useTransition();
-  const [error, setError] = useState('');
-
-  const run = (action: HostAction) =>
-    start(async () => {
-      setError((await host(meetingId, action)).error ?? '');
-      router.refresh();
-    });
+  const { state, error, busy, run } = useRoomState(meetingId, first);
   const button = (label: string, action: HostAction) => (
-    <button disabled={busy} onClick={() => run(action)}>{label}</button>
+    <button disabled={busy} onClick={() => run(() => host(meetingId, action), () => router.refresh())}>{label}</button>
   );
 
   return (
@@ -30,13 +24,16 @@ export function Panel({ meetingId, students, locked, screenShare }: Props) {
         {button('End meeting', { type: 'end' })}
       </div>
       <ul>
-        {students.map((s) => (
-          <li key={s.id} className="row">
-            {s.name}
-            {button('Mute', { type: 'mute', userId: s.id })}
-            {button('Remove', { type: 'remove', userId: s.id })}
-          </li>
-        ))}
+        {state.host &&
+          state.students.map((s) => (
+            <li key={s.id} className="row">
+              <span>{s.name}{s.handRaisedAt && ' ✋ wants to speak'}</span>
+              {s.micAllowed ? button('Mic off', { type: 'micOff', userId: s.id }) : button('Allow mic', { type: 'allowMic', userId: s.id })}
+              {s.handRaisedAt && button('Decline', { type: 'declineHand', userId: s.id })}
+              {s.camBlocked ? button('Allow camera', { type: 'allowCamera', userId: s.id }) : button('Camera off', { type: 'cameraOff', userId: s.id })}
+              {button('Remove', { type: 'remove', userId: s.id })}
+            </li>
+          ))}
       </ul>
     </section>
   );

@@ -12,6 +12,7 @@ const room = vi.hoisted(() => ({
   deleteRoom: vi.fn(async () => {}),
   removeParticipant: vi.fn(async () => {}),
   getParticipant: vi.fn(async (): Promise<unknown> => ({ tracks: [] })),
+  updateParticipant: vi.fn(async () => {}),
 }));
 vi.mock('livekit-server-sdk', async (original) => ({
   ...(await original<typeof import('livekit-server-sdk')>()),
@@ -117,10 +118,10 @@ describe('after the meeting is over', () => {
 describe('tutor controls on a student', () => {
   beforeAll(resetDb);
 
-  test('muting someone who is not in the room is a message, not a crash', async () => {
+  test('turning off the mic of someone who is not in the room is not a crash', async () => {
     const m = await held(new Date().toISOString(), { tutor: await tutorId(), students: await three() });
     room.getParticipant.mockRejectedValueOnce(Object.assign(new Error('gone'), { code: 'not_found' }));
-    await expect(hostAction(m.tutor, m.id, { type: 'mute', userId: m.students[0] })).rejects.toThrow('not in the room');
+    await expect(hostAction(m.tutor, m.id, { type: 'micOff', userId: m.students[0] })).resolves.toBeUndefined();
   });
 
   test('blocking during a live meeting means the student earns nothing from it', async () => {

@@ -7,7 +7,7 @@ import { db } from '@/lib/db';
 import { createMeeting, removeStudent } from '@/lib/meetings';
 import { createUser, meetingInput, resetDb, bookAndConfirm } from './helpers';
 
-const room = vi.hoisted(() => ({ removeParticipant: vi.fn(async () => {}) }));
+const room = vi.hoisted(() => ({ removeParticipant: vi.fn(async () => {}), updateParticipant: vi.fn(async () => {}) }));
 vi.mock('livekit-server-sdk', async (original) => ({
   ...(await original<typeof import('livekit-server-sdk')>()),
   RoomServiceClient: vi.fn(function () {
