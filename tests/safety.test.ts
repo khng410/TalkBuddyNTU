@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { createMeeting, listPastMeetings } from '@/lib/meetings';
-import { attendanceReport, block, listBlocked, listReports, rate, ratingsFor, report, resolveReport, unblock } from '@/lib/safety';
+import { attendanceReport, block, listBlocked, rate, ratingsFor, unblock } from '@/lib/safety';
 import { createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({ removeParticipant: vi.fn(async () => {}) }));
@@ -73,23 +73,6 @@ describe('ratings', () => {
 
 describe('reports and blocks', () => {
   beforeAll(resetDb);
-
-  test('only the meeting tutor reports, with a reason, about someone who signed up', async () => {
-    const m = await setup();
-    await expect(report(m.student.id, m.id, m.tutor.id, 'rude')).rejects.toThrow('your meeting');
-    await expect(report(m.tutor.id, m.id, m.student.id, '   ')).rejects.toThrow('reason');
-    await expect(report(m.tutor.id, m.id, (await createUser()).id, 'rude')).rejects.toThrow('this meeting');
-    await report(m.tutor.id, m.id, m.student.id, 'Shouting');
-  });
-
-  test('an admin reads and resolves reports', async () => {
-    const admin = await createUser({ adminLevel: 'owner' });
-    const [open] = await listReports(admin.id);
-    expect(open).toMatchObject({ reason: 'Shouting', status: 'open' });
-    await expect(resolveReport((await createUser()).id, open.id)).rejects.toThrow('admin');
-    await resolveReport(admin.id, open.id);
-    expect((await listReports(admin.id))[0].status).toBe('resolved');
-  });
 
   test('block removes future sign-ups with that tutor, disconnects a live room, and can be undone', async () => {
     const m = await setup('live');

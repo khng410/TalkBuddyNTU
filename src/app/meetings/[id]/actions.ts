@@ -5,7 +5,7 @@ import { book, confirmBooking, updateMeeting, withdraw } from '@/lib/meetings';
 import { hostAction } from '@/lib/livekit';
 import { saveStudentNote, saveTutorNotes } from '@/lib/memo';
 import { confirmParticipants } from '@/lib/points';
-import { block, rate, report } from '@/lib/safety';
+import { block, rate } from '@/lib/safety';
 import { act } from '@/lib/web';
 import { readMeeting } from '../fields';
 
@@ -52,9 +52,6 @@ export async function saveNote(id: string, form: FormData) {
 }
 export async function rateMeeting(id: string, form: FormData) {
   await act(page(id), async () => rate((await requireUser()).id, id, Number(form.get('stars')), String(form.get('comment') ?? '')));
-}
-export async function reportStudent(id: string, studentId: string, form: FormData) {
-  await act(page(id), async () => report((await requireUser()).id, id, studentId, String(form.get('reason') ?? '')));
 }
 export async function blockStudent(id: string, studentId: string) {
   await act(page(id), async () => block((await requireUser()).id, studentId));

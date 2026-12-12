@@ -1,8 +1,9 @@
+import Link from 'next/link';
 import type { Profile } from '@/lib/auth';
 import { listSignups, type Meeting } from '@/lib/meetings';
 import { attendanceReport, ratingsFor } from '@/lib/safety';
 import { attendanceOf } from '@/lib/points';
-import { blockStudent, confirmTicks, rateMeeting, reportStudent } from './actions';
+import { blockStudent, confirmTicks, rateMeeting } from './actions';
 
 /** Ratings, attendance, reporting and blocking: what each person sees depends on their part in the meeting. */
 export async function Safety({ meeting, user }: { meeting: Meeting; user: Profile }) {
@@ -57,18 +58,18 @@ export async function Safety({ meeting, user }: { meeting: Meeting; user: Profil
 
       {hosting && signups.length > 0 && (
         <>
-          <h2>Report or block</h2>
+          <h2>Block</h2>
           {signups.map((s) => (
             <div key={s.user_id} className="row">
               <span>{s.profiles.full_name}</span>
-              <form action={reportStudent.bind(null, meeting.id, s.user_id)} className="row">
-                <input name="reason" aria-label={`Reason for reporting ${s.profiles.full_name}`} placeholder="Reason" maxLength={500} required />
-                <button>Report</button>
-              </form>
               <form action={blockStudent.bind(null, meeting.id, s.user_id)}><button>Block</button></form>
             </div>
           ))}
         </>
+      )}
+
+      {(hosting || signups.some((s) => s.user_id === user.id && s.status !== 'held')) && (
+        <p><Link href={`/report?meeting=${meeting.id}`}>Report a problem with this class</Link></p>
       )}
     </>
   );

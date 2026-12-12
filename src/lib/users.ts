@@ -17,10 +17,7 @@ export async function applyAsTutor(userId: string) {
 export const setTutorStatus = (adminId: string, userId: string, status: Profile['tutorStatus']) =>
   rpc<void>('set_tutor_status', { p_actor: adminId, p_target: userId, p_status: status });
 
-export async function setActive(adminId: string, userId: string, value: boolean) {
-  await rpc<void>('set_active', { p_actor: adminId, p_target: userId, p_value: value });
-  if (value) return;
-  // throw them out of any class running right now
+export async function removeFromLiveRooms(userId: string) {
   const live = await db()
     .from('signups')
     .select('meeting_id, meetings!inner(status)')
@@ -30,6 +27,12 @@ export async function setActive(adminId: string, userId: string, value: boolean)
   if (live.error ?? hosted.error) throw live.error ?? hosted.error;
   const rooms = [...live.data!.map((s) => s.meeting_id), ...hosted.data!.map((m) => m.id)];
   for (const meetingId of rooms) await ignoreGone(removeFromRoom(meetingId, userId));
+}
+
+export async function setActive(adminId: string, userId: string, value: boolean) {
+  await rpc<void>('set_active', { p_actor: adminId, p_target: userId, p_value: value });
+  if (value) return;
+  await removeFromLiveRooms(userId);
 }
 
 export const setAdminLevel = (actorId: string, userId: string, level: Profile['adminLevel']) =>

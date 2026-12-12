@@ -54,6 +54,7 @@ export async function createUser(opts: Opts = {}) {
     tutorStatus: profile.tutor_status,
     adminLevel: profile.admin_level,
     isActive: profile.is_active,
+    blockedUntil: null,
   };
 }
 

@@ -2,6 +2,7 @@ import 'server-only';
 import { db } from './db';
 import { AppError } from './errors';
 import { currentUserId } from './session';
+import { formatVN } from './time';
 
 export type Profile = {
   id: string;
@@ -9,7 +10,9 @@ export type Profile = {
   fullName: string;
   tutorStatus: 'none' | 'pending' | 'approved';
   adminLevel: 'none' | 'moderator' | 'owner';
+  /** False when deactivated by an admin, or while a block is running. */
   isActive: boolean;
+  blockedUntil: string | null;
 };
 
 export async function loadProfile(id: string): Promise<Profile> {
@@ -21,7 +24,8 @@ export async function loadProfile(id: string): Promise<Profile> {
     fullName: data.full_name,
     tutorStatus: data.tutor_status,
     adminLevel: data.admin_level,
-    isActive: data.is_active,
+    isActive: data.is_active && !(data.blocked_until && Date.parse(data.blocked_until) > Date.now()),
+    blockedUntil: data.blocked_until,
   };
 }
 
@@ -29,6 +33,9 @@ export async function requireUser(): Promise<Profile> {
   const id = await currentUserId();
   if (!id) throw new AppError('Please sign in');
   const user = await loadProfile(id);
+  if (user.blockedUntil && Date.parse(user.blockedUntil) > Date.now()) {
+    throw new AppError(`Your account is blocked until ${formatVN(user.blockedUntil)}`);
+  }
   if (!user.isActive) throw new AppError('Your account is deactivated');
   return user;
 }

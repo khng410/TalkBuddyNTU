@@ -34,7 +34,7 @@ begin
       select 1 from public.profiles where id = person.user_id and tutor_status = 'approved'
     ) then continue; end if;
     -- a deactivated account earns nothing
-    if not (select is_active from public.profiles where id = person.user_id) then continue; end if;
+    if not public.usable(person.user_id) then continue; end if;
     -- nobody can practise in two rooms at once: skip someone already paid for this same stretch of time
     if (select coalesce(sum(greatest(extract(epoch from
           least(coalesce(here.left_at, m.ended_at), coalesce(there.left_at, other.ended_at))
@@ -54,6 +54,10 @@ begin
       insert into public.ledger (user_id, role, amount, kind, meeting_id)
       values (person.user_id, person.role,
               case person.role when 'tutor' then s.tutor_points else s.student_points end, 'earn', p_meeting);
+      -- warned for this very class before it was paid: take it straight back, so an appeal can return it
+      if exists (select 1 from public.warnings w where w.user_id = person.user_id and w.meeting_id = p_meeting and w.removed_at is null) then
+        perform public.reverse_earnings(person.user_id, p_meeting);
+      end if;
     end if;
   end loop;
 end $$;
