@@ -3,10 +3,10 @@ import { handleEvent } from '@/lib/attendance';
 import { loadProfile, requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { joinToken } from '@/lib/livekit';
-import { createMeeting, signUp } from '@/lib/meetings';
+import { createMeeting } from '@/lib/meetings';
 import { currentUserId } from '@/lib/session';
 import { setActive } from '@/lib/users';
-import { createUser, inHours, meetingInput, resetDb, sql } from './helpers';
+import { createUser, inHours, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({ createRoom: vi.fn(async () => {}), removeParticipant: vi.fn(async () => {}) }));
 vi.mock('livekit-server-sdk', async (original) => ({
@@ -59,7 +59,7 @@ describe('active and deactivated accounts', () => {
     const [boss, host, student, otherHost] = [await owner(), await tutor(), await createUser(), await tutor()];
     const hosted = await createMeeting(host.id, meetingInput());
     const booked = await createMeeting(otherHost.id, meetingInput());
-    await signUp(student.id, booked);
+    await bookAndConfirm(student.id, booked);
     await db().from('ledger').insert({ user_id: student.id, role: 'student', amount: 10, kind: 'correction' });
     await setActive(boss.id, student.id, false);
     await setActive(boss.id, host.id, false);
@@ -71,7 +71,7 @@ describe('active and deactivated accounts', () => {
   test('a deactivated account cannot join a room by token or webhook', async () => {
     const [boss, host, student] = [await owner(), await tutor(), await createUser()];
     const id = await createMeeting(host.id, meetingInput({ startsAt: inHours(1) }));
-    await signUp(student.id, id);
+    await bookAndConfirm(student.id, id);
     await sql(`update meetings set starts_at = now(), status = 'live' where id = $1`, [id]);
     await setActive(boss.id, student.id, false);
     expect(room.removeParticipant).toHaveBeenCalledWith(id, student.id);

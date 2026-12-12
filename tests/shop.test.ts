@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
-import { createMeeting, signUp } from '@/lib/meetings';
+import { createMeeting } from '@/lib/meetings';
 import { balance, buy, createItem, equip, looksFor, owned, updateItem, updateSettings } from '@/lib/shop';
-import { createUser, inHours, meetingInput, resetDb, sql } from './helpers';
+import { createUser, inHours, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const give = async (userId: string, role: 'student' | 'tutor', amount: number) => {
   const { error } = await db().from('ledger').insert({ user_id: userId, role, amount, kind: 'correction' });
@@ -87,7 +87,7 @@ describe('priority booking', () => {
     createMeeting((await createUser({ tutorStatus: 'approved' })).id, meetingInput({ startsAt: inHours(startsInHours) }));
 
   test('with no priority item on sale, anyone signs up at once', async () => {
-    await expect(signUp((await createUser()).id, await meeting())).resolves.toBeUndefined();
+    await expect(bookAndConfirm((await createUser()).id, await meeting())).resolves.toBeUndefined();
   });
 
   test('holders get the first 24 hours', async () => {
@@ -95,15 +95,15 @@ describe('priority booking', () => {
     const [holder, other, id] = [await createUser(), await createUser(), await meeting()];
     await give(holder.id, 'student', 10);
     await buy(holder.id, pass);
-    await expect(signUp(other.id, id)).rejects.toThrow('priority');
-    await expect(signUp(holder.id, id)).resolves.toBeUndefined();
+    await expect(bookAndConfirm(other.id, id)).rejects.toThrow('priority');
+    await expect(bookAndConfirm(holder.id, id)).resolves.toBeUndefined();
     await sql(`update meetings set created_at = now() - interval '25 hours' where id = $1`, [id]);
-    await expect(signUp(other.id, id)).resolves.toBeUndefined();
+    await expect(bookAndConfirm(other.id, id)).resolves.toBeUndefined();
   });
 
   test('a meeting announced at short notice opens to everyone halfway to its start', async () => {
     const id = await meeting(10);
     await sql(`update meetings set created_at = now() - interval '11 hours' where id = $1`, [id]);
-    await expect(signUp((await createUser()).id, id)).resolves.toBeUndefined();
+    await expect(bookAndConfirm((await createUser()).id, id)).resolves.toBeUndefined();
   });
 });

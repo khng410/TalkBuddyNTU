@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 import { db } from '@/lib/db';
+import { book, confirmBooking } from '@/lib/meetings';
 
 export const anon = () =>
   createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
@@ -66,3 +67,8 @@ export const meetingInput = (over: Record<string, unknown> = {}) => ({
   seats: 5,
   ...over,
 });
+
+export async function bookAndConfirm(userId: string, meetingId: string) {
+  await book(userId, meetingId);
+  await confirmBooking(userId, meetingId);
+}

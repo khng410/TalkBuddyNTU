@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { hostAction, joinToken } from '@/lib/livekit';
-import { cancelMeeting, createMeeting, removeStudent, signUp } from '@/lib/meetings';
-import { createUser, inHours, meetingInput, resetDb, sql } from './helpers';
+import { cancelMeeting, createMeeting, removeStudent } from '@/lib/meetings';
+import { createUser, inHours, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({
   createRoom: vi.fn(async (): Promise<unknown> => undefined),
@@ -27,7 +27,7 @@ async function openMeeting() {
   const tutor = await createUser({ tutorStatus: 'approved' });
   const student = await createUser({ fullName: 'Minh Le' });
   const id = await createMeeting(tutor.id, meetingInput({ startsAt: inHours(1) }));
-  await signUp(student.id, id);
+  await bookAndConfirm(student.id, id);
   await sql(`update meetings set starts_at = now() where id = $1`, [id]);
   return { tutor, student, id };
 }

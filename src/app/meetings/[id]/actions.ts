@@ -1,6 +1,6 @@
 'use server';
 import { requireUser } from '@/lib/auth';
-import { cancelMeeting, signUp, updateMeeting, withdraw } from '@/lib/meetings';
+import { book, cancelMeeting, confirmBooking, updateMeeting, withdraw } from '@/lib/meetings';
 import { hostAction } from '@/lib/livekit';
 import { block, rate, report } from '@/lib/safety';
 import { act } from '@/lib/web';
@@ -9,7 +9,10 @@ import { readMeeting } from '../fields';
 const page = (id: string) => `/meetings/${encodeURIComponent(id)}`;
 
 export async function join(id: string) {
-  await act(page(id), async () => signUp((await requireUser()).id, id));
+  await act(page(id), async () => book((await requireUser()).id, id));
+}
+export async function confirm(id: string) {
+  await act(page(id), async () => confirmBooking((await requireUser()).id, id));
 }
 export async function leave(id: string) {
   await act(page(id), async () => withdraw((await requireUser()).id, id));

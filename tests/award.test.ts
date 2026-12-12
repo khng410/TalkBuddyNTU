@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { POST } from '@/app/api/cron/close-meetings/route';
 import { handleEvent } from '@/lib/attendance';
 import { db } from '@/lib/db';
-import { createMeeting, removeStudent, signUp } from '@/lib/meetings';
+import { createMeeting, removeStudent } from '@/lib/meetings';
 import { endMeeting } from '@/lib/points';
-import { createUser, meetingInput, resetDb, sql } from './helpers';
+import { createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 vi.mock('livekit-server-sdk', async (original) => ({
   ...(await original<typeof import('livekit-server-sdk')>()),
@@ -20,7 +20,7 @@ async function held(start: string, minutes = 40, people?: { tutor: string; stude
   const tutor = people?.tutor ?? (await createUser({ tutorStatus: 'approved' })).id;
   const students = people?.students ?? [(await createUser()).id, (await createUser()).id, (await createUser()).id];
   const id = await createMeeting(tutor, meetingInput());
-  for (const s of students) await signUp(s, id);
+  for (const s of students) await bookAndConfirm(s, id);
   await sql('update meetings set starts_at = $2, status = $3 where id = $1', [id, start, 'live']);
   const from = Date.parse(start);
   for (const user of [tutor, ...students]) {

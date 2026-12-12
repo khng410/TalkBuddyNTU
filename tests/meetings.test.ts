@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
-import { cancelMeeting, createMeeting, listOpenMeetings, removeStudent, signUp, updateMeeting, withdraw } from '@/lib/meetings';
+import { cancelMeeting, createMeeting, listOpenMeetings, removeStudent, updateMeeting, withdraw } from '@/lib/meetings';
 import { formatVN, parseVN, toInputVN } from '@/lib/time';
-import { createUser, meetingInput, resetDb } from './helpers';
+import { createUser, meetingInput, resetDb, bookAndConfirm } from './helpers';
 
 const tutor = () => createUser({ tutorStatus: 'approved' });
 const joined = async (meetingId: string) =>
@@ -38,7 +38,7 @@ describe('meetings', () => {
   test('only the owner edits, cancels or removes', async () => {
     const [owner, other, student] = [await tutor(), await tutor(), await createUser()];
     const id = await createMeeting(owner.id, meetingInput());
-    await signUp(student.id, id);
+    await bookAndConfirm(student.id, id);
     await expect(updateMeeting(other.id, id, meetingInput())).rejects.toThrow('your meeting');
     await expect(cancelMeeting(other.id, id)).rejects.toThrow('your meeting');
     await expect(removeStudent(other.id, id, student.id)).rejects.toThrow('your meeting');
@@ -50,9 +50,9 @@ describe('meetings', () => {
 
   test('last seat goes to one of two simultaneous sign-ups', async () => {
     const id = await createMeeting((await tutor()).id, meetingInput({ seats: 3 }));
-    for (let i = 0; i < 2; i++) await signUp((await createUser()).id, id);
+    for (let i = 0; i < 2; i++) await bookAndConfirm((await createUser()).id, id);
     const [a, b] = [await createUser(), await createUser()];
-    const results = await Promise.allSettled([signUp(a.id, id), signUp(b.id, id)]);
+    const results = await Promise.allSettled([bookAndConfirm(a.id, id), bookAndConfirm(b.id, id)]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(await joined(id)).toHaveLength(3);
   });
@@ -60,21 +60,21 @@ describe('meetings', () => {
   test('seats cannot drop below the number signed up', async () => {
     const t = await tutor();
     const id = await createMeeting(t.id, meetingInput({ seats: 5 }));
-    for (let i = 0; i < 4; i++) await signUp((await createUser()).id, id);
+    for (let i = 0; i < 4; i++) await bookAndConfirm((await createUser()).id, id);
     await expect(updateMeeting(t.id, id, meetingInput({ seats: 3 }))).rejects.toThrow('signed up');
   });
 
   test('removed, blocked, or own-meeting sign-up rejected', async () => {
     const [t, removed, blocked] = [await tutor(), await createUser(), await createUser()];
     const id = await createMeeting(t.id, meetingInput());
-    await signUp(removed.id, id);
+    await bookAndConfirm(removed.id, id);
     await removeStudent(t.id, id, removed.id);
-    await expect(signUp(removed.id, id)).rejects.toThrow('removed');
+    await expect(bookAndConfirm(removed.id, id)).rejects.toThrow('removed');
     await withdraw(removed.id, id);
-    await expect(signUp(removed.id, id)).rejects.toThrow('removed');
+    await expect(bookAndConfirm(removed.id, id)).rejects.toThrow('removed');
     await db().from('blocks').insert({ tutor_id: t.id, student_id: blocked.id });
-    await expect(signUp(blocked.id, id)).rejects.toThrow('cannot join');
-    await expect(signUp(t.id, id)).rejects.toThrow('own meeting');
+    await expect(bookAndConfirm(blocked.id, id)).rejects.toThrow('cannot join');
+    await expect(bookAndConfirm(t.id, id)).rejects.toThrow('own meeting');
   });
 
   test('open meetings are listed with the tutor name', async () => {
@@ -86,11 +86,11 @@ describe('meetings', () => {
   test('cancelled meetings take no sign-ups, and a student can withdraw', async () => {
     const [t, student] = [await tutor(), await createUser()];
     const id = await createMeeting(t.id, meetingInput());
-    await signUp(student.id, id);
+    await bookAndConfirm(student.id, id);
     await withdraw(student.id, id);
     expect(await joined(id)).toHaveLength(0);
     await cancelMeeting(t.id, id);
-    await expect(signUp(student.id, id)).rejects.toThrow('closed');
+    await expect(bookAndConfirm(student.id, id)).rejects.toThrow('closed');
   });
 });
 

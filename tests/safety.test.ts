@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
-import { createMeeting, listPastMeetings, signUp } from '@/lib/meetings';
+import { createMeeting, listPastMeetings } from '@/lib/meetings';
 import { attendanceReport, block, listBlocked, listReports, rate, ratingsFor, report, resolveReport, unblock } from '@/lib/safety';
-import { createUser, meetingInput, resetDb, sql } from './helpers';
+import { createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({ removeParticipant: vi.fn(async () => {}) }));
 vi.mock('livekit-server-sdk', async (original) => ({
@@ -17,7 +17,7 @@ async function setup(status = 'ended') {
   const tutor = await createUser({ tutorStatus: 'approved' });
   const student = await createUser({ fullName: 'Hoa Pham' });
   const id = await createMeeting(tutor.id, meetingInput());
-  await signUp(student.id, id);
+  await bookAndConfirm(student.id, id);
   await sql(`update meetings set status = $2, starts_at = now() - interval '1 hour' where id = $1`, [id, status]);
   await sql(`insert into attendance values ($1, $2, $3, now() - interval '50 minutes', now() - interval '10 minutes')`, [
     `PA_${student.id}`,
@@ -94,14 +94,14 @@ describe('reports and blocks', () => {
   test('block removes future sign-ups with that tutor, disconnects a live room, and can be undone', async () => {
     const m = await setup('live');
     const later = await createMeeting(m.tutor.id, meetingInput());
-    await signUp(m.student.id, later);
+    await bookAndConfirm(m.student.id, later);
     await block(m.tutor.id, m.student.id);
     expect(await signups(later)).toEqual([]);
     expect(room.removeParticipant).toHaveBeenCalledWith(m.id, m.student.id);
-    await expect(signUp(m.student.id, later)).rejects.toThrow('cannot join');
+    await expect(bookAndConfirm(m.student.id, later)).rejects.toThrow('cannot join');
     expect(await listBlocked(m.tutor.id)).toEqual([{ id: m.student.id, name: 'Hoa Pham' }]);
     await unblock(m.tutor.id, m.student.id);
-    await expect(signUp(m.student.id, later)).resolves.toBeUndefined();
+    await expect(bookAndConfirm(m.student.id, later)).resolves.toBeUndefined();
   });
 
   test('a tutor can only block someone who signed up for one of their meetings', async () => {

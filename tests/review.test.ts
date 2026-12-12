@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { hostAction, joinToken } from '@/lib/livekit';
-import { createMeeting, removeStudent, signUp, updateMeeting } from '@/lib/meetings';
+import { createMeeting, removeStudent, updateMeeting } from '@/lib/meetings';
 import { endMeeting } from '@/lib/points';
 import { block } from '@/lib/safety';
 import { setTutorStatus } from '@/lib/users';
-import { createUser, meetingInput, resetDb, sql } from './helpers';
+import { createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({
   createRoom: vi.fn(async () => {}),
@@ -28,7 +28,7 @@ const three = async () => [(await createUser()).id, (await createUser()).id, (aw
 /** A live meeting that began at `start`; everyone listed connected then and stayed 40 minutes. */
 async function held(start: string, people: People) {
   const id = await createMeeting(people.tutor, meetingInput());
-  for (const s of people.students) await signUp(s, id);
+  for (const s of people.students) await bookAndConfirm(s, id);
   await sql(`update meetings set starts_at = $2, status = 'live' where id = $1`, [id, start]);
   const from = Date.parse(start);
   for (const user of [people.tutor, ...people.students]) {

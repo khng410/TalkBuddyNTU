@@ -1,4 +1,5 @@
 import 'server-only';
+import { log } from './audit';
 import { loadProfile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
@@ -72,7 +73,7 @@ export async function updateMeeting(tutorId: string, id: string, input: MeetingI
   await scheduledOwnMeeting(tutorId, id);
   const row = toRow(input);
   // ponytail: a sign-up landing during this edit could exceed the new seat count; lock the row if it ever matters
-  if ((await listSignups(id)).filter((s) => s.status === 'joined').length > row.seats) {
+  if ((await seatsTaken(id)) > row.seats) {
     throw new AppError('More students than that have already signed up');
   }
   const { error } = await db().from('meetings').update(row).eq('id', id);
@@ -85,14 +86,27 @@ export async function cancelMeeting(tutorId: string, id: string) {
   if (error) throw error;
 }
 
-export async function signUp(userId: string, meetingId: string) {
-  await rpc('sign_up', { p_user: userId, p_meeting: meetingId });
+/** Holds a seat for 10 minutes; returns when the hold runs out. */
+export async function book(userId: string, meetingId: string) {
+  return new Date(await rpc<string>('book', { p_user: userId, p_meeting: meetingId }));
 }
+
+export const confirmBooking = (userId: string, meetingId: string) =>
+  rpc<void>('confirm_booking', { p_user: userId, p_meeting: meetingId });
+
+export const seatsTaken = (meetingId: string) => rpc<number>('seats_taken', { p_meeting: meetingId });
 
 export async function withdraw(userId: string, meetingId: string) {
   // a 'removed' row stays, so leaving and signing up again cannot undo a removal
-  const { error } = await db().from('signups').delete().eq('meeting_id', meetingId).eq('user_id', userId).eq('status', 'joined');
+  const { data, error } = await db()
+    .from('signups')
+    .delete()
+    .eq('meeting_id', meetingId)
+    .eq('user_id', userId)
+    .in('status', ['held', 'joined'])
+    .select('user_id');
   if (error) throw error;
+  if (data.length) await log({ actorId: userId, action: 'booking.release', subjectId: userId, meetingId });
 }
 
 export async function removeStudent(tutorId: string, meetingId: string, studentId: string) {
@@ -102,9 +116,9 @@ export async function removeStudent(tutorId: string, meetingId: string, studentI
 }
 
 export async function listSignups(meetingId: string) {
-  const { data, error } = await db().from('signups').select('user_id, status, profiles(full_name)').eq('meeting_id', meetingId);
+  const { data, error } = await db().from('signups').select('user_id, status, hold_expires_at, profiles(full_name)').eq('meeting_id', meetingId);
   if (error) throw error;
-  return data as unknown as { user_id: string; status: 'joined' | 'removed'; profiles: { full_name: string } }[];
+  return data as unknown as { user_id: string; status: 'held' | 'joined' | 'removed'; hold_expires_at: string | null; profiles: { full_name: string } }[];
 }
 
 /** Meetings that are still open, soonest first. */
@@ -122,7 +136,7 @@ export async function listOpenMeetings() {
 
 /** Finished meetings this person hosted or signed up for, newest first. */
 export async function listPastMeetings(userId: string) {
-  const mine = await db().from('signups').select('meeting_id').eq('user_id', userId);
+  const mine = await db().from('signups').select('meeting_id').eq('user_id', userId).neq('status', 'held');
   if (mine.error) throw mine.error;
   const ids = mine.data.map((s) => s.meeting_id);
   const { data, error } = await db()

@@ -4,8 +4,8 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { POST } from '@/app/api/livekit/webhook/route';
 import { handleEvent } from '@/lib/attendance';
 import { db } from '@/lib/db';
-import { createMeeting, removeStudent, signUp } from '@/lib/meetings';
-import { createUser, meetingInput, resetDb } from './helpers';
+import { createMeeting, removeStudent } from '@/lib/meetings';
+import { createUser, meetingInput, resetDb, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({ removeParticipant: vi.fn(async () => {}) }));
 vi.mock('livekit-server-sdk', async (original) => ({
@@ -29,7 +29,7 @@ async function setup() {
   const tutor = await createUser({ tutorStatus: 'approved' });
   const student = await createUser();
   const id = await createMeeting(tutor.id, meetingInput());
-  await signUp(student.id, id);
+  await bookAndConfirm(student.id, id);
   return { tutor, student, id, sid: `PA_${randomUUID()}` };
 }
 
