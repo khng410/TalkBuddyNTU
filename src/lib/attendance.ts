@@ -11,10 +11,10 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 async function allowed(meeting: Meeting, userId: string) {
   if (meeting.status === 'ended' || meeting.status === 'cancelled') return false;
-  const person = await db().from('profiles').select('suspended').eq('id', userId).maybeSingle();
+  const person = await db().from('profiles').select('suspended, tutor_status').eq('id', userId).maybeSingle();
   if (person.error) throw person.error;
   if (!person.data || person.data.suspended) return false;
-  if (userId === meeting.tutor_id) return true;
+  if (userId === meeting.tutor_id) return person.data.tutor_status === 'approved';
   const [signup, block] = await Promise.all([
     db().from('signups').select('status').eq('meeting_id', meeting.id).eq('user_id', userId).maybeSingle(),
     db().from('blocks').select('student_id').eq('tutor_id', meeting.tutor_id).eq('student_id', userId).maybeSingle(),

@@ -63,7 +63,12 @@ export async function block(tutorId: string, studentId: string) {
   if (added.error) throw added.error;
 
   for (const row of theirs as unknown as { meeting_id: string; meetings: { status: string } }[]) {
-    if (row.meetings.status === 'live') await ignoreGone(removeFromRoom(row.meeting_id, studentId));
+    if (row.meetings.status === 'live') {
+      // marked removed, so they are not paid for this meeting and do not count towards it
+      const marked = await db().from('signups').update({ status: 'removed' }).eq('meeting_id', row.meeting_id).eq('user_id', studentId);
+      if (marked.error) throw marked.error;
+      await ignoreGone(removeFromRoom(row.meeting_id, studentId));
+    }
     if (row.meetings.status === 'scheduled') {
       const removed = await db().from('signups').delete().eq('meeting_id', row.meeting_id).eq('user_id', studentId);
       if (removed.error) throw removed.error;

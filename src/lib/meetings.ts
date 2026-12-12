@@ -45,7 +45,13 @@ export async function getMeeting(id: string): Promise<Meeting | null> {
 export async function ownMeeting(tutorId: string, id: string) {
   const meeting = await getMeeting(id);
   if (!meeting || meeting.tutor_id !== tutorId) throw new AppError('This is not your meeting');
+  if ((await loadProfile(tutorId)).tutorStatus !== 'approved') throw new AppError('Only an approved tutor can do this');
   return meeting;
+}
+
+/** Once a meeting is over nobody can be removed, or a tutor could use it to stop ratings. */
+export function assertNotOver(meeting: Meeting) {
+  if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is over');
 }
 
 async function scheduledOwnMeeting(tutorId: string, id: string) {
@@ -90,7 +96,7 @@ export async function withdraw(userId: string, meetingId: string) {
 }
 
 export async function removeStudent(tutorId: string, meetingId: string, studentId: string) {
-  await ownMeeting(tutorId, meetingId);
+  assertNotOver(await ownMeeting(tutorId, meetingId));
   const { error } = await db().from('signups').update({ status: 'removed' }).eq('meeting_id', meetingId).eq('user_id', studentId);
   if (error) throw error;
 }

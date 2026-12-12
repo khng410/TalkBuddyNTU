@@ -24,5 +24,5 @@ export async function endMeeting(meetingId: string, endedAt: number): Promise<vo
     signups.filter((s) => s.status === 'joined').map((s) => [s.user_id, attended[s.user_id] ?? []]),
   );
   const result = settle({ startsAt: Date.parse(meeting.starts_at), endedAt, tutor: attended[meeting.tutor_id] ?? [], students });
-  await rpc('award', { p_meeting: meetingId, p_students: result.counts ? result.qualified : [], p_counts: result.counts });
+  await rpc('award', { p_meeting: meetingId, p_students: result.counts ? result.qualified : [], p_counts: result.counts, p_ended_at: new Date(endedAt).toISOString() });
 }

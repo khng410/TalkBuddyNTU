@@ -11,6 +11,7 @@ create table public.meetings (
   locked boolean not null default false,
   screen_share boolean not null default false,
   counted boolean not null default false,
+  ended_at timestamptz,
   created_at timestamptz not null default now()
 );
 

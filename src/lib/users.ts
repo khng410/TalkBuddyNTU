@@ -17,6 +17,10 @@ export async function setTutorStatus(adminId: string, userId: string, status: Pr
   await assertAdmin(adminId);
   const { error } = await db().from('profiles').update({ tutor_status: status }).eq('id', userId);
   if (error) throw error;
+  if (status !== 'approved') {
+    const cancelled = await db().from('meetings').update({ status: 'cancelled' }).eq('tutor_id', userId).eq('status', 'scheduled');
+    if (cancelled.error) throw cancelled.error;
+  }
 }
 
 export async function setSuspended(adminId: string, userId: string, value: boolean) {

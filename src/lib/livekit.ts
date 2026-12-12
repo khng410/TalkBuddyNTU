@@ -3,7 +3,7 @@ import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk'
 import type { Profile } from './auth';
 import { db } from './db';
 import { AppError } from './errors';
-import { getMeeting, ownMeeting, removeStudent, type Meeting } from './meetings';
+import { assertNotOver, getMeeting, ownMeeting, removeStudent, type Meeting } from './meetings';
 import { endMeeting } from './points';
 import { opensAt, RULES } from './settle';
 
@@ -41,7 +41,10 @@ async function mayJoin(user: Profile, meeting: Meeting) {
   // closes 60 minutes after it began: the scheduled start, or later if the tutor arrived late
   if (Date.now() >= opensAt(start, tutorJoins) + RULES.maxMinutes * 60_000) throw new AppError('This meeting is closed');
 
-  if (user.id === meeting.tutor_id) return;
+  if (user.id === meeting.tutor_id) {
+    if (user.tutorStatus !== 'approved') throw new AppError('Your tutor approval was removed');
+    return;
+  }
   const [signup, block] = await Promise.all([
     db().from('signups').select('status').eq('meeting_id', meeting.id).eq('user_id', user.id).maybeSingle(),
     db().from('blocks').select('student_id').eq('tutor_id', meeting.tutor_id).eq('student_id', user.id).maybeSingle(),
@@ -81,6 +84,7 @@ async function setMeeting(id: string, change: Partial<Meeting>) {
 
 export async function hostAction(tutorId: string, meetingId: string, action: HostAction): Promise<void> {
   const meeting = await ownMeeting(tutorId, meetingId);
+  assertNotOver(meeting);
   const service = rooms();
   switch (action.type) {
     case 'remove':
@@ -88,7 +92,10 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
       await ignoreGone(service.removeParticipant(meetingId, action.userId));
       return;
     case 'mute': {
-      const person = await service.getParticipant(meetingId, action.userId);
+      const person = await service.getParticipant(meetingId, action.userId).catch((e) => {
+        if (e?.code === 'not_found') throw new AppError('That student is not in the room');
+        throw e;
+      });
       for (const track of person.tracks.filter((t) => t.source === TrackSource.MICROPHONE)) {
         await service.mutePublishedTrack(meetingId, action.userId, track.sid, true);
       }
