@@ -1,4 +1,5 @@
 import { requireUser } from '@/lib/auth';
+import { shopClosed } from '@/lib/flags';
 import { balance, buy, equip, listItems, owned, type Role } from '@/lib/shop';
 import { act, signedIn } from '@/lib/web';
 
@@ -27,6 +28,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ e
           return (
             <section key={role}>
               <h2>{role === 'student' ? 'Student shop' : 'Tutor shop'}: {await balance(user.id, role)} points</h2>
+              {(await shopClosed(user.id, role)) && <p className="error">This shop is closed to you for now.</p>}
               {forSale.length === 0 && <p>Nothing here yet.</p>}
               <ul>
                 {forSale.map((item) => {

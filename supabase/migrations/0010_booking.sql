@@ -12,6 +12,11 @@ create function public.seats_taken(p_meeting uuid) returns int language sql stab
   where meeting_id = p_meeting and (status = 'joined' or (status = 'held' and hold_expires_at > now()))
 $$;
 
+create function public.has_priority(p_user uuid) returns boolean language sql stable as $$
+  select exists (select 1 from public.inventory v join public.items i on i.id = v.item_id
+                 where v.user_id = p_user and i.type = 'priority_booking')
+$$;
+
 -- One short transaction that locks only this meeting: no deadlock between bookings.
 create function public.book(p_user uuid, p_meeting uuid) returns timestamptz language plpgsql as $$
 declare
@@ -34,8 +39,7 @@ begin
   -- priority holders go first: for 24 hours, but never more than half the time left until the start
   if now() < least(m.created_at + interval '24 hours', m.created_at + (m.starts_at - m.created_at) / 2)
      and exists (select 1 from public.items where type = 'priority_booking' and active)
-     and not exists (select 1 from public.inventory v join public.items i on i.id = v.item_id
-                     where v.user_id = p_user and i.type = 'priority_booking') then
+     and not public.has_priority(p_user) then
     raise exception 'Only students with priority booking can sign up for this meeting yet';
   end if;
   if public.seats_taken(p_meeting) >= m.seats then raise exception 'This meeting is full'; end if;
@@ -63,5 +67,5 @@ begin
   perform public.log_event(p_user, 'booking.confirm', p_user, p_meeting);
 end $$;
 
-revoke execute on function public.seats_taken, public.book, public.confirm_booking from public, anon, authenticated;
-grant execute on function public.seats_taken, public.book, public.confirm_booking to service_role;
+revoke execute on function public.seats_taken, public.has_priority, public.book, public.confirm_booking from public, anon, authenticated;
+grant execute on function public.seats_taken, public.has_priority, public.book, public.confirm_booking to service_role;

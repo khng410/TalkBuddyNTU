@@ -1,6 +1,7 @@
 import 'server-only';
 import { db, rpc } from './db';
 import { AppError } from './errors';
+import { shopClosed } from './flags';
 
 export type Role = 'student' | 'tutor';
 export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean };
@@ -37,13 +38,24 @@ export async function equip(userId: string, itemId: string) {
   if (on.error) throw on.error;
 }
 
-/** What each of these people is wearing, for showing next to their names. */
+/** What each of these people is wearing, for showing next to their names. Nothing from a closed shop shows. */
 export async function looksFor(userIds: string[]) {
-  const { data, error } = await db().from('inventory').select('user_id, items(type, look)').eq('equipped', true).in('user_id', userIds);
+  const { data, error } = await db()
+    .from('inventory')
+    .select('user_id, items(type, look, shop)')
+    .eq('equipped', true)
+    .in('user_id', userIds);
   if (error) throw error;
+  const rows = data as unknown as { user_id: string; items: { type: keyof Look; look: string; shop: Role } }[];
+  const keys = [...new Set(rows.map((r) => `${r.user_id} ${r.items.shop}`))];
+  const closed = new Set<string>();
+  for (const key of keys) {
+    const [userId, role] = key.split(' ') as [string, Role];
+    if (await shopClosed(userId, role)) closed.add(key);
+  }
   const looks: Record<string, Look> = {};
-  for (const row of data as unknown as { user_id: string; items: { type: keyof Look; look: string } }[]) {
-    (looks[row.user_id] ??= {})[row.items.type] = row.items.look;
+  for (const row of rows) {
+    if (!closed.has(`${row.user_id} ${row.items.shop}`)) (looks[row.user_id] ??= {})[row.items.type] = row.items.look;
   }
   return looks;
 }
