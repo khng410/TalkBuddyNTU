@@ -3,8 +3,7 @@ import { POST } from '@/app/api/cron/close-meetings/route';
 import { handleEvent } from '@/lib/attendance';
 import { db } from '@/lib/db';
 import { createMeeting, removeStudent } from '@/lib/meetings';
-import { endMeeting } from '@/lib/points';
-import { createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
+import { endAndPay, createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 vi.mock('livekit-server-sdk', async (original) => ({
   ...(await original<typeof import('livekit-server-sdk')>()),
@@ -38,7 +37,7 @@ describe('awarding points', () => {
 
   test('awards 10 to each student and 20 to the tutor', async () => {
     const m = await held('2026-11-02T10:00:00+07:00');
-    await endMeeting(m.id, m.end);
+    await endAndPay(m.id, m.end);
     expect(await entries(m.tutor)).toEqual([{ role: 'tutor', amount: 20, kind: 'earn', meeting_id: m.id }]);
     for (const s of m.students) expect(await entries(s)).toEqual([{ role: 'student', amount: 10, kind: 'earn', meeting_id: m.id }]);
     expect(await meeting(m.id)).toEqual({ status: 'ended', counted: true });
@@ -46,14 +45,14 @@ describe('awarding points', () => {
 
   test('ending twice, even at the same moment, awards once', async () => {
     const m = await held('2026-11-03T10:00:00+07:00');
-    await Promise.all([endMeeting(m.id, m.end), endMeeting(m.id, m.end)]);
-    await endMeeting(m.id, m.end);
+    await Promise.all([endAndPay(m.id, m.end), endAndPay(m.id, m.end)]);
+    await endAndPay(m.id, m.end);
     expect(await entries(m.tutor)).toHaveLength(1);
   });
 
   test('an uncounted meeting is closed and writes no entries', async () => {
     const m = await held('2026-11-04T10:00:00+07:00', 29);
-    await endMeeting(m.id, m.end);
+    await endAndPay(m.id, m.end);
     expect(await entries(m.tutor)).toHaveLength(0);
     expect(await meeting(m.id)).toEqual({ status: 'ended', counted: false });
   });
@@ -61,17 +60,17 @@ describe('awarding points', () => {
   test('a removed student earns nothing', async () => {
     const m = await held('2026-11-05T10:00:00+07:00');
     await removeStudent(m.tutor, m.id, m.students[0]);
-    await endMeeting(m.id, m.end);
+    await endAndPay(m.id, m.end);
     expect(await entries(m.students[0])).toHaveLength(0);
     expect(await entries(m.tutor)).toHaveLength(0); // only 2 students left
   });
 
   test('third meeting of the day earns nothing; the next day earns again', async () => {
     const first = await held('2026-11-06T08:00:00+07:00');
-    await endMeeting(first.id, first.end);
+    await endAndPay(first.id, first.end);
     for (const start of ['2026-11-06T13:00:00+07:00', '2026-11-06T23:00:00+07:00', '2026-11-07T00:30:00+07:00']) {
       const next = await held(start, 40, first);
-      await endMeeting(next.id, next.end);
+      await endAndPay(next.id, next.end);
     }
     expect(await entries(first.tutor)).toHaveLength(3);
     expect(await entries(first.students[0])).toHaveLength(3);

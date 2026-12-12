@@ -3,6 +3,7 @@ import { requireAdmin, requireUser } from '@/lib/auth';
 import { cancelByAdmin, cancelByTutor, cancelForTurnout } from '@/lib/cancel';
 import { book, confirmBooking, updateMeeting, withdraw } from '@/lib/meetings';
 import { hostAction } from '@/lib/livekit';
+import { confirmParticipants } from '@/lib/points';
 import { block, rate, report } from '@/lib/safety';
 import { act } from '@/lib/web';
 import { readMeeting } from '../fields';
@@ -35,6 +36,9 @@ export async function adminCancel(id: string, form: FormData) {
 export async function remove(id: string, studentId: string) {
   // hostAction also disconnects them if the meeting is running
   await act(page(id), async () => hostAction((await requireUser()).id, id, { type: 'remove', userId: studentId }));
+}
+export async function confirmTicks(id: string, form: FormData) {
+  await act(page(id), async () => confirmParticipants((await requireUser()).id, id, form.getAll('took').map(String)));
 }
 export async function rateMeeting(id: string, form: FormData) {
   await act(page(id), async () => rate((await requireUser()).id, id, Number(form.get('stars')), String(form.get('comment') ?? '')));

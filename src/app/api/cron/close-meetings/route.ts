@@ -2,7 +2,7 @@ import { cancelLate } from '@/lib/cancel';
 import { db } from '@/lib/db';
 import { ignoreGone, removeRoom } from '@/lib/livekit';
 import { sendPendingMail } from '@/lib/mail';
-import { endMeeting } from '@/lib/points';
+import { endMeeting, payOverdue } from '@/lib/points';
 import { RULES } from '@/lib/settle';
 
 /** Called every minute by pg_cron: cancels classes without a tutor, closes meetings, sends email. */
@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     await endMeeting(meeting.id, closesAt);
     await ignoreGone(removeRoom(meeting.id));
   }
+  await payOverdue(new Date());
   await sendPendingMail();
   return new Response('ok');
 }

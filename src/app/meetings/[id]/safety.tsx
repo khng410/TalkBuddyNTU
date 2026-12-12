@@ -2,7 +2,7 @@ import type { Profile } from '@/lib/auth';
 import { listSignups, type Meeting } from '@/lib/meetings';
 import { attendanceReport, ratingsFor } from '@/lib/safety';
 import { attendanceOf } from '@/lib/points';
-import { blockStudent, rateMeeting, reportStudent } from './actions';
+import { blockStudent, confirmTicks, rateMeeting, reportStudent } from './actions';
 
 /** Ratings, attendance, reporting and blocking: what each person sees depends on their part in the meeting. */
 export async function Safety({ meeting, user }: { meeting: Meeting; user: Profile }) {
@@ -21,6 +21,21 @@ export async function Safety({ meeting, user }: { meeting: Meeting; user: Profil
             <label>Stars <select name="stars" defaultValue="5">{[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</select></label>
             <label>Comment (only the tutor and admins see it, without your name) <textarea name="comment" maxLength={500} /></label>
             <button>Send rating</button>
+          </form>
+        </>
+      )}
+
+      {hosting && ended && meeting.counted && !meeting.paid_at && (
+        <>
+          <h2>Who took part?</h2>
+          <form action={confirmTicks.bind(null, meeting.id)}>
+            <p>Ticked students who stayed long enough get points. If you send nothing within 24 hours, those you allowed to speak are used.</p>
+            {signups.filter((s) => s.status === 'joined').map((s) => (
+              <label key={s.user_id} className="row">
+                <input type="checkbox" name="took" value={s.user_id} defaultChecked={s.spoke} /> {s.profiles.full_name}
+              </label>
+            ))}
+            <button>Confirm and give points</button>
           </form>
         </>
       )}

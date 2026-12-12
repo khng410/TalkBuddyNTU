@@ -2,10 +2,10 @@ import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { hostAction, joinToken } from '@/lib/livekit';
 import { createMeeting, removeStudent, updateMeeting } from '@/lib/meetings';
-import { endMeeting } from '@/lib/points';
 import { block } from '@/lib/safety';
+import { confirmParticipants, endMeeting, payOverdue } from '@/lib/points';
 import { setTutorStatus } from '@/lib/users';
-import { createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
+import { endAndPay, createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({
   createRoom: vi.fn(async () => {}),
@@ -46,8 +46,8 @@ describe('two meetings at the same time', () => {
     const people = { tutor: await tutorId(), students: await three() };
     const a = await held('2026-11-02T14:00:00+07:00', people);
     const b = await held('2026-11-02T14:00:00+07:00', people);
-    await endMeeting(a.id, a.end);
-    await endMeeting(b.id, b.end);
+    await endAndPay(a.id, a.end);
+    await endAndPay(b.id, b.end);
     for (const user of [people.tutor, ...people.students]) expect(await earned(user)).toBe(1);
   });
 
@@ -56,8 +56,8 @@ describe('two meetings at the same time', () => {
     const a = await held('2026-11-03T14:00:00+07:00', people);
     const b = await held('2026-11-03T14:00:00+07:00', people);
     await sql('update attendance set left_at = null where meeting_id = any($1)', [[a.id, b.id]]);
-    await endMeeting(a.id, a.end);
-    await endMeeting(b.id, b.end);
+    await endAndPay(a.id, a.end);
+    await endAndPay(b.id, b.end);
     expect(await earned(people.students[0])).toBe(1);
   });
 
@@ -66,8 +66,8 @@ describe('two meetings at the same time', () => {
     const other = await tutorId();
     const a = await held('2026-11-04T14:00:00+07:00', { tutor: cheat, students: await three() });
     const b = await held('2026-11-04T14:00:00+07:00', { tutor: other, students: [cheat, ...(await three())] });
-    await endMeeting(a.id, a.end);
-    await endMeeting(b.id, b.end);
+    await endAndPay(a.id, a.end);
+    await endAndPay(b.id, b.end);
     expect(await earned(cheat)).toBe(1);
   });
 
@@ -75,8 +75,8 @@ describe('two meetings at the same time', () => {
     const people = { tutor: await tutorId(), students: await three() };
     const a = await held('2026-11-05T14:00:00+07:00', people);
     const b = await held('2026-11-05T14:40:00+07:00', people);
-    await endMeeting(a.id, a.end);
-    await endMeeting(b.id, b.end);
+    await endAndPay(a.id, a.end);
+    await endAndPay(b.id, b.end);
     expect(await earned(people.students[0])).toBe(2);
   });
 });
@@ -97,6 +97,10 @@ describe('a tutor who loses approval', () => {
     await expect(hostAction(tutor.id, live.id, { type: 'end' })).rejects.toThrow('tutor');
     await expect(updateMeeting(tutor.id, later, meetingInput())).rejects.toThrow('tutor');
     await endMeeting(live.id, live.end);
+    // they cannot tick who took part, so the 24-hour run does it from who was allowed to speak
+    await expect(confirmParticipants(tutor.id, live.id, live.students)).rejects.toThrow('tutor');
+    await sql('update signups set spoke = true where meeting_id = $1', [live.id]);
+    await payOverdue(new Date(Date.now() + 25 * 60 * min));
     expect(await earned(tutor.id)).toBe(0);
     expect(await earned(live.students[0])).toBe(1);
   });
@@ -107,7 +111,7 @@ describe('after the meeting is over', () => {
 
   test('the tutor cannot remove students any more', async () => {
     const m = await held('2026-11-06T14:00:00+07:00', { tutor: await tutorId(), students: await three() });
-    await endMeeting(m.id, m.end);
+    await endAndPay(m.id, m.end);
     await expect(removeStudent(m.tutor, m.id, m.students[0])).rejects.toThrow('over');
     await expect(hostAction(m.tutor, m.id, { type: 'remove', userId: m.students[0] })).rejects.toThrow('over');
     const { data } = await db().from('signups').select('status').eq('meeting_id', m.id);
@@ -128,7 +132,7 @@ describe('tutor controls on a student', () => {
     const students = [...(await three()), (await createUser()).id];
     const m = await held(new Date(Date.now() - 40 * min).toISOString(), { tutor: await tutorId(), students });
     await block(m.tutor, students[0]);
-    await endMeeting(m.id, m.end);
+    await endAndPay(m.id, m.end);
     expect(await earned(students[0])).toBe(0);
     expect(await earned(students[1])).toBe(1);
   });
