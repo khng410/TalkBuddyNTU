@@ -48,6 +48,28 @@ select vault.create_secret('THE-SAME-VALUE-AS-CRON_SECRET', 'cron_secret');
 ```
 
 
+## Email
+
+Cancellations and warnings are emailed. Online, set `RESEND_API_KEY` and `MAIL_FROM` (an address on your verified
+domain). Locally, set `MAIL_DEV_URL=http://127.0.0.1:54324` and read them there.
+
+## Backups
+
+Once a week, from a computer you trust (`backups/` is ignored by git; keep the files private, they name people):
+
+```sh
+mkdir -p backups
+npx supabase db dump --linked -f backups/$(date +%F)-schema.sql
+npx supabase db dump --linked --data-only -f backups/$(date +%F)-data.sql
+```
+
+Delete copies older than a year. Evidence files live in Supabase Storage and are not part of this dump.
+
+## Secrets
+
+`npm install` turns on a check that refuses a commit containing a secret. Real values belong only in
+`.env.local` and in your host's settings, never in a file that git tracks.
+
 ## First admin
 
 Sign in once, then run this in the Supabase SQL editor:

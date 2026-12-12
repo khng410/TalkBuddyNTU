@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Refuses a commit that would put a secret into git. It names the file, never the value.
+const { execFileSync } = require('node:child_process');
+const { existsSync, readdirSync, readFileSync } = require('node:fs');
+
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 100 * 1024 * 1024 });
+
+const PATTERNS = {
+  'Supabase secret key': /sb_secret_[A-Za-z0-9_-]{20,}/,
+  'Resend key': /\bre_[A-Za-z0-9]{6,}_[A-Za-z0-9]{16,}/,
+  'signed token': /eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}/,
+  'private key': /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+};
+
+// the throwaway LiveKit key for local development is published on purpose
+const publicDev = existsSync('livekit.dev.yaml') ? readFileSync('livekit.dev.yaml', 'utf8') : '';
+
+/** Secret values in the local env files, which must never appear in a commit. */
+const local = readdirSync('.')
+  .filter((name) => name.startsWith('.env') && name !== '.env.example')
+  .flatMap((name) => readFileSync(name, 'utf8').split('\n'))
+  .map((line) => line.match(/^\s*([A-Z0-9_]+)\s*=\s*["']?(.*?)["']?\s*$/))
+  .filter((m) => m && /SECRET|KEY|TOKEN|PASSWORD|DATABASE_URL/.test(m[1]) && !/PUBLIC|PUBLISHABLE/.test(m[1]))
+  .map((m) => ({ name: m[1], value: m[2] }))
+  .filter(({ value }) => value.length >= 8 && !publicDev.includes(value) && !/127\.0\.0\.1|localhost/.test(value));
+
+const problems = [];
+const files = git('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z').split('\0').filter(Boolean);
+for (const file of files) {
+  const base = file.split('/').pop();
+  if (base.startsWith('.env') && base !== '.env.example') problems.push(`${file}: env files stay on this machine`);
+  const added = git('diff', '--cached', '--unified=0', '--text', '--', file)
+    .split('\n')
+    .filter((line) => line.startsWith('+') && !line.startsWith('+++'))
+    .join('\n');
+  for (const [kind, pattern] of Object.entries(PATTERNS)) if (pattern.test(added)) problems.push(`${file}: looks like a ${kind}`);
+  for (const { name, value } of local) if (added.includes(value)) problems.push(`${file}: contains the value of ${name}`);
+}
+
+if (problems.length) {
+  console.error('Commit refused, it would put a secret into git:\n  ' + problems.join('\n  '));
+  process.exit(1);
+}

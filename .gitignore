@@ -41,4 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 .superpowers/
+# database backups hold people's names
+/backups/
 !.env.example
