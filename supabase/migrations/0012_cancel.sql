@@ -99,32 +99,5 @@ begin
   end loop;
 end $$;
 
-create or replace function public.set_tutor_status(p_actor uuid, p_target uuid, p_status text) returns void language plpgsql as $$
-declare before text;
-begin
-  perform public.require_may_act_on(p_actor, p_target);
-  if p_actor = p_target and p_status = 'approved' then raise exception 'You cannot approve your own application'; end if;
-  select tutor_status into before from public.profiles where id = p_target for update;
-  update public.profiles set tutor_status = p_status where id = p_target;
-  if p_status <> 'approved' then perform public.cancel_all_hosted(p_target, 'The tutor is no longer available'); end if;
-  perform public.log_event(p_actor, 'tutor.status', p_target, null, to_jsonb(before), to_jsonb(p_status));
-end $$;
-
-create or replace function public.set_active(p_actor uuid, p_target uuid, p_value boolean) returns void language plpgsql as $$
-begin
-  perform pg_advisory_xact_lock(hashtext('admin-levels'));
-  perform public.require_may_act_on(p_actor, p_target);
-  if p_actor = p_target then raise exception 'You cannot change your own account status, ask another admin to do it for yourself'; end if;
-  update public.profiles set is_active = p_value where id = p_target;
-  if not p_value then
-    delete from public.signups s using public.meetings m
-      where s.meeting_id = m.id and s.user_id = p_target and m.status = 'scheduled';
-    update public.signups s set status = 'removed' from public.meetings m
-      where s.meeting_id = m.id and s.user_id = p_target and m.status = 'live';
-    perform public.cancel_all_hosted(p_target, 'The tutor is no longer available');
-  end if;
-  perform public.log_event(p_actor, 'account.active', p_target, null, to_jsonb(not p_value), to_jsonb(p_value));
-end $$;
-
 revoke execute on function public.claim_emails, public.cancel_meeting, public.cancel_all_hosted from public, anon, authenticated;
 grant execute on function public.claim_emails, public.cancel_meeting, public.cancel_all_hosted to service_role;

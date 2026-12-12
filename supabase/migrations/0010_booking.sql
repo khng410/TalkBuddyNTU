@@ -5,7 +5,6 @@ alter table public.signups add column confirmed_at timestamptz;
 -- one hold per student; expired ones are deleted before a new one is made
 create unique index signups_one_hold on public.signups (user_id) where status = 'held';
 
-drop function public.sign_up;
 
 /** Seats taken: confirmed, plus holds that have not run out. */
 create function public.seats_taken(p_meeting uuid) returns int language sql stable as $$

@@ -32,26 +32,6 @@ create or replace function public.has_priority(p_user uuid) returns boolean lang
                  where v.user_id = p_user and i.type = 'priority_booking')
 $$;
 
-create or replace function public.buy_item(p_user uuid, p_item uuid) returns void language plpgsql as $$
-declare i public.items;
-begin
-  -- the same lock as award(), so one person's points cannot be spent twice
-  perform pg_advisory_xact_lock(hashtext(p_user::text));
-  select * into i from public.items where id = p_item;
-  if not found or not i.active then raise exception 'This item is not for sale'; end if;
-  if i.shop = 'tutor' and not exists (select 1 from public.profiles where id = p_user and tutor_status = 'approved') then
-    raise exception 'The tutor shop is for approved tutors';
-  end if;
-  if public.shop_closed(p_user, i.shop) then raise exception 'This shop is closed to you for now'; end if;
-  if exists (select 1 from public.inventory where user_id = p_user and item_id = p_item) then
-    raise exception 'You already have this item';
-  end if;
-  if public.balance(p_user, i.shop) < i.price then raise exception 'You do not have enough points'; end if;
-  insert into public.inventory (user_id, item_id) values (p_user, p_item);
-  insert into public.ledger (user_id, role, amount, kind, item_id) values (p_user, i.shop, -i.price, 'spend', p_item);
-  perform public.log_event(p_user, 'shop.buy', p_user, null, null, jsonb_build_object('item', p_item, 'price', i.price));
-end $$;
-
 create function public.add_flag(p_user uuid, p_role text, p_meeting uuid, p_reason text, p_actor uuid default null)
 returns void language plpgsql as $$
 begin

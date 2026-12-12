@@ -41,7 +41,7 @@ $$;
 create function public.require_admin_level(p_actor uuid, p_owner boolean default false) returns text language plpgsql as $$
 declare level text;
 begin
-  select admin_level into level from public.profiles where id = p_actor and not suspended;
+  select admin_level into level from public.profiles where id = p_actor and public.usable(id);
   if level is null or level = 'none' then raise exception 'Only an admin can do this'; end if;
   if p_owner and level <> 'owner' then raise exception 'Only an owner can do this'; end if;
   return level;
@@ -62,8 +62,9 @@ begin
   perform pg_advisory_xact_lock(hashtext('admin-levels'));
   perform public.require_admin_level(p_actor, true);
   select admin_level into before from public.profiles where id = p_target;
-  if before = 'owner' and p_level <> 'owner'
-     and (select count(*) from public.profiles where admin_level = 'owner' and not suspended) <= 1 then
+  -- a deactivated or blocked owner cannot act, so does not count (usable() arrives in a later migration)
+  if before = 'owner' and p_level <> 'owner' and public.usable(p_target)
+     and (select count(*) from public.profiles where admin_level = 'owner' and public.usable(id)) <= 1 then
     raise exception 'The last owner cannot be removed';
   end if;
   update public.profiles set admin_level = p_level where id = p_target;
@@ -77,18 +78,8 @@ begin
   if p_actor = p_target and p_status = 'approved' then raise exception 'You cannot approve your own application'; end if;
   select tutor_status into before from public.profiles where id = p_target for update;
   update public.profiles set tutor_status = p_status where id = p_target;
-  if p_status <> 'approved' then
-    update public.meetings set status = 'cancelled' where tutor_id = p_target and status = 'scheduled';
-  end if;
+  if p_status <> 'approved' then perform public.cancel_all_hosted(p_target, 'The tutor is no longer available'); end if;
   perform public.log_event(p_actor, 'tutor.status', p_target, null, to_jsonb(before), to_jsonb(p_status));
-end $$;
-
-create function public.set_suspended(p_actor uuid, p_target uuid, p_value boolean) returns void language plpgsql as $$
-begin
-  perform public.require_may_act_on(p_actor, p_target);
-  if p_actor = p_target and p_value then raise exception 'You cannot suspend yourself'; end if;
-  update public.profiles set suspended = p_value where id = p_target;
-  perform public.log_event(p_actor, 'account.suspended', p_target, null, to_jsonb(not p_value), to_jsonb(p_value));
 end $$;
 
 create function public.update_settings(p_actor uuid, p_student int, p_tutor int, p_cap int) returns void language plpgsql as $$
@@ -124,16 +115,18 @@ end $$;
 create function public.resolve_report(p_actor uuid, p_report uuid) returns void language plpgsql as $$
 declare r public.reports;
 begin
-  perform public.require_admin_level(p_actor);
-  update public.reports set status = 'resolved' where id = p_report returning * into r;
-  perform public.log_event(p_actor, 'report.resolve', r.student_id, r.meeting_id);
+  perform public.require_may_decide(p_actor, p_report);
+  update public.reports set status = 'resolved' where id = p_report and status = 'open' returning * into r;
+  if found then
+    perform public.log_event(p_actor, 'report.resolve', r.accused_id, r.meeting_id, null, jsonb_build_object('report', p_report));
+  end if;
 end $$;
 
 do $$
 declare f text;
 begin
   foreach f in array array['log_event', 'require_admin_level', 'require_may_act_on', 'set_admin_level',
-    'set_tutor_status', 'set_suspended', 'update_settings', 'create_item', 'update_item', 'resolve_report']
+    'set_tutor_status', 'update_settings', 'create_item', 'update_item', 'resolve_report']
   loop
     execute format('revoke execute on function public.%I from public, anon, authenticated', f);
     execute format('grant execute on function public.%I to service_role', f);

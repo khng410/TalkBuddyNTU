@@ -1,7 +1,6 @@
 alter table public.meetings add column paid_at timestamptz;
 update public.meetings set paid_at = ended_at where status = 'ended';
 
-drop function public.award;
 
 -- Ends the class. Points wait for the tutor's ticks.
 create function public.close_meeting(p_meeting uuid, p_counts boolean, p_ended_at timestamptz) returns void language sql as $$

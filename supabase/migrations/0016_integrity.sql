@@ -56,15 +56,6 @@ create function public.usable(p_user uuid) returns boolean language sql stable a
   select coalesce((select is_active and coalesce(blocked_until <= now(), true) from public.profiles where id = p_user), false)
 $$;
 
-create or replace function public.require_admin_level(p_actor uuid, p_owner boolean default false) returns text language plpgsql as $$
-declare level text;
-begin
-  select admin_level into level from public.profiles where id = p_actor and public.usable(id);
-  if level is null or level = 'none' then raise exception 'Only an admin can do this'; end if;
-  if p_owner and level <> 'owner' then raise exception 'Only an owner can do this'; end if;
-  return level;
-end $$;
-
 /** Drops bookings and cancels classes of an account that can no longer be used. */
 create function public.release_account(p_user uuid) returns void language plpgsql as $$
 begin
@@ -73,16 +64,6 @@ begin
   update public.signups s set status = 'removed' from public.meetings m
     where s.meeting_id = m.id and s.user_id = p_user and m.status = 'live';
   perform public.cancel_all_hosted(p_user, 'The tutor is no longer available');
-end $$;
-
-create or replace function public.set_active(p_actor uuid, p_target uuid, p_value boolean) returns void language plpgsql as $$
-begin
-  perform pg_advisory_xact_lock(hashtext('admin-levels'));
-  perform public.require_may_act_on(p_actor, p_target);
-  if p_actor = p_target then raise exception 'You cannot change your own account status, ask another admin to do it for yourself'; end if;
-  update public.profiles set is_active = p_value where id = p_target;
-  if not p_value then perform public.release_account(p_target); end if;
-  perform public.log_event(p_actor, 'account.active', p_target, null, to_jsonb(not p_value), to_jsonb(p_value));
 end $$;
 
 create function public.active_warnings(p_user uuid) returns int language sql stable as $$
@@ -250,16 +231,6 @@ begin
   select blocked_until into before from public.profiles where id = p_user for update;
   update public.profiles set blocked_until = null where id = p_user;
   perform public.log_event(p_actor, 'account.unblock', p_user, null, to_jsonb(before), null, p_reason, true);
-end $$;
-
-create or replace function public.resolve_report(p_actor uuid, p_report uuid) returns void language plpgsql as $$
-declare r public.reports;
-begin
-  perform public.require_may_decide(p_actor, p_report);
-  update public.reports set status = 'resolved' where id = p_report and status = 'open' returning * into r;
-  if found then
-    perform public.log_event(p_actor, 'report.resolve', r.accused_id, r.meeting_id, null, jsonb_build_object('report', p_report));
-  end if;
 end $$;
 
 do $$
