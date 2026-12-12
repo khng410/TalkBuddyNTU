@@ -9,7 +9,7 @@ export type Profile = {
   fullName: string;
   tutorStatus: 'none' | 'pending' | 'approved';
   adminLevel: 'none' | 'moderator' | 'owner';
-  suspended: boolean;
+  isActive: boolean;
 };
 
 export async function loadProfile(id: string): Promise<Profile> {
@@ -21,7 +21,7 @@ export async function loadProfile(id: string): Promise<Profile> {
     fullName: data.full_name,
     tutorStatus: data.tutor_status,
     adminLevel: data.admin_level,
-    suspended: data.suspended,
+    isActive: data.is_active,
   };
 }
 
@@ -29,7 +29,7 @@ export async function requireUser(): Promise<Profile> {
   const id = await currentUserId();
   if (!id) throw new AppError('Please sign in');
   const user = await loadProfile(id);
-  if (user.suspended) throw new AppError('Your account is suspended');
+  if (!user.isActive) throw new AppError('Your account is deactivated');
   return user;
 }
 

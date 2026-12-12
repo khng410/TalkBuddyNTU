@@ -62,7 +62,7 @@ async function scheduledOwnMeeting(tutorId: string, id: string) {
 
 export async function createMeeting(tutorId: string, input: MeetingInput): Promise<string> {
   const tutor = await loadProfile(tutorId);
-  if (tutor.tutorStatus !== 'approved' || tutor.suspended) throw new AppError('Only an approved tutor can do this');
+  if (tutor.tutorStatus !== 'approved' || !tutor.isActive) throw new AppError('Only an approved tutor can do this');
   const { data, error } = await db().from('meetings').insert({ tutor_id: tutorId, ...toRow(input) }).select('id').single();
   if (error) throw error;
   return data.id;

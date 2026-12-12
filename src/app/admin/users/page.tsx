@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { requireAdmin, type Profile } from '@/lib/auth';
-import { listUsers, setAdminLevel, setSuspended, setTutorStatus } from '@/lib/users';
+import { listUsers, setActive, setAdminLevel, setTutorStatus } from '@/lib/users';
 import { act, signedIn } from '@/lib/web';
 
 async function tutorStatus(userId: string, status: Profile['tutorStatus']) {
@@ -8,9 +8,9 @@ async function tutorStatus(userId: string, status: Profile['tutorStatus']) {
   await act('/admin/users', async () => setTutorStatus((await requireAdmin()).id, userId, status));
 }
 
-async function suspend(userId: string, value: boolean) {
+async function active(userId: string, value: boolean) {
   'use server';
-  await act('/admin/users', async () => setSuspended((await requireAdmin()).id, userId, value));
+  await act('/admin/users', async () => setActive((await requireAdmin()).id, userId, value));
 }
 
 async function adminLevel(userId: string, form: FormData) {
@@ -31,7 +31,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
         <tbody>
           {(await listUsers(me.id)).map((u) => (
             <tr key={u.id}>
-              <td>{u.full_name}{u.suspended && ' (suspended)'}</td>
+              <td>{u.full_name}{!u.is_active && ' (deactivated)'}</td>
               <td>{u.email}</td>
               <td>{u.tutor_status}</td>
               <td className="row">
@@ -47,7 +47,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                     <button>Set</button>
                   </form>
                 )}
-                <form action={suspend.bind(null, u.id, !u.suspended)}><button>{u.suspended ? 'Restore' : 'Suspend'}</button></form>
+                <form action={active.bind(null, u.id, !u.is_active)}><button>{u.is_active ? 'Deactivate' : 'Reactivate'}</button></form>
               </td>
             </tr>
           ))}

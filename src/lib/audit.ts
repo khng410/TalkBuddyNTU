@@ -32,7 +32,7 @@ export type Filter = { personId?: string; meetingId?: string; from?: Date; to?: 
 
 export async function searchLog(viewerId: string, filter: Filter) {
   const viewer = await loadProfile(viewerId);
-  if (viewer.adminLevel === 'none' || viewer.suspended) throw new AppError('Only an admin can do this');
+  if (viewer.adminLevel === 'none' || !viewer.isActive) throw new AppError('Only an admin can do this');
   let query = db().from('audit').select('*').order('id', { ascending: false }).limit(500);
   // ponytail: newest 500 matches; narrow by date to see older ones
   if (viewer.adminLevel !== 'owner') query = query.eq('owner_only', false);

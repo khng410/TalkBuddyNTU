@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 import { createMeeting } from '@/lib/meetings';
 import { currentUserId } from '@/lib/session';
 import { updateSettings } from '@/lib/shop';
-import { setAdminLevel, setSuspended, setTutorStatus } from '@/lib/users';
+import { setActive, setAdminLevel, setTutorStatus } from '@/lib/users';
 import { createUser, meetingInput, resetDb, sql } from './helpers';
 
 vi.mock('@/lib/session', () => ({ currentUserId: vi.fn() }));
@@ -31,9 +31,9 @@ describe('admin levels', () => {
     expect(await level(user.id)).toBe('moderator');
   });
 
-  test('moderator cannot suspend or remove the tutor role of an owner', async () => {
+  test('moderator cannot deactivate or remove the tutor role of an owner', async () => {
     const [boss, mod] = [await owner(), await moderator()];
-    await expect(setSuspended(mod.id, boss.id, true)).rejects.toThrow('owner');
+    await expect(setActive(mod.id, boss.id, false)).rejects.toThrow('owner');
     await expect(setTutorStatus(mod.id, boss.id, 'none')).rejects.toThrow('owner');
   });
 

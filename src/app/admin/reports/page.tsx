@@ -3,16 +3,16 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { listReports, resolveReport } from '@/lib/safety';
 import { formatVN } from '@/lib/time';
-import { setSuspended } from '@/lib/users';
+import { setActive } from '@/lib/users';
 import { act, signedIn } from '@/lib/web';
 
 async function resolve(id: string) {
   'use server';
   await act('/admin/reports', async () => resolveReport((await requireAdmin()).id, id));
 }
-async function suspend(studentId: string) {
+async function deactivate(studentId: string) {
   'use server';
-  await act('/admin/reports', async () => setSuspended((await requireAdmin()).id, studentId, true));
+  await act('/admin/reports', async () => setActive((await requireAdmin()).id, studentId, false));
 }
 
 export default async function Reports({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -35,7 +35,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
             {r.status === 'open' && (
               <div className="row">
                 <form action={resolve.bind(null, r.id)}><button>Mark resolved</button></form>
-                <form action={suspend.bind(null, r.student_id)}><button>Suspend student</button></form>
+                <form action={deactivate.bind(null, r.student_id)}><button>Deactivate student</button></form>
               </div>
             )}
           </li>

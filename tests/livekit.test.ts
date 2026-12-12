@@ -43,10 +43,10 @@ describe('join token', () => {
     expect(room.createRoom).toHaveBeenCalledWith(expect.objectContaining({ name: id, maxParticipants: 8 }));
   });
 
-  test('no sign-up, removed, suspended, blocked, ended or cancelled: refused', async () => {
+  test('no sign-up, removed, deactivated, blocked, ended or cancelled: refused', async () => {
     const { tutor, student, id } = await openMeeting();
     await expect(joinToken(await createUser(), id)).rejects.toThrow('not signed up');
-    await expect(joinToken({ ...student, suspended: true }, id)).rejects.toThrow('suspended');
+    await expect(joinToken({ ...student, isActive: false }, id)).rejects.toThrow('deactivated');
     await db().from('blocks').insert({ tutor_id: tutor.id, student_id: student.id });
     await expect(joinToken(student, id)).rejects.toThrow('cannot join');
     await db().from('blocks').delete().eq('student_id', student.id);

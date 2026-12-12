@@ -30,7 +30,7 @@ export type Opts = {
   fullName?: string;
   tutorStatus?: 'none' | 'pending' | 'approved';
   adminLevel?: 'none' | 'moderator' | 'owner';
-  suspended?: boolean;
+  isActive?: boolean;
 };
 
 export async function createUser(opts: Opts = {}) {
@@ -41,7 +41,7 @@ export async function createUser(opts: Opts = {}) {
     full_name: opts.fullName ?? 'Test User',
     tutor_status: opts.tutorStatus ?? 'none',
     admin_level: opts.adminLevel ?? 'none',
-    suspended: opts.suspended ?? false,
+    is_active: opts.isActive ?? true,
   };
   const updated = await db().from('profiles').update(profile).eq('id', data.user.id);
   if (updated.error) throw updated.error;
@@ -51,7 +51,7 @@ export async function createUser(opts: Opts = {}) {
     fullName: profile.full_name,
     tutorStatus: profile.tutor_status,
     adminLevel: profile.admin_level,
-    suspended: profile.suspended,
+    isActive: profile.is_active,
   };
 }
 

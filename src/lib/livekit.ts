@@ -31,7 +31,7 @@ const sources = (meeting: Meeting, userId: string) => {
 };
 
 async function mayJoin(user: Profile, meeting: Meeting) {
-  if (user.suspended) throw new AppError('Your account is suspended');
+  if (!user.isActive) throw new AppError('Your account is deactivated');
   if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is closed');
   const start = Date.parse(meeting.starts_at);
   if (Date.now() < start - 10 * 60_000) throw new AppError('The room opens 10 minutes before the start');

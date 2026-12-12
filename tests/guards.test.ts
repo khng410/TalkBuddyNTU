@@ -20,9 +20,9 @@ describe('role guards', () => {
     expect(await requireUser()).toEqual(user);
   });
 
-  test('suspended user fails requireUser', async () => {
-    as((await createUser({ suspended: true })).id);
-    await expect(requireUser()).rejects.toThrow('suspended');
+  test('deactivated user fails requireUser', async () => {
+    as((await createUser({ isActive: false })).id);
+    await expect(requireUser()).rejects.toThrow('deactivated');
   });
 
   test('only an approved tutor passes requireTutor', async () => {

@@ -56,6 +56,8 @@ begin
     if person.role = 'tutor' and not exists (
       select 1 from public.profiles where id = person.user_id and tutor_status = 'approved'
     ) then continue; end if;
+    -- a deactivated account earns nothing (the column is added by a later migration)
+    if not (select is_active from public.profiles where id = person.user_id) then continue; end if;
     -- nobody can practise in two rooms at once: skip someone already paid for this same stretch of time
     if (select coalesce(sum(greatest(extract(epoch from
           least(coalesce(here.left_at, p_ended_at), coalesce(there.left_at, other.ended_at))
