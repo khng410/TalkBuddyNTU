@@ -70,8 +70,30 @@ lecturers run the site with every action traceable.
 - One append-only log: who, what, on whom or what, when, old and new value, reason.
 - Covers admin actions, tutor controls, bookings, cancellations, flags, participation ticks, points and rank changes,
   account status changes, and failed automatic jobs.
-- Owners see all of it; moderators see all but owner actions. Searchable by person, class and date. *(proposed)*
+- Also covers sign-ins (successful and failed), refused actions, and which admin opened ratings, reports,
+  evidence or the log.
+- A case links its report, decision, reversal and appeal.
+- Owners see all of it; moderators see all but owner actions. Searchable by person, class and date. Owners can export it.
+- Monthly private backup. **Logs are kept for 1 year**, then deleted, backups too.
+  The points history is not a log and is kept permanently. *(proposed reading)*
 - It never contains sign-in codes, tokens, keys or message contents.
+
+## Integrity
+
+- Students and tutors can report either a tutor or a student. **A report must have evidence:** an image or PDF
+  (up to 3 files, 5 MB each) or chat messages from that class. No audio or video, in line with no recording. *(proposed)*
+- Only admins see evidence. It is deleted after 1 year. *(proposed)*
+- When an admin confirms cheating, they give a reason, reverse the points from that class and issue an integrity warning.
+  Both moderators and owners can do this. It applies to students and tutors.
+- A warning counts for 12 months.
+- **2 active warnings:** shop functions are off (no buying, no priority or worn items) while both still count. *(proposed: both shops)*
+- **3 active warnings:** the account is blocked automatically for 1 year. Only an owner can end it early.
+- Reversing spent points may leave a negative balance, which must be earned back.
+- The person is emailed the reason and may appeal within 7 days. The penalty applies meanwhile *(proposed)*.
+  A different admin decides, an owner where possible. A successful appeal removes the warning and restores the points.
+- Admins cannot decide cases involving themselves or a class they hosted or joined.
+- A "suspicious activity" list shows, for example, the same tutor and 3 or more of the same students in 4 counted
+  classes within 7 days *(proposed)*. It never punishes by itself.
 
 ## Secrets
 
