@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
+import { looksFor } from '@/lib/shop';
+import { Name } from './name';
 import { signOut } from './login/actions';
 import './globals.css';
 
@@ -20,9 +22,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {user && (
             <nav>
               <Link href="/meetings">Meetings</Link>
+              <Link href="/shop">Shop</Link>
               {user.tutorStatus !== 'approved' && <Link href="/tutor/apply">Become a tutor</Link>}
-              {user.isAdmin && <Link href="/admin/users">People</Link>}
-              <span>{user.fullName}</span>
+              {user.isAdmin && (
+                <>
+                  <Link href="/admin/users">People</Link>
+                  <Link href="/admin/items">Items</Link>
+                  <Link href="/admin/settings">Points</Link>
+                </>
+              )}
+              <Name name={user.fullName} look={(await looksFor([user.id]))[user.id]} />
               <form action={signOut}><button>Sign out</button></form>
             </nav>
           )}

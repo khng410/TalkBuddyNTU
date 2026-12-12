@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadProfile } from '@/lib/auth';
 import { getMeeting, listSignups } from '@/lib/meetings';
+import { looksFor } from '@/lib/shop';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
+import { Name } from '../../name';
 import { MeetingFields } from '../fields';
 import { cancel, join, leave, remove, save } from './actions';
 
@@ -18,6 +20,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   const mine = signups.find((s) => s.user_id === user.id);
   const hosting = meeting.tutor_id === user.id;
   const open = meeting.status === 'scheduled' || meeting.status === 'live';
+  const looks = await looksFor([meeting.tutor_id, ...joined.map((s) => s.user_id)]);
 
   return (
     <>
@@ -25,7 +28,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
       {error && <p className="error" role="alert">{error}</p>}
       <p>
         {meeting.language}, {meeting.level}. {formatVN(meeting.starts_at)}, {meeting.length_min} minutes, with{' '}
-        {(await loadProfile(meeting.tutor_id)).fullName}. {joined.length} of {meeting.seats} seats taken. Status: {meeting.status}.
+        <Name name={(await loadProfile(meeting.tutor_id)).fullName} look={looks[meeting.tutor_id]} />. {joined.length} of {meeting.seats} seats taken. Status: {meeting.status}.
       </p>
 
       {open && (hosting || mine?.status === 'joined') && <p><Link href={`/meetings/${id}/room`}>Enter the room</Link></p>}
@@ -42,7 +45,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           <ul>
             {joined.map((s) => (
               <li key={s.user_id} className="row">
-                {s.profiles.full_name}
+                <Name name={s.profiles.full_name} look={looks[s.user_id]} />
                 {open && <form action={remove.bind(null, id, s.user_id)}><button>Remove</button></form>}
               </li>
             ))}
