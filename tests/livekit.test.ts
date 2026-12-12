@@ -69,6 +69,7 @@ describe('join token', () => {
 
   test('the room is closed 60 minutes after the tutor joined', async () => {
     const { tutor, student, id } = await openMeeting();
+    await sql(`update meetings set starts_at = now() - interval '61 minutes' where id = $1`, [id]);
     await sql(
       `insert into attendance (participant_sid, meeting_id, user_id, joined_at) values ($1, $2, $3, now() - interval '61 minutes')`,
       [`PA_${id}`, id, tutor.id],

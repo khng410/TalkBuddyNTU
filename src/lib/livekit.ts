@@ -4,6 +4,8 @@ import type { Profile } from './auth';
 import { db } from './db';
 import { AppError } from './errors';
 import { getMeeting, ownMeeting, removeStudent, type Meeting } from './meetings';
+import { endMeeting } from './points';
+import { opensAt, RULES } from './settle';
 
 export type HostAction =
   | { type: 'mute' | 'remove'; userId: string }
@@ -36,9 +38,8 @@ async function mayJoin(user: Profile, meeting: Meeting) {
   const { data: attended, error } = await db().from('attendance').select('user_id, joined_at').eq('meeting_id', meeting.id);
   if (error) throw error;
   const tutorJoins = attended.filter((a) => a.user_id === meeting.tutor_id && a.joined_at).map((a) => Date.parse(a.joined_at));
-  // closes 60 minutes after the tutor arrived, or 60 minutes after the start if they never did
-  const opened = tutorJoins.length ? Math.min(...tutorJoins) : start;
-  if (Date.now() >= opened + 60 * 60_000) throw new AppError('This meeting is closed');
+  // closes 60 minutes after it began: the scheduled start, or later if the tutor arrived late
+  if (Date.now() >= opensAt(start, tutorJoins) + RULES.maxMinutes * 60_000) throw new AppError('This meeting is closed');
 
   if (user.id === meeting.tutor_id) return;
   const [signup, block] = await Promise.all([
@@ -113,9 +114,11 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
       return;
     }
     case 'end':
-      await ignoreGone(service.deleteRoom(meetingId));
-      return setMeeting(meetingId, { status: 'ended' });
+      // settle first: deleting the room sends its own events
+      await endMeeting(meetingId, Date.now());
+      return ignoreGone(service.deleteRoom(meetingId));
   }
 }
 
+export const removeRoom = (meetingId: string) => rooms().deleteRoom(meetingId);
 export const removeFromRoom = (meetingId: string, userId: string) => rooms().removeParticipant(meetingId, userId);

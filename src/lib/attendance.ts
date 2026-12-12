@@ -3,6 +3,8 @@ import type { WebhookEvent } from 'livekit-server-sdk';
 import { db } from './db';
 import { ignoreGone, removeFromRoom } from './livekit';
 import { getMeeting, type Meeting } from './meetings';
+import { opensAt, RULES } from './settle';
+import { attendanceOf, endMeeting } from './points';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -22,10 +24,20 @@ async function allowed(meeting: Meeting, userId: string) {
   return signup.data?.status === 'joined' && !block.data;
 }
 
+/** An empty room is only final once the meeting could count; otherwise people may still come back. */
+async function roomFinished(event: WebhookEvent) {
+  const meeting = await getMeeting(event.room?.name ?? '');
+  if (!meeting || meeting.status !== 'live') return;
+  const endedAt = Number(event.createdAt) * 1000;
+  const joins = (await attendanceOf(meeting.id))[meeting.tutor_id]?.map((i) => i.joinedAt) ?? [];
+  if (endedAt >= opensAt(Date.parse(meeting.starts_at), joins) + RULES.minMinutes * 60_000) await endMeeting(meeting.id, endedAt);
+}
+
 /** Safe to receive twice or out of order: one row per connection, filled in from either event. */
 export async function handleEvent(event: WebhookEvent): Promise<void> {
   const joining = event.event === 'participant_joined';
   const leaving = event.event === 'participant_left' || event.event === 'participant_connection_aborted';
+  if (event.event === 'room_finished') return roomFinished(event);
   const person = event.participant;
   if ((!joining && !leaving) || !person || !uuid.test(person.identity)) return;
   const meeting = await getMeeting(event.room?.name ?? '');
