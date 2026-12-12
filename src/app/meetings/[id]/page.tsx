@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadProfile } from '@/lib/auth';
 import { getMeeting, listSignups } from '@/lib/meetings';
@@ -27,6 +28,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
         {(await loadProfile(meeting.tutor_id)).fullName}. {joined.length} of {meeting.seats} seats taken. Status: {meeting.status}.
       </p>
 
+      {open && (hosting || mine?.status === 'joined') && <p><Link href={`/meetings/${id}/room`}>Enter the room</Link></p>}
       {!hosting && open && !mine && <form action={join.bind(null, id)}><button>Sign up</button></form>}
       {!hosting && open && mine?.status === 'joined' && (
         <form action={leave.bind(null, id)}><p>You are signed up.</p><button>Give up my seat</button></form>

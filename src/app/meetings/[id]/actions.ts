@@ -1,6 +1,7 @@
 'use server';
 import { requireUser } from '@/lib/auth';
-import { cancelMeeting, removeStudent, signUp, updateMeeting, withdraw } from '@/lib/meetings';
+import { cancelMeeting, signUp, updateMeeting, withdraw } from '@/lib/meetings';
+import { hostAction } from '@/lib/livekit';
 import { act } from '@/lib/web';
 import { readMeeting } from '../fields';
 
@@ -19,5 +20,6 @@ export async function cancel(id: string) {
   await act(page(id), async () => cancelMeeting((await requireUser()).id, id));
 }
 export async function remove(id: string, studentId: string) {
-  await act(page(id), async () => removeStudent((await requireUser()).id, id, studentId));
+  // hostAction also disconnects them if the meeting is running
+  await act(page(id), async () => hostAction((await requireUser()).id, id, { type: 'remove', userId: studentId }));
 }
