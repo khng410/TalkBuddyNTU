@@ -117,3 +117,5 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
       return setMeeting(meetingId, { status: 'ended' });
   }
 }
+
+export const removeFromRoom = (meetingId: string, userId: string) => rooms().removeParticipant(meetingId, userId);
