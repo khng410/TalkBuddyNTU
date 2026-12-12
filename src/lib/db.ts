@@ -1,5 +1,6 @@
 import 'server-only';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { AppError } from './errors';
 
 let client: SupabaseClient | undefined;
 
@@ -9,4 +10,11 @@ export function db() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   return client;
+}
+
+/** Calls a database function; errors it raises on purpose become user-facing. */
+export async function rpc<T = unknown>(name: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await db().rpc(name, args);
+  if (error) throw error.code === 'P0001' ? new AppError(error.message) : error;
+  return data as T;
 }

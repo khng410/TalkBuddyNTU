@@ -1,0 +1,98 @@
+import { beforeAll, describe, expect, test } from 'vitest';
+import { db } from '@/lib/db';
+import { cancelMeeting, createMeeting, removeStudent, signUp, updateMeeting, withdraw } from '@/lib/meetings';
+import { formatVN, parseVN, toInputVN } from '@/lib/time';
+import { createUser, meetingInput, resetDb } from './helpers';
+
+const tutor = () => createUser({ tutorStatus: 'approved' });
+const joined = async (meetingId: string) =>
+  (await db().from('signups').select('user_id').eq('meeting_id', meetingId).eq('status', 'joined')).data!;
+
+describe('meetings', () => {
+  beforeAll(resetDb);
+
+  test('length 29 and 61 rejected, 30 and 60 accepted', async () => {
+    const t = await tutor();
+    for (const lengthMin of [29, 61]) await expect(createMeeting(t.id, meetingInput({ lengthMin }))).rejects.toThrow('30');
+    for (const lengthMin of [30, 60]) await expect(createMeeting(t.id, meetingInput({ lengthMin }))).resolves.toBeTruthy();
+  });
+
+  test('seats 2 and 8 rejected, 3 and 7 accepted', async () => {
+    const t = await tutor();
+    for (const seats of [2, 8]) await expect(createMeeting(t.id, meetingInput({ seats }))).rejects.toThrow('seats');
+    for (const seats of [3, 7]) await expect(createMeeting(t.id, meetingInput({ seats }))).resolves.toBeTruthy();
+  });
+
+  test('empty topic and a start time in the past are rejected', async () => {
+    const t = await tutor();
+    await expect(createMeeting(t.id, meetingInput({ topic: '  ' }))).rejects.toThrow('topic');
+    await expect(createMeeting(t.id, meetingInput({ startsAt: new Date(Date.now() - 60_000) }))).rejects.toThrow('future');
+    await expect(createMeeting(t.id, meetingInput({ startsAt: new Date('nonsense') }))).rejects.toThrow('future');
+  });
+
+  test('only an approved tutor creates', async () => {
+    const user = await createUser({ tutorStatus: 'pending' });
+    await expect(createMeeting(user.id, meetingInput())).rejects.toThrow('tutor');
+  });
+
+  test('only the owner edits, cancels or removes', async () => {
+    const [owner, other, student] = [await tutor(), await tutor(), await createUser()];
+    const id = await createMeeting(owner.id, meetingInput());
+    await signUp(student.id, id);
+    await expect(updateMeeting(other.id, id, meetingInput())).rejects.toThrow('your meeting');
+    await expect(cancelMeeting(other.id, id)).rejects.toThrow('your meeting');
+    await expect(removeStudent(other.id, id, student.id)).rejects.toThrow('your meeting');
+    await updateMeeting(owner.id, id, meetingInput({ topic: 'Food' }));
+    await cancelMeeting(owner.id, id);
+    const { data } = await db().from('meetings').select('topic, status').eq('id', id).single();
+    expect(data).toEqual({ topic: 'Food', status: 'cancelled' });
+  });
+
+  test('last seat goes to one of two simultaneous sign-ups', async () => {
+    const id = await createMeeting((await tutor()).id, meetingInput({ seats: 3 }));
+    for (let i = 0; i < 2; i++) await signUp((await createUser()).id, id);
+    const [a, b] = [await createUser(), await createUser()];
+    const results = await Promise.allSettled([signUp(a.id, id), signUp(b.id, id)]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(await joined(id)).toHaveLength(3);
+  });
+
+  test('seats cannot drop below the number signed up', async () => {
+    const t = await tutor();
+    const id = await createMeeting(t.id, meetingInput({ seats: 5 }));
+    for (let i = 0; i < 4; i++) await signUp((await createUser()).id, id);
+    await expect(updateMeeting(t.id, id, meetingInput({ seats: 3 }))).rejects.toThrow('signed up');
+  });
+
+  test('removed, blocked, or own-meeting sign-up rejected', async () => {
+    const [t, removed, blocked] = [await tutor(), await createUser(), await createUser()];
+    const id = await createMeeting(t.id, meetingInput());
+    await signUp(removed.id, id);
+    await removeStudent(t.id, id, removed.id);
+    await expect(signUp(removed.id, id)).rejects.toThrow('removed');
+    await withdraw(removed.id, id);
+    await expect(signUp(removed.id, id)).rejects.toThrow('removed');
+    await db().from('blocks').insert({ tutor_id: t.id, student_id: blocked.id });
+    await expect(signUp(blocked.id, id)).rejects.toThrow('cannot join');
+    await expect(signUp(t.id, id)).rejects.toThrow('own meeting');
+  });
+
+  test('cancelled meetings take no sign-ups, and a student can withdraw', async () => {
+    const [t, student] = [await tutor(), await createUser()];
+    const id = await createMeeting(t.id, meetingInput());
+    await signUp(student.id, id);
+    await withdraw(student.id, id);
+    expect(await joined(id)).toHaveLength(0);
+    await cancelMeeting(t.id, id);
+    await expect(signUp(student.id, id)).rejects.toThrow('closed');
+  });
+});
+
+describe('Vietnam time', () => {
+  test('form values are read and shown as Vietnam time', () => {
+    const date = parseVN('2026-12-20T18:30');
+    expect(date.toISOString()).toBe('2026-12-20T11:30:00.000Z');
+    expect(toInputVN(date)).toBe('2026-12-20T18:30');
+    expect(formatVN(date)).toContain('18:30');
+  });
+});

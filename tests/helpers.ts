@@ -52,3 +52,15 @@ export async function createUser(opts: Opts = {}) {
     suspended: profile.suspended,
   };
 }
+
+export const inHours = (h: number) => new Date(Date.now() + h * 3600_000);
+
+export const meetingInput = (over: Record<string, unknown> = {}) => ({
+  topic: 'Travel stories',
+  language: 'English',
+  level: 'B1',
+  startsAt: inHours(48),
+  lengthMin: 45,
+  seats: 5,
+  ...over,
+});

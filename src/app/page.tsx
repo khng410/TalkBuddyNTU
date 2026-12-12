@@ -1,6 +1,5 @@
-import { signedIn } from '@/lib/web';
+import { redirect } from 'next/navigation';
 
-export default async function Home() {
-  const user = await signedIn();
-  return <h1>Welcome, {user.fullName}</h1>;
+export default function Home() {
+  redirect('/meetings');
 }
