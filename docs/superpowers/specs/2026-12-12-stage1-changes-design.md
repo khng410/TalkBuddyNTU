@@ -57,12 +57,11 @@ lecturers run the site with every action traceable.
 
 ## Accounts and authorization
 
-- `is_active`: 1 active, 0 deactivated. A person deactivates their own account and reactivates by signing in.
-  Deactivated accounts cannot book, host or earn; their bookings and classes are cancelled; points are kept.
-  The 12-hour flag rule applies to a deactivating tutor.
-- Suspension stays separate, so deactivating and signing in again cannot undo it.
+- `is_active`: 1 active, 0 deactivated. **Only an admin can change it.** It replaces the earlier "suspended" field.
+  Deactivated accounts cannot sign in to use the site, book, host or earn; their bookings and classes are cancelled
+  (no flag); points are kept.
 - **Owner:** appoints moderators and owners, changes point values and prices, plus everything a moderator does.
-- **Moderator:** approves tutors, handles reports and flags, cancels classes, suspends students and tutors.
+- **Moderator:** approves tutors, handles reports and flags, cancels classes, deactivates and reactivates students and tutors.
 - Nobody approves their own tutor application. Moderators cannot act on owners. *(proposed)*
 - The first owner is set by hand in the database. The last owner cannot be removed. *(proposed)*
 
@@ -83,7 +82,7 @@ A check before each commit refuses files that contain them. *(proposed)*
 ## Database
 
 - Indexes for lookups by student and tutor.
-- Multi-step changes (blocking, removing approval, deactivating, cancelling) happen in one transaction.
+- Multi-step changes (blocking, removing approval, deactivating an account, cancelling) happen in one transaction.
 - Regular backups before real students join. Erasing personal details is not needed.
 
 ## Ranking (stage 2)
