@@ -52,7 +52,7 @@ One person can be both student and tutor, with a separate point balance for each
 ### Tutor protection
 
 - Sign-up with an NTU university email only, confirmed by a link or code sent to it. Real names are shown.
-  The exact email domain is a setting, to be confirmed.
+  The address must end in `@ntu.edu.vn`, for students and lecturers alike.
 - A removed student cannot rejoin. A tutor can block a student from future meetings.
 - A tutor can report a student with a short reason.
 - Ratings are visible only to the tutor and admins and never change points.
