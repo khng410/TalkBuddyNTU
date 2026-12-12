@@ -1,0 +1,25 @@
+import 'server-only';
+import { redirect } from 'next/navigation';
+import { requireUser } from './auth';
+import { AppError } from './errors';
+
+/** For pages: the signed-in user, sent to /login when there is none or their name is missing. */
+export async function signedIn() {
+  const user = await requireUser().catch((e) => {
+    if (e instanceof AppError) redirect(`/login?error=${encodeURIComponent(e.message)}`);
+    throw e;
+  });
+  if (!user.fullName) redirect('/login?step=name');
+  return user;
+}
+
+/** For server actions: run, then go to `next`; a user-facing error goes back to `back` instead. */
+export async function act(back: string, run: () => Promise<unknown>, next = back): Promise<never> {
+  try {
+    await run();
+  } catch (e) {
+    if (!(e instanceof AppError)) throw e;
+    redirect(`${back}${back.includes('?') ? '&' : '?'}error=${encodeURIComponent(e.message)}`);
+  }
+  redirect(next);
+}

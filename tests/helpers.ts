@@ -1,0 +1,54 @@
+import { randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+import pg from 'pg';
+import { db } from '@/lib/db';
+
+export const anon = () =>
+  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { persistSession: false },
+  });
+
+export async function sql(query: string, params: unknown[] = []) {
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    return (await client.query(query, params)).rows;
+  } finally {
+    await client.end();
+  }
+}
+
+export async function resetDb() {
+  // truncate skips row triggers, so the append-only ledger does not block it
+  await sql('truncate auth.users cascade');
+  await sql(`do $$ begin if to_regclass('public.items') is not null then truncate public.items cascade; end if; end $$`);
+}
+
+export type Opts = {
+  fullName?: string;
+  tutorStatus?: 'none' | 'pending' | 'approved';
+  isAdmin?: boolean;
+  suspended?: boolean;
+};
+
+export async function createUser(opts: Opts = {}) {
+  const email = `u${randomUUID().slice(0, 8)}@ntu.edu.vn`;
+  const { data, error } = await db().auth.admin.createUser({ email, email_confirm: true });
+  if (error) throw error;
+  const profile = {
+    full_name: opts.fullName ?? 'Test User',
+    tutor_status: opts.tutorStatus ?? 'none',
+    is_admin: opts.isAdmin ?? false,
+    suspended: opts.suspended ?? false,
+  };
+  const updated = await db().from('profiles').update(profile).eq('id', data.user.id);
+  if (updated.error) throw updated.error;
+  return {
+    id: data.user.id,
+    email,
+    fullName: profile.full_name,
+    tutorStatus: profile.tutor_status,
+    isAdmin: profile.is_admin,
+    suspended: profile.suspended,
+  };
+}
