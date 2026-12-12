@@ -180,8 +180,9 @@ begin
   perform public.log_event(p_actor, 'case.confirm', r.accused_id, r.meeting_id, null,
     jsonb_build_object('report', p_report, 'warning', made), why);
   insert into public.emails (to_user, subject, body) values (r.accused_id, 'Integrity warning',
-    format(E'You received an integrity warning.\nReason: %s\nYou can appeal within 7 days: sign in to TalkBuddyNTU and open /appeal/%s', why, made));
-  if public.active_warnings(r.accused_id) >= 3 and public.usable(r.accused_id) then
+    format(E'You received an integrity warning.\nReason: %s\nYou can appeal within 7 days: sign in to TalkBuddyNTU and open {site}/appeal/%s', why, made));
+  if public.active_warnings(r.accused_id) >= 3
+     and not exists (select 1 from public.profiles where id = r.accused_id and blocked_until > now()) then
     update public.profiles set blocked_until = now() + interval '1 year' where id = r.accused_id;
     perform public.release_account(r.accused_id);
     perform public.log_event(null, 'account.block', r.accused_id, r.meeting_id, null, jsonb_build_object('report', p_report));
@@ -248,7 +249,7 @@ begin
   if trim(coalesce(p_reason, '')) = '' then raise exception 'Give a reason'; end if;
   select blocked_until into before from public.profiles where id = p_user for update;
   update public.profiles set blocked_until = null where id = p_user;
-  perform public.log_event(p_actor, 'account.unblock', p_user, null, to_jsonb(before), null, p_reason);
+  perform public.log_event(p_actor, 'account.unblock', p_user, null, to_jsonb(before), null, p_reason, true);
 end $$;
 
 create or replace function public.resolve_report(p_actor uuid, p_report uuid) returns void language plpgsql as $$

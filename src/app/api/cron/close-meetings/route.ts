@@ -1,5 +1,5 @@
 import { log, purgeLogs } from '@/lib/audit';
-import { cancelLate } from '@/lib/cancel';
+import { cancelLate, closeCancelledRooms } from '@/lib/cancel';
 import { purgeEvidence } from '@/lib/integrity';
 import { db } from '@/lib/db';
 import { ignoreGone, removeRoom } from '@/lib/livekit';
@@ -35,6 +35,7 @@ export async function POST(request: Request) {
 
   await job('late tutors', () => cancelLate(new Date()));
   await job('close meetings', closeOverdue);
+  await job('close cancelled rooms', () => closeCancelledRooms(new Date()));
   await job('confirm after 24h', () => payOverdue(new Date()));
   await job('email', sendPendingMail);
   await job('purge', async () => {

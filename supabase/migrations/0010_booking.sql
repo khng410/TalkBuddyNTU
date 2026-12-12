@@ -1,6 +1,7 @@
 alter table public.signups drop constraint signups_status_check;
 alter table public.signups add constraint signups_status_check check (status in ('held', 'joined', 'removed'));
 alter table public.signups add column hold_expires_at timestamptz;
+alter table public.signups add column confirmed_at timestamptz;
 -- one hold per student; expired ones are deleted before a new one is made
 create unique index signups_one_hold on public.signups (user_id) where status = 'held';
 
@@ -63,7 +64,7 @@ begin
   if mine.status is distinct from 'held' then raise exception 'You have no seat held for this class'; end if;
   if m.status not in ('scheduled', 'live') then raise exception 'This meeting is closed'; end if;
   if mine.hold_expires_at <= now() then raise exception 'Your 10 minutes ran out. Book again.'; end if;
-  update public.signups set status = 'joined', hold_expires_at = null where meeting_id = p_meeting and user_id = p_user;
+  update public.signups set status = 'joined', hold_expires_at = null, confirmed_at = now() where meeting_id = p_meeting and user_id = p_user;
   perform public.log_event(p_user, 'booking.confirm', p_user, p_meeting);
 end $$;
 

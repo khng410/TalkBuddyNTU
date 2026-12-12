@@ -187,3 +187,14 @@ export async function purgeEvidence(now: Date) {
     if (stale.length) await bucket().remove(stale);
   }
 }
+
+/** The person's own warnings, newest first, for the list that leads to each appeal page. */
+export async function myWarnings(userId: string) {
+  const { data, error } = await db()
+    .from('warnings')
+    .select('id, reason, created_at, removed_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data as { id: string; reason: string; created_at: string; removed_at: string | null }[];
+}

@@ -26,7 +26,7 @@ export async function sendPendingMail() {
   for (const mail of claimed) {
     const person = await db().from('profiles').select('email').eq('id', mail.to_user).single();
     if (person.error) throw person.error;
-    const sent = await deliver(person.data.email, mail.subject, mail.body).catch(() => false);
+    const sent = await deliver(person.data.email, mail.subject, mail.body.replaceAll('{site}', process.env.SITE_URL ?? '')).catch(() => false);
     if (!sent) await log({ action: 'email.failed', subjectId: mail.to_user, reason: mail.subject });
     else {
       const { error } = await db().from('emails').update({ sent_at: new Date().toISOString() }).eq('id', mail.id);

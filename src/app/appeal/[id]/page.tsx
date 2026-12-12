@@ -1,16 +1,8 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
+import { appellant } from '../appellant';
 import { appeal, myWarning } from '@/lib/integrity';
-import { loadProfile } from '@/lib/auth';
-import { currentUserId } from '@/lib/session';
 import { formatVN } from '@/lib/time';
 import { act } from '@/lib/web';
-
-/** Not behind signedIn(): a blocked person must still be able to appeal. */
-async function appellant() {
-  const id = await currentUserId();
-  if (!id) redirect('/login');
-  return loadProfile(id);
-}
 
 async function send(warningId: string, form: FormData) {
   'use server';

@@ -19,8 +19,9 @@ begin
   perform pg_advisory_xact_lock(hashtext('admin-levels'));
   perform public.require_admin_level(p_actor, true);
   select admin_level into before from public.profiles where id = p_target;
-  if before = 'owner' and p_level <> 'owner'
-     and (select count(*) from public.profiles where admin_level = 'owner' and is_active) <= 1 then
+  -- a deactivated or blocked owner cannot act, so does not count (usable() arrives in a later migration)
+  if before = 'owner' and p_level <> 'owner' and public.usable(p_target)
+     and (select count(*) from public.profiles where admin_level = 'owner' and public.usable(id)) <= 1 then
     raise exception 'The last owner cannot be removed';
   end if;
   update public.profiles set admin_level = p_level where id = p_target;

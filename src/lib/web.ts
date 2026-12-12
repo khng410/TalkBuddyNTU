@@ -2,13 +2,17 @@ import 'server-only';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { logRefusal } from './audit';
-import { requireUser } from './auth';
+import { loadProfile, requireUser } from './auth';
 import { AppError } from './errors';
 import { currentUserId } from './session';
 
 /** For pages: the signed-in user, sent to /login when there is none or their name is missing. */
 export async function signedIn() {
-  const user = await requireUser().catch((e) => {
+  const user = await requireUser().catch(async (e) => {
+    // a blocked person goes to their warnings, where they can appeal
+    const id = e instanceof AppError ? await currentUserId() : null;
+    const until = id ? (await loadProfile(id)).blockedUntil : null;
+    if (until && Date.parse(until) > Date.now()) redirect('/appeal');
     if (e instanceof AppError) redirect(`/login?error=${encodeURIComponent(e.message)}`);
     throw e;
   });

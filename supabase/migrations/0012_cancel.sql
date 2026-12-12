@@ -57,14 +57,17 @@ begin
     select count(*), count(*) filter (where exists (
         select 1 from public.attendance a where a.meeting_id = m.id and a.user_id = s.user_id and a.joined_at <= minute15))
       into confirmed, on_time
-      from public.signups s where s.meeting_id = m.id and s.status = 'joined';
+      from public.signups s where s.meeting_id = m.id and s.status = 'joined' and coalesce(s.confirmed_at, '-infinity') <= minute15;
     if confirmed = 0 or on_time::numeric >= 0.7 * confirmed then
       raise exception 'At least 70%% of the students arrived';
     end if;
     foreach student in array p_flag loop
-      if not exists (select 1 from public.signups where meeting_id = m.id and user_id = student and status = 'joined')
-         or exists (select 1 from public.attendance where meeting_id = m.id and user_id = student and joined_at <= minute15) then
-        raise exception 'You can only flag a booked student who did not arrive in time, this one did arrive';
+      if not exists (select 1 from public.signups where meeting_id = m.id and user_id = student and status = 'joined'
+                     and coalesce(confirmed_at, '-infinity') <= minute15) then
+        raise exception 'You can only flag a student who had booked by minute 15';
+      end if;
+      if exists (select 1 from public.attendance where meeting_id = m.id and user_id = student and joined_at <= minute15) then
+        raise exception 'You cannot flag this student, they did arrive in time';
       end if;
     end loop;
   end if;

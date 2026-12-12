@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
+import { myWarnings } from '@/lib/integrity';
 import { looksFor } from '@/lib/shop';
 import { Name } from './name';
 import { signOut } from './login/actions';
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   )}
                 </>
               )}
+              {(await myWarnings(user.id)).length > 0 && <Link href="/appeal">Warnings</Link>}
               <Name name={user.fullName} look={(await looksFor([user.id]))[user.id]} />
               <form action={signOut}><button>Sign out</button></form>
             </nav>

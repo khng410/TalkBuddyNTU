@@ -52,6 +52,7 @@ select vault.create_secret('THE-SAME-VALUE-AS-CRON_SECRET', 'cron_secret');
 
 Cancellations and warnings are emailed. Online, set `RESEND_API_KEY` and `MAIL_FROM` (an address on your verified
 domain). Locally, set `MAIL_DEV_URL=http://127.0.0.1:54324` and read them there.
+Set `SITE_URL` to the site's address so that the links in emails work.
 
 ## Backups
 

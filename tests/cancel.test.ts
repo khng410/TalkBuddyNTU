@@ -26,7 +26,11 @@ async function setup(students = 3) {
   }
   return { host: host.id, id, students: booked };
 }
-const startsIn = (id: string, interval: string) => sql(`update meetings set starts_at = now() + $2::interval where id = $1`, [id, interval]);
+/** Moves the start, keeping every booking as made before it. */
+async function startsIn(id: string, interval: string) {
+  await sql(`update meetings set starts_at = now() + $2::interval where id = $1`, [id, interval]);
+  await sql(`update signups set confirmed_at = now() - interval '1 day' where meeting_id = $1`, [id]);
+}
 const arrived = (id: string, user: string, minute: number) =>
   sql(`insert into attendance values ($1, $2, $3, (select starts_at + make_interval(secs => $4) from meetings where id = $2), null)`, [
     `PA_${id}_${user}`,
