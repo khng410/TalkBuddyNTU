@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
-import { cancelMeeting, createMeeting, removeStudent, signUp, updateMeeting, withdraw } from '@/lib/meetings';
+import { cancelMeeting, createMeeting, listOpenMeetings, removeStudent, signUp, updateMeeting, withdraw } from '@/lib/meetings';
 import { formatVN, parseVN, toInputVN } from '@/lib/time';
 import { createUser, meetingInput, resetDb } from './helpers';
 
@@ -75,6 +75,12 @@ describe('meetings', () => {
     await db().from('blocks').insert({ tutor_id: t.id, student_id: blocked.id });
     await expect(signUp(blocked.id, id)).rejects.toThrow('cannot join');
     await expect(signUp(t.id, id)).rejects.toThrow('own meeting');
+  });
+
+  test('open meetings are listed with the tutor name', async () => {
+    const t = await createUser({ tutorStatus: 'approved', fullName: 'Thu Vo' });
+    const id = await createMeeting(t.id, meetingInput());
+    expect((await listOpenMeetings()).find((m) => m.id === id)?.profiles.full_name).toBe('Thu Vo');
   });
 
   test('cancelled meetings take no sign-ups, and a student can withdraw', async () => {

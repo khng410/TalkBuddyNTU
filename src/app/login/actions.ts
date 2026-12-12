@@ -1,4 +1,5 @@
 'use server';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -50,5 +51,6 @@ export async function saveName(form: FormData) {
 
 export async function signOut() {
   await (await supabaseSession()).auth.signOut();
+  revalidatePath('/', 'layout');
   redirect('/login');
 }

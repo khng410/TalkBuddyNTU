@@ -105,7 +105,7 @@ export async function listSignups(meetingId: string) {
 export async function listOpenMeetings() {
   const { data, error } = await db()
     .from('meetings')
-    .select('*, profiles(full_name)')
+    .select('*, profiles!meetings_tutor_id_fkey(full_name)')
     .in('status', ['scheduled', 'live'])
     .gt('starts_at', new Date(Date.now() - 3600_000).toISOString())
     .order('starts_at')

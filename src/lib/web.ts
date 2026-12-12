@@ -1,4 +1,5 @@
 import 'server-only';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from './auth';
 import { AppError } from './errors';
@@ -21,5 +22,7 @@ export async function act(back: string, run: () => Promise<unknown>, next = back
     if (!(e instanceof AppError)) throw e;
     redirect(`${back}${back.includes('?') ? '&' : '?'}error=${encodeURIComponent(e.message)}`);
   }
+  // the header (name, badge, links) lives in the layout, which is otherwise not re-rendered
+  revalidatePath('/', 'layout');
   redirect(next);
 }

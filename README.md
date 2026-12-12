@@ -1,5 +1,53 @@
 Hi this is the first try to see if the github repo works in the correct way, HIIIHIHI
 
+A website where foreign-language students at Nha Trang University practise speaking in online meeting rooms.
+Design: `docs/superpowers/specs/`. Build plan: `docs/superpowers/plans/`.
+
+## Run it on your computer
+
+Needs Node 22 and Docker.
+
+```sh
+npm install
+npx supabase start                # database and sign-in; emails appear at http://127.0.0.1:54324
+cp .env.example .env.local        # fill in from `npx supabase status -o env` (see below)
+docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp -v "$PWD/livekit.dev.yaml:/livekit.yaml" \
+  livekit/livekit-server --config /livekit.yaml --node-ip 127.0.0.1   # video server
+npm run dev
+```
+
+| `.env.local` | value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `API_URL` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` |
+| `SUPABASE_SECRET_KEY` | `SECRET_KEY` |
+| `DATABASE_URL` | `DB_URL` |
+| `LIVEKIT_URL` | `ws://127.0.0.1:7880` |
+| `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | `devkey` / `devsecret-devsecret-devsecret-devsecret` |
+| `CRON_SECRET` | any long random text |
+
+`npm test` **erases the local database**. Never point `.env.local` at the real one.
+
+## Put it online (free plans, for a trial)
+
+Vercel's free plan is for non-commercial use only; move off it before charging anyone.
+
+1. **Supabase** (supabase.com): create a project, then `npx supabase link` and `npx supabase db push`.
+2. In Supabase, Authentication settings:
+   - Email provider: **Confirm email ON** (without it, anyone can register any NTU address), code length **6**.
+   - Email templates "Confirm sign up" and "Magic link": paste `supabase/templates/confirmation.html`.
+   - SMTP: add your own sender (for example Resend). The built-in mailer only sends a few emails an hour.
+3. **LiveKit** (cloud.livekit.io): create a project. Add a webhook to `https://YOUR-SITE/api/livekit/webhook`
+   signed with the same API key. Do not enable recording.
+4. **Vercel**: import the repository and set every variable in `.env.example` except `DATABASE_URL`.
+5. In the Supabase SQL editor, tell the database where to call to close meetings:
+
+```sql
+select vault.create_secret('https://YOUR-SITE', 'app_url');
+select vault.create_secret('THE-SAME-VALUE-AS-CRON_SECRET', 'cron_secret');
+```
+
+
 ## First admin
 
 Sign in once, then run this in the Supabase SQL editor:
