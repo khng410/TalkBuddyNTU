@@ -60,26 +60,28 @@ describe('Google callback', () => {
     expect(await nameOf(user.id)).toBe('Lan Tran');
   });
 
-  test('a session without a Google identity is refused', async () => {
+  test('a session without a Google identity is refused and logged against that person', async () => {
     const user = await createUser();
     exchange.mockResolvedValueOnce({ error: null, data: { user: { id: user.id, identities: [{ provider: 'email' }] } } });
     await expect(visit('code=abc')).rejects.toThrow(to('Use your @ntu.edu.vn Google account'));
     expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(await sql(`select action, subject_id from audit`)).toEqual([{ action: 'login.failed', subject_id: user.id }]);
   });
 
   test.each([
     ['error=access_denied', 'Sign-in was cancelled'],
     ['error=server_error&error_description=%3Dsecret', 'Use your @ntu.edu.vn Google account'],
-  ])('%s', async (query, message) => {
+  ])('%s: shown, but not logged, since anyone can type this address', async (query, message) => {
     await expect(visit(query)).rejects.toThrow(to(message));
-    expect(await logins()).toEqual([{ action: 'login.failed', actor_id: null, reason: message }]);
+    expect(await logins()).toEqual([]);
     expect(exchange).not.toHaveBeenCalled();
   });
 
-  test('a used code does not sign anyone out', async () => {
+  test('a used or made-up code signs nobody out and logs nothing', async () => {
     exchange.mockResolvedValueOnce({ error: { message: 'used' }, data: { user: null } });
     await expect(visit('code=abc')).rejects.toThrow(to('Sign-in did not finish. Try again.'));
     expect(signOut).not.toHaveBeenCalled();
+    expect(await logins()).toEqual([]);
   });
 
   test('a bare visit logs nothing', async () => {

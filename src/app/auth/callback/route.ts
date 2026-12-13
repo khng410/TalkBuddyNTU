@@ -5,15 +5,15 @@ import { supabaseSession } from '@/lib/session';
 
 const WRONG_ACCOUNT = 'Use your @ntu.edu.vn Google account';
 
-/** Logs a fixed message, never the provider's own text, and goes back to the login page. */
-async function refuse(reason: string, subjectId?: string): Promise<never> {
-  await log({ action: 'login.failed', subjectId, reason });
-  redirect(`/login?error=${encodeURIComponent(reason)}`);
+/** Back to the login page with a fixed message, never the provider's own text. */
+function refuse(message: string): never {
+  redirect(`/login?error=${encodeURIComponent(message)}`);
 }
 
 /** Where Google sign-in returns to. */
 export async function GET(request: Request): Promise<never> {
   const params = new URL(request.url).searchParams;
+  // Nothing is logged until Google has confirmed who this is: anyone can type this address.
   const error = params.get('error');
   if (error) return refuse(error === 'access_denied' ? 'Sign-in was cancelled' : WRONG_ACCOUNT);
   const code = params.get('code');
@@ -26,7 +26,8 @@ export async function GET(request: Request): Promise<never> {
 
   const reject = async (reason: string) => {
     await auth.signOut({ scope: 'local' });
-    return refuse(reason, data.user.id);
+    await log({ action: 'login.failed', subjectId: data.user.id, reason });
+    return refuse(reason);
   };
   // identity_data comes from Google; user_metadata can be edited by the user
   const identity = data.user.identities?.find((i) => i.provider === 'google')?.identity_data;
