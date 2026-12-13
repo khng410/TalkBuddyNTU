@@ -1,6 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { GET } from '@/app/auth/callback/route';
-import { supabaseSession } from '@/lib/session';
+import { signInWithGoogle } from '@/app/login/actions';
+import { currentUserId, supabaseSession } from '@/lib/session';
+import { signedIn } from '@/lib/web';
 import { createUser, resetDb, sql } from './helpers';
 
 vi.mock('@/lib/session', () => ({ currentUserId: vi.fn(), supabaseSession: vi.fn() }));
@@ -9,6 +11,8 @@ vi.mock('next/navigation', () => ({
     throw new Error(`redirect ${to}`);
   }),
 }));
+
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ origin: 'http://127.0.0.1:3000' }) }));
 
 const exchange = vi.fn();
 const signOut = vi.fn(async () => ({ error: null }));
@@ -82,4 +86,20 @@ describe('Google callback', () => {
     await expect(visit('')).rejects.toThrow(/^redirect \/login$/);
     expect(await logins()).toEqual([]);
   });
+});
+
+test('sends the person to Google and back to this site', async () => {
+  const signInWithOAuth = vi.fn(async () => ({ error: null, data: { url: 'https://accounts.google.test/x' } }));
+  vi.mocked(supabaseSession).mockResolvedValue({ auth: { signInWithOAuth } } as never);
+  await expect(signInWithGoogle()).rejects.toThrow('redirect https://accounts.google.test/x');
+  expect(signInWithOAuth).toHaveBeenCalledWith({
+    provider: 'google',
+    options: { redirectTo: 'http://127.0.0.1:3000/auth/callback', queryParams: { prompt: 'select_account', hd: 'ntu.edu.vn' } },
+  });
+});
+
+test('an account with no name is sent to sign in with Google', async () => {
+  const user = await createUser({ fullName: '' });
+  vi.mocked(currentUserId).mockResolvedValue(user.id);
+  await expect(signedIn()).rejects.toThrow(to('Sign in with your NTU Google account'));
 });

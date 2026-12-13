@@ -6,7 +6,7 @@ import { loadProfile, requireUser } from './auth';
 import { AppError } from './errors';
 import { currentUserId } from './session';
 
-/** For pages: the signed-in user, sent to /login when there is none or their name is missing. */
+/** For pages: the signed-in user, sent to /login when there is none, or none who came through Google. */
 export async function signedIn() {
   const user = await requireUser().catch(async (e) => {
     // a blocked person goes to their warnings, where they can appeal
@@ -16,7 +16,8 @@ export async function signedIn() {
     if (e instanceof AppError) redirect(`/login?error=${encodeURIComponent(e.message)}`);
     throw e;
   });
-  if (!user.fullName) redirect('/login?step=name');
+  // only the Google sign-in fills in the name
+  if (!user.fullName) redirect(`/login?error=${encodeURIComponent('Sign in with your NTU Google account')}`);
   return user;
 }
 

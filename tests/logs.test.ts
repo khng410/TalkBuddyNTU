@@ -1,11 +1,10 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
-import { verifyCode } from '@/app/login/actions';
 import { exportLog, log, purgeLogs, searchLog } from '@/lib/audit';
 import { db } from '@/lib/db';
 import { appeal, confirmCheating, decideAppeal, evidenceFor, fileReport, listCases, purgeEvidence } from '@/lib/integrity';
 import { createMeeting } from '@/lib/meetings';
 import { ratingsFor } from '@/lib/safety';
-import { currentUserId, supabaseSession } from '@/lib/session';
+import { currentUserId } from '@/lib/session';
 import { suspicious } from '@/lib/suspicious';
 import { setAdminLevel } from '@/lib/users';
 import { act } from '@/lib/web';
@@ -28,11 +27,6 @@ vi.mock('next/navigation', () => ({
 const owner = () => createUser({ adminLevel: 'owner' });
 const actions = async (where = 'true', params: unknown[] = []) =>
   (await sql(`select action from audit where ${where} order by id`, params)).map((r) => r.action);
-const form = (values: Record<string, string>) => {
-  const data = new FormData();
-  for (const [key, value] of Object.entries(values)) data.set(key, value);
-  return data;
-};
 let n = 0;
 /** A finished, counted class; `startsAt` defaults to a different day every time. */
 async function held(tutor?: string, students: string[] = [], startsAt = Date.UTC(2026, 0, 1 + 10 * n++, 3)) {
@@ -53,19 +47,6 @@ const chatLine = async (meetingId: string, userId: string) =>
 
 describe('what is logged', () => {
   beforeAll(resetDb);
-
-  test('successful and failed sign-ins, without the code', async () => {
-    const user = await createUser();
-    const verifyOtp = vi.fn().mockResolvedValueOnce({ error: { message: 'bad' } }).mockResolvedValueOnce({ error: null, data: { user: { id: user.id } } });
-    vi.mocked(supabaseSession).mockResolvedValue({ auth: { verifyOtp } } as never);
-    for (let i = 0; i < 2; i++) await expect(verifyCode(form({ email: user.email, token: '482913' }))).rejects.toThrow('redirect');
-    const rows = await sql(`select * from audit where action like 'login.%' order by id`);
-    expect(rows.map((r) => [r.action, r.actor_id, r.subject_id])).toEqual([
-      ['login.failed', null, user.id],
-      ['login.ok', user.id, user.id],
-    ]);
-    expect(JSON.stringify(rows)).not.toContain('482913');
-  });
 
   test('a refused admin action', async () => {
     const [mod, user] = [await createUser({ adminLevel: 'moderator' }), await createUser()];
