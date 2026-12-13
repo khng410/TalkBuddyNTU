@@ -9,6 +9,7 @@ const PATTERNS = {
   'Supabase secret key': /sb_secret_[A-Za-z0-9_-]{20,}/,
   'Resend key': /\bre_[A-Za-z0-9]{6,}_[A-Za-z0-9]{16,}/,
   'signed token': /eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}/,
+  'Google client secret': /GOCSPX-[\w-]{20,}/,
   'private key': /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
 };
 

@@ -9,7 +9,7 @@ Needs Node 22 and Docker.
 
 ```sh
 npm install
-npx supabase start                # database and sign-in; emails appear at http://127.0.0.1:54324
+npx supabase start                # database and sign-in; emails appear at http://127.0.0.1:54324 (see "Google sign-in" below)
 cp .env.example .env.local        # fill in from `npx supabase status -o env` (see below)
 docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp -v "$PWD/livekit.dev.yaml:/livekit.yaml" \
   livekit/livekit-server --config /livekit.yaml --node-ip 127.0.0.1   # video server
@@ -26,6 +26,12 @@ npm run dev
 | `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | `devkey` / `devsecret-devsecret-devsecret-devsecret` |
 | `CRON_SECRET` | any long random text |
 
+**Google sign-in.** In Google Cloud Console, create an OAuth client of type "Web application" (consent screen
+"External", scopes `openid`, `email`, `profile`, published) with the redirect URI
+`http://127.0.0.1:54321/auth/v1/callback`. Put its two values in `.env.local` as
+`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`, then restart Supabase
+(`npx supabase stop && npx supabase start`).
+
 `npm test` **erases the local database**. Never point `.env.local` at the real one.
 
 ## Put it online (free plans, for a trial)
@@ -33,10 +39,14 @@ npm run dev
 Vercel's free plan is for non-commercial use only; move off it before charging anyone.
 
 1. **Supabase** (supabase.com): create a project, then `npx supabase link` and `npx supabase db push`.
-2. In Supabase, Authentication settings:
-   - Email provider: **Confirm email ON** (without it, anyone can register any NTU address), code length **6**.
-   - Email templates "Confirm sign up" and "Magic link": paste `supabase/templates/confirmation.html`.
-   - SMTP: add your own sender (for example Resend). The built-in mailer only sends a few emails an hour.
+2. Sign-in:
+   - Google Cloud Console: add the redirect URI `https://YOUR-PROJECT.supabase.co/auth/v1/callback` to the OAuth
+     client, and publish the consent screen.
+   - Supabase, Authentication, Providers: Google **on** with the client ID and secret; Email **off**.
+   - Supabase, Authentication, URL configuration: Site URL `https://YOUR-SITE`, redirect URL
+     `https://YOUR-SITE/auth/callback`.
+   - Supabase, Authentication, Rate limits: raise "Token endpoint requests" above the default 150 per 5 minutes.
+     Every sign-in reaches Supabase from the server's address, not the student's.
 3. **LiveKit** (cloud.livekit.io): create a project. Add a webhook to `https://YOUR-SITE/api/livekit/webhook`
    signed with the same API key. Do not enable recording.
 4. **Vercel**: import the repository and set every variable in `.env.example` except `DATABASE_URL`.
