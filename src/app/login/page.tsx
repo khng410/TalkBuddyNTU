@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { signInWithGoogle } from './actions';
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -10,6 +11,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <button>Sign in with NTU Google account</button>
         <p>Forgot your password? It&apos;s your NTU email password; contact NTU IT.</p>
       </form>
+      <p><Link href="/privacy">Privacy</Link></p>
     </>
   );
 }

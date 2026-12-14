@@ -62,7 +62,10 @@ Claude's suggestions.
 | 32 | Push the database with `npx supabase db push --remote`; the README lacks `--remote` (not yet fixed) | Claude | The installed CLI targets the local database by default | Following the README changes nothing online |
 | 33 | Supabase token rate limit raised from 150 to 600 per 5 minutes | Claude proposed, owner saved it; carries out 18 | A class signs in through one server address | Untested with a class; may need raising again |
 | 34 | Vercel Node.js version 22.x instead of the default 26.x | Claude proposed, owner set it (seen 2026-12-14) | The version the tests run on locally | Must move up when 22 is retired |
-| 35 | Vercel function region: Singapore (`sin1`) | Claude proposed, owner reports it set; not checked by Claude | Next to the database | Slow pages if it was not saved |
+| 35 | Vercel function region: Singapore (`sin1`) | Claude proposed, owner set it (confirmed live 2026-12-14) | Next to the database | Slow pages if it was not saved |
+| 36 | Merge pull request #1 into `main`, which publishes the site | Owner asked, after Claude listed the steps | Needed before step 5 and sign-in testing | The site is public; only Google test users can sign in |
+| 37 | For the solo video test, the owner was made an approved tutor directly in the database; to be undone after the test | Claude proposed, owner ran it (2026-12-14) | The app does not let anyone approve their own application | A self-approved tutor stays if not undone, with no log row |
+| 38 | Add a public `/privacy` page, linked from sign-in, with the owner's Gmail as the contact | Owner chose the address; Claude wrote the text from the code | Google would not let the app be published without finishing its branding page, and students should know what is stored | The address is public; the text is not legally reviewed |
 
 ## Open
 
