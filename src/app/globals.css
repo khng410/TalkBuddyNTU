@@ -1,0 +1,16 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+body { margin: 0; }
+header, nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+header { justify-content: space-between; padding: 0.75rem 1rem; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+main { max-width: 48rem; margin: 0 auto; padding: 1rem; }
+form { display: grid; gap: 0.75rem; justify-items: start; margin-block: 0.5rem; }
+label { display: grid; gap: 0.25rem; }
+input, select, textarea, button { font: inherit; padding: 0.4rem 0.6rem; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; padding: 0.4rem; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.error { color: light-dark(#a40000, #ff8a8a); }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.row form { margin: 0; }
+/* class chat is ours, so it can be kept in the memo */
+.lk-control-bar .lk-chat-toggle { display: none; }
+.chat { list-style: none; padding: 0; max-height: 14rem; overflow-y: auto; }

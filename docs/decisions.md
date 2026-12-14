@@ -1,0 +1,73 @@
+# Decision log
+
+One row per decision, so it can be traced later. **Owner** = the project owner decided. **Claude** = Claude
+decided, or proposed it and the owner approved the document that contained it. Add new rows at the end of the
+matching table; when a decision is replaced, mark the old row instead of deleting it.
+
+Decisions made before 2026-12-13 are in the design files in `superpowers/specs/`, where *(proposed)* marks
+Claude's suggestions.
+
+## Google sign-in (2026-12-13)
+
+### Direction
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 1 | Sign in with Google only, replacing emailed codes | Owner, from four options; Claude recommended it | Codes depend on a small email allowance and a class would likely hit sign-in limits; NTU mail runs on Google. Rejected: keep codes; Google plus codes; email and password |
+| 2 | Use the official name from the NTU account | Owner | Typed names could be anything, though the design says real names are shown |
+| 3 | No password or reset screen in TalkBuddyNTU; students recover the NTU account with Google or NTU IT | Follows from 1 | The password belongs to the NTU account |
+
+### Design (approved by the owner)
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 4 | Name updates at every sign-in and cannot be edited | Claude | A correction by NTU carries through |
+| 5 | Name read from the Google identity, not `user_metadata` | Claude | A signed-in user can edit `user_metadata` |
+| 6 | Google always asks which account to use | Claude | Shared computers |
+| 7 | Email sign-in off online, on locally | Claude | Otherwise codes could still be requested; tests use it |
+| 8 | No name from Google: refuse the sign-in | Claude | Others must see a real name |
+| 9 | No automatic sign-out after inactivity | Claude | Left out of this change; still open |
+
+### Building
+
+| # | Decision | Who | Why | Cost if wrong |
+|---|---|---|---|---|
+| 10 | Claude builds in one session, one independent review at the end | Owner | Cheaper than a helper per task | Problems found later |
+| 11 | Commit on `feature-branch`, do not push or merge | Owner approved the commits; Claude held the push | It is the open pull request | None |
+| 12 | Database check stays the only domain rule; `hd` is a hint | Claude | `hd` can be changed by the visitor | None |
+| 13 | Return address taken from the request's origin, not `SITE_URL` | Claude | Avoids a mismatch between `localhost` and `127.0.0.1`; Supabase allows only listed addresses | Unlisted addresses cannot sign in |
+| 14 | A session with no Google identity is refused | Claude | Only Google supplies the name | Email-only accounts cannot enter |
+| 15 | A failed code exchange does not sign out | Claude | A refreshed address must not end a working session | None known |
+| 16 | Failed sign-ins log a fixed message, not the provider's text | Claude | That text comes from the address bar | Less detail when debugging |
+| 17 | Names: repeated spaces collapsed, cut at 80 characters | Claude | Same limit as before | Very long names are cut |
+| 18 | Raise Supabase's token limit instead of forwarding each user's address | Claude | One setting, no code | A large class could still be refused |
+| 19 | Delete the two emailed-code templates | Claude | Nothing sends them online | Local test emails use Supabase's default text |
+| 20 | Secret check also blocks Google client secrets | Claude | The repository is public | None |
+| 21 | `skip_nonce_check` on for local Google sign-in only | Claude | Local Supabase needs it | None online |
+| 22 | Real Google test left to the owner | Claude | No Google key or NTU account was available | A difference in Google's replies shows on the first try |
+| 23 | Drop the extra env-loading command from the plan | Claude | Local Supabase reads `.env.local` itself (checked with a dummy ID, then removed) | None |
+| 24 | Leave three small review findings unfixed | Claude | Not serious; listed below | See below |
+| 25 | ~~Design note and plan left uncommitted~~ (replaced by 29) | Claude | The owner had not asked for that commit | They could be lost |
+| 26 | Google audience: Internal if NTU IT can host the key, otherwise External (proposed, not yet decided) | Claude | Internal needs the project inside NTU's Google organization; External with only email and profile needs no scope review | External: Google may show the Supabase address instead of the app name |
+| 27 | Stay in Google "Testing" mode with listed test users for local testing; publish when the site is online (proposed) | Claude | Publishing is blocked until the branding page is complete, and local testing does not need it | Only listed users can sign in until published |
+| 28 | Log a failed sign-in only when Google has confirmed who it was; replaces part of 16 | Owner, from two options; Claude recommended it | The other failures arrive as an address anyone can type, so rows could be faked | No record of cancels or of accounts refused at Google |
+| 29 | Commit the fix with the design note, plan and this log, and push to the pull request | Owner asked to commit and push; Claude included the documents | The fix changes the note and log, and tracing needs them in the repository | They are public |
+
+## Putting it online (2026-12-13)
+
+| # | Decision | Who | Why | Cost if wrong |
+|---|---|---|---|---|
+| 30 | Supabase region: Southeast Asia (Singapore) | Claude proposed, owner chose it | Closest to Nha Trang | Moving means a new project |
+| 31 | GitHub repository is connected to Supabase, with "Deploy to production" off (seen 2026-12-13) | Owner connected it; Claude advised keeping the deploy off until the first merge works | The online database changes only when someone runs the push | New database files must be pushed by hand |
+| 32 | Push the database with `npx supabase db push --remote`; the README lacks `--remote` (not yet fixed) | Claude | The installed CLI targets the local database by default | Following the README changes nothing online |
+| 33 | Supabase token rate limit raised from 150 to 600 per 5 minutes | Claude proposed, owner saved it; carries out 18 | A class signs in through one server address | Untested with a class; may need raising again |
+| 34 | Vercel Node.js version 22.x instead of the default 26.x | Claude proposed, owner set it (seen 2026-12-14) | The version the tests run on locally | Must move up when 22 is retired |
+| 35 | Vercel function region: Singapore (`sin1`) | Claude proposed, owner reports it set; not checked by Claude | Next to the database | Slow pages if it was not saved |
+
+## Open
+
+- Reopening the callback address shows "Sign-in did not finish" although still signed in.
+- Some rare Google errors show the "wrong account" or "cancelled" message.
+- Before publishing the Google app: the branding page will likely need home page and privacy policy links; the site has no privacy page yet.
+- Tried 2026-12-13 on a local site: a real NTU student account signs in, and cancelling works.
+- Not yet confirmed: the refusal message for a Gmail account, and a class-sized group at once.

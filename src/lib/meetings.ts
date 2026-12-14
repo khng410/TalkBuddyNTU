@@ -1,0 +1,148 @@
+import 'server-only';
+import { log } from './audit';
+import { loadProfile } from './auth';
+import { db, rpc } from './db';
+import { AppError } from './errors';
+
+export type MeetingInput = { topic: string; language: string; level: string; startsAt: Date; lengthMin: number; seats: number };
+
+export type Meeting = {
+  id: string;
+  tutor_id: string;
+  topic: string;
+  language: string;
+  level: string;
+  starts_at: string;
+  length_min: number;
+  seats: number;
+  status: 'scheduled' | 'live' | 'ended' | 'cancelled';
+  locked: boolean;
+  screen_share: boolean;
+  counted: boolean;
+  cancel_reason: string | null;
+  ended_at: string | null;
+  paid_at: string | null;
+  created_at: string;
+};
+
+function toRow(input: MeetingInput) {
+  const topic = input.topic.trim();
+  const language = input.language.trim();
+  const level = input.level.trim();
+  if (!topic || !language || !level || Math.max(topic.length, language.length, level.length) > 120) {
+    throw new AppError('Enter a topic, language and level (up to 120 characters each)');
+  }
+  if (!(input.startsAt.getTime() > Date.now())) throw new AppError('Choose a start time in the future');
+  const whole = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
+  if (!whole(input.lengthMin, 30, 60)) throw new AppError('A meeting lasts 30 to 60 minutes');
+  if (!whole(input.seats, 3, 7)) throw new AppError('Offer 3 to 7 seats');
+  return { topic, language, level, starts_at: input.startsAt.toISOString(), length_min: input.lengthMin, seats: input.seats };
+}
+
+export async function getMeeting(id: string): Promise<Meeting | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data, error } = await db().from('meetings').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function ownMeeting(tutorId: string, id: string) {
+  const meeting = await getMeeting(id);
+  if (!meeting || meeting.tutor_id !== tutorId) throw new AppError('This is not your meeting');
+  if ((await loadProfile(tutorId)).tutorStatus !== 'approved') throw new AppError('Only an approved tutor can do this');
+  return meeting;
+}
+
+/** Once a meeting is over nobody can be removed, or a tutor could use it to stop ratings. */
+export function assertNotOver(meeting: Meeting) {
+  if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is over');
+}
+
+async function scheduledOwnMeeting(tutorId: string, id: string) {
+  const meeting = await ownMeeting(tutorId, id);
+  if (meeting.status !== 'scheduled') throw new AppError('This meeting has already started or is closed');
+  return meeting;
+}
+
+export async function createMeeting(tutorId: string, input: MeetingInput): Promise<string> {
+  const tutor = await loadProfile(tutorId);
+  if (tutor.tutorStatus !== 'approved' || !tutor.isActive) throw new AppError('Only an approved tutor can do this');
+  const { data, error } = await db().from('meetings').insert({ tutor_id: tutorId, ...toRow(input) }).select('id').single();
+  if (error) throw error;
+  return data.id;
+}
+
+export async function updateMeeting(tutorId: string, id: string, input: MeetingInput) {
+  await scheduledOwnMeeting(tutorId, id);
+  const row = toRow(input);
+  // ponytail: a sign-up landing during this edit could exceed the new seat count; lock the row if it ever matters
+  if ((await seatsTaken(id)) > row.seats) {
+    throw new AppError('More students than that have already signed up');
+  }
+  const { error } = await db().from('meetings').update(row).eq('id', id);
+  if (error) throw error;
+}
+
+/** Holds a seat for 10 minutes; returns when the hold runs out. */
+export async function book(userId: string, meetingId: string) {
+  return new Date(await rpc<string>('book', { p_user: userId, p_meeting: meetingId }));
+}
+
+export const confirmBooking = (userId: string, meetingId: string) =>
+  rpc<void>('confirm_booking', { p_user: userId, p_meeting: meetingId });
+
+export const seatsTaken = (meetingId: string) => rpc<number>('seats_taken', { p_meeting: meetingId });
+
+export async function withdraw(userId: string, meetingId: string) {
+  // a 'removed' row stays, so leaving and signing up again cannot undo a removal
+  const { data, error } = await db()
+    .from('signups')
+    .delete()
+    .eq('meeting_id', meetingId)
+    .eq('user_id', userId)
+    .in('status', ['held', 'joined'])
+    .select('user_id');
+  if (error) throw error;
+  if (data.length) await log({ actorId: userId, action: 'booking.release', subjectId: userId, meetingId });
+}
+
+export async function removeStudent(tutorId: string, meetingId: string, studentId: string) {
+  assertNotOver(await ownMeeting(tutorId, meetingId));
+  const { error } = await db().from('signups').update({ status: 'removed' }).eq('meeting_id', meetingId).eq('user_id', studentId);
+  if (error) throw error;
+}
+
+export async function listSignups(meetingId: string) {
+  const { data, error } = await db().from('signups').select('user_id, status, hold_expires_at, hand_raised_at, mic_allowed, cam_blocked, spoke, profiles(full_name)').eq('meeting_id', meetingId);
+  if (error) throw error;
+  return data as unknown as { user_id: string; status: 'held' | 'joined' | 'removed'; hold_expires_at: string | null; hand_raised_at: string | null; mic_allowed: boolean; cam_blocked: boolean; spoke: boolean; profiles: { full_name: string } }[];
+}
+
+/** Meetings that are still open, soonest first. */
+export async function listOpenMeetings() {
+  const { data, error } = await db()
+    .from('meetings')
+    .select('*, profiles!meetings_tutor_id_fkey(full_name)')
+    .in('status', ['scheduled', 'live'])
+    .gt('starts_at', new Date(Date.now() - 3600_000).toISOString())
+    .order('starts_at')
+    .limit(100);
+  if (error) throw error;
+  return data as (Meeting & { profiles: { full_name: string } })[];
+}
+
+/** Finished meetings this person hosted or signed up for, newest first. */
+export async function listPastMeetings(userId: string) {
+  const mine = await db().from('signups').select('meeting_id').eq('user_id', userId).neq('status', 'held');
+  if (mine.error) throw mine.error;
+  const ids = mine.data.map((s) => s.meeting_id);
+  const { data, error } = await db()
+    .from('meetings')
+    .select('*')
+    .in('status', ['ended', 'cancelled'])
+    .or(`tutor_id.eq.${userId}${ids.length ? `,id.in.(${ids.join(',')})` : ''}`)
+    .order('starts_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return data as Meeting[];
+}

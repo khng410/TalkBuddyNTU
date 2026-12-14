@@ -1,0 +1,36 @@
+import 'server-only';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { logRefusal } from './audit';
+import { loadProfile, requireUser } from './auth';
+import { AppError } from './errors';
+import { currentUserId } from './session';
+
+/** For pages: the signed-in user, sent to /login when there is none, or none who came through Google. */
+export async function signedIn() {
+  const user = await requireUser().catch(async (e) => {
+    // a blocked person goes to their warnings, where they can appeal
+    const id = e instanceof AppError ? await currentUserId() : null;
+    const until = id ? (await loadProfile(id)).blockedUntil : null;
+    if (until && Date.parse(until) > Date.now()) redirect('/appeal');
+    if (e instanceof AppError) redirect(`/login?error=${encodeURIComponent(e.message)}`);
+    throw e;
+  });
+  // only the Google sign-in fills in the name
+  if (!user.fullName) redirect(`/login?error=${encodeURIComponent('Sign in with your NTU Google account')}`);
+  return user;
+}
+
+/** For server actions: run, then go to `next`; a user-facing error goes back to `back` instead. */
+export async function act(back: string, run: () => Promise<unknown>, next = back): Promise<never> {
+  try {
+    await run();
+  } catch (e) {
+    if (!(e instanceof AppError)) throw e;
+    await logRefusal(await currentUserId(), back, e.message);
+    redirect(`${back}${back.includes('?') ? '&' : '?'}error=${encodeURIComponent(e.message)}`);
+  }
+  // the header (name, badge, links) lives in the layout, which is otherwise not re-rendered
+  revalidatePath('/', 'layout');
+  redirect(next);
+}

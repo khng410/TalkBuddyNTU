@@ -1,0 +1,59 @@
+import 'server-only';
+import { db } from './db';
+import { AppError } from './errors';
+import { currentUserId } from './session';
+import { formatVN } from './time';
+
+export type Profile = {
+  id: string;
+  email: string;
+  fullName: string;
+  tutorStatus: 'none' | 'pending' | 'approved';
+  adminLevel: 'none' | 'moderator' | 'owner';
+  /** False when deactivated by an admin, or while a block is running. */
+  isActive: boolean;
+  blockedUntil: string | null;
+};
+
+export async function loadProfile(id: string): Promise<Profile> {
+  const { data, error } = await db().from('profiles').select('*').eq('id', id).single();
+  if (error) throw error;
+  return {
+    id: data.id,
+    email: data.email,
+    fullName: data.full_name,
+    tutorStatus: data.tutor_status,
+    adminLevel: data.admin_level,
+    isActive: data.is_active && !(data.blocked_until && Date.parse(data.blocked_until) > Date.now()),
+    blockedUntil: data.blocked_until,
+  };
+}
+
+export async function requireUser(): Promise<Profile> {
+  const id = await currentUserId();
+  if (!id) throw new AppError('Please sign in');
+  const user = await loadProfile(id);
+  if (user.blockedUntil && Date.parse(user.blockedUntil) > Date.now()) {
+    throw new AppError(`Your account is blocked until ${formatVN(user.blockedUntil)}`);
+  }
+  if (!user.isActive) throw new AppError('Your account is deactivated');
+  return user;
+}
+
+export async function requireTutor() {
+  const user = await requireUser();
+  if (user.tutorStatus !== 'approved') throw new AppError('Only an approved tutor can do this');
+  return user;
+}
+
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (user.adminLevel === 'none') throw new AppError('Only an admin can do this');
+  return user;
+}
+
+export async function requireOwner() {
+  const user = await requireAdmin();
+  if (user.adminLevel !== 'owner') throw new AppError('Only an owner can do this');
+  return user;
+}

@@ -1,0 +1,184 @@
+import 'server-only';
+import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk';
+import { log } from './audit';
+import type { Profile } from './auth';
+import { db } from './db';
+import { AppError } from './errors';
+import { assertNotOver, getMeeting, ownMeeting, removeStudent, type Meeting } from './meetings';
+import { endMeeting } from './points';
+import { RULES } from './settle';
+
+export type HostAction =
+  | { type: 'allowMic' | 'declineHand' | 'micOff' | 'cameraOff' | 'allowCamera' | 'remove'; userId: string }
+  | { type: 'lock' | 'screenShare'; on: boolean }
+  | { type: 'end' };
+
+const rooms = () =>
+  new RoomServiceClient(process.env.LIVEKIT_URL!.replace(/^ws/, 'http'), process.env.LIVEKIT_API_KEY, process.env.LIVEKIT_API_SECRET);
+
+/** LiveKit throws when the room or person is already gone; that is what we wanted anyway. */
+export async function ignoreGone(call: Promise<unknown>) {
+  await call.catch((e) => {
+    if (e?.code !== 'not_found') throw e;
+  });
+}
+
+type Seat = { mic_allowed: boolean; cam_blocked: boolean };
+
+function sources(meeting: Meeting, userId: string, seat: Seat | null) {
+  const { CAMERA, MICROPHONE, SCREEN_SHARE, SCREEN_SHARE_AUDIO } = TrackSource;
+  if (userId === meeting.tutor_id) return [CAMERA, MICROPHONE, SCREEN_SHARE, SCREEN_SHARE_AUDIO];
+  return [
+    ...(seat?.cam_blocked ? [] : [CAMERA]),
+    ...(seat?.mic_allowed ? [MICROPHONE] : []),
+    // no screen-share audio: it would be a second microphone the tutor does not control
+    ...(meeting.screen_share ? [SCREEN_SHARE] : []),
+  ];
+}
+
+function permission(meeting: Meeting, userId: string, seat: Seat | null) {
+  const list = sources(meeting, userId, seat);
+  // LiveKit reads an empty source list as "everything", so publishing is switched off instead
+  return { canSubscribe: true, canPublish: list.length > 0, canPublishData: false, canPublishSources: list };
+}
+
+async function seatOf(meetingId: string, userId: string): Promise<Seat | null> {
+  const { data, error } = await db()
+    .from('signups')
+    .select('mic_allowed, cam_blocked')
+    .eq('meeting_id', meetingId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** Makes LiveKit match what is stored, whatever token the person came in with. */
+export async function applyPermissions(meeting: Meeting, userId: string) {
+  const seat = await seatOf(meeting.id, userId);
+  await ignoreGone(rooms().updateParticipant(meeting.id, userId, { permission: permission(meeting, userId, seat) }));
+}
+
+async function setSeat(meetingId: string, userId: string, change: Record<string, unknown>) {
+  const { data, error } = await db()
+    .from('signups')
+    .update(change)
+    .eq('meeting_id', meetingId)
+    .eq('user_id', userId)
+    .eq('status', 'joined')
+    .select('user_id');
+  if (error) throw error;
+  if (!data.length) throw new AppError('That student is not in this class');
+}
+
+/** Turns a student's track off. There is deliberately nothing here that turns one on. */
+async function silence(meetingId: string, userId: string, source: TrackSource) {
+  const person = await rooms()
+    .getParticipant(meetingId, userId)
+    .catch((e) => {
+      if (e?.code === 'not_found') return null;
+      throw e;
+    });
+  for (const track of person?.tracks.filter((t) => t.source === source) ?? []) {
+    await ignoreGone(rooms().mutePublishedTrack(meetingId, userId, track.sid, true));
+  }
+}
+
+async function mayJoin(user: Profile, meeting: Meeting) {
+  if (!user.isActive) throw new AppError('Your account is deactivated');
+  if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is closed');
+  const start = Date.parse(meeting.starts_at);
+  if (Date.now() < start - 10 * 60_000) throw new AppError('The room opens 10 minutes before the start');
+  if (Date.now() >= start + RULES.maxMinutes * 60_000) throw new AppError('This meeting is closed');
+
+  const { data: attended, error } = await db().from('attendance').select('user_id').eq('meeting_id', meeting.id);
+  if (error) throw error;
+
+  if (user.id === meeting.tutor_id) {
+    if (user.tutorStatus !== 'approved') throw new AppError('Your tutor approval was removed');
+    return;
+  }
+  const [signup, block] = await Promise.all([
+    db().from('signups').select('status').eq('meeting_id', meeting.id).eq('user_id', user.id).maybeSingle(),
+    db().from('blocks').select('student_id').eq('tutor_id', meeting.tutor_id).eq('student_id', user.id).maybeSingle(),
+  ]);
+  if (signup.error) throw signup.error;
+  if (block.error) throw block.error;
+  if (block.data) throw new AppError("You cannot join this tutor's meetings");
+  if (signup.data?.status !== 'joined') throw new AppError('You are not signed up for this meeting');
+  if (meeting.locked && !attended.some((a) => a.user_id === user.id)) throw new AppError('The tutor has locked this room');
+}
+
+export async function joinToken(user: Profile, meetingId: string): Promise<string> {
+  const meeting = await getMeeting(meetingId);
+  if (!meeting) throw new AppError('This meeting does not exist');
+  await mayJoin(user, meeting);
+  // departureTimeout: a short network drop must not finish the room
+  await rooms().createRoom({ name: meeting.id, maxParticipants: 8, emptyTimeout: 600, departureTimeout: 300 });
+  const token = new AccessToken(process.env.LIVEKIT_API_KEY, process.env.LIVEKIT_API_SECRET, {
+    identity: user.id,
+    name: user.fullName,
+    ttl: '10m',
+  });
+  token.addGrant({ roomJoin: true, room: meeting.id, ...permission(meeting, user.id, await seatOf(meeting.id, user.id)) });
+  return token.toJwt();
+}
+
+async function setMeeting(id: string, change: Partial<Meeting>) {
+  const { error } = await db().from('meetings').update(change).eq('id', id);
+  if (error) throw error;
+}
+
+export async function hostAction(tutorId: string, meetingId: string, action: HostAction): Promise<void> {
+  const meeting = await ownMeeting(tutorId, meetingId);
+  assertNotOver(meeting);
+  const service = rooms();
+  await log({ actorId: tutorId, action: `room.${action.type}`, meetingId, subjectId: 'userId' in action ? action.userId : undefined, new: 'on' in action ? action.on : undefined });
+  switch (action.type) {
+    case 'remove':
+      await removeStudent(tutorId, meetingId, action.userId);
+      await ignoreGone(service.removeParticipant(meetingId, action.userId));
+      return;
+    case 'declineHand':
+      return setSeat(meetingId, action.userId, { hand_raised_at: null });
+    case 'allowMic':
+      await setSeat(meetingId, action.userId, { mic_allowed: true, hand_raised_at: null, spoke: true });
+      return applyPermissions(meeting, action.userId);
+    case 'micOff':
+      await setSeat(meetingId, action.userId, { mic_allowed: false });
+      await silence(meetingId, action.userId, TrackSource.MICROPHONE);
+      return applyPermissions(meeting, action.userId);
+    case 'cameraOff':
+      await setSeat(meetingId, action.userId, { cam_blocked: true });
+      await silence(meetingId, action.userId, TrackSource.CAMERA);
+      return applyPermissions(meeting, action.userId);
+    case 'allowCamera':
+      await setSeat(meetingId, action.userId, { cam_blocked: false });
+      return applyPermissions(meeting, action.userId);
+    case 'lock':
+      return setMeeting(meetingId, { locked: action.on });
+    case 'screenShare': {
+      await setMeeting(meetingId, { screen_share: action.on });
+      const present = await service.listParticipants(meetingId).catch(() => []);
+      for (const person of present.filter((p) => p.identity !== meeting.tutor_id)) {
+        await applyPermissions({ ...meeting, screen_share: action.on }, person.identity);
+      }
+      return;
+    }
+    case 'end':
+      // settle first: deleting the room sends its own events
+      await endMeeting(meetingId, Date.now());
+      return ignoreGone(service.deleteRoom(meetingId));
+  }
+}
+
+export const removeRoom = (meetingId: string) => rooms().deleteRoom(meetingId);
+export const removeFromRoom = (meetingId: string, userId: string) => rooms().removeParticipant(meetingId, userId);
+
+export const listInRoom = (meetingId: string) =>
+  rooms()
+    .listParticipants(meetingId)
+    .catch((e) => {
+      if (e?.code === 'not_found') return [];
+      throw e;
+    });

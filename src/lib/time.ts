@@ -1,0 +1,10 @@
+// The university is in one time zone, so every date is read and shown in it.
+const zone = 'Asia/Ho_Chi_Minh';
+
+/** Value of an <input type="datetime-local">, meant as Vietnam time. */
+export const parseVN = (value: string) => new Date(`${value}:00+07:00`);
+
+export const toInputVN = (date: Date) => new Date(date.getTime() + 7 * 3600_000).toISOString().slice(0, 16);
+
+export const formatVN = (date: Date | string) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));

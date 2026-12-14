@@ -1,0 +1,38 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { requireAdmin } from '@/lib/auth';
+import { listFlags, removeFlag } from '@/lib/flags';
+import { formatVN } from '@/lib/time';
+import { act, signedIn } from '@/lib/web';
+
+const reasons = { tutor_late: 'tutor did not arrive', late_cancel: 'cancelled late', student_no_show: 'did not arrive' };
+
+async function remove(id: string) {
+  'use server';
+  await act('/admin/flags', async () => removeFlag((await requireAdmin()).id, id));
+}
+
+export default async function Flags({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const me = await signedIn();
+  if (me.adminLevel === 'none') notFound();
+  const { error } = await searchParams;
+  const flags = await listFlags(me.id);
+  return (
+    <>
+      <h1>Flags</h1>
+      {error && <p className="error" role="alert">{error}</p>}
+      {flags.length === 0 && <p>No flags.</p>}
+      <ul>
+        {flags.map((f) => (
+          <li key={f.id} className="row">
+            <span>
+              {formatVN(f.created_at)}: {f.profiles.full_name} ({f.role}), {reasons[f.reason]},{' '}
+              <Link href={`/meetings/${f.meeting_id}`}>{f.meetings.topic}</Link>
+            </span>
+            <form action={remove.bind(null, f.id)}><button>Remove flag</button></form>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
