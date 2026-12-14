@@ -86,6 +86,8 @@ Claude's suggestions.
 | 56 | TEMPORARY: a class counts with 1 student instead of 3, for one live points test; set it back to 3 afterwards | Claude proposed; owner approved, and again after Claude Code's safety check blocked the first try | The owner has only one student account | Until reverted, any live class can earn points with one student |
 | 57 | TEMPORARY: a class counts after 5 minutes instead of 30, for the same points test | Owner asked | Waiting 35 minutes only to test is not worth it | Until reverted, a very short class earns points; a tutor leaving after 5 minutes ends the class |
 | 58 | Minimums put back to 30 minutes and 3 students | Claude, as agreed with the owner | The points test passed: both accounts got points | The test points stay in the history |
+| 59 | Put off adding a second owner; arrange it later with NTU IT | Owner | Needs an NTU account for it | Meanwhile only one person handles the site; the Supabase SQL editor can still make another NTU account an owner |
+| 60 | Put off asking the university for approval and asking Vercel about non-commercial use | Owner | To be done later | Students should not be invited before both are answered |
 
 ## Open
 
@@ -99,9 +101,9 @@ Before inviting students:
 - [x] Set the minimums for a counted class back to 30 minutes and 3 students (rows 56-57). Done 2026-12-14.
 - [ ] Run one full class online with other accounts: apply and approve a tutor, book, tutor controls, stay over 30 minutes, check points.
 - [x] Undo the owner's test tutor approval (row 37). Done 2026-12-14, per the owner.
-- [ ] Have a second owner (People, set to Owner), so the site is not locked to one account.
-- [ ] Ask the faculty or university whether it approves the site and the privacy page, and has its own data rules.
-- [ ] Compare the free plan limits of LiveKit, Supabase, Resend and Vercel with the expected number of classes; check Vercel's terms allow this use on the free plan.
+- [ ] Have a second owner (People, set to Owner), so the site is not locked to one account. Put off on 2026-12-14: to be arranged later with NTU IT.
+- [ ] Ask the faculty or university whether it approves the site and the privacy page, and has its own data rules. Put off on 2026-12-14, owner will do it later.
+- [ ] Compare the free plan limits of LiveKit, Supabase, Resend and Vercel with the expected number of classes; check Vercel's terms allow this use on the free plan. Limits checked 2026-12-14 (about 10 full classes a month, set by LiveKit minutes). Still open, put off the same day: ask Vercel whether a free university service counts as non-commercial; its pages do not say.
 
 Later:
 - [ ] A bigger improvement of the UI and UX (noted 2026-12-14, the owner's request).
