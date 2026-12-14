@@ -73,6 +73,10 @@ Claude's suggestions.
 | 43 | Students may use mic and camera unless the tutor turns them off; they choose both on a preview screen; the tutor can act on one or all; "Raise hand" always shows | Owner asked (2026-12-14) | Students practise more without asking before each sentence | Open mics can be noisy |
 | 44 | The tutor's points list has everyone ticked, and after 24 hours everyone present long enough is paid; the memo drops "Spoke" | Claude proposed, owner approved | With open mics the app cannot know who spoke | A silent student is paid if the tutor does not untick them |
 | 45 | The preview starts with the mic off and the camera on, and remembers nothing | Claude | The owner left the mic to the student; off avoids surprise noise | One extra click for students who want to talk |
+| 46 | Put the open-mic change online without a browser test: backup, then database (0019, 0020), then push to `main` | Owner asked (2026-12-14); order by Claude | No class was scheduled or running; the old code works with the new database, not the reverse | Screens never tried in a browser; roll back with Vercel Instant Rollback |
+| 47 | A "Removed" list with "Let back in", in the room and on the meeting page; refused when the class is full or the student is blocked | Owner asked; Claude proposed the design, owner approved | A tutor can remove someone by accident | The freed seat can be booked before the tutor notices |
+| 48 | After "Block", the meeting page says who was blocked | Owner asked | The button gave no sign that it worked | None |
+| 49 | Put rows 47 and 48 online while a class was live | Owner asked for "now"; Claude went ahead after seeing the class | No database change, and a deploy does not cut the video call | Open room pages may need a reload |
 
 ## Open
 

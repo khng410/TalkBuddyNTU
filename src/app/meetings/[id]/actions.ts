@@ -38,6 +38,9 @@ export async function remove(id: string, studentId: string) {
   // hostAction also disconnects them if the meeting is running
   await act(page(id), async () => hostAction((await requireUser()).id, id, { type: 'remove', userId: studentId }));
 }
+export async function restore(id: string, studentId: string) {
+  await act(page(id), async () => hostAction((await requireUser()).id, id, { type: 'restore', userId: studentId }));
+}
 export async function confirmTicks(id: string, form: FormData) {
   await act(page(id), async () => confirmParticipants((await requireUser()).id, id, form.getAll('took').map(String)));
 }
@@ -54,5 +57,5 @@ export async function rateMeeting(id: string, form: FormData) {
   await act(page(id), async () => rate((await requireUser()).id, id, Number(form.get('stars')), String(form.get('comment') ?? '')));
 }
 export async function blockStudent(id: string, studentId: string) {
-  await act(page(id), async () => block((await requireUser()).id, studentId));
+  await act(page(id), async () => block((await requireUser()).id, studentId), `${page(id)}?blocked=${encodeURIComponent(studentId)}`);
 }

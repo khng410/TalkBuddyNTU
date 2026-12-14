@@ -3,20 +3,21 @@ import { notFound } from 'next/navigation';
 import { loadProfile } from '@/lib/auth';
 import { turnout } from '@/lib/cancel';
 import { getMeeting, listSignups, seatsTaken } from '@/lib/meetings';
+import { listBlocked } from '@/lib/safety';
 import { looksFor } from '@/lib/shop';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 import { Name } from '../../name';
 import { MeetingFields } from '../fields';
-import { adminCancel, cancel, cancelTurnout, confirm, join, leave, remove, save } from './actions';
+import { adminCancel, cancel, cancelTurnout, confirm, join, leave, remove, restore, save } from './actions';
 import { Countdown } from './countdown';
 import { Memo } from './memo';
 import { Safety } from './safety';
 
-export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; blocked?: string }> }) {
   const user = await signedIn();
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, blocked } = await searchParams;
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
   const signups = await listSignups(id);
@@ -26,12 +27,16 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   const held = mine?.status === 'held' && Date.parse(mine.hold_expires_at!) > new Date().getTime();
   const open = meeting.status === 'scheduled' || meeting.status === 'live';
   const poor = hosting && open ? await turnout(id) : null;
+  const removed = signups.filter((s) => s.status === 'removed');
+  // the name comes from the block list, never from the address bar
+  const justBlocked = hosting && blocked ? (await listBlocked(user.id)).find((b) => b.id === blocked) : undefined;
   const looks = await looksFor([meeting.tutor_id, ...joined.map((s) => s.user_id)]);
 
   return (
     <>
       <h1>{meeting.topic}</h1>
       {error && <p className="error" role="alert">{error}</p>}
+      {justBlocked && <p role="status">{justBlocked.name} is now blocked from your classes. You can unblock them on the <Link href="/tutor/apply">Tutoring page</Link>.</p>}
       {meeting.status === 'cancelled' && <p>Cancelled: {meeting.cancel_reason}</p>}
       <p>
         {meeting.language}, {meeting.level}. {formatVN(meeting.starts_at)}, {meeting.length_min} minutes, with{' '}
@@ -77,6 +82,19 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
               </li>
             ))}
           </ul>
+          {open && removed.length > 0 && (
+            <>
+              <h3>Removed</h3>
+              <ul>
+                {removed.map((s) => (
+                  <li key={s.user_id} className="row">
+                    <span>{s.profiles.full_name}</span>
+                    <form action={restore.bind(null, id, s.user_id)}><button>Let back in</button></form>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           {meeting.status === 'scheduled' && (
             <>
               <h2>Edit</h2>

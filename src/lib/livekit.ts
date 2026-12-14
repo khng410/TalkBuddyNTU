@@ -4,12 +4,12 @@ import { log } from './audit';
 import type { Profile } from './auth';
 import { db } from './db';
 import { AppError } from './errors';
-import { assertNotOver, getMeeting, ownMeeting, removeStudent, type Meeting } from './meetings';
+import { assertNotOver, getMeeting, ownMeeting, removeStudent, restoreStudent, type Meeting } from './meetings';
 import { endMeeting } from './points';
 import { RULES } from './settle';
 
 export type HostAction =
-  | { type: 'allowMic' | 'declineHand' | 'micOff' | 'cameraOff' | 'allowCamera' | 'remove'; userId: string }
+  | { type: 'allowMic' | 'declineHand' | 'micOff' | 'cameraOff' | 'allowCamera' | 'remove' | 'restore'; userId: string }
   | { type: 'lock' | 'screenShare' | 'micAll' | 'cameraAll'; on: boolean }
   | { type: 'end' };
 
@@ -152,6 +152,8 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
       await removeStudent(tutorId, meetingId, action.userId);
       await ignoreGone(service.removeParticipant(meetingId, action.userId));
       return;
+    case 'restore':
+      return restoreStudent(tutorId, meetingId, action.userId);
     case 'declineHand':
       return setSeat(meetingId, action.userId, { hand_raised_at: null });
     case 'allowMic':

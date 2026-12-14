@@ -19,13 +19,14 @@ export const raiseHand = (userId: string, meetingId: string) => setHand(userId, 
 export const lowerHand = (userId: string, meetingId: string) => setHand(userId, meetingId, null);
 
 export type RoomState =
-  | { host: true; students: { id: string; name: string; handRaisedAt: string | null; micAllowed: boolean; camBlocked: boolean }[] }
+  | { host: true; students: { id: string; name: string; handRaisedAt: string | null; micAllowed: boolean; camBlocked: boolean }[]; removed: { id: string; name: string }[] }
   | { host: false; handRaised: boolean; micAllowed: boolean; camBlocked: boolean };
 
 /** What the room page shows: everyone to the tutor, only your own seat to a student. */
 export async function roomState(userId: string, meetingId: string): Promise<RoomState> {
   const meeting = await getMeeting(meetingId);
-  const joined = (await listSignups(meetingId)).filter((s) => s.status === 'joined');
+  const signups = await listSignups(meetingId);
+  const joined = signups.filter((s) => s.status === 'joined');
   if (meeting?.tutor_id === userId) {
     const students = joined.map((s) => ({
       id: s.user_id,
@@ -36,7 +37,8 @@ export async function roomState(userId: string, meetingId: string): Promise<Room
     }));
     // raised hands first, longest waiting at the top
     students.sort((a, b) => (a.handRaisedAt ?? '~').localeCompare(b.handRaisedAt ?? '~') || a.name.localeCompare(b.name));
-    return { host: true, students };
+    const removed = signups.filter((s) => s.status === 'removed').map((s) => ({ id: s.user_id, name: s.profiles.full_name }));
+    return { host: true, students, removed };
   }
   const mine = joined.find((s) => s.user_id === userId);
   if (!mine) throw new AppError('You are not in this class');

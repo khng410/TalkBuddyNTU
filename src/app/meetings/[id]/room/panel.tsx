@@ -41,6 +41,19 @@ export function Panel({ meetingId, first, locked, screenShare }: Props) {
             </li>
           ))}
       </ul>
+      {state.host && state.removed.length > 0 && (
+        <>
+          <h3>Removed</h3>
+          <ul>
+            {state.removed.map((s) => (
+              <li key={s.id} className="row">
+                <span>{s.name}</span>
+                {button('Let back in', { type: 'restore', userId: s.id })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

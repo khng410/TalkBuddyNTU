@@ -114,6 +114,27 @@ export async function removeStudent(tutorId: string, meetingId: string, studentI
   if (error) throw error;
 }
 
+export async function restoreStudent(tutorId: string, meetingId: string, studentId: string) {
+  const meeting = await ownMeeting(tutorId, meetingId);
+  assertNotOver(meeting);
+  const block = await db().from('blocks').select('student_id').eq('tutor_id', tutorId).eq('student_id', studentId).maybeSingle();
+  if (block.error) throw block.error;
+  if (block.data) throw new AppError('Unblock this student first, on the Tutoring page');
+  const until = (await loadProfile(studentId)).blockedUntil;
+  if (until && Date.parse(until) > Date.now()) throw new AppError('An admin has blocked this account');
+  // ponytail: a booking landing between this count and the update could exceed the seats; lock the row if it ever matters
+  if ((await seatsTaken(meetingId)) >= meeting.seats) throw new AppError('The class is full: someone else took the seat');
+  const { data, error } = await db()
+    .from('signups')
+    .update({ status: 'joined', hand_raised_at: null, mic_allowed: !meeting.mics_off, cam_blocked: meeting.cameras_off })
+    .eq('meeting_id', meetingId)
+    .eq('user_id', studentId)
+    .eq('status', 'removed')
+    .select('user_id');
+  if (error) throw error;
+  if (!data.length) throw new AppError('That student was not removed from this class');
+}
+
 export async function listSignups(meetingId: string) {
   const { data, error } = await db().from('signups').select('user_id, status, hold_expires_at, hand_raised_at, mic_allowed, cam_blocked, spoke, profiles(full_name)').eq('meeting_id', meetingId);
   if (error) throw error;

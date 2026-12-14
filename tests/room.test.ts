@@ -10,6 +10,7 @@ import { bookAndConfirm, createUser, inHours, meetingInput, resetDb, sql } from 
 const room = vi.hoisted(() => ({
   createRoom: vi.fn(async () => {}),
   updateParticipant: vi.fn(async () => {}),
+  removeParticipant: vi.fn(async () => {}),
   mutePublishedTrack: vi.fn(async () => {}),
   listParticipants: vi.fn(async () => []),
   getParticipant: vi.fn(async () => ({
@@ -49,6 +50,28 @@ describe('room controls', () => {
   beforeAll(resetDb);
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  test('a removed student can be let back in, with the mic and camera the class has now', async () => {
+    const m = await setup();
+    await hostAction(m.host, m.id, { type: 'remove', userId: m.student });
+    expect(await roomState(m.host, m.id)).toMatchObject({ students: [], removed: [{ id: m.student }] });
+    await hostAction(m.host, m.id, { type: 'micAll', on: false });
+    await hostAction(m.host, m.id, { type: 'restore', userId: m.student });
+    expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera']);
+    expect(await roomState(m.host, m.id)).toMatchObject({ students: [{ id: m.student }], removed: [] });
+    await expect(hostAction(m.host, m.id, { type: 'restore', userId: m.student })).rejects.toThrow('was not removed');
+  });
+
+  test('letting back in is refused when the seat was taken or the tutor blocked them', async () => {
+    const m = await setup();
+    await hostAction(m.host, m.id, { type: 'remove', userId: m.student });
+    await sql(`update meetings set seats = 3 where id = $1`, [m.id]);
+    for (let i = 0; i < 3; i++) await bookAndConfirm((await createUser()).id, m.id);
+    await expect(hostAction(m.host, m.id, { type: 'restore', userId: m.student })).rejects.toThrow('full');
+    await sql(`update meetings set seats = 7 where id = $1`, [m.id]);
+    await sql(`insert into blocks (tutor_id, student_id) values ($1, $2)`, [m.host, m.student]);
+    await expect(hostAction(m.host, m.id, { type: 'restore', userId: m.student })).rejects.toThrow('Unblock');
   });
 
   test('students start with a camera and a microphone', async () => {
