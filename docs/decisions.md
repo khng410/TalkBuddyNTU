@@ -85,6 +85,7 @@ Claude's suggestions.
 | 55 | Put row 54 online while a 30-minute class was live | Owner asked; Claude went ahead as before (row 49) | A deploy does not cut the video call | Open tabs use the old video settings until reloaded |
 | 56 | TEMPORARY: a class counts with 1 student instead of 3, for one live points test; set it back to 3 afterwards | Claude proposed; owner approved, and again after Claude Code's safety check blocked the first try | The owner has only one student account | Until reverted, any live class can earn points with one student |
 | 57 | TEMPORARY: a class counts after 5 minutes instead of 30, for the same points test | Owner asked | Waiting 35 minutes only to test is not worth it | Until reverted, a very short class earns points; a tutor leaving after 5 minutes ends the class |
+| 58 | Minimums put back to 30 minutes and 3 students | Claude, as agreed with the owner | The points test passed: both accounts got points | The test points stay in the history |
 
 ## Open
 
@@ -95,7 +96,7 @@ Claude's suggestions.
 ## To do (listed 2026-12-14, owner will do these later)
 
 Before inviting students:
-- [ ] Set the minimums for a counted class back to 30 minutes and 3 students (rows 56-57).
+- [x] Set the minimums for a counted class back to 30 minutes and 3 students (rows 56-57). Done 2026-12-14.
 - [ ] Run one full class online with other accounts: apply and approve a tutor, book, tutor controls, stay over 30 minutes, check points.
 - [x] Undo the owner's test tutor approval (row 37). Done 2026-12-14, per the owner.
 - [ ] Have a second owner (People, set to Owner), so the site is not locked to one account.
