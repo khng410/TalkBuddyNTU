@@ -43,7 +43,7 @@ const grant = async (userId: string, meetingId: string) => {
   };
 };
 const seat = async (meetingId: string, userId: string) =>
-  (await db().from('signups').select('hand_raised_at, mic_allowed, cam_blocked, spoke').eq('meeting_id', meetingId).eq('user_id', userId).single()).data!;
+  (await db().from('signups').select('hand_raised_at, mic_allowed, cam_blocked').eq('meeting_id', meetingId).eq('user_id', userId).single()).data!;
 
 describe('room controls', () => {
   beforeAll(resetDb);
@@ -51,29 +51,42 @@ describe('room controls', () => {
     vi.clearAllMocks();
   });
 
-  test('students start with a camera and no microphone, the tutor has both', async () => {
+  test('students start with a camera and a microphone', async () => {
     const m = await setup();
-    expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera']);
+    expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera', 'microphone']);
     expect((await grant(m.host, m.id)).canPublishSources).toEqual(['camera', 'microphone', 'screen_share', 'screen_share_audio']);
   });
 
-  test('allowing adds the microphone, lowers the hand and records that they spoke', async () => {
+  test('mic off removes it from the permission and a fresh token; allowing again leaves the hand raised', async () => {
     const m = await setup();
+    await hostAction(m.host, m.id, { type: 'micOff', userId: m.student });
+    expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera']);
+    expect(room.mutePublishedTrack).toHaveBeenCalledWith(m.id, m.student, 'TR_mic', true);
     await raiseHand(m.student, m.id);
-    expect((await seat(m.id, m.student)).hand_raised_at).not.toBeNull();
     await hostAction(m.host, m.id, { type: 'allowMic', userId: m.student });
-    expect(await seat(m.id, m.student)).toMatchObject({ hand_raised_at: null, mic_allowed: true, spoke: true });
+    expect((await seat(m.id, m.student)).hand_raised_at).not.toBeNull();
     expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera', 'microphone']);
     expect(room.updateParticipant).toHaveBeenCalledWith(m.id, m.student, expect.anything());
   });
 
-  test('mic off removes it from the permission and from a fresh token, and keeps the record', async () => {
+  test('all mics and all cameras reach every booked student, present or not', async () => {
     const m = await setup();
-    await hostAction(m.host, m.id, { type: 'allowMic', userId: m.student });
-    await hostAction(m.host, m.id, { type: 'micOff', userId: m.student });
-    expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera']);
-    expect(room.mutePublishedTrack).toHaveBeenCalledWith(m.id, m.student, 'TR_mic', true);
-    expect((await seat(m.id, m.student)).spoke).toBe(true);
+    const late = await createUser();
+    await bookAndConfirm(late.id, m.id);
+    room.listParticipants.mockResolvedValue([{ identity: m.host }, { identity: m.student }] as never);
+    await hostAction(m.host, m.id, { type: 'micAll', on: false });
+    await hostAction(m.host, m.id, { type: 'cameraAll', on: false });
+    for (const id of [m.student, late.id]) expect(await seat(m.id, id)).toMatchObject({ mic_allowed: false, cam_blocked: true });
+    expect(room.mutePublishedTrack.mock.calls.map((c: unknown[]) => c.slice(1))).toEqual([
+      [m.student, 'TR_mic', true],
+      [m.student, 'TR_cam', true],
+    ]);
+    room.mutePublishedTrack.mockClear();
+    await hostAction(m.host, m.id, { type: 'micAll', on: true });
+    await hostAction(m.host, m.id, { type: 'cameraAll', on: true });
+    for (const id of [m.student, late.id]) expect(await seat(m.id, id)).toMatchObject({ mic_allowed: true, cam_blocked: false });
+    expect(room.mutePublishedTrack).not.toHaveBeenCalled();
+    room.listParticipants.mockResolvedValue([]);
   });
 
   test('camera off blocks it until allowed again, and nothing left means no publishing at all', async () => {
@@ -81,6 +94,7 @@ describe('room controls', () => {
     await hostAction(m.host, m.id, { type: 'cameraOff', userId: m.student });
     expect(room.mutePublishedTrack).toHaveBeenCalledWith(m.id, m.student, 'TR_cam', true);
     // an empty list would mean "every source" to LiveKit
+    await hostAction(m.host, m.id, { type: 'micOff', userId: m.student });
     expect(await grant(m.student, m.id)).toMatchObject({ canPublish: false, canPublishSources: [] });
     await hostAction(m.host, m.id, { type: 'allowCamera', userId: m.student });
     expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera']);
@@ -98,7 +112,7 @@ describe('room controls', () => {
   test('screen sharing gives students no audio channel', async () => {
     const m = await setup();
     await hostAction(m.host, m.id, { type: 'screenShare', on: true });
-    expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera', 'screen_share']);
+    expect((await grant(m.student, m.id)).canPublishSources).toEqual(['camera', 'microphone', 'screen_share']);
   });
 
   test('only a confirmed student raises a hand, and only the tutor acts on students', async () => {
@@ -116,8 +130,8 @@ describe('room controls', () => {
   test('the tutor sees every hand, a student only their own state', async () => {
     const m = await setup();
     await raiseHand(m.student, m.id);
-    expect(await roomState(m.host, m.id)).toMatchObject({ host: true, students: [{ id: m.student, micAllowed: false, camBlocked: false }] });
-    expect(await roomState(m.student, m.id)).toEqual({ host: false, handRaised: true, micAllowed: false, camBlocked: false });
+    expect(await roomState(m.host, m.id)).toMatchObject({ host: true, students: [{ id: m.student, micAllowed: true, camBlocked: false }] });
+    expect(await roomState(m.student, m.id)).toEqual({ host: false, handRaised: true, micAllowed: true, camBlocked: false });
   });
 
   test('joining with an old token has the stored permissions applied again', async () => {
@@ -129,7 +143,7 @@ describe('room controls', () => {
       participant: { sid: `PA_${m.student}`, identity: m.student, joinedAt: BigInt(Math.floor(Date.now() / 1000)) },
     } as never);
     expect(room.updateParticipant).toHaveBeenCalledWith(m.id, m.student, {
-      permission: expect.objectContaining({ canPublishSources: [1] }),
+      permission: expect.objectContaining({ canPublishSources: [1, 2] }),
     });
   });
 });

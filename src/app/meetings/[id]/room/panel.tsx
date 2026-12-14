@@ -23,13 +23,19 @@ export function Panel({ meetingId, first, locked, screenShare }: Props) {
         {button(screenShare ? 'Stop student screen sharing' : 'Allow student screen sharing', { type: 'screenShare', on: !screenShare })}
         {button('End meeting', { type: 'end' })}
       </div>
+      <div className="row">
+        {button('All mics off', { type: 'micAll', on: false })}
+        {button('Allow all mics', { type: 'micAll', on: true })}
+        {button('All cameras off', { type: 'cameraAll', on: false })}
+        {button('Allow all cameras', { type: 'cameraAll', on: true })}
+      </div>
       <ul>
         {state.host &&
           state.students.map((s) => (
             <li key={s.id} className="row">
-              <span>{s.name}{s.handRaisedAt && ' ✋ wants to speak'}</span>
+              <span>{s.name}{s.handRaisedAt && ' ✋'}</span>
+              {s.handRaisedAt && button('Lower hand', { type: 'declineHand', userId: s.id })}
               {s.micAllowed ? button('Mic off', { type: 'micOff', userId: s.id }) : button('Allow mic', { type: 'allowMic', userId: s.id })}
-              {s.handRaisedAt && button('Decline', { type: 'declineHand', userId: s.id })}
               {s.camBlocked ? button('Allow camera', { type: 'allowCamera', userId: s.id }) : button('Camera off', { type: 'cameraOff', userId: s.id })}
               {button('Remove', { type: 'remove', userId: s.id })}
             </li>

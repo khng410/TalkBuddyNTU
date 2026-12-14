@@ -10,7 +10,7 @@ import { RULES } from './settle';
 
 export type HostAction =
   | { type: 'allowMic' | 'declineHand' | 'micOff' | 'cameraOff' | 'allowCamera' | 'remove'; userId: string }
-  | { type: 'lock' | 'screenShare'; on: boolean }
+  | { type: 'lock' | 'screenShare' | 'micAll' | 'cameraAll'; on: boolean }
   | { type: 'end' };
 
 const rooms = () =>
@@ -84,6 +84,19 @@ async function silence(meetingId: string, userId: string, source: TrackSource) {
   }
 }
 
+const studentsInRoom = async (meeting: Meeting) =>
+  (await listInRoom(meeting.id)).map((p) => p.identity).filter((id) => id !== meeting.tutor_id);
+
+/** The same change for every booked student, in the room or not; `off` also switches that track off for those present. */
+async function setEveryone(meeting: Meeting, change: Record<string, unknown>, off: TrackSource | null) {
+  const { error } = await db().from('signups').update(change).eq('meeting_id', meeting.id).eq('status', 'joined');
+  if (error) throw error;
+  for (const userId of await studentsInRoom(meeting)) {
+    if (off !== null) await silence(meeting.id, userId, off);
+    await applyPermissions(meeting, userId);
+  }
+}
+
 async function mayJoin(user: Profile, meeting: Meeting) {
   if (!user.isActive) throw new AppError('Your account is deactivated');
   if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is closed');
@@ -142,7 +155,7 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
     case 'declineHand':
       return setSeat(meetingId, action.userId, { hand_raised_at: null });
     case 'allowMic':
-      await setSeat(meetingId, action.userId, { mic_allowed: true, hand_raised_at: null, spoke: true });
+      await setSeat(meetingId, action.userId, { mic_allowed: true });
       return applyPermissions(meeting, action.userId);
     case 'micOff':
       await setSeat(meetingId, action.userId, { mic_allowed: false });
@@ -155,14 +168,15 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
     case 'allowCamera':
       await setSeat(meetingId, action.userId, { cam_blocked: false });
       return applyPermissions(meeting, action.userId);
+    case 'micAll':
+      return setEveryone(meeting, { mic_allowed: action.on }, action.on ? null : TrackSource.MICROPHONE);
+    case 'cameraAll':
+      return setEveryone(meeting, { cam_blocked: !action.on }, action.on ? null : TrackSource.CAMERA);
     case 'lock':
       return setMeeting(meetingId, { locked: action.on });
     case 'screenShare': {
       await setMeeting(meetingId, { screen_share: action.on });
-      const present = await service.listParticipants(meetingId).catch(() => []);
-      for (const person of present.filter((p) => p.identity !== meeting.tutor_id)) {
-        await applyPermissions({ ...meeting, screen_share: action.on }, person.identity);
-      }
+      for (const userId of await studentsInRoom(meeting)) await applyPermissions({ ...meeting, screen_share: action.on }, userId);
       return;
     }
     case 'end':

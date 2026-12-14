@@ -13,7 +13,7 @@ export default function Privacy() {
       <h2>What we store</h2>
       <ul>
         <li>From your NTU Google account: your name, email address and profile picture link. We never see your password.</li>
-        <li>Your classes: what you host or sign up for, when you join and leave, and whether you raised your hand or spoke.</li>
+        <li>Your classes: what you host or sign up for, when you join and leave, and whether you raised your hand.</li>
         <li>What you write or send: class chat, notes, ratings, reports, appeals and files you attach as evidence.</li>
         <li>Your points, shop items, warnings and flags, and a log of actions taken on the site.</li>
       </ul>

@@ -97,9 +97,8 @@ describe('a tutor who loses approval', () => {
     await expect(hostAction(tutor.id, live.id, { type: 'end' })).rejects.toThrow('tutor');
     await expect(updateMeeting(tutor.id, later, meetingInput())).rejects.toThrow('tutor');
     await endMeeting(live.id, live.end);
-    // they cannot tick who took part, so the 24-hour run does it from who was allowed to speak
+    // they cannot tick who took part, so the 24-hour run does it from attendance
     await expect(confirmParticipants(tutor.id, live.id, live.students)).rejects.toThrow('tutor');
-    await sql('update signups set spoke = true where meeting_id = $1', [live.id]);
     await payOverdue(new Date(Date.now() + 25 * 60 * min));
     expect(await earned(tutor.id)).toBe(0);
     expect(await earned(live.students[0])).toBe(1);

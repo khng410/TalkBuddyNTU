@@ -9,13 +9,10 @@ export function Hand({ meetingId, first }: { meetingId: string; first: RoomState
   return (
     <section aria-live="polite">
       {error && <p className="error" role="alert">{error}</p>}
-      {state.micAllowed ? (
-        <p>You may speak: turn your microphone on below the video.</p>
-      ) : (
-        <button disabled={busy} onClick={() => run(() => hand(meetingId, !state.handRaised))}>
-          {state.handRaised ? 'Lower hand' : 'Raise hand ✋'}
-        </button>
-      )}
+      <button disabled={busy} onClick={() => run(() => hand(meetingId, !state.handRaised))}>
+        {state.handRaised ? 'Lower hand' : 'Raise hand ✋'}
+      </button>
+      {!state.micAllowed && <p>The tutor turned your microphone off.</p>}
       {state.camBlocked && <p>The tutor turned your camera off.</p>}
     </section>
   );

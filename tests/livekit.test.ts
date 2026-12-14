@@ -93,7 +93,7 @@ describe('join token', () => {
   test('students cannot share their screen unless the tutor allows it', async () => {
     const { tutor, student, id } = await openMeeting();
     const sources = async (user: typeof student) => grant(await joinToken(user, id)).video.canPublishSources;
-    expect(await sources(student)).toEqual(['camera']);
+    expect(await sources(student)).toEqual(['camera', 'microphone']);
     expect(await sources(tutor)).toContain('screen_share');
     await hostAction(tutor.id, id, { type: 'screenShare', on: true });
     expect(await sources(student)).toContain('screen_share');

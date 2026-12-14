@@ -36,7 +36,6 @@ export async function Memo({ meeting, user }: { meeting: Meeting; user: Profile 
           <h2>Memo</h2>
           <p>{page.topic} ({page.language}, {page.level}), {formatVN(page.startsAt)}</p>
           <p>Took part: {page.attended.join(', ') || 'nobody'}</p>
-          <p>Spoke: {page.spoke.join(', ') || 'nobody'}</p>
           {!hosting && <p>You were in the room for {page.minutes} minutes.</p>}
           {!hosting && page.notes && (
             <dl>

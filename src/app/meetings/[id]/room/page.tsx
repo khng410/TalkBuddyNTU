@@ -36,13 +36,12 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     <>
       <h1>{meeting.topic}</h1>
       {!hosting && <Hand meetingId={id} first={state} />}
-      {/* students start muted and speak when the tutor allows it */}
       <Room
         serverUrl={process.env.LIVEKIT_URL!}
         token={token}
         meetingId={id}
-        mic={hosting}
-        camera={state.host || !state.camBlocked}
+        preview={!hosting}
+        camBlocked={!state.host && state.camBlocked}
       />
       <Chat meetingId={id} />
       {hosting && <Panel meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} />}

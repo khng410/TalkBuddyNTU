@@ -30,10 +30,10 @@ export async function Safety({ meeting, user }: { meeting: Meeting; user: Profil
         <>
           <h2>Who took part?</h2>
           <form action={confirmTicks.bind(null, meeting.id)}>
-            <p>Ticked students who stayed long enough get points. If you send nothing within 24 hours, those you allowed to speak are used.</p>
+            <p>Untick anyone who did not take part. Ticked students who stayed long enough get points. If you send nothing within 24 hours, everyone who stayed long enough gets them.</p>
             {signups.filter((s) => s.status === 'joined').map((s) => (
               <label key={s.user_id} className="row">
-                <input type="checkbox" name="took" value={s.user_id} defaultChecked={s.spoke} /> {s.profiles.full_name}
+                <input type="checkbox" name="took" value={s.user_id} defaultChecked /> {s.profiles.full_name}
               </label>
             ))}
             <button>Confirm and give points</button>

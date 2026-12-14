@@ -30,7 +30,6 @@ async function held(start: string, minutes = [40, 40, 40, 40], people?: { tutor:
   return { id, tutor, students, end: from + 40 * min };
 }
 const earned = async (userId: string) => (await db().from('ledger').select('amount').eq('user_id', userId)).data!.map((e) => e.amount);
-const speak = (meetingId: string, userId: string) => sql('update signups set spoke = true where meeting_id = $1 and user_id = $2', [meetingId, userId]);
 
 describe('ticks and payment', () => {
   beforeAll(resetDb);
@@ -69,21 +68,19 @@ describe('ticks and payment', () => {
     await expect(confirmParticipants(m.tutor, m.id, m.students)).rejects.toThrow('did not count');
   });
 
-  test('after 24 hours those allowed to speak are paid, not before', async () => {
+  test('after 24 hours everyone present long enough is paid, not before', async () => {
     const m = await held(new Date(Date.now() - 2 * hour).toISOString());
-    await speak(m.id, m.students[0]);
     await endMeeting(m.id, m.end);
     await payOverdue(new Date(m.end + 23 * hour));
     expect(await earned(m.tutor)).toEqual([]);
     await payOverdue(new Date(m.end + 24 * hour));
     expect(await earned(m.tutor)).toEqual([20]);
     expect(await earned(m.students[0])).toEqual([10]);
-    expect(await earned(m.students[1])).toEqual([]);
+    expect(await earned(m.students[1])).toEqual([10]);
   });
 
   test('manual and automatic at once pay once', async () => {
     const m = await held(new Date(Date.now() - 30 * hour).toISOString());
-    for (const s of m.students) await speak(m.id, s);
     await endMeeting(m.id, m.end);
     await Promise.all([confirmParticipants(m.tutor, m.id, m.students), payOverdue(new Date()), payOverdue(new Date())]);
     expect(await earned(m.tutor)).toEqual([20]);

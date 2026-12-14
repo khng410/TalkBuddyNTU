@@ -70,6 +70,9 @@ Claude's suggestions.
 | 40 | Times in the downloaded log CSV are Vietnam time; the database stays in UTC | Owner asked; Claude advised keeping the database as is | The site already shows Vietnam time everywhere else | Files downloaded before this are in UTC |
 | 41 | Send email through Resend from `no-reply@talkbuddyntu.com` | Claude proposed, owner set it up and tested it (2026-12-14) | The app already supports it, and it needs an owned domain | Mail can be filtered as spam; the free plan has a daily limit |
 | 42 | Back up the online database every Sunday at 20:00 with a scheduled job on the owner's Mac, kept outside the repository; not GitHub Actions | Claude proposed, owner asked for it (2026-12-14) | The free plan makes no backups, and files saved by Actions on a public repository can be downloaded by others | A week is missed if the Mac is off; restoring has not been tried; evidence files are not included |
+| 43 | Students may use mic and camera unless the tutor turns them off; they choose both on a preview screen; the tutor can act on one or all; "Raise hand" always shows | Owner asked (2026-12-14) | Students practise more without asking before each sentence | Open mics can be noisy |
+| 44 | The tutor's points list has everyone ticked, and after 24 hours everyone present long enough is paid; the memo drops "Spoke" | Claude proposed, owner approved | With open mics the app cannot know who spoke | A silent student is paid if the tutor does not untick them |
+| 45 | The preview starts with the mic off and the camera on, and remembers nothing | Claude | The owner left the mic to the student; off avoids surprise noise | One extra click for students who want to talk |
 
 ## Open
 

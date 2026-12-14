@@ -23,7 +23,6 @@ async function held(topic = 'Food and markets') {
   for (const user of [tutor, students[0], students[1]]) {
     await sql(`insert into attendance values ($1, $2, $3, now() - interval '40 minutes', now())`, [`PA_${id}_${user.id}`, id, user.id]);
   }
-  await sql('update signups set spoke = true where meeting_id = $1 and user_id = $2', [id, students[0].id]);
   return { id, tutor, students, end: () => endMeeting(id, Date.now()) };
 }
 
@@ -49,7 +48,7 @@ describe('chat, notes and memo', () => {
     expect(JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).video.canPublishData).toBe(false);
   });
 
-  test('the memo holds topic, attendance, who spoke, chat and notes', async () => {
+  test('the memo holds topic, attendance, chat and notes', async () => {
     const m = await held();
     await sendChat(m.students[0].id, m.id, 'How much is this?');
     await saveTutorNotes(m.tutor.id, m.id, { words: 'bargain', mistakes: 'much/many', practise: 'prices' });
@@ -58,10 +57,10 @@ describe('chat, notes and memo', () => {
     const page = await memo(m.students[0].id, m.id);
     expect(page).toMatchObject({
       topic: 'Food and markets',
-      spoke: [m.students[0].fullName],
       chat: [{ name: m.students[0].fullName, text: 'How much is this?' }],
       notes: { words: 'bargain', mistakes: 'much/many', practise: 'prices' },
     });
+    expect(page).not.toHaveProperty('spoke');
     expect(page.attended.sort()).toEqual([m.students[0].fullName, m.students[1].fullName].sort());
   });
 

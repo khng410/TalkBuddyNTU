@@ -87,7 +87,6 @@ export async function memo(viewerId: string, meetingId: string) {
     level: meeting.level,
     startsAt: meeting.starts_at,
     attended: students.map((s) => s.profiles.full_name),
-    spoke: students.filter((s) => s.spoke).map((s) => s.profiles.full_name),
     minutes: Math.round(minutesPresent(attendance[viewerId] ?? [], Date.parse(meeting.ended_at!))),
     chat,
     notes,
