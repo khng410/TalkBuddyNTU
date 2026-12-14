@@ -89,6 +89,7 @@ Before inviting students:
 Soon:
 - [ ] Try restoring a backup into an empty database.
 - [ ] Copy the backups to a second, encrypted place now and then.
+- [ ] Add `talkbuddyntu.com` in Google Search Console and ask for indexing, so a Google search finds the site.
 - [x] Complete the billing address in Vercel, so the domain renewal does not fail. Done 2026-12-14, per the owner.
 
 Not yet confirmed: the refusal message for a Gmail account, and a class-sized group signing in at once.
