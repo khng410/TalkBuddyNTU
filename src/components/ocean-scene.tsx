@@ -51,7 +51,7 @@ export const Fish = ({ className, colour }: { className: string; colour: string 
 
 export function OceanScene({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="sea-scene relative isolate overflow-hidden rounded-3xl">
+    <div className="sea-scene sea-ocean relative isolate overflow-hidden rounded-3xl">
       {/* sky */}
       <div className="relative h-56 bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)]">
         <div aria-hidden="true">

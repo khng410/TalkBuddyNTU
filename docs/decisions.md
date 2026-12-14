@@ -140,7 +140,9 @@ Claude's suggestions.
 | 95 | Gió flies to and fro inside the sea strip and turns round at each end, instead of crossing and leaving it | Claude | She was out of sight for almost half of each loop | She passes in front of the boat and the sun at times |
 | 96 | On a class card the animal sits in the bottom corner, beside the short lines | Claude | Beside the title it squeezed the words at desktop width | A very long tutor name wraps one word sooner |
 | 97 | The loading picture uses two pale waves, the same at every time of day | Claude | The night sea colour looked like a dark stain on a light page | The one piece of sea that does not follow the clock |
-| 98 | The class list and shop pictures in the competition documents are retaken with made-up people, in daytime, at the same pixel size | Claude, as the plan asked | The old pictures showed the screens before the sea | The room picture is still the old one |
+| 98 | The class list and shop pictures in the competition documents are retaken with made-up people, in daytime, at the same pixel size | Claude, as the plan asked | The old pictures showed the screens before the sea | The room picture is not retaken; the room has no sea strip (row 99), so it still matches |
+| 99 | No sea strip in the video room, before or after joining; this replaces the design file's wish for one there | Claude, after the final review | It pushed the microphone, camera and Leave buttons off the screen | The room has less of the sea until it gets its own design |
+| 100 | No sea strip or shore around the home page at /about for signed-in people | Claude, after the final review | The home page has its own sea, so there were two | No Gió on that one page |
 
 ## Open
 

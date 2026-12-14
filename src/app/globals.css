@@ -165,6 +165,10 @@
 .lk-prejoin .lk-username-container input { display: none; }
 /* and the things that only make sense once you are in */
 main:has(.lk-prejoin) .in-class { display: none; }
+/* One sea at a time. The strip above <main> goes where the page needs the height (the video room, so its
+   controls stay on screen) or has a sea of its own (the home page at /about), and there the shore goes too. */
+.sea-scene:has(~ main :is([data-lk-theme], .sea-ocean)),
+main:has(.sea-ocean) ~ .sea-shore { display: none; }
 
 /* the video room: the video service's own theme, in Ocean colours */
 :root [data-lk-theme='default'] {
@@ -200,18 +204,21 @@ html:not(.dark)[data-sea='night'] .sea-shore { --sand: #d9c8a0; }
 /* at night the sun (.sea-sun) is a moon: the same disc with craters */
 [data-sea='night'] .sea-sun,
 html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd6 0 13%, #0000 15%), radial-gradient(circle at 66% 57%, #b7ccd6 0 17%, #0000 19%), radial-gradient(circle at 39% 73%, #b7ccd6 0 7%, #0000 9%); }
-.sea-wave { animation: sea-wave 10s linear infinite; }
-.sea-drift { animation: sea-drift 40s linear infinite; animation-delay: -20s; pointer-events: none; }
-.sea-bob { position: absolute; inset: 0; animation: sea-bob 4s ease-in-out infinite; }
-.sea-flap { transform-box: fill-box; transform-origin: center; animation: sea-flap 1.1s ease-in-out infinite; }
-.sea-sway { transform-origin: 50% 100%; animation: sea-sway 6s ease-in-out infinite; }
-.sea-bubble { animation: sea-bubble 9s ease-in infinite; }
-.sea-glow { box-shadow: 0 0 40px 10px color-mix(in srgb, var(--sun) 60%, transparent); animation: sea-bob 7s ease-in-out infinite; }
-.sea-float { animation: sea-bob 5s ease-in-out infinite; }
-.sea-cheer { animation: sea-cheer 0.9s ease-in-out infinite; }
-/* Gió in the strip; the plain transform is where she rests when motion is off */
-.sea-glide { transform: translateX(30%); animation: sea-glide 36s ease-in-out -9s infinite; }
-.sea-turn { animation: sea-turn 36s linear -9s infinite; }
+/* The animation classes sit in the components layer, so that an [animation-duration:...] on one element can override them. */
+@layer components {
+  .sea-wave { animation: sea-wave 10s linear infinite; }
+  .sea-drift { animation: sea-drift 40s linear infinite; animation-delay: -20s; pointer-events: none; }
+  .sea-bob { position: absolute; inset: 0; animation: sea-bob 4s ease-in-out infinite; }
+  .sea-flap { transform-box: fill-box; transform-origin: center; animation: sea-flap 1.1s ease-in-out infinite; }
+  .sea-sway { transform-origin: 50% 100%; animation: sea-sway 6s ease-in-out infinite; }
+  .sea-bubble { animation: sea-bubble 9s ease-in infinite; }
+  .sea-glow { box-shadow: 0 0 40px 10px color-mix(in srgb, var(--sun) 60%, transparent); animation: sea-bob 7s ease-in-out infinite; }
+  .sea-float { animation: sea-bob 5s ease-in-out infinite; }
+  .sea-cheer { animation: sea-cheer 0.9s ease-in-out infinite; }
+  /* Gió in the strip; the plain transform is where she rests when motion is off */
+  .sea-glide { transform: translateX(30%); animation: sea-glide 36s ease-in-out -9s infinite; }
+  .sea-turn { animation: sea-turn 36s linear -9s infinite; }
+}
 @keyframes sea-glide { 0%, 100% { transform: translateX(4%); } 50% { transform: translateX(80%); } }
 @keyframes sea-turn { 0%, 49% { transform: scaleX(1); } 51%, 98% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
 @keyframes sea-cheer { 50% { transform: translateY(-4px); } }
@@ -223,12 +230,16 @@ html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd
 @keyframes sea-bubble { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-320px); opacity: 0; } }
 
 /* the sailing route in "How it works" (components/voyage.tsx): one trip takes 12 seconds, reaching a step every 4 */
-.sea-route { animation: sea-route 1.2s linear infinite; }
-.sea-sail { animation: sea-sail 12s ease-in-out infinite; }
-.sea-rock { animation: sea-rock 2.4s ease-in-out infinite; }
-.sea-hop { animation: sea-hop 12s ease-in-out infinite; }
+@layer components {
+  .sea-route { animation: sea-route 1.2s linear infinite; }
+  .sea-sail { animation: sea-sail 12s ease-in-out infinite; }
+  .sea-rock { animation: sea-rock 2.4s ease-in-out infinite; }
+  .sea-hop { animation: sea-hop 12s ease-in-out infinite; }
+}
 @media (prefers-reduced-motion: reduce) { .sea-hop-first { opacity: 1; } }
-.sea-ripple { opacity: 0; animation: sea-ripple 12s ease-out infinite; }
+@layer components {
+  .sea-ripple { opacity: 0; animation: sea-ripple 12s ease-out infinite; }
+}
 @keyframes sea-route { to { stroke-dashoffset: -18; } }
 @keyframes sea-sail { 0%, 8% { transform: translateX(0); opacity: 1; } 33%, 42% { transform: translateX(50%); opacity: 1; } 66%, 88% { transform: translateX(100%); opacity: 1; } 93% { transform: translateX(100%); opacity: 0; } 94% { transform: translateX(0); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
 @keyframes sea-hop { 0% { opacity: 0; transform: translateY(-12px); } 4%, 28% { opacity: 1; transform: translateY(0); } 33%, 100% { opacity: 0; transform: translateY(12px); } }
@@ -236,10 +247,12 @@ html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd
 @keyframes sea-ripple { 0% { transform: scale(1); opacity: 0.9; } 16% { transform: scale(1.8); opacity: 0; } 100% { opacity: 0; } }
 
 /* the booking moment (components/booked.tsx), played once: the boat lands at 0.48s, then the splash and Gió's hop */
-.sea-splashdown { animation: sea-splashdown 1.2s ease-in-out both; }
-.sea-splash { animation: sea-splash 0.7s ease-out 0.48s both; }
-.sea-land { animation: sea-land 0.7s ease-out 0.48s; }
-.sea-afloat { animation: sea-afloat 3s ease-in-out 1.2s infinite; }
+@layer components {
+  .sea-splashdown { animation: sea-splashdown 1.2s ease-in-out both; }
+  .sea-splash { animation: sea-splash 0.7s ease-out 0.48s both; }
+  .sea-land { animation: sea-land 0.7s ease-out 0.48s; }
+  .sea-afloat { animation: sea-afloat 3s ease-in-out 1.2s infinite; }
+}
 @keyframes sea-afloat { 50% { transform: translateY(-4px) rotate(3deg); } }
 @keyframes sea-splashdown { 0% { transform: translateY(-3rem) rotate(-12deg); animation-timing-function: ease-in; } 40% { transform: translateY(0.5rem) rotate(4deg); } 60% { transform: translateY(-0.35rem) rotate(-4deg); } 80% { transform: translateY(0.15rem) rotate(2deg); } 100% { transform: none; } }
 @keyframes sea-splash { 0% { transform: none; opacity: 0; } 10% { opacity: 1; } 55% { transform: translate(calc(var(--x) * 0.7), var(--y)); opacity: 1; } 100% { transform: translate(var(--x), 0.25rem); opacity: 0; } }
