@@ -36,7 +36,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <h1>{meeting.topic}</h1>
+      <h1 title={meeting.topic}>{meeting.topic}</h1>
       <div className="mb-3 flex flex-wrap items-start gap-2">
         <Notices />
         {!hosting && <Hand meetingId={id} first={state} />}

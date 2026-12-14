@@ -160,7 +160,7 @@
   }
 }
 
-.notices { position: fixed; right: 1rem; bottom: 8.5rem; z-index: 50; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.notices { pointer-events: none; position: fixed; right: 1rem; bottom: 8.5rem; z-index: 50; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .notices li { background: var(--card); color: var(--card-foreground); border: 1px solid var(--primary); border-radius: var(--radius); padding: 0.5rem 0.75rem; box-shadow: 0 8px 24px #0004; }
 /* class chat is ours, so it can be kept in the memo */
 .lk-control-bar .lk-chat-toggle { display: none; }
@@ -182,10 +182,18 @@ main:has(.room-grid) h1 + div > section { display: flex; flex-wrap: wrap; align-
 main:has(.room-grid) h1 + div p { margin: 0; font-size: 0.875rem; }
 /* a long class title takes less of a phone screen */
 @media (max-width: 639px) {
-  main:has(.room-grid) h1 { font-size: 1.25rem; line-height: 1.75rem; margin-block: 0 0.5rem; }
+  main:has(.room-grid) h1 { font-size: 1.25rem; line-height: 1.75rem; margin-block: 0 0.5rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
-/* wide screens: chat and tutor controls beside the video, exactly as tall, scrolling inside */
-@media (min-width: 1024px) {
+/* a camera or microphone problem takes as little height as it can, so the controls stay on screen */
+.room-stage > .error { margin: 0 0 0.25rem; font-size: 0.875rem; }
+/* the narrowest phones: tighter buttons, so that the microphone is not cut off at the edge */
+@media (max-width: 359px) {
+  .room-video .lk-control-bar { gap: 0.25rem; padding-inline: 0.25rem; }
+  .room-video .lk-control-bar .lk-button { padding-inline: 0.625rem; }
+}
+/* wide screens: chat and tutor controls beside the video, exactly as tall, scrolling inside.
+   From 1100px: a narrower video column would cut off the tutor's control bar ("Stop screen share") */
+@media (min-width: 1100px) {
   .room-stage > .room-video { height: calc(100svh - 14rem); min-height: 20rem; }
   .room-grid:has(.room-video) { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1rem; }
   .room-grid:has(.room-video) > .room-side { display: flex; flex-direction: column; gap: 1rem; contain: size; overflow-y: auto; }
@@ -193,6 +201,17 @@ main:has(.room-grid) h1 + div p { margin: 0; font-size: 0.875rem; }
   /* a student has only the chat, so it fills the column */
   .room-side > section:only-child { display: flex; flex-direction: column; flex: 1; min-height: 0; }
   .room-side > section:only-child > .chat { flex: 1; min-height: 4rem; max-height: none; }
+  /* pop-up notices go to the top, away from Send and the tutor's buttons */
+  main:has(.room-grid) .notices { bottom: auto; top: 5rem; }
+  /* a very long class title stays on one line here (hover shows all of it), so it pushes no controls down */
+  main:has(.room-grid) h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+}
+/* wide but short: the tutor gets a smaller chat box, so that more of the controls show without scrolling */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .room-grid:has(.room-video) > .room-side { gap: 0.5rem; }
+  .room-side > section:not(:only-child) { padding: 0.75rem; }
+  .room-side > section:not(:only-child) h2 { margin-bottom: 0.25rem; }
+  .room-side > section:not(:only-child) > .chat { max-height: 5rem; margin-block: 0.5rem; }
 }
 
 /* the video room: the video service's own theme, in Ocean colours */
