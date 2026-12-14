@@ -9,6 +9,10 @@ import { notify } from './notices';
 
 type Props = { serverUrl: string; token: string; meetingId: string; preview: boolean; camBlocked: boolean };
 
+// Send each viewer only the picture size their tile needs, and stop sending sizes nobody watches.
+// Without these, one full class can use most of a month's free video download.
+const options = { adaptiveStream: true, dynacast: true };
+
 /** Tells the tutor who comes and goes. */
 function Arrivals() {
   const room = useRoomContext();
@@ -47,6 +51,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked }: Props
         <LiveKitRoom
           serverUrl={serverUrl}
           token={first}
+          options={options}
           connect
           audio={choice.mic}
           video={choice.camera}

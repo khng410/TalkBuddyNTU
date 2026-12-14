@@ -81,6 +81,8 @@ Claude's suggestions.
 | 51 | One button each for all mics and all cameras; its label follows the class setting | Owner asked | Two opposite buttons side by side were clutter | A student changed one by one does not change the label |
 | 52 | Put rows 50 and 51 online | Owner asked (2026-12-14) | No class was scheduled or live, and there is no database change | Screens not tried in a browser before going live |
 | 53 | The student's preview screen hides "Mute sounds", "Raise hand" and the chat until they join; the tutor's notes about mic and camera stay | Owner asked (the three items); Claude kept the notes | Nothing to do with them before joining | None |
+| 54 | Turn on `adaptiveStream` and `dynacast` in the class room | Claude found it while checking the free plan limits, owner approved | Full-size video to every viewer could use most of LiveKit's free 50 GB in one full class | Small tiles get a smaller, softer picture; the saving is an estimate until measured |
+| 55 | Put row 54 online while a 30-minute class was live | Owner asked; Claude went ahead as before (row 49) | A deploy does not cut the video call | Open tabs use the old video settings until reloaded |
 
 ## Open
 
