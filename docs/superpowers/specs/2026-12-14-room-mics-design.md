@@ -16,7 +16,8 @@ Students practise speaking. Having to ask before every sentence gets in the way.
 ## Rules
 - Mic and camera are allowed for every booked student unless the tutor turned them off.
 - Turning a mic off or on does not change the raised hand. Only the student or "Lower hand" does.
-- "All" applies to every booked student, in the room or not.
+- "All" applies to every booked student, in the room or not, and to anyone who books that class afterwards, until
+  "Allow all".
 - Points: the tutor's list has every booked student ticked; a student is paid only if ticked and present long
   enough. With no list within 24 hours, everyone present long enough is paid.
 - The class memo no longer shows "Spoke": the app cannot know it.

@@ -3,7 +3,7 @@ import { handleEvent } from '@/lib/attendance';
 import { loadProfile } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { hostAction, joinToken } from '@/lib/livekit';
-import { createMeeting } from '@/lib/meetings';
+import { book, createMeeting } from '@/lib/meetings';
 import { lowerHand, raiseHand, roomState } from '@/lib/room';
 import { bookAndConfirm, createUser, inHours, meetingInput, resetDb, sql } from './helpers';
 
@@ -87,6 +87,22 @@ describe('room controls', () => {
     for (const id of [m.student, late.id]) expect(await seat(m.id, id)).toMatchObject({ mic_allowed: true, cam_blocked: false });
     expect(room.mutePublishedTrack).not.toHaveBeenCalled();
     room.listParticipants.mockResolvedValue([]);
+  });
+
+  test('a seat booked after "all off" starts off, and "allow all" ends that', async () => {
+    const m = await setup();
+    const early = await createUser();
+    await book(early.id, m.id); // held, not yet confirmed
+    await hostAction(m.host, m.id, { type: 'micAll', on: false });
+    await hostAction(m.host, m.id, { type: 'cameraAll', on: false });
+    const late = await createUser();
+    await bookAndConfirm(late.id, m.id);
+    for (const id of [early.id, late.id]) expect(await seat(m.id, id)).toMatchObject({ mic_allowed: false, cam_blocked: true });
+    await hostAction(m.host, m.id, { type: 'micAll', on: true });
+    await hostAction(m.host, m.id, { type: 'cameraAll', on: true });
+    const after = await createUser();
+    await bookAndConfirm(after.id, m.id);
+    for (const id of [early.id, late.id, after.id]) expect(await seat(m.id, id)).toMatchObject({ mic_allowed: true, cam_blocked: false });
   });
 
   test('camera off blocks it until allowed again, and nothing left means no publishing at all', async () => {

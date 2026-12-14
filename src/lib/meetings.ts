@@ -18,6 +18,8 @@ export type Meeting = {
   status: 'scheduled' | 'live' | 'ended' | 'cancelled';
   locked: boolean;
   screen_share: boolean;
+  mics_off: boolean;
+  cameras_off: boolean;
   counted: boolean;
   cancel_reason: string | null;
   ended_at: string | null;

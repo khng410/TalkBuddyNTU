@@ -87,9 +87,9 @@ async function silence(meetingId: string, userId: string, source: TrackSource) {
 const studentsInRoom = async (meeting: Meeting) =>
   (await listInRoom(meeting.id)).map((p) => p.identity).filter((id) => id !== meeting.tutor_id);
 
-/** The same change for every booked student, in the room or not; `off` also switches that track off for those present. */
+/** The same change for every seat, held ones too, in the room or not; `off` also switches that track off for those present. */
 async function setEveryone(meeting: Meeting, change: Record<string, unknown>, off: TrackSource | null) {
-  const { error } = await db().from('signups').update(change).eq('meeting_id', meeting.id).eq('status', 'joined');
+  const { error } = await db().from('signups').update(change).eq('meeting_id', meeting.id);
   if (error) throw error;
   for (const userId of await studentsInRoom(meeting)) {
     if (off !== null) await silence(meeting.id, userId, off);
@@ -169,8 +169,10 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
       await setSeat(meetingId, action.userId, { cam_blocked: false });
       return applyPermissions(meeting, action.userId);
     case 'micAll':
+      await setMeeting(meetingId, { mics_off: !action.on });
       return setEveryone(meeting, { mic_allowed: action.on }, action.on ? null : TrackSource.MICROPHONE);
     case 'cameraAll':
+      await setMeeting(meetingId, { cameras_off: !action.on });
       return setEveryone(meeting, { cam_blocked: !action.on }, action.on ? null : TrackSource.CAMERA);
     case 'lock':
       return setMeeting(meetingId, { locked: action.on });
