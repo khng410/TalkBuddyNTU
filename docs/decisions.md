@@ -88,6 +88,7 @@ Claude's suggestions.
 | 58 | Minimums put back to 30 minutes and 3 students | Claude, as agreed with the owner | The points test passed: both accounts got points | The test points stay in the history |
 | 59 | Put off adding a second owner; arrange it later with NTU IT | Owner | Needs an NTU account for it | Meanwhile only one person handles the site; the Supabase SQL editor can still make another NTU account an owner |
 | 60 | Put off asking the university for approval and asking Vercel about non-commercial use | Owner | To be done later | Students should not be invited before both are answered |
+| 61 | Restore by building the database from the repository and loading only the data; steps in the README | Claude, after testing both ways | All rows load either way, but the schema file alone left the browser key with access, no NTU-only rule and no scheduled job | Needs the repository as well as the backup; not tried on an online project |
 
 ## Open
 
@@ -109,7 +110,7 @@ Later:
 - [ ] A bigger improvement of the UI and UX (noted 2026-12-14, the owner's request).
 
 Soon:
-- [ ] Try restoring a backup into an empty database.
+- [x] Try restoring a backup into an empty database. Done 2026-12-14 on a local database (row 61).
 - [ ] Copy the backups to a second, encrypted place now and then.
 - [ ] Add `talkbuddyntu.com` in Google Search Console and ask for indexing, so a Google search finds the site.
 - [x] Complete the billing address in Vercel, so the domain renewal does not fail. Done 2026-12-14, per the owner.

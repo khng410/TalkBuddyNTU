@@ -78,6 +78,28 @@ npx supabase db dump --linked --data-only -f backups/$(date +%F)-data.sql
 
 Delete copies older than a year. Evidence files live in Supabase Storage and are not part of this dump.
 
+### Restoring
+
+Do **not** load the schema file into an empty database: the result lets the browser key reach the tables, accepts
+any email address and never closes classes. Build the database from this repository, then load only the data:
+
+1. Create a new Supabase project, then `npx supabase link` and `npx supabase db push --remote`.
+2. Make a file `empty.sql` with these lines, which remove the starting rows that the backup brings itself:
+
+   ```sql
+   set session_replication_role = replica;
+   do $$ begin execute (select 'truncate ' || string_agg(format('public.%I', tablename), ', ') || ' cascade' from pg_tables where schemaname = 'public'); end $$;
+   delete from storage.buckets;
+   ```
+
+3. Load both, with the new project's connection string:
+   `psql "CONNECTION-STRING" -v ON_ERROR_STOP=1 --single-transaction -f empty.sql -f backups/DATE-data.sql`
+4. Redo the settings above that are not in any backup: the two Vault secrets, Google sign-in, the URL and rate
+   limit settings, and the new keys in Vercel.
+
+`empty.sql` erases every table: never run it on the live project. Tried on a local database on 2026-12-14, not yet
+on a new online project.
+
 ## Secrets
 
 `npm install` turns on a check that refuses a commit containing a secret. Real values belong only in
