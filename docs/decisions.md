@@ -125,6 +125,7 @@ Claude's suggestions.
 | 85 | Check the install guide on a fresh copy with its own database name, and write the online part from the README without re-running it | Claude | The local steps are what a judge can try; re-creating the online services needs new accounts | An online step could be out of date |
 | 86 | Replace the test line at the top of the README with a Vietnamese introduction, then commit and publish the documents | Owner approved; Claude proposed it | Judges will read the source | The push republishes the site; no code or database change |
 | 87 | Correct the home page FAQ: a student is flagged only when the tutor cancels for poor turnout, not for every missed booking | Claude found it, owner asked for the fix and to publish it | The FAQ did not match what the app does | Text only |
+| 88 | Write the pledge ourselves, with the AI declaration, kept outside the repository | Owner asked (no faculty form found); Claude wrote the wording | The submission needs a signed pledge | The faculty may expect its own wording |
 
 ## Open
 
