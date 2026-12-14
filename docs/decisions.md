@@ -59,7 +59,7 @@ Claude's suggestions.
 |---|---|---|---|---|
 | 30 | Supabase region: Southeast Asia (Singapore) | Claude proposed, owner chose it | Closest to Nha Trang | Moving means a new project |
 | 31 | GitHub repository is connected to Supabase, with "Deploy to production" off (seen 2026-12-13) | Owner connected it; Claude advised keeping the deploy off until the first merge works | The online database changes only when someone runs the push | New database files must be pushed by hand |
-| 32 | Push the database with `npx supabase db push --remote`; the README lacks `--remote` (not yet fixed) | Claude | The installed CLI targets the local database by default | Following the README changes nothing online |
+| 32 | Push the database with `npx supabase db push --remote`; the README lacked `--remote` (fixed 2026-12-14) | Claude | The installed CLI targets the local database by default | Following the README changes nothing online |
 | 33 | Supabase token rate limit raised from 150 to 600 per 5 minutes | Claude proposed, owner saved it; carries out 18 | A class signs in through one server address | Untested with a class; may need raising again |
 | 34 | Vercel Node.js version 22.x instead of the default 26.x | Claude proposed, owner set it (seen 2026-12-14) | The version the tests run on locally | Must move up when 22 is retired |
 | 35 | Vercel function region: Singapore (`sin1`) | Claude proposed, owner set it (confirmed live 2026-12-14) | Next to the database | Slow pages if it was not saved |
@@ -68,6 +68,7 @@ Claude's suggestions.
 | 38 | Add a public `/privacy` page, linked from sign-in, with the owner's Gmail as the contact | Owner chose the address; Claude wrote the text from the code | Google would not let the app be published without finishing its branding page, and students should know what is stored | The address is public; the text is not legally reviewed |
 | 39 | Buy `talkbuddyntu.com` through Vercel and make it the site's address | Owner decided and paid; Claude suggested the name | A sending domain is needed for email, and the address is the project's own | About $12 a year; the address and email stop if it lapses |
 | 40 | Times in the downloaded log CSV are Vietnam time; the database stays in UTC | Owner asked; Claude advised keeping the database as is | The site already shows Vietnam time everywhere else | Files downloaded before this are in UTC |
+| 41 | Send email through Resend from `no-reply@talkbuddyntu.com` | Claude proposed, owner set it up and tested it (2026-12-14) | The app already supports it, and it needs an owned domain | Mail can be filtered as spam; the free plan has a daily limit |
 
 ## Open
 

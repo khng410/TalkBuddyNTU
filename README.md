@@ -38,7 +38,8 @@ npm run dev
 
 Vercel's free plan is for non-commercial use only; move off it before charging anyone.
 
-1. **Supabase** (supabase.com): create a project, then `npx supabase link` and `npx supabase db push`.
+1. **Supabase** (supabase.com): create a project, then `npx supabase link` and `npx supabase db push --remote`
+   (without `--remote` the command changes your local database).
 2. Sign-in:
    - Google Cloud Console: add the redirect URI `https://YOUR-PROJECT.supabase.co/auth/v1/callback` to the OAuth
      client, and publish the consent screen.
@@ -48,7 +49,8 @@ Vercel's free plan is for non-commercial use only; move off it before charging a
    - Supabase, Authentication, Rate limits: raise "Token endpoint requests" above the default 150 per 5 minutes.
      Every sign-in reaches Supabase from the server's address, not the student's.
 3. **LiveKit** (cloud.livekit.io): create a project. Add a webhook to `https://YOUR-SITE/api/livekit/webhook`
-   signed with the same API key. Do not enable recording.
+   and choose the same API key as `LIVEKIT_API_KEY` to sign it. Without the webhook no attendance is recorded,
+   and nothing shows an error. Do not enable recording.
 4. **Vercel**: import the repository and set every variable in `.env.example` except `DATABASE_URL`.
 5. In the Supabase SQL editor, tell the database where to call to close meetings:
 
