@@ -18,3 +18,5 @@ td, th { text-align: left; padding: 0.4rem; border-bottom: 1px solid color-mix(i
 .chat { list-style: none; padding: 0; max-height: 14rem; overflow-y: auto; }
 /* the preview before class: we already know the name */
 .lk-prejoin .lk-username-container input { display: none; }
+/* and the things that only make sense once you are in */
+main:has(.lk-prejoin) .in-class { display: none; }

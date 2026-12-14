@@ -25,7 +25,7 @@ export function Chat({ meetingId }: { meetingId: string }) {
     });
 
   return (
-    <section>
+    <section className="in-class">
       <h2>Chat</h2>
       <ul className="chat" aria-live="polite">
         {messages.map((m) => (

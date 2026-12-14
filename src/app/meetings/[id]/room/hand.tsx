@@ -9,7 +9,7 @@ export function Hand({ meetingId, first }: { meetingId: string; first: RoomState
   return (
     <section aria-live="polite">
       {error && <p className="error" role="alert">{error}</p>}
-      <button disabled={busy} onClick={() => run(() => hand(meetingId, !state.handRaised))}>
+      <button className="in-class" disabled={busy} onClick={() => run(() => hand(meetingId, !state.handRaised))}>
         {state.handRaised ? 'Lower hand' : 'Raise hand ✋'}
       </button>
       {!state.micAllowed && <p>The tutor turned your microphone off.</p>}

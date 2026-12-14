@@ -58,7 +58,7 @@ export function Notices() {
 
   return (
     <>
-      <button onClick={toggle}>{muted ? 'Turn sounds on' : 'Mute sounds'}</button>
+      <button className="in-class" onClick={toggle}>{muted ? 'Turn sounds on' : 'Mute sounds'}</button>
       <ul className="notices" role="status">
         {notices.map((n) => <li key={n.id}>{n.text}</li>)}
       </ul>

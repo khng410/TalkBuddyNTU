@@ -80,6 +80,7 @@ Claude's suggestions.
 | 50 | In the class room: a message and a soft tone for raised hands, joins and leaves (tutor) and for mic, camera and removal changes (student); "Done" with no sound after a button; a "Mute sounds" button | Owner asked; Claude proposed the list, owner approved | People could not tell that something had happened | Nothing alerts anyone who is away from the room page |
 | 51 | One button each for all mics and all cameras; its label follows the class setting | Owner asked | Two opposite buttons side by side were clutter | A student changed one by one does not change the label |
 | 52 | Put rows 50 and 51 online | Owner asked (2026-12-14) | No class was scheduled or live, and there is no database change | Screens not tried in a browser before going live |
+| 53 | The student's preview screen hides "Mute sounds", "Raise hand" and the chat until they join; the tutor's notes about mic and camera stay | Owner asked (the three items); Claude kept the notes | Nothing to do with them before joining | None |
 
 ## Open
 
