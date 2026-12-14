@@ -83,6 +83,7 @@ Claude's suggestions.
 | 53 | The student's preview screen hides "Mute sounds", "Raise hand" and the chat until they join; the tutor's notes about mic and camera stay | Owner asked (the three items); Claude kept the notes | Nothing to do with them before joining | None |
 | 54 | Turn on `adaptiveStream` and `dynacast` in the class room | Claude found it while checking the free plan limits, owner approved | Full-size video to every viewer could use most of LiveKit's free 50 GB in one full class | Small tiles get a smaller, softer picture; the saving is an estimate until measured |
 | 55 | Put row 54 online while a 30-minute class was live | Owner asked; Claude went ahead as before (row 49) | A deploy does not cut the video call | Open tabs use the old video settings until reloaded |
+| 56 | TEMPORARY: a class counts with 1 student instead of 3, for one live points test; set it back to 3 afterwards | Claude proposed; owner approved, and again after Claude Code's safety check blocked the first try | The owner has only one student account | Until reverted, any live class can earn points with one student |
 
 ## Open
 
@@ -93,6 +94,7 @@ Claude's suggestions.
 ## To do (listed 2026-12-14, owner will do these later)
 
 Before inviting students:
+- [ ] Set the minimum for a counted class back from 1 to 3 students (row 56).
 - [ ] Run one full class online with other accounts: apply and approve a tutor, book, tutor controls, stay over 30 minutes, check points.
 - [x] Undo the owner's test tutor approval (row 37). Done 2026-12-14, per the owner.
 - [ ] Have a second owner (People, set to Owner), so the site is not locked to one account.

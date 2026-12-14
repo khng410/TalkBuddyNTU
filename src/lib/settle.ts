@@ -1,7 +1,8 @@
 export type Interval = { joinedAt: number; leftAt: number | null };
 
 const MINUTE = 60_000;
-export const RULES = { minMinutes: 30, maxMinutes: 60, minStudents: 3, stayRatio: 0.75 };
+// TEMPORARY for a points test (docs/decisions.md row 56): minStudents must go back to 3
+export const RULES = { minMinutes: 30, maxMinutes: 60, minStudents: 1, stayRatio: 0.75 };
 
 /** Sorted, non-overlapping [from, to] pairs clipped to [start, end]. */
 function merge(intervals: Interval[], start: number, end: number): [number, number][] {
