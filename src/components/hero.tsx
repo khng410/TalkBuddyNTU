@@ -12,9 +12,9 @@ import { Boat } from './voyage';
 const bubbles = [
   ['Hello!', 'left-0 top-[4%]', 'bg-primary text-primary-foreground'],
   ['Xin chào!', 'right-0 top-0', 'bg-cta text-cta-foreground'],
-  ['こんにちは', 'left-[5%] top-[44%]', 'bg-card text-card-foreground'],
+  ['こんにちは', 'left-[5%] top-[44%]', 'bg-card text-card-foreground dark:bg-foreground dark:text-background'],
   ['你好', 'right-[9%] top-[40%]', 'bg-highlight text-foreground'],
-  ['Bonjour', 'left-[38%] top-[72%]', 'bg-secondary text-secondary-foreground'],
+  ['Bonjour', 'left-[38%] top-[72%]', 'bg-secondary text-secondary-foreground dark:border-primary dark:bg-accent'],
 ];
 
 type Words = { title: string[]; lead: string; signIn: string; go: string };
@@ -24,17 +24,17 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
     <section className="sea-scene sea-hero relative isolate -mt-6 flex overflow-hidden min-h-[min(calc(100svh-3.6rem),54rem)] flex-col bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] text-[var(--sky-text)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="sea-stars absolute inset-x-0 top-0 h-2/3" />
-        <span className="sea-sun sea-glow absolute top-4 right-5 size-11 rounded-full bg-[var(--sun)] md:top-6 md:right-[3%] md:size-20" />
+        <span className="sea-sun sea-glow absolute top-4 right-5 size-11 rounded-full bg-[var(--sun)] md:top-3 md:right-[3%] md:size-14 xl:top-6 xl:size-20" />
         <div className="sea-drift absolute inset-0 [animation-duration:60s]">
           <Cloud className="top-3 left-[46%] w-24 md:top-8 md:left-[12%] md:w-44" />
           <Cloud className="top-[46%] left-[64%] w-20 opacity-70 md:top-[12%] md:w-32" />
         </div>
         <div className="sea-drift absolute inset-0 [animation-delay:-45s] [animation-duration:90s]">
-          <Cloud className="top-[58%] left-[20%] w-16 opacity-60 md:top-[64%] md:w-28" />
+          <Cloud className="top-[58%] left-[20%] w-16 opacity-60 md:top-[54%] md:w-28" />
         </div>
       </div>
 
-      <div className="mx-auto grid w-full max-w-5xl flex-1 content-center items-center px-4 pt-3 pb-16 md:grid-cols-[1.15fr_1fr] md:gap-8 md:pt-6 md:pb-20">
+      <div className="mx-auto grid w-full max-w-5xl flex-1 content-center items-center px-4 pt-3 pb-24 md:grid-cols-[1.15fr_1fr] md:gap-8 md:pt-6 md:pb-20">
         <div className="motion-safe:animate-in fade-in slide-in-from-left-6 duration-700">
           <div className="flex w-fit gap-1 rounded-full bg-white/20 p-1" role="group" aria-label="Language">
             {(['en', 'vi'] as const).map((l) => (
@@ -46,7 +46,7 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
           <h1 className="mt-3 mb-3 text-4xl leading-tight min-[360px]:text-[2.6rem] sm:text-5xl lg:mt-6 lg:text-6xl">
             {t.title[0]}
             <br />
-            <span className="decoration-cta underline decoration-wavy decoration-3 underline-offset-8">{t.title[1]}</span>
+            <span className="decoration-cta underline decoration-wavy decoration-3 underline-offset-8 [text-decoration-skip-ink:none]">{t.title[1]}</span>
           </h1>
           <p className="max-w-md text-base font-medium sm:text-lg">{t.lead}</p>
           {signedIn ? (
@@ -61,7 +61,7 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
         </div>
 
         {/* a tap pops a greeting (.sea-hail); they are decoration, so they stay out of the tab order */}
-        <div className="relative mx-auto mt-5 h-36 w-full max-w-sm text-lg font-bold md:mt-0 md:h-80 md:max-w-none md:text-2xl" aria-hidden="true">
+        <div className="relative mx-auto mt-5 h-36 w-full max-w-sm text-lg font-bold md:mt-14 md:h-80 md:max-w-none xl:mt-0 md:text-2xl" aria-hidden="true">
           {bubbles.map(([word, place, colour], i) => (
             <span key={word} className={`motion-safe:animate-in fade-in zoom-in-0 fill-mode-both absolute duration-500 ${place}`} style={{ animationDelay: `${300 + i * 200}ms` }}>
               <span className="sea-float block" style={{ animationDelay: `${-i * 1.3}s`, animationDuration: `${4 + i * 0.4}s` }}>
@@ -76,12 +76,12 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
 
       <div aria-hidden="true" className="pointer-events-none relative h-28 shrink-0 bg-linear-to-b from-[var(--sea-top)] to-[var(--sea-deep)] md:h-[clamp(10rem,26svh,15rem)]">
         <Wave className="sea-wave -top-[3.6rem] opacity-60 [animation-duration:13s] md:-top-[4.6rem] md:h-16!" fill="var(--sea-back, var(--sea-top))" />
-        <div className="sea-rock absolute -top-16 right-[12%] w-14 md:-top-28 md:right-[18%] md:w-28">
+        <div className="sea-rock absolute -top-16 right-[4%] w-14 md:-top-28 md:right-[6%] md:w-28">
           <Boat className="w-full" />
         </div>
         <Wave className="sea-wave -top-[47px] [animation-direction:reverse] [animation-duration:9s] md:-top-[55px] md:h-14!" fill="var(--sea-top)" />
-        {/* Gió glides to and fro just above the water, clear of the words */}
-        <div className="sea-glide absolute inset-x-0 -top-24">
+        {/* Gió glides to and fro just above the water: below the greetings, and turning back before the boat */}
+        <div className="sea-glide absolute -top-20 right-20 left-0 md:right-48">
           <div className="sea-float">
             <div className="sea-turn w-fit">
               <Gull pose="fly" className="block size-12 md:size-24" />

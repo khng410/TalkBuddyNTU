@@ -199,8 +199,8 @@ main:has(.sea-ocean) ~ .sea-shore { display: none; }
 /* the dark theme is always night; html.dark outweighs the daytime rules above */
 [data-sea='night'] .sea-scene,
 html.dark .sea-scene { --sky-top: #040d1a; --sky-low: #12324a; --sky-text: #e8f4f7; --sun: #e8f4f7; --cloud: #2b4f69; --gull: #cfe3ea; --sea-top: #0e6570; --sea-deep: #04202f; --sand: #8a7650; --hull: #cfe3ea; --sea-back: var(--sea-top); }
-/* the shore lies on the page itself, so on a light page at night its sand stays pale */
-html:not(.dark)[data-sea='night'] .sea-shore { --sand: #d9c8a0; }
+/* the shore and the home page's sand lie against the page itself, so on a light page at night they stay pale */
+html:not(.dark)[data-sea='night'] :is(.sea-shore, .sea-hero) { --sand: #d9c8a0; }
 /* at night the sun (.sea-sun) is a moon: the same disc with craters */
 [data-sea='night'] .sea-sun,
 html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd6 0 13%, #0000 15%), radial-gradient(circle at 66% 57%, #b7ccd6 0 17%, #0000 19%), radial-gradient(circle at 39% 73%, #b7ccd6 0 7%, #0000 9%); }
@@ -208,7 +208,8 @@ html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd
 .sea-hero { margin-inline: calc(50% - 50vw); }
 html:has(.sea-hero) { overflow-x: clip; }
 /* stars, on the night sky only */
-.sea-stars { display: none; background: radial-gradient(1.5px 1.5px at 20px 30px, #fff, #0000), radial-gradient(1px 1px at 90px 100px, #fff, #0000), radial-gradient(1px 1px at 150px 50px, #ffffffb0, #0000), radial-gradient(1.5px 1.5px at 60px 150px, #ffffffd0, #0000); background-size: 190px 180px; }
+/* every star repeats at its own size, so the eye finds no grid */
+.sea-stars { display: none; background: radial-gradient(1.5px 1.5px at 20px 30px, #fff, #0000), radial-gradient(1px 1px at 190px 100px, #fff, #0000), radial-gradient(1px 1px at 120px 210px, #ffffffb0, #0000), radial-gradient(1.5px 1.5px at 310px 60px, #ffffffd0, #0000), radial-gradient(1px 1px at 70px 140px, #ffffff90, #0000); background-size: 353px 293px, 431px 337px, 277px 383px, 521px 241px, 199px 457px; }
 [data-sea='night'] .sea-stars,
 html.dark .sea-stars { display: block; }
 /* The animation classes sit in the components layer, so that an [animation-duration:...] on one element can override them. */
