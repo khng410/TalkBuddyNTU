@@ -89,6 +89,7 @@ Claude's suggestions.
 | 59 | Put off adding a second owner; arrange it later with NTU IT | Owner | Needs an NTU account for it | Meanwhile only one person handles the site; the Supabase SQL editor can still make another NTU account an owner |
 | 60 | Put off asking the university for approval and asking Vercel about non-commercial use | Owner | To be done later | Students should not be invited before both are answered |
 | 61 | Restore by building the database from the repository and loading only the data; steps in the README | Claude, after testing both ways | All rows load either way, but the schema file alone left the browser key with access, no NTU-only rule and no scheduled job | Needs the repository as well as the backup; not tried on an online project |
+| 62 | Later: move the Google button onto the site so sign-in stops showing the Supabase address | Claude proposed, owner chose to do it later | Free, unlike a Supabase custom domain (about $35 a month) | Until then students see an unfamiliar address; that the change removes it is expected, not confirmed |
 
 ## Open
 
@@ -99,6 +100,7 @@ Claude's suggestions.
 ## To do (listed 2026-12-14, owner will do these later)
 
 Before inviting students:
+- [ ] Make Google sign-in show TalkBuddyNTU, not the Supabase address: put the Google button on the site itself (test on a local copy first), verify the domain in Search Console, then apply for Google brand verification (row 62).
 - [x] Set the minimums for a counted class back to 30 minutes and 3 students (rows 56-57). Done 2026-12-14.
 - [ ] Run one full class online with other accounts: apply and approve a tutor, book, tutor controls, stay over 30 minutes, check points.
 - [x] Undo the owner's test tutor approval (row 37). Done 2026-12-14, per the owner.
