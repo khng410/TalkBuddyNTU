@@ -7,6 +7,7 @@ import { roomState } from '@/lib/room';
 import { signedIn } from '@/lib/web';
 import { Chat } from './chat';
 import { Hand } from './hand';
+import { Notices } from './notices';
 import { Panel } from './panel';
 import { Room } from './room';
 
@@ -35,6 +36,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <h1>{meeting.topic}</h1>
+      <Notices />
       {!hosting && <Hand meetingId={id} first={state} />}
       <Room
         serverUrl={process.env.LIVEKIT_URL!}
@@ -44,7 +46,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
         camBlocked={!state.host && state.camBlocked}
       />
       <Chat meetingId={id} />
-      {hosting && <Panel meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} />}
+      {hosting && <Panel meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} />}
     </>
   );
 }

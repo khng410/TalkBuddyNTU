@@ -5,9 +5,9 @@ import type { RoomState } from '@/lib/room';
 import { host } from './actions';
 import { useRoomState } from './use-room-state';
 
-type Props = { meetingId: string; first: RoomState; locked: boolean; screenShare: boolean };
+type Props = { meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean };
 
-export function Panel({ meetingId, first, locked, screenShare }: Props) {
+export function Panel({ meetingId, first, locked, screenShare, micsOff, camerasOff }: Props) {
   const router = useRouter();
   const { state, error, busy, run } = useRoomState(meetingId, first);
   const button = (label: string, action: HostAction) => (
@@ -24,10 +24,8 @@ export function Panel({ meetingId, first, locked, screenShare }: Props) {
         {button('End meeting', { type: 'end' })}
       </div>
       <div className="row">
-        {button('All mics off', { type: 'micAll', on: false })}
-        {button('Allow all mics', { type: 'micAll', on: true })}
-        {button('All cameras off', { type: 'cameraAll', on: false })}
-        {button('Allow all cameras', { type: 'cameraAll', on: true })}
+        {button(micsOff ? 'Allow all mics' : 'All mics off', { type: 'micAll', on: micsOff })}
+        {button(camerasOff ? 'Allow all cameras' : 'All cameras off', { type: 'cameraAll', on: camerasOff })}
       </div>
       <ul>
         {state.host &&

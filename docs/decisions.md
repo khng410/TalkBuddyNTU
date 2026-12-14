@@ -77,6 +77,9 @@ Claude's suggestions.
 | 47 | A "Removed" list with "Let back in", in the room and on the meeting page; refused when the class is full or the student is blocked | Owner asked; Claude proposed the design, owner approved | A tutor can remove someone by accident | The freed seat can be booked before the tutor notices |
 | 48 | After "Block", the meeting page says who was blocked | Owner asked | The button gave no sign that it worked | None |
 | 49 | Put rows 47 and 48 online while a class was live | Owner asked for "now"; Claude went ahead after seeing the class | No database change, and a deploy does not cut the video call | Open room pages may need a reload |
+| 50 | In the class room: a message and a soft tone for raised hands, joins and leaves (tutor) and for mic, camera and removal changes (student); "Done" with no sound after a button; a "Mute sounds" button | Owner asked; Claude proposed the list, owner approved | People could not tell that something had happened | Nothing alerts anyone who is away from the room page |
+| 51 | One button each for all mics and all cameras; its label follows the class setting | Owner asked | Two opposite buttons side by side were clutter | A student changed one by one does not change the label |
+| 52 | Put rows 50 and 51 online | Owner asked (2026-12-14) | No class was scheduled or live, and there is no database change | Screens not tried in a browser before going live |
 
 ## Open
 
@@ -92,6 +95,9 @@ Before inviting students:
 - [ ] Have a second owner (People, set to Owner), so the site is not locked to one account.
 - [ ] Ask the faculty or university whether it approves the site and the privacy page, and has its own data rules.
 - [ ] Compare the free plan limits of LiveKit, Supabase, Resend and Vercel with the expected number of classes; check Vercel's terms allow this use on the free plan.
+
+Later:
+- [ ] A bigger improvement of the UI and UX (noted 2026-12-14, the owner's request).
 
 Soon:
 - [ ] Try restoring a backup into an empty database.
