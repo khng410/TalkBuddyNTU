@@ -229,3 +229,11 @@ html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd
 @keyframes sea-hop { 0% { opacity: 0; transform: translateY(-12px); } 4%, 28% { opacity: 1; transform: translateY(0); } 33%, 100% { opacity: 0; transform: translateY(12px); } }
 @keyframes sea-rock { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-3px); } }
 @keyframes sea-ripple { 0% { transform: scale(1); opacity: 0.9; } 16% { transform: scale(1.8); opacity: 0; } 100% { opacity: 0; } }
+
+/* the booking moment (components/booked.tsx), played once: the boat lands at 0.48s, then the splash and Gió's hop */
+.sea-splashdown { animation: sea-splashdown 1.2s ease-in-out both; }
+.sea-splash { animation: sea-splash 0.7s ease-out 0.48s both; }
+.sea-land { animation: sea-land 0.7s ease-out 0.48s; }
+@keyframes sea-splashdown { 0% { transform: translateY(-3rem) rotate(-12deg); animation-timing-function: ease-in; } 40% { transform: translateY(0.5rem) rotate(4deg); } 60% { transform: translateY(-0.35rem) rotate(-4deg); } 80% { transform: translateY(0.15rem) rotate(2deg); } 100% { transform: none; } }
+@keyframes sea-splash { 0% { transform: none; opacity: 0; } 10% { opacity: 1; } 55% { transform: translate(calc(var(--x) * 0.7), var(--y)); opacity: 1; } 100% { transform: translate(var(--x), 0.25rem); opacity: 0; } }
+@keyframes sea-land { 35% { transform: translateY(-1rem) rotate(-6deg); } 65% { transform: translateY(0); } 80% { transform: translateY(-0.35rem); } }

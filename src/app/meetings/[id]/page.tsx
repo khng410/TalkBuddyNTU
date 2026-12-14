@@ -1,4 +1,5 @@
 import { Video } from 'lucide-react';
+import { Booked } from '@/components/booked';
 import { ClassFacts } from '@/components/class-facts';
 import { ErrorBanner, SuccessBanner } from '@/components/error-banner';
 import { Section } from '@/components/section';
@@ -20,10 +21,10 @@ import { Countdown } from './countdown';
 import { Memo } from './memo';
 import { Safety } from './safety';
 
-export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; blocked?: string }> }) {
+export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; blocked?: string; booked?: string }> }) {
   const user = await signedIn();
   const { id } = await params;
-  const { error, blocked } = await searchParams;
+  const { error, blocked, booked } = await searchParams;
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
   const signups = await listSignups(id);
@@ -43,6 +44,8 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   return (
     <>
       <ErrorBanner error={error} />
+      {/* the address bar only asks: the card needs a real seat */}
+      {booked && open && mine?.status === 'joined' && <Booked />}
       {justBlocked && (
         <SuccessBanner>
           {justBlocked.name} is now blocked from your classes. You can unblock them on the <Link href="/tutor/apply">Tutoring page</Link>.

@@ -15,7 +15,7 @@ export async function join(id: string) {
   await act(page(id), async () => book((await requireUser()).id, id));
 }
 export async function confirm(id: string) {
-  await act(page(id), async () => confirmBooking((await requireUser()).id, id));
+  await act(page(id), async () => confirmBooking((await requireUser()).id, id), `${page(id)}?booked=1`);
 }
 export async function leave(id: string) {
   await act(page(id), async () => withdraw((await requireUser()).id, id));
