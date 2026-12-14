@@ -6,5 +6,8 @@ export const parseVN = (value: string) => new Date(`${value}:00+07:00`);
 
 export const toInputVN = (date: Date) => new Date(date.getTime() + 7 * 3600_000).toISOString().slice(0, 16);
 
+/** "2026-12-14 12:39:04", for files: spreadsheets sort and read it. */
+export const stampVN = (date: Date | string) => new Date(date).toLocaleString('sv-SE', { timeZone: zone });
+
 export const formatVN = (date: Date | string) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));

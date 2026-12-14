@@ -66,6 +66,8 @@ Claude's suggestions.
 | 36 | Merge pull request #1 into `main`, which publishes the site | Owner asked, after Claude listed the steps | Needed before step 5 and sign-in testing | The site is public; only Google test users can sign in |
 | 37 | For the solo video test, the owner was made an approved tutor directly in the database; to be undone after the test | Claude proposed, owner ran it (2026-12-14) | The app does not let anyone approve their own application | A self-approved tutor stays if not undone, with no log row |
 | 38 | Add a public `/privacy` page, linked from sign-in, with the owner's Gmail as the contact | Owner chose the address; Claude wrote the text from the code | Google would not let the app be published without finishing its branding page, and students should know what is stored | The address is public; the text is not legally reviewed |
+| 39 | Buy `talkbuddyntu.com` through Vercel and make it the site's address | Owner decided and paid; Claude suggested the name | A sending domain is needed for email, and the address is the project's own | About $12 a year; the address and email stop if it lapses |
+| 40 | Times in the downloaded log CSV are Vietnam time; the database stays in UTC | Owner asked; Claude advised keeping the database as is | The site already shows Vietnam time everywhere else | Files downloaded before this are in UTC |
 
 ## Open
 

@@ -1,6 +1,7 @@
 import { exportLog } from '@/lib/audit';
 import { requireOwner } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
+import { stampVN } from '@/lib/time';
 import { readFilter } from '../filter';
 
 export async function GET(request: Request) {
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
     return new Response(csv, {
       headers: {
         'content-type': 'text/csv; charset=utf-8',
-        'content-disposition': `attachment; filename="talkbuddy-log-${new Date().toISOString().slice(0, 10)}.csv"`,
+        'content-disposition': `attachment; filename="talkbuddy-log-${stampVN(new Date()).slice(0, 10)}.csv"`,
         'cache-control': 'no-store',
       },
     });

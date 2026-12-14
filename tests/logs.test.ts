@@ -93,7 +93,12 @@ describe('export and keeping for one year', () => {
     await expect(exportLog((await createUser({ adminLevel: 'moderator' })).id, {})).rejects.toThrow('owner');
     const csv = await exportLog(admin.id, {});
     for (const cell of [`"'=1+1"`, `"'+1"`, `"'-1"`, `"'@x"`, `"a ""quoted"", line"`]) expect(csv).toContain(cell);
-    expect(csv.split('\n')[0]).toContain('"when"');
+    expect(csv.split('\n')[0]).toContain('"when (UTC+7)"');
+  });
+
+  test('export times are Vietnam time', async () => {
+    await sql(`insert into audit (at, action) values ('2026-01-01T20:00:05Z', 'zone.check')`);
+    expect(await exportLog((await owner()).id, {})).toContain('"2026-01-02 03:00:05",');
   });
 
   test('entries older than a year are purged once a day; newer ones and the ledger stay', async () => {

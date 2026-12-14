@@ -2,6 +2,7 @@ import 'server-only';
 import { loadProfile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
+import { stampVN } from './time';
 
 export type Entry = {
   actorId?: string | null;
@@ -71,7 +72,7 @@ export async function searchLog(viewerId: string, filter: Filter) {
   return found;
 }
 
-const COLUMNS = ['when', 'actor', 'action', 'subject', 'meeting', 'case', 'old', 'new', 'reason'];
+const COLUMNS = ['when (UTC+7)', 'actor', 'action', 'subject', 'meeting', 'case', 'old', 'new', 'reason'];
 
 /** A spreadsheet runs cells that start like a formula, so those get a leading quote. */
 function cell(value: unknown) {
@@ -88,7 +89,7 @@ export async function exportLog(ownerId: string, filter: Filter) {
   for (let page = 0; ; page++) {
     const batch = await rows(true, filter, page, 1000);
     for (const e of batch) {
-      lines.push([e.at, e.actor_id, e.action, e.subject_id, e.meeting_id, e.case_id, e.old, e.new, e.reason].map(cell).join(','));
+      lines.push([stampVN(e.at), e.actor_id, e.action, e.subject_id, e.meeting_id, e.case_id, e.old, e.new, e.reason].map(cell).join(','));
     }
     if (batch.length < 1000) return lines.join('\n') + '\n';
   }
