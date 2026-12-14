@@ -204,6 +204,13 @@ html:not(.dark)[data-sea='night'] .sea-shore { --sand: #d9c8a0; }
 /* at night the sun (.sea-sun) is a moon: the same disc with craters */
 [data-sea='night'] .sea-sun,
 html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd6 0 13%, #0000 15%), radial-gradient(circle at 66% 57%, #b7ccd6 0 17%, #0000 19%), radial-gradient(circle at 39% 73%, #b7ccd6 0 7%, #0000 9%); }
+/* The home page's first view (components/hero.tsx) is as wide as the window; the clip stops a desktop scrollbar's width from scrolling sideways. */
+.sea-hero { margin-inline: calc(50% - 50vw); }
+html:has(.sea-hero) { overflow-x: clip; }
+/* stars, on the night sky only */
+.sea-stars { display: none; background: radial-gradient(1.5px 1.5px at 20px 30px, #fff, #0000), radial-gradient(1px 1px at 90px 100px, #fff, #0000), radial-gradient(1px 1px at 150px 50px, #ffffffb0, #0000), radial-gradient(1.5px 1.5px at 60px 150px, #ffffffd0, #0000); background-size: 190px 180px; }
+[data-sea='night'] .sea-stars,
+html.dark .sea-stars { display: block; }
 /* The animation classes sit in the components layer, so that an [animation-duration:...] on one element can override them. */
 @layer components {
   .sea-wave { animation: sea-wave 10s linear infinite; }
@@ -218,7 +225,12 @@ html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd
   /* Gió in the strip; the plain transform is where she rests when motion is off */
   .sea-glide { transform: translateX(30%); animation: sea-glide 36s ease-in-out -9s infinite; }
   .sea-turn { animation: sea-turn 36s linear -9s infinite; }
+  /* a greeting swells while pressed and bounces once on release; :active drops the animation, so each tap plays it again */
+  .sea-hail { outline: none; }
+  .sea-hail:focus:not(:active) { animation: sea-pop 0.6s ease-out; }
+  .sea-hail:active { transform: scale(1.2); }
 }
+@keyframes sea-pop { 0% { transform: scale(1.2); } 30% { transform: scale(0.85); } 55% { transform: translateY(-14px) scale(1.08); } 80% { transform: translateY(0) scale(0.96); } }
 @keyframes sea-glide { 0%, 100% { transform: translateX(4%); } 50% { transform: translateX(80%); } }
 @keyframes sea-turn { 0%, 49% { transform: scaleX(1); } 51%, 98% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
 @keyframes sea-cheer { 50% { transform: translateY(-4px); } }

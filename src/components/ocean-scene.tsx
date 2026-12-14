@@ -29,14 +29,14 @@ export const Branch = ({ className, colour, delay = '0s' }: { className: string;
   </svg>
 );
 
-const Fan = ({ className, colour, delay }: { className: string; colour: string; delay: string }) => (
+export const Fan = ({ className, colour, delay }: { className: string; colour: string; delay: string }) => (
   <svg viewBox="0 0 90 80" className={`sea-sway absolute ${className}`} style={{ animationDelay: delay }}>
     <path d="M45 80C10 66 0 40 12 18Q22 28 26 10Q36 22 45 2Q54 22 64 10Q68 28 78 18C90 40 80 66 45 80z" style={{ fill: colour }} />
     <path d="M45 78V16M45 70L20 30M45 70l25-40M45 62L32 22M45 62l13-40" className="fill-none stroke-white/45" strokeWidth="2" />
   </svg>
 );
 
-const Weed = ({ className, delay }: { className: string; delay: string }) => (
+export const Weed = ({ className, delay }: { className: string; delay: string }) => (
   <svg viewBox="0 0 30 110" className={`sea-sway absolute fill-none stroke-[#2f9e74] [stroke-linecap:round] ${className}`} style={{ animationDelay: delay }}>
     <path d="M15 110q-14-20 0-38t0-38t2-30" strokeWidth="6" />
   </svg>

@@ -1,14 +1,11 @@
 'use client';
 import { MotionConfig, motion } from 'motion/react';
-import Link from 'next/link';
 import { useState } from 'react';
-import { signInWithGoogle } from '@/app/login/actions';
 import { contact } from './contact';
 import { Faq } from './faq';
+import { Hero } from './hero';
 import { DawnIcon, LighthouseIcon, SilentIcon } from './icons';
 import { OceanScene } from './ocean-scene';
-import { SubmitButton } from './submit';
-import { Button } from './ui/button';
 import { Voyage } from './voyage';
 
 const text = {
@@ -80,14 +77,6 @@ const text = {
   },
 };
 
-const bubbles = [
-  ['Hello!', 'left-2 top-4 bg-primary text-primary-foreground'],
-  ['Xin chào!', 'right-4 top-0 bg-cta text-cta-foreground'],
-  ['こんにちは', 'left-10 top-32 bg-card'],
-  ['你好', 'right-10 top-28 bg-highlight'],
-  ['Bonjour', 'left-1/3 top-56 bg-secondary text-secondary-foreground'],
-];
-
 const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { duration: 0.5 } };
 
 export function Home({ signedIn = false }: { signedIn?: boolean }) {
@@ -97,46 +86,7 @@ export function Home({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <MotionConfig reducedMotion="user">
       <div lang={lang}>
-        <div className="flex justify-end gap-1" role="group" aria-label="Language">
-          {(['en', 'vi'] as const).map((l) => (
-            <Button key={l} size="sm" variant={l === lang ? 'default' : 'ghost'} aria-pressed={l === lang} onClick={() => setLang(l)}>
-              {l.toUpperCase()}
-            </Button>
-          ))}
-        </div>
-
-        <section className="grid items-center gap-8 py-8 md:grid-cols-2 md:py-14">
-          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
-            <h1 className="text-5xl leading-tight md:text-6xl">
-              {t.title[0]}
-              <br />
-              <span className="text-primary">{t.title[1]}</span>
-            </h1>
-            <p className="text-muted-foreground max-w-md text-lg">{t.lead}</p>
-            {signedIn ? (
-              <Button asChild className="bg-cta text-cta-foreground hover:bg-cta/85 mt-4 h-12 rounded-full px-6 text-base font-bold">
-                <Link href="/meetings">{t.go}</Link>
-              </Button>
-            ) : (
-              <form action={signInWithGoogle} className="mt-4">
-                <SubmitButton look="cta" className="h-12 rounded-full px-6 text-base">{t.signIn}</SubmitButton>
-              </form>
-            )}
-          </motion.div>
-          <div className="relative h-72" aria-hidden="true">
-            {bubbles.map(([word, place], i) => (
-              <motion.span
-                key={word}
-                className={`absolute rounded-3xl rounded-bl-sm border px-5 py-3 text-xl font-bold shadow-lg ${place}`}
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: 1, scale: 1, y: [0, -12, 0] }}
-                transition={{ default: { delay: 0.3 + i * 0.2, type: 'spring' }, y: { duration: 3 + i * 0.4, repeat: Infinity, ease: 'easeInOut' } }}
-              >
-                {word}
-              </motion.span>
-            ))}
-          </div>
-        </section>
+        <Hero t={t} lang={lang} onLang={setLang} signedIn={signedIn} />
 
         <section id="how" className="scroll-mt-20 py-6">
           <h2 className="text-center text-2xl">{t.how}</h2>

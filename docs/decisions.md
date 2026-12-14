@@ -146,6 +146,8 @@ Claude's suggestions.
 | 101 | Build with one helper and one reviewer per task, then a review of the whole change | Owner | Chose quality over speed and cost | Slower and costs more |
 | 102 | All helpers run on the same model as the main session | Claude | No costlier model was asked for | Drawings could have been better |
 | 103 | The login page and the FAQ keep the speech bubble mark; Gió is not added there | Claude | The task changed only empty, loading and not-found pages | Two places without the gull |
+| 104 | The home page opens on one sea as wide as the window: words on the sky (the second title line has a coral wave under it instead of teal letters), greetings that pop when tapped, Gió and a boat on the water, the reef and sand below; stars at night | Claude, as the plan asked | It is the first screen every judge sees; teal letters cannot be read on the night sky | On a 320 px phone the reef is below the first screen |
+| 105 | The first screen's motion is CSS only, with no `motion` library; with reduced motion it is a still picture | Claude, as the plan asked | One setting stops everything | The greetings' entrance is a little simpler |
 
 ## Open
 
