@@ -9,17 +9,17 @@ const coral = '#ff7a59';
 const aqua = '#7fd1d8';
 const sun = '#ffd166';
 
-const Eye = ({ x, y, r = 3.5 }: { x: number; y: number; r?: number }) => (
+export const Eye = ({ x, y, r = 3.5 }: { x: number; y: number; r?: number }) => (
   <g stroke="none">
     <circle cx={x} cy={y} r={r} fill={ink} />
     <circle cx={x + r * 0.35} cy={y - r * 0.35} r={r * 0.4} fill="#fff" />
   </g>
 );
 
-const Cheek = ({ x, y }: { x: number; y: number }) => <ellipse cx={x} cy={y} rx="3.200" ry="2.100" fill="#ff5d73" opacity="0.550" stroke="none" />;
+export const Cheek = ({ x, y }: { x: number; y: number }) => <ellipse cx={x} cy={y} rx="3.200" ry="2.100" fill="#ff5d73" opacity="0.550" stroke="none" />;
 
 /** A smile or other line drawn on the animal itself. */
-const Line = ({ d }: { d: string }) => <path d={d} fill="none" stroke={ink} strokeWidth="2" />;
+export const Line = ({ d }: { d: string }) => <path d={d} fill="none" stroke={ink} strokeWidth="2" />;
 
 /** Leaping out of the water. */
 function Dolphin() {

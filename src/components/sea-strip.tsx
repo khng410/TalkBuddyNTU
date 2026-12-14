@@ -27,14 +27,14 @@ export function SeaStrip() {
   );
 }
 
-const Starfish = ({ className }: { className: string }) => (
+export const Starfish = ({ className }: { className: string }) => (
   <svg viewBox="0 0 32 32" className={`absolute ${className}`}>
     <path d="M16 4l3.500 8.500l9 1l-6.500 6.500l2 9l-8-4.500l-8 4.500l2-9l-6.500-6.500l9-1z" fill="#ff7a59" stroke="#ff7a59" strokeWidth="5" strokeLinejoin="round" />
     <path d="M16 11v.100M13 18v.100M19 18v.100M16 16v.100" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
-const Shell = ({ className }: { className: string }) => (
+export const Shell = ({ className }: { className: string }) => (
   <svg viewBox="0 0 32 28" className={`absolute ${className}`}>
     <path d="M12 26L3 13q-1-5 4-5q0-5 5-4q4-5 8 0q5-1 5 4q5 0 4 5l-9 13z" fill="#ffc2b3" stroke="#d9705c" strokeWidth="1.800" strokeLinejoin="round" />
     <path d="M16 23V6M14 23L8 10M18 23l6-13" fill="none" stroke="#d9705c" strokeWidth="1.500" strokeLinecap="round" />

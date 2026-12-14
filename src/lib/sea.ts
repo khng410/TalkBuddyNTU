@@ -28,3 +28,25 @@ const animals = new Map<string, Animal>([
 
 /** Each language has its sea animal; any other language gets the whale. */
 export const animalFor = (language: string): Animal => animals.get(language.trim().toLowerCase()) ?? 'whale';
+
+export type Drawn = Animal | 'wave' | 'star' | 'ticket';
+
+// shop items are saved as emoji; these are the ones we have our own drawing for
+const drawings = new Map<string, Drawn>([
+  ['🐬', 'dolphin'],
+  ['🐟', 'fish'],
+  ['🐠', 'fish'],
+  ['🐢', 'turtle'],
+  ['🦀', 'crab'],
+  ['🐙', 'octopus'],
+  ['🐳', 'whale'],
+  ['🐋', 'whale'],
+  ['🌊', 'wave'],
+  ['⭐', 'star'],
+  ['🎟', 'ticket'],
+]);
+
+/** Which drawing stands for this emoji, if any. U+FE0F only asks for the colour form, so it is ignored. */
+export const drawnLook = (look: string): Drawn | null => drawings.get(look.replaceAll('\uFE0F', '')) ?? null;
+
+export const pointsShort = (price: number, balance: number) => Math.max(0, price - balance);

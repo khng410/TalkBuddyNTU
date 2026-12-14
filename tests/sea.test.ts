@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { animalFor, asPhase, seaPhase, seatsLeft } from '../src/lib/sea';
+import { animalFor, asPhase, drawnLook, pointsShort, seaPhase, seatsLeft } from '../src/lib/sea';
 
 // a device far from Vietnam: a rule that read the local clock would fail here on any machine
 process.env.TZ = 'America/New_York';
@@ -33,4 +33,18 @@ test('each language has its own animal, however it is typed', () => {
   expect(animalFor('French')).toBe('octopus');
   expect(animalFor('Swahili')).toBe('whale');
   expect(animalFor('constructor')).toBe('whale');
+});
+
+test('known emoji get our drawings, others stay as they are', () => {
+  expect(drawnLook('🐬')).toBe('dolphin');
+  expect(drawnLook('🐢')).toBe('turtle');
+  expect(drawnLook('🌊')).toBe('wave');
+  expect(drawnLook('⭐')).toBe('star');
+  expect(drawnLook('🎟️')).toBe('ticket');
+  expect(drawnLook('🦄')).toBeNull();
+});
+
+test('how many more points an item needs', () => {
+  expect(pointsShort(120, 90)).toBe(30);
+  expect(pointsShort(40, 90)).toBe(0);
 });

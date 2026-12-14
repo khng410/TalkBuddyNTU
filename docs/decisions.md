@@ -136,6 +136,7 @@ Claude's suggestions.
 | 91 | Sea strip, Gió, booking, shop and class list by 17/12; video room and the rest 19-25/12 | Claude proposed, owner approved | Stability is worth more than design, and the deadline is 18/12 | The submitted screenshots show a plain video room |
 | 92 | In the dark theme the sea is always night; `?sea=` shows any time of day on demand | Claude | A day sky on a dark page glares, and judges may only see daytime | Dark theme users never see the sky change |
 | 93 | The booking moment is a small card in the page, not a full-screen overlay: a boat splashes into the sea and Gió hops, once, about 1.2 s | Claude | Joyful without covering a button or making anyone wait | It can be missed by someone who has scrolled down |
+| 94 | The shop is a reef: one card per item floating in the water, words always on the card; a price too high shows a greyed button and "Need N more points" | Claude | A place to visit, readable at every time of day | The server, not the button, still decides whether a purchase is allowed |
 
 ## Open
 

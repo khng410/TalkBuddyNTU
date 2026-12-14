@@ -42,7 +42,7 @@ const Weed = ({ className, delay }: { className: string; delay: string }) => (
   </svg>
 );
 
-const Fish = ({ className, colour }: { className: string; colour: string }) => (
+export const Fish = ({ className, colour }: { className: string; colour: string }) => (
   <svg viewBox="0 0 40 24" className={`absolute ${className}`} style={{ fill: colour }}>
     <path d="M28 12q-10-14-24 0q14 14 24 0l10-9v18z" />
     <circle cx="11" cy="10" r="2" fill="#0b2a42" />
