@@ -143,6 +143,9 @@ Claude's suggestions.
 | 98 | The class list and shop pictures in the competition documents are retaken with made-up people, in daytime, at the same pixel size | Claude, as the plan asked | The old pictures showed the screens before the sea | The room picture is not retaken; the room has no sea strip (row 99), so it still matches |
 | 99 | No sea strip in the video room, before or after joining; this replaces the design file's wish for one there | Claude, after the final review | It pushed the microphone, camera and Leave buttons off the screen | The room has less of the sea until it gets its own design |
 | 100 | No sea strip or shore around the home page at /about for signed-in people | Claude, after the final review | The home page has its own sea, so there were two | No Gió on that one page |
+| 101 | Build with one helper and one reviewer per task, then a review of the whole change | Owner | Chose quality over speed and cost | Slower and costs more |
+| 102 | All helpers run on the same model as the main session | Claude | No costlier model was asked for | Drawings could have been better |
+| 103 | The login page and the FAQ keep the speech bubble mark; Gió is not added there | Claude | The task changed only empty, loading and not-found pages | Two places without the gull |
 
 ## Open
 
