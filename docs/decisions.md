@@ -69,11 +69,26 @@ Claude's suggestions.
 | 39 | Buy `talkbuddyntu.com` through Vercel and make it the site's address | Owner decided and paid; Claude suggested the name | A sending domain is needed for email, and the address is the project's own | About $12 a year; the address and email stop if it lapses |
 | 40 | Times in the downloaded log CSV are Vietnam time; the database stays in UTC | Owner asked; Claude advised keeping the database as is | The site already shows Vietnam time everywhere else | Files downloaded before this are in UTC |
 | 41 | Send email through Resend from `no-reply@talkbuddyntu.com` | Claude proposed, owner set it up and tested it (2026-12-14) | The app already supports it, and it needs an owned domain | Mail can be filtered as spam; the free plan has a daily limit |
+| 42 | Back up the online database every Sunday at 20:00 with a scheduled job on the owner's Mac, kept outside the repository; not GitHub Actions | Claude proposed, owner asked for it (2026-12-14) | The free plan makes no backups, and files saved by Actions on a public repository can be downloaded by others | A week is missed if the Mac is off; restoring has not been tried; evidence files are not included |
 
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
 - Some rare Google errors show the "wrong account" or "cancelled" message.
-- Before publishing the Google app: the branding page will likely need home page and privacy policy links; the site has no privacy page yet.
 - Tried 2026-12-13 on a local site: a real NTU student account signs in, and cancelling works.
-- Not yet confirmed: the refusal message for a Gmail account, and a class-sized group at once.
+
+## To do (listed 2026-12-14, owner will do these later)
+
+Before inviting students:
+- [ ] Run one full class online with other accounts: apply and approve a tutor, book, tutor controls, stay over 30 minutes, check points.
+- [x] Undo the owner's test tutor approval (row 37). Done 2026-12-14, per the owner.
+- [ ] Have a second owner (People, set to Owner), so the site is not locked to one account.
+- [ ] Ask the faculty or university whether it approves the site and the privacy page, and has its own data rules.
+- [ ] Compare the free plan limits of LiveKit, Supabase, Resend and Vercel with the expected number of classes; check Vercel's terms allow this use on the free plan.
+
+Soon:
+- [ ] Try restoring a backup into an empty database.
+- [ ] Copy the backups to a second, encrypted place now and then.
+- [x] Complete the billing address in Vercel, so the domain renewal does not fail. Done 2026-12-14, per the owner.
+
+Not yet confirmed: the refusal message for a Gmail account, and a class-sized group signing in at once.
