@@ -113,6 +113,18 @@ Claude's suggestions.
 | 78 | Up to tablet width (under 1024 px) the top bar uses the slide-out menu; the name shows only on wide screens | Claude, found while checking before publishing | "My classes" wrapped at 768 px and long names crowded the bar | One more tap on tablets |
 | 79 | Commit the redesign and publish it | Owner asked (2026-12-14); order by Claude: tests, class check, backup, push | Needed online for the competition; no database change and no class was scheduled or live | A real Google sign-in had not been retried with the new screens; roll back with Vercel Instant Rollback |
 
+## Competition documents (2026-12-14)
+
+| # | Decision | Who | Why | Cost if wrong |
+|---|---|---|---|---|
+| 80 | Write the submission documents in Vietnamese, sources in `docs/nop-bai/` | Owner | For the faculty competition | A faculty template, if there is one, would replace the layout |
+| 81 | Call a tutor "trợ giảng" in the documents | Claude | The site's Vietnamese text uses it | None |
+| 82 | Keep the Word copies, with name, student ID and class, outside the repository in `~/TalkBuddyNTU-nop-bai/` | Claude | The repository is public | They are not backed up with the code |
+| 83 | Make the Word files with a small script, not a new tool | Claude | No installed converter keeps the pictures | Layout is simple; final touches are done in Word |
+| 84 | Take the document screenshots on a local copy with made-up people and drawn avatars in place of cameras | Owner asked for made-up people; Claude did the rest | No real person appears in the submission or the public repository | The pictures do not show real use; the captions say so |
+| 85 | Check the install guide on a fresh copy with its own database name, and write the online part from the README without re-running it | Claude | The local steps are what a judge can try; re-creating the online services needs new accounts | An online step could be out of date |
+| 86 | Replace the test line at the top of the README with a Vietnamese introduction, then commit and publish the documents | Owner approved; Claude proposed it | Judges will read the source | The push republishes the site; no code or database change |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

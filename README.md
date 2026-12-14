@@ -1,4 +1,16 @@
-Hi this is the first try to see if the github repo works in the correct way, HIIIHIHI
+# TalkBuddyNTU
+
+Website giúp sinh viên Trường Đại học Nha Trang luyện nói ngoại ngữ trong các lớp nhỏ trực tuyến: https://talkbuddyntu.com
+
+Tài liệu dự thi:
+
+- [Mô tả sản phẩm](docs/nop-bai/mo-ta-san-pham.md)
+- [Thiết kế hệ thống](docs/nop-bai/thiet-ke-he-thong.md)
+- [Hướng dẫn cài đặt](docs/nop-bai/huong-dan-cai-dat.md)
+
+---
+
+The rest of this page is the developer's and operator's notes, in English.
 
 A website where foreign-language students at Nha Trang University practise speaking in online meeting rooms.
 Design: `docs/superpowers/specs/`. Build plan: `docs/superpowers/plans/`.
