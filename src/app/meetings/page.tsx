@@ -1,10 +1,12 @@
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
+import { SeaAnimal } from '@/components/animals';
 import { ClassFacts } from '@/components/class-facts';
 import { Empty } from '@/components/empty';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { listOpenMeetings, listPastMeetings } from '@/lib/meetings';
+import { listOpenMeetings, listPastMeetings, seatsTaken } from '@/lib/meetings';
+import { animalFor, seatsLeft } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 
@@ -12,6 +14,8 @@ export default async function Meetings() {
   const user = await signedIn();
   const meetings = await listOpenMeetings();
   const past = await listPastMeetings(user.id);
+  // ponytail: one count per card (at most 100); one grouped query if the list gets slow
+  const taken = await Promise.all(meetings.map((m) => seatsTaken(m.id)));
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -28,21 +32,25 @@ export default async function Meetings() {
         <Empty title="No classes are planned yet.">Check back soon.</Empty>
       ) : (
         <div className="my-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {meetings.map((m) => (
+          {meetings.map((m, i) => (
             <Link
               key={m.id}
               href={`/meetings/${m.id}`}
               data-slot="card-link"
-              className="bg-card hover:border-primary block min-w-0 rounded-2xl border p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-             
+              className="group bg-card hover:border-primary block min-w-0 rounded-2xl border p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary">{m.language}</Badge>
-                <Badge variant="outline">{m.level}</Badge>
-                {m.status === 'live' && <Badge className="bg-cta text-cta-foreground animate-pulse">Live now</Badge>}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap gap-2">
+                    <Badge variant="secondary">{m.language}</Badge>
+                    <Badge variant="outline">{m.level}</Badge>
+                    {m.status === 'live' && <Badge className="bg-cta text-cta-foreground animate-pulse">Live now</Badge>}
+                  </div>
+                  <h2 className="mt-3 mb-2 text-lg wrap-break-word">{m.topic}</h2>
+                </div>
+                <SeaAnimal kind={animalFor(m.language)} className="size-14 shrink-0 group-hover:animate-[sea-bob_1.6s_ease-in-out_infinite]" />
               </div>
-              <h2 className="mt-3 mb-2 text-lg">{m.topic}</h2>
-              <ClassFacts startsAt={m.starts_at} minutes={m.length_min} tutor={m.profiles.full_name} seats={`${m.seats} student seats`} />
+              <ClassFacts startsAt={m.starts_at} minutes={m.length_min} tutor={m.profiles.full_name} seats={seatsLeft(m.seats, taken[i])} />
             </Link>
           ))}
         </div>

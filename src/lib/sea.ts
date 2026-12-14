@@ -12,3 +12,19 @@ export function seaPhase(now: Date): SeaPhase {
 }
 
 export const asPhase = (value: string | null): SeaPhase | null => phases.find((p) => p === value) ?? null;
+
+export const seatsLeft = (seats: number, taken: number) => (taken >= seats ? 'Full' : `${seats - taken} of ${seats} left`);
+
+export type Animal = 'turtle' | 'fish' | 'crab' | 'dolphin' | 'whale' | 'octopus';
+
+// a Map, not an object: a tutor types the language, and "constructor" must not find anything
+const animals = new Map<string, Animal>([
+  ['english', 'dolphin'],
+  ['japanese', 'fish'],
+  ['chinese', 'turtle'],
+  ['korean', 'crab'],
+  ['french', 'octopus'],
+]);
+
+/** Each language has its sea animal; any other language gets the whale. */
+export const animalFor = (language: string): Animal => animals.get(language.trim().toLowerCase()) ?? 'whale';

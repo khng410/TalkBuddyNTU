@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
-import { asPhase, seaPhase } from '../src/lib/sea';
+import { animalFor, asPhase, seaPhase, seatsLeft } from '../src/lib/sea';
+
+// a device far from Vietnam: a rule that read the local clock would fail here on any machine
+process.env.TZ = 'America/New_York';
 
 const at = (vn: string) => new Date(`2026-12-14T${vn}:00+07:00`);
 
@@ -14,4 +17,20 @@ test('only the four known names can be asked for', () => {
   expect(asPhase('sunset')).toBe('sunset');
   expect(asPhase('storm')).toBeNull();
   expect(asPhase(null)).toBeNull();
+});
+
+test('seats left is never negative', () => {
+  expect(seatsLeft(5, 3)).toBe('2 of 5 left');
+  expect(seatsLeft(5, 5)).toBe('Full');
+  expect(seatsLeft(5, 6)).toBe('Full');
+});
+
+test('each language has its own animal, however it is typed', () => {
+  expect(animalFor(' english ')).toBe('dolphin');
+  expect(animalFor('Japanese')).toBe('fish');
+  expect(animalFor('Chinese')).toBe('turtle');
+  expect(animalFor('Korean')).toBe('crab');
+  expect(animalFor('French')).toBe('octopus');
+  expect(animalFor('Swahili')).toBe('whale');
+  expect(animalFor('constructor')).toBe('whale');
 });
