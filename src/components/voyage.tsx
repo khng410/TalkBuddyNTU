@@ -12,7 +12,7 @@ export const Boat = ({ className }: { className: string }) => (
   <svg viewBox="0 0 48 44" className={className} aria-hidden="true">
     <path d="M23 3v27H6z" fill="#ff7a59" />
     <path d="M26 9l15 21H26z" fill="#ffb627" />
-    <path d="M3 32h42q-5 10-13 10H16Q8 42 3 32z" fill="#0b6e77" />
+    <path d="M3 32h42q-5 10-13 10H16Q8 42 3 32z" fill="var(--hull, #0b6e77)" />
   </svg>
 );
 

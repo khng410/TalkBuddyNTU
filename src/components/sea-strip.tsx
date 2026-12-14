@@ -43,7 +43,7 @@ const Shell = ({ className }: { className: string }) => (
 
 export function Shore() {
   return (
-    <div aria-hidden="true" className="sea-scene pointer-events-none relative isolate h-10 overflow-hidden">
+    <div aria-hidden="true" className="sea-scene sea-shore pointer-events-none relative isolate h-10 overflow-hidden">
       <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute bottom-0 h-6 w-full fill-[var(--sand)]">
         <path d="M0 16q150-22 320-4t330 3t300-6t250 4V40H0z" />
       </svg>
