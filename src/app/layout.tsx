@@ -3,10 +3,12 @@ import { Be_Vietnam_Pro } from 'next/font/google';
 import Link from 'next/link';
 import { Header } from '@/components/header';
 import { SeaClock } from '@/components/sea-clock';
+import { SeaStrip, Shore } from '@/components/sea-strip';
 import { Theme } from '@/components/theme';
 import { ToTop } from '@/components/to-top';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
+import { seaPhase } from '@/lib/sea';
 import './globals.css';
 
 const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600', '700', '800'], variable: '--font-vietnam' });
@@ -19,13 +21,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     throw e;
   });
   return (
-    // the theme script sets the class before React starts
-    <html lang="en" className={font.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+    // the theme script sets the class before React starts; data-sea is here so the first paint has the right sky
+    <html lang="en" className={font.variable} data-sea={seaPhase(new Date())} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <Theme>
           <SeaClock />
           <Header user={user} />
+          {/* signed in only: the home page has its own sea */}
+          {user && <SeaStrip />}
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+          {user && <Shore />}
           <footer className="text-muted-foreground border-t text-sm">
             <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-5">
               <span>Every NTU student deserves a friendly place to practise speaking out loud.</span>

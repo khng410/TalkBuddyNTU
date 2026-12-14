@@ -206,6 +206,8 @@ html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd
 .sea-bubble { animation: sea-bubble 9s ease-in infinite; }
 .sea-glow { box-shadow: 0 0 40px 10px color-mix(in srgb, var(--sun) 60%, transparent); animation: sea-bob 7s ease-in-out infinite; }
 .sea-float { animation: sea-bob 5s ease-in-out infinite; }
+.sea-cheer { animation: sea-cheer 0.9s ease-in-out infinite; }
+@keyframes sea-cheer { 50% { transform: translateY(-4px); } }
 @keyframes sea-wave { to { transform: translateX(-50%); } }
 @keyframes sea-drift { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes sea-bob { 50% { transform: translateY(-9px); } }

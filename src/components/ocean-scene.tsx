@@ -1,6 +1,6 @@
 /** The sea off Nha Trang: sky, clouds and seagulls above, coral reef and sand below, the content floating between. */
 
-const Cloud = ({ className }: { className: string }) => (
+export const Cloud = ({ className }: { className: string }) => (
   <svg viewBox="0 0 120 50" className={`absolute fill-[var(--cloud)] ${className}`}>
     <path d="M20 45a17 17 0 012-34 24 24 0 0143-3 19 19 0 0130 12 13 13 0 017 25z" />
   </svg>
@@ -15,7 +15,7 @@ const Seagull = ({ className, delay }: { className: string; delay: string }) => 
   </svg>
 );
 
-const Wave = ({ className, fill }: { className: string; fill: string }) => (
+export const Wave = ({ className, fill }: { className: string; fill: string }) => (
   <div className={`absolute left-0 h-12 w-[200%] ${className}`}>
     <svg viewBox="0 0 1200 48" preserveAspectRatio="none" className="size-full" style={{ fill }}>
       <path d="M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z" />
@@ -23,7 +23,7 @@ const Wave = ({ className, fill }: { className: string; fill: string }) => (
   </div>
 );
 
-const Branch = ({ className, colour, delay = '0s' }: { className: string; colour: string; delay?: string }) => (
+export const Branch = ({ className, colour, delay = '0s' }: { className: string; colour: string; delay?: string }) => (
   <svg viewBox="0 0 80 100" className={`sea-sway absolute fill-none [stroke-linecap:round] ${className}`} style={{ stroke: colour, animationDelay: delay }}>
     <path d="M40 100V55M40 75Q20 68 18 40M18 55Q8 50 7 32M40 62Q62 56 60 24M60 40Q72 36 73 18M40 55Q36 30 44 8" strokeWidth="8" />
   </svg>

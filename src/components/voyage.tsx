@@ -8,7 +8,7 @@ const stops = [
   { Icon: PearlIcon, ring: 'border-highlight' },
 ];
 
-const Boat = ({ className }: { className: string }) => (
+export const Boat = ({ className }: { className: string }) => (
   <svg viewBox="0 0 48 44" className={className} aria-hidden="true">
     <path d="M23 3v27H6z" fill="#ff7a59" />
     <path d="M26 9l15 21H26z" fill="#ffb627" />

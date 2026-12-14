@@ -1,0 +1,104 @@
+/**
+ * Gió, our seagull: she waits on empty lists, flies while something loads and cheers on good news.
+ * Her colours are fixed, so she is the same bird day and night. She faces right.
+ */
+const ink = '#24455c';
+const coral = '#ff7a59';
+const grey = '#9fbccb';
+const tip = '#4d6f86';
+
+/** Gió's tuft: she is named after the wind. */
+const Tuft = ({ x, y }: { x: number; y: number }) => <path d={`M${x} ${y}q-1-6 6-6.500M${x} ${y}q-4-4-8-2.500`} fill="none" />;
+
+/** A long pointed wing with a dark tip, raised from the shoulder at (0,0), reaching up and back. */
+const Wing = ({ fill }: { fill: string }) => (
+  <>
+    <path d="M7 2C5-10-6-21-26-23q7 5 8 11C-17-4-8 6 7 2z" fill={fill} />
+    <path d="M-26-23q9 0 16 7l-7 8q0-2-1-4q-1-6-8-11z" fill={tip} />
+  </>
+);
+
+/** A gull's long hooked beak with the little spot, its tip 11 units right of (x,y). */
+const Beak = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d="M0 0c5-1 10 1 11 5q0 3-2 3q0-2-3-1.500q-3 1-6 0z" fill={coral} />
+    <path d="M1 3.500q4 .500 8 0" fill="none" strokeWidth="1.100" />
+    <circle cx="6.500" cy="5.300" r="1" fill="#b83a2b" stroke="none" />
+  </g>
+);
+
+function Waiting() {
+  return (
+    <>
+      <path d="M27 49v8m-5 2q1-3 5-2q4-1 5 2zM39 49v8m-5 2q1-3 5-2q4-1 5 2z" fill={coral} stroke={coral} strokeWidth="2.500" />
+      <path d="M3 42c9-1 17-5 20-11c2-4 2-8 1.500-11C25 11 31 6 39 6s15 6 15 15c0 4-1 6 1 10c4 11-5 21-21 21c-11 0-19-3-23-7z" fill="#fff" />
+      <path d="M14 38c7-9 20-10 28-3c-4 9-13 12-23 10L2 47q8-4 12-9z" fill={grey} />
+      <path d="M2 47q8-4 12-9q1 5 6 7z" fill={tip} />
+      <path d="M22 40q7 3 13-1" fill="none" />
+      <circle cx="43" cy="18" r="3.200" fill={ink} stroke="none" />
+      <circle cx="44.200" cy="16.800" r="1.200" fill="#fff" stroke="none" />
+      <ellipse cx="40" cy="26" rx="3.500" ry="2.300" fill={coral} opacity="0.450" stroke="none" />
+      <Beak x={52} y={17.5} />
+      <Tuft x={37} y={6} />
+    </>
+  );
+}
+
+function Flying() {
+  return (
+    <g transform="translate(-1.5 0)">
+      {/* the far wing, a little behind the near one */}
+      <g transform="translate(40 32) rotate(14) scale(0.9)">
+        <g className="sea-flap" style={{ transformOrigin: '85% 100%' }}>
+          <Wing fill={tip} />
+        </g>
+      </g>
+      <path d="M2 34l12 2c6-5 14-8 22-9c2-6 7-10 13-9c7 1 10 7 8 14c-3 11-13 17-27 16c-8-1-13-3-17-6l-11 1l6-4z" fill="#fff" />
+      <path d="M22 46l-7 4m11-3l-5 5" stroke={coral} strokeWidth="2.500" />
+      <circle cx="49" cy="26" r="2.800" fill={ink} stroke="none" />
+      <circle cx="50" cy="25" r="1" fill="#fff" stroke="none" />
+      <ellipse cx="46" cy="33" rx="3" ry="2" fill={coral} opacity="0.450" stroke="none" />
+      <Beak x={54} y={24} />
+      <Tuft x={47} y={18} />
+      <g transform="translate(33 36)">
+        <g className="sea-flap" style={{ transformOrigin: '85% 100%' }}>
+          <Wing fill={grey} />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+function Cheering() {
+  return (
+    <g className="sea-cheer">
+      <path d="M26 50l-3 7m-5 1q2-3 5-1q4 0 4 3zM38 50l3 7m-4 3q0-3 4-3q3-2 5 1z" fill={coral} stroke={coral} strokeWidth="2.500" />
+      {/* both wings thrown up, mirrored */}
+      <g transform="translate(18 35) rotate(4) scale(0.8)">
+        <Wing fill={grey} />
+      </g>
+      <g transform="translate(46 35) scale(-0.8 0.8) rotate(4)">
+        <Wing fill={grey} />
+      </g>
+      <path d="M32 10c11 0 17 8 17 18c0 4 1 6 2 10c1 9-7 15-19 15s-20-6-19-15c1-4 2-6 2-10c0-10 6-18 17-18z" fill="#fff" />
+      <path d="M21 25q3.500-5 7 0M36 25q3.500-5 7 0" fill="none" strokeWidth="2.500" />
+      <ellipse cx="21" cy="31" rx="3.500" ry="2.300" fill={coral} opacity="0.450" stroke="none" />
+      <ellipse cx="43" cy="31" rx="3.500" ry="2.300" fill={coral} opacity="0.450" stroke="none" />
+      <path d="M26 30q6-4 12 0q-2 9-6 10q-4-1-6-10z" fill={coral} />
+      <path d="M27 31q5 2 10 0" fill="none" strokeWidth="1.200" />
+      <Tuft x={31} y={10} />
+      <path d="M8 46l-5 2m7 4l-3 4M56 46l5 2m-7 4l3 4" stroke="#ffb627" strokeWidth="2.500" />
+    </g>
+  );
+}
+
+const poses = { wait: Waiting, fly: Flying, cheer: Cheering };
+
+export function Gull({ pose, className = 'size-12' }: { pose: keyof typeof poses; className?: string }) {
+  const Pose = poses[pose];
+  return (
+    <svg viewBox="0 0 64 64" className={`overflow-visible ${className}`} aria-hidden="true" stroke={ink} strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round">
+      <Pose />
+    </svg>
+  );
+}
