@@ -30,7 +30,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
             <form action={change.bind(null, item.id)} className="row">
               <span>{item.look} {item.name} ({item.shop} shop, {item.type.replace('_', ' ')})</span>
               <label>Price <input type="number" name="price" min={0} defaultValue={item.price} required /></label>
-              <label><input type="checkbox" name="active" defaultChecked={item.active} /> On sale</label>
+              <label><input type="checkbox" name="active" defaultChecked={item.active} /> Available in shop</label>
               <button>Save</button>
             </form>
           </li>
