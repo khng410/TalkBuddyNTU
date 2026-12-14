@@ -13,14 +13,17 @@ export function SeaStrip() {
       <div className="sea-drift absolute inset-0 [animation-delay:-50s] [animation-duration:100s]">
         <Cloud className="top-1 left-[56%] w-10 opacity-80 md:top-4 md:w-16" />
       </div>
-      <Wave className="sea-wave bottom-0 h-9! opacity-60 [animation-duration:13s] md:h-12!" fill="var(--sea-top)" />
+      <Wave className="sea-wave bottom-0 h-9! opacity-60 [animation-duration:13s] md:h-12!" fill="var(--sea-back, var(--sea-top))" />
       <div className="sea-rock absolute bottom-2 left-[70%] w-8 md:bottom-3 md:w-12">
         <Boat className="w-full" />
       </div>
       <Wave className="sea-wave -bottom-1 h-6! [animation-direction:reverse] [animation-duration:9s] md:h-8!" fill="var(--sea-top)" />
-      <div className="sea-drift absolute inset-0 [animation-delay:-18s] [animation-duration:36s]">
+      {/* Gió glides to and fro, never out of sight, and turns round at each end */}
+      <div className="sea-glide absolute inset-0">
         <div className="sea-bob">
-          <Gull pose="fly" className="absolute top-2.5 left-[30%] size-10 md:top-4 md:size-14" />
+          <div className="sea-turn absolute top-2.5 left-0 md:top-4">
+            <Gull pose="fly" className="block size-10 md:size-14" />
+          </div>
         </div>
       </div>
     </div>

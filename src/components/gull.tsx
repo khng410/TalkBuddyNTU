@@ -21,9 +21,9 @@ const Wing = ({ fill }: { fill: string }) => (
 /** A gull's long hooked beak with the little spot, its tip 11 units right of (x,y). */
 const Beak = ({ x, y }: { x: number; y: number }) => (
   <g transform={`translate(${x} ${y})`}>
-    <path d="M0 0c5-1 10 1 11 5q0 3-2 3q0-2-3-1.500q-3 1-6 0z" fill={coral} />
-    <path d="M1 3.500q4 .500 8 0" fill="none" strokeWidth="1.100" />
-    <circle cx="6.500" cy="5.300" r="1" fill="#b83a2b" stroke="none" />
+    {/* left open where it joins the head, so it grows out of her face */}
+    <path d="M0 .500c5-1.500 10.500 .500 11.500 4.500q0 2.800-2 3q0-2-2.700-1.700q-3 .400-6.800-1.100" fill={coral} strokeWidth="1.200" />
+    <circle cx="7" cy="4.600" r=".900" fill="#b83a2b" stroke="none" />
   </g>
 );
 

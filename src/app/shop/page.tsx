@@ -28,7 +28,7 @@ function Tile({ item, have, points, delay }: { item: Item; have?: { equipped: bo
   const short = pointsShort(item.price, points);
   return (
     <div className={`bg-card text-card-foreground flex min-w-0 flex-col items-center gap-2 rounded-2xl border px-1.5 py-3 text-center sm:px-3 shadow-lg transition hover:-translate-y-1 ${have?.equipped ? 'ring-cta ring-4' : ''}`}>
-      <div className="sea-float" style={{ position: 'relative', animationDelay: `${-delay * 0.8}s` }}>
+      <div className="sea-float relative" style={{ animationDelay: `${-delay * 0.8}s` }}>
         {/* the bubble: a soft rim and a glint */}
         <div className="bg-secondary border-highlight relative grid size-24 place-items-center rounded-full border-2 p-2 shadow-[inset_0_-8px_16px_-6px_var(--highlight)] sm:size-28">
           <span aria-hidden="true" className="absolute top-2.5 left-4 h-2 w-5 -rotate-30 rounded-full bg-white/80 dark:bg-white/25" />
@@ -84,9 +84,10 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ e
           const [points, closed] = await Promise.all([balance(user.id, role), shopClosed(user.id, role)]);
           return (
             <section key={role} className="my-6">
-              {shops.length > 1 && <h2 className="mt-0">{role === 'student' ? 'Student shop' : 'Tutor shop'}</h2>}
+              {/* always there for the heading order, shown only when there are two shops to tell apart */}
+              <h2 className={shops.length > 1 ? 'mt-0' : 'sr-only'}>{role === 'student' ? 'Student shop' : 'Tutor shop'}</h2>
               {/* the reef: water, a few fish and bubbles, sand and coral underneath */}
-              <div className="sea-scene relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-[var(--sea-top)] to-[var(--sea-deep)] px-3 pt-4 pb-20 sm:px-5">
+              <div className="sea-scene relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-[var(--sea-top)] to-[var(--sea-deep)] px-3 pt-4 pb-24 sm:px-5">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
                   {[3, 31, 66, 96].map((left, i) => (
                     <span key={left} className="sea-bubble absolute bottom-10 rounded-full border border-white/60" style={{ left: `${left}%`, width: 8 + (i % 3) * 4, height: 8 + (i % 3) * 4, animationDelay: `${-i * 2.1}s` }} />

@@ -59,7 +59,7 @@ const isThing = (kind: Drawn): kind is keyof typeof things => kind in things;
 /** What a shop item looks like: our drawing when we have one, else the emoji the admin typed. */
 export function ShopArt({ look, className = 'size-16' }: { look: string; className?: string }) {
   const kind = drawnLook(look);
-  if (!kind) return look ? <span className="max-w-full text-center text-5xl leading-none wrap-anywhere sm:text-6xl">{look}</span> : <PearlIcon className={className} />;
+  if (!kind) return look ? <span aria-hidden="true" className="max-w-full text-center text-5xl leading-none wrap-anywhere sm:text-6xl">{look}</span> : <PearlIcon className={className} />;
   if (!isThing(kind)) return <SeaAnimal kind={kind} className={className} />;
   const Drawing = things[kind];
   return (

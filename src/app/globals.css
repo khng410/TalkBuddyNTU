@@ -191,10 +191,10 @@ main:has(.lk-prejoin) .in-class { display: none; }
 /* the sea's colours: day, then the other times of day (components/sea-clock.tsx). Put .sea-scene on anything that draws the sea. */
 .sea-scene { --sky-top: #8fd3f4; --sky-low: #e3f6fb; --sky-text: #0b2a42; --sun: #ffd166; --cloud: #ffffff; --gull: #33546b; --sea-top: #2bb3c0; --sea-deep: #0a4f6b; --sand: #f3d9a4; }
 [data-sea='dawn'] .sea-scene { --sky-top: #a9bdf0; --sky-low: #ffdccb; --sky-text: #0b2a42; --sun: #ffb37a; --cloud: #fff1ec; --gull: #3d4a70; --sea-top: #4aaebd; --sea-deep: #1a4a6e; --sand: #f2cfae; }
-[data-sea='sunset'] .sea-scene { --sky-top: #c493c9; --sky-low: #ffc07a; --sky-text: #0b2a42; --sun: #ff6f47; --cloud: #ffd9c9; --gull: #2f2f55; --sea-top: #5a83a8; --sea-deep: #222c5c; --sand: #e6b27e; }
+[data-sea='sunset'] .sea-scene { --sky-top: #c493c9; --sky-low: #ffc07a; --sky-text: #0b2a42; --sun: #ff6f47; --cloud: #ffd9c9; --gull: #2f2f55; --sea-top: #5a83a8; --sea-deep: #222c5c; --sand: #e6b27e; --sea-back: #a0608c; }
 /* the dark theme is always night; html.dark outweighs the daytime rules above */
 [data-sea='night'] .sea-scene,
-html.dark .sea-scene { --sky-top: #040d1a; --sky-low: #12324a; --sky-text: #e8f4f7; --sun: #e8f4f7; --cloud: #2b4f69; --gull: #cfe3ea; --sea-top: #0e6570; --sea-deep: #04202f; --sand: #8a7650; --hull: #cfe3ea; }
+html.dark .sea-scene { --sky-top: #040d1a; --sky-low: #12324a; --sky-text: #e8f4f7; --sun: #e8f4f7; --cloud: #2b4f69; --gull: #cfe3ea; --sea-top: #0e6570; --sea-deep: #04202f; --sand: #8a7650; --hull: #cfe3ea; --sea-back: var(--sea-top); }
 /* the shore lies on the page itself, so on a light page at night its sand stays pale */
 html:not(.dark)[data-sea='night'] .sea-shore { --sand: #d9c8a0; }
 /* at night the sun (.sea-sun) is a moon: the same disc with craters */
@@ -209,6 +209,11 @@ html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd
 .sea-glow { box-shadow: 0 0 40px 10px color-mix(in srgb, var(--sun) 60%, transparent); animation: sea-bob 7s ease-in-out infinite; }
 .sea-float { animation: sea-bob 5s ease-in-out infinite; }
 .sea-cheer { animation: sea-cheer 0.9s ease-in-out infinite; }
+/* Gió in the strip; the plain transform is where she rests when motion is off */
+.sea-glide { transform: translateX(30%); animation: sea-glide 36s ease-in-out -9s infinite; }
+.sea-turn { animation: sea-turn 36s linear -9s infinite; }
+@keyframes sea-glide { 0%, 100% { transform: translateX(4%); } 50% { transform: translateX(80%); } }
+@keyframes sea-turn { 0%, 48% { transform: scaleX(1); } 52%, 98% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
 @keyframes sea-cheer { 50% { transform: translateY(-4px); } }
 @keyframes sea-wave { to { transform: translateX(-50%); } }
 @keyframes sea-drift { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
@@ -234,6 +239,8 @@ html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd
 .sea-splashdown { animation: sea-splashdown 1.2s ease-in-out both; }
 .sea-splash { animation: sea-splash 0.7s ease-out 0.48s both; }
 .sea-land { animation: sea-land 0.7s ease-out 0.48s; }
+.sea-afloat { animation: sea-afloat 3s ease-in-out 1.2s infinite; }
+@keyframes sea-afloat { 50% { transform: translateY(-4px) rotate(3deg); } }
 @keyframes sea-splashdown { 0% { transform: translateY(-3rem) rotate(-12deg); animation-timing-function: ease-in; } 40% { transform: translateY(0.5rem) rotate(4deg); } 60% { transform: translateY(-0.35rem) rotate(-4deg); } 80% { transform: translateY(0.15rem) rotate(2deg); } 100% { transform: none; } }
 @keyframes sea-splash { 0% { transform: none; opacity: 0; } 10% { opacity: 1; } 55% { transform: translate(calc(var(--x) * 0.7), var(--y)); opacity: 1; } 100% { transform: translate(var(--x), 0.25rem); opacity: 0; } }
 @keyframes sea-land { 35% { transform: translateY(-1rem) rotate(-6deg); } 65% { transform: translateY(0); } 80% { transform: translateY(-0.35rem); } }
