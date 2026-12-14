@@ -1,3 +1,5 @@
+import { ErrorBanner } from '@/components/error-banner';
+import { SubmitButton } from '@/components/submit';
 import { notFound } from 'next/navigation';
 import { requireOwner } from '@/lib/auth';
 import { createItem, listItems, TYPES, updateItem } from '@/lib/shop';
@@ -23,7 +25,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <h1>Shop items</h1>
-      {error && <p className="error" role="alert">{error}</p>}
+      <ErrorBanner error={error} />
       <ul>
         {(await listItems()).map((item) => (
           <li key={item.id}>
@@ -31,7 +33,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
               <span>{item.look} {item.name} ({item.shop} shop, {item.type.replace('_', ' ')})</span>
               <label>Price <input type="number" name="price" min={0} defaultValue={item.price} required /></label>
               <label><input type="checkbox" name="active" defaultChecked={item.active} /> Available in shop</label>
-              <button>Save</button>
+              <SubmitButton>Save</SubmitButton>
             </form>
           </li>
         ))}
@@ -43,7 +45,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
         <label>Name <input name="name" maxLength={60} required /></label>
         <label>Price in points <input type="number" name="price" min={0} required /></label>
         <label>Look (an emoji for avatar or badge, a colour such as gold for a frame) <input name="look" maxLength={20} /></label>
-        <button>Add</button>
+        <SubmitButton>Add</SubmitButton>
       </form>
     </>
   );

@@ -1,3 +1,5 @@
+import { ErrorBanner } from '@/components/error-banner';
+import { SubmitButton } from '@/components/submit';
 import { notFound } from 'next/navigation';
 import { requireOwner } from '@/lib/auth';
 import { getSettings, updateSettings } from '@/lib/shop';
@@ -21,12 +23,12 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   return (
     <>
       <h1>Points</h1>
-      {error && <p className="error" role="alert">{error}</p>}
+      <ErrorBanner error={error} />
       <form action={save}>
         <label>Points per student <input type="number" name="studentPoints" min={0} defaultValue={s.student_points} required /></label>
         <label>Points per tutor <input type="number" name="tutorPoints" min={0} defaultValue={s.tutor_points} required /></label>
         <label>Meetings that earn points, per person per day and role <input type="number" name="dailyCap" min={0} defaultValue={s.daily_cap} required /></label>
-        <button>Save</button>
+        <SubmitButton>Save</SubmitButton>
       </form>
     </>
   );

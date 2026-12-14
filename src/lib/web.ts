@@ -13,7 +13,8 @@ export async function signedIn() {
     const id = e instanceof AppError ? await currentUserId() : null;
     const until = id ? (await loadProfile(id)).blockedUntil : null;
     if (until && Date.parse(until) > Date.now()) redirect('/appeal');
-    if (e instanceof AppError) redirect(`/login?error=${encodeURIComponent(e.message)}`);
+    // someone who has not signed in yet has done nothing wrong, so no error for them
+    if (e instanceof AppError) redirect(id ? `/login?error=${encodeURIComponent(e.message)}` : '/login');
     throw e;
   });
   // only the Google sign-in fills in the name

@@ -1,3 +1,5 @@
+import { ErrorBanner } from '@/components/error-banner';
+import { SubmitButton } from '@/components/submit';
 import { notFound } from 'next/navigation';
 import { requireAdmin, type Profile } from '@/lib/auth';
 import { listUsers, setActive, setAdminLevel, setTutorStatus } from '@/lib/users';
@@ -25,7 +27,8 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <h1>People</h1>
-      {error && <p className="error" role="alert">{error}</p>}
+      <ErrorBanner error={error} />
+      <div className="table-box">
       <table>
         <thead><tr><th>Name</th><th>Email</th><th>Tutor</th><th>Actions</th></tr></thead>
         <tbody>
@@ -34,9 +37,10 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <td>{u.full_name}{!u.is_active && ' (deactivated)'}</td>
               <td>{u.email}</td>
               <td>{u.tutor_status}</td>
-              <td className="row">
-                {u.tutor_status !== 'approved' && <form action={tutorStatus.bind(null, u.id, 'approved')}><button>Approve tutor</button></form>}
-                {u.tutor_status !== 'none' && <form action={tutorStatus.bind(null, u.id, 'none')}><button>Remove tutor</button></form>}
+              <td>
+                <div className="row min-w-max">
+                {u.tutor_status !== 'approved' && <form action={tutorStatus.bind(null, u.id, 'approved')}><SubmitButton>Approve tutor</SubmitButton></form>}
+                {u.tutor_status !== 'none' && <form action={tutorStatus.bind(null, u.id, 'none')}><SubmitButton look="quiet">Remove tutor</SubmitButton></form>}
                 {me.adminLevel === 'owner' && (
                   <form action={adminLevel.bind(null, u.id)} className="row">
                     <select name="level" defaultValue={u.admin_level} aria-label={`Admin level of ${u.full_name}`}>
@@ -44,15 +48,17 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                       <option value="moderator">Moderator</option>
                       <option value="owner">Owner</option>
                     </select>
-                    <button>Set</button>
+                    <SubmitButton look="quiet">Set</SubmitButton>
                   </form>
                 )}
-                <form action={active.bind(null, u.id, !u.is_active)}><button>{u.is_active ? 'Deactivate' : 'Reactivate'}</button></form>
+                <form action={active.bind(null, u.id, !u.is_active)}><SubmitButton look={u.is_active ? 'danger' : 'quiet'}>{u.is_active ? 'Deactivate' : 'Reactivate'}</SubmitButton></form>
+                </div>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

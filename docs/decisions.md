@@ -93,6 +93,26 @@ Claude's suggestions.
 | 63 | Prove ownership of the domain to Google with a TXT record in Vercel DNS | Owner asked, Claude added it (2026-12-14) | Needed for Google search and later for brand verification | Removing the record loses the verification |
 | 64 | The weekly job also saves an encrypted disk image in the owner's iCloud Drive; the password is in the Mac's Keychain and kept elsewhere by the owner | Owner chose iCloud; Claude set it up and tested it (2026-12-14) | Losing the Mac would lose the only backups | Useless if the password is lost; depends on the Apple account |
 
+## UI/UX redesign (2026-12-14)
+
+| # | Decision | Who | Why | Cost if wrong |
+|---|---|---|---|---|
+| 65 | Rebuild the screens with a ready-made design kit (Tailwind, shadcn and an animation library) | Owner chose it; Claude recommended our own theme on the current screens | For the faculty software competition (submit by 2026-12-18, final 2026-12-26) the owner wants a more polished look and accepted the trade-off | Every screen is rewritten in a few days, so things may break; completeness and stability are worth 25 of 100 points, design 15 |
+| 66 | Look: "Ocean" (navy, teal, coral, pale sea; speech bubble with a wave) | Owner chose it from three mockups; Claude recommended it | Calm and trustworthy, and it ties to Nha Trang | The logo and colours are used on every screen, so changing later means another pass |
+| 67 | Add a public `/about` page with the same content as the home page, for the About and Contact links | Claude, while building | `/` sends signed-in people to their classes, so those links would have gone nowhere | One more public page |
+| 68 | Typeface: Be Vietnam Pro | Claude | It has Vietnamese letters and suits the look | Easy to swap |
+| 69 | Redo the tutor, admin and video room screens on 2026-12-14 instead of 19-25 | Claude | The student screens finished early, and half-styled screens would show to judges | More changed code goes into the submission; only checked on the local copy |
+| 70 | Check the screens with made-up people in the local database and a hidden Chrome, not the owner's Google account | Claude | The browser extension would not control its tabs | A real Google sign-in has not been retried with the new screens |
+| 71 | "Why we exist" is an animated sea scene (clouds, seagulls, waves, coral reef, sand; a night sea in dark mode), hand-drawn in SVG and CSS | Owner asked for the sea, clouds, sand, coral reef and seagulls; Claude drew it | More attractive, and it continues the Ocean look | Movement may distract or be slow on old phones; it stops for people who reduce motion |
+| 72 | Add an FAQ to the home page (English and Vietnamese) and top-bar links "How it works" and "FAQ"; no blog, team or testimonials | Claude proposed, owner approved | Answers the doubts of a new student or judge, and shows the reporting and appeals that visitors could not see | The answers go out of date if the rules change |
+| 73 | "How it works" is a sailing route: a boat travels between the three steps | Owner asked for a more attractive section; Claude designed it | Continues the Ocean look and shows the steps as a journey | More movement on the home page; it stops for people who reduce motion |
+| 74 | Links to a section of the home page are plain browser links, not Next's Link | Claude, after a browser test | Next's Link opened the page without scrolling, and did nothing on a second click | Those clicks from other pages reload the whole page |
+| 75 | Six icons drawn for the app replace the stock icons and emoji in "How it works" and "Why we exist" | Owner asked; Claude drew them | Gives the app its own look, and emoji differ between devices | Hand-drawn icons may look less polished than a professional set |
+| 76 | The FAQ looks like a chat (one answer open at a time), and every page gets a back-to-top button after scrolling down | Owner asked; Claude designed it | More attractive, and easier to get back up a long page | The button can cover content at the right edge; room pop-ups moved higher to stay clear of it |
+| 77 | The boat is larger and rides above the icons; on phones it appears below each icon in turn | Owner asked; Claude chose the phone behaviour | The whole boat must be visible, and the phone's route runs through the icons | On phones it hops rather than sails |
+| 78 | Up to tablet width (under 1024 px) the top bar uses the slide-out menu; the name shows only on wide screens | Claude, found while checking before publishing | "My classes" wrapped at 768 px and long names crowded the bar | One more tap on tablets |
+| 79 | Commit the redesign and publish it | Owner asked (2026-12-14); order by Claude: tests, class check, backup, push | Needed online for the competition; no database change and no class was scheduled or live | A real Google sign-in had not been retried with the new screens; roll back with Vercel Instant Rollback |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

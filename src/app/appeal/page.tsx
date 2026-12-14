@@ -1,3 +1,5 @@
+import { Empty } from '@/components/empty';
+import { SubmitButton } from '@/components/submit';
 import Link from 'next/link';
 import { myWarnings } from '@/lib/integrity';
 import { formatVN } from '@/lib/time';
@@ -13,11 +15,11 @@ export default async function Warnings() {
       <h1>Your warnings</h1>
       {blocked && (
         <>
-          <p className="error">Your account is blocked until {formatVN(blocked)}. You can still appeal within 7 days of a warning.</p>
-          <form action={signOut}><button>Sign out</button></form>
+          <p className="error" role="alert">Your account is blocked until {formatVN(blocked)}. You can still appeal within 7 days of a warning.</p>
+          <form action={signOut}><SubmitButton look="quiet">Sign out</SubmitButton></form>
         </>
       )}
-      {warnings.length === 0 && <p>You have no warnings.</p>}
+      {warnings.length === 0 && <Empty title="You have no warnings." />}
       <ul>
         {warnings.map((w) => (
           <li key={w.id}>

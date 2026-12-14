@@ -1,4 +1,6 @@
 'use client';
+import { Section } from '@/components/section';
+import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import type { HostAction } from '@/lib/livekit';
 import type { RoomState } from '@/lib/room';
@@ -11,12 +13,18 @@ export function Panel({ meetingId, first, locked, screenShare, micsOff, camerasO
   const router = useRouter();
   const { state, error, busy, run } = useRoomState(meetingId, first);
   const button = (label: string, action: HostAction) => (
-    <button disabled={busy} onClick={() => run(() => host(meetingId, action), () => router.refresh())}>{label}</button>
+    <Button
+      variant={action.type === 'end' || action.type === 'remove' ? 'destructive' : 'outline'}
+      className="h-9"
+      disabled={busy}
+      onClick={() => run(() => host(meetingId, action), () => router.refresh())}
+    >
+      {label}
+    </Button>
   );
 
   return (
-    <section>
-      <h2>Tutor controls</h2>
+    <Section title="Tutor controls">
       {error && <p className="error" role="alert">{error}</p>}
       <div className="row">
         {button(locked ? 'Unlock room' : 'Lock room', { type: 'lock', on: !locked })}
@@ -52,6 +60,6 @@ export function Panel({ meetingId, first, locked, screenShare, micsOff, camerasO
           </ul>
         </>
       )}
-    </section>
+    </Section>
   );
 }

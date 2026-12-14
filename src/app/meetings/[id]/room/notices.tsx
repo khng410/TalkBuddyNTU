@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 type Notice = { id: number; text: string };
@@ -58,7 +59,7 @@ export function Notices() {
 
   return (
     <>
-      <button className="in-class" onClick={toggle}>{muted ? 'Turn sounds on' : 'Mute sounds'}</button>
+      <Button variant="outline" className="in-class h-10 rounded-full px-4" onClick={toggle}>{muted ? 'Turn sounds on' : 'Mute sounds'}</Button>
       <ul className="notices" role="status">
         {notices.map((n) => <li key={n.id}>{n.text}</li>)}
       </ul>

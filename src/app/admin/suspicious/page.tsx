@@ -1,3 +1,4 @@
+import { Empty } from '@/components/empty';
 import { notFound } from 'next/navigation';
 import { suspicious } from '@/lib/suspicious';
 import { formatVN } from '@/lib/time';
@@ -11,7 +12,7 @@ export default async function Suspicious() {
     <>
       <h1>Suspicious activity</h1>
       <p>Tutors with 4 or more counted classes within 7 days that the same 3 or more students attended. Nothing happens to anyone automatically.</p>
-      {found.length === 0 && <p>Nothing to show for the last 90 days.</p>}
+      {found.length === 0 && <Empty title="Nothing to show for the last 90 days." />}
       <ul>
         {found.map((s) => (
           <li key={s.tutorId}>{s.tutor}: {s.classes} classes from {formatVN(s.from)}, always with {s.students.join(', ')}</li>

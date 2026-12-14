@@ -1,3 +1,7 @@
+import { Empty } from '@/components/empty';
+import { ErrorBanner } from '@/components/error-banner';
+import { Section } from '@/components/section';
+import { SubmitButton } from '@/components/submit';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin, requireOwner } from '@/lib/auth';
@@ -36,11 +40,11 @@ export default async function Cases({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <h1>Cases</h1>
-      {error && <p className="error" role="alert">{error}</p>}
-      {cases.length === 0 && <p>No reports.</p>}
+      <ErrorBanner error={error} />
+      {cases.length === 0 && <Empty title="No reports." />}
       {cases.map((c) => (
-        <section key={c.id}>
-          <h2>{c.accused.full_name}: {c.status}</h2>
+        <Section key={c.id}>
+          <h2 className="mt-0">{c.accused.full_name}: {c.status}</h2>
           <p>
             {formatVN(c.created_at)}, reported by {c.reporter.full_name} in{' '}
             <Link href={`/meetings/${c.meeting_id}`}>{c.meetings.topic}</Link>: {c.reason}
@@ -59,9 +63,9 @@ export default async function Cases({ searchParams }: { searchParams: Promise<{ 
             <div className="row">
               <form action={confirm.bind(null, c.id)} className="row">
                 <label>Reason, sent to the person <input name="reason" maxLength={500} required /></label>
-                <button>Confirm cheating: take back the points and warn</button>
+                <SubmitButton look="danger">Confirm cheating: take back the points and warn</SubmitButton>
               </form>
-              <form action={dismiss.bind(null, c.id)}><button>Close without action</button></form>
+              <form action={dismiss.bind(null, c.id)}><SubmitButton look="quiet">Close without action</SubmitButton></form>
             </div>
           )}
           {c.warnings.map((w) => (
@@ -71,8 +75,8 @@ export default async function Cases({ searchParams }: { searchParams: Promise<{ 
               {w.appeals && w.appeals.upheld === null && (
                 <form action={decide.bind(null, w.appeals.id)} className="row">
                   <label>Reason <input name="reason" maxLength={500} required /></label>
-                  <button name="decision" value="accept">Accept the appeal</button>
-                  <button name="decision" value="refuse">Refuse it</button>
+                  <SubmitButton name="decision" value="accept">Accept the appeal</SubmitButton>
+                  <SubmitButton look="quiet" name="decision" value="refuse">Refuse it</SubmitButton>
                 </form>
               )}
             </div>
@@ -81,10 +85,10 @@ export default async function Cases({ searchParams }: { searchParams: Promise<{ 
             <form action={unblockAccount.bind(null, c.accused_id)} className="row">
               <span>Blocked until {formatVN(c.accused.blocked_until)}.</span>
               <label>Reason <input name="reason" maxLength={500} required /></label>
-              <button>Lift the block</button>
+              <SubmitButton>Lift the block</SubmitButton>
             </form>
           )}
-        </section>
+        </Section>
       ))}
     </>
   );

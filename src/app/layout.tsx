@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
+import { Be_Vietnam_Pro } from 'next/font/google';
 import Link from 'next/link';
+import { Header } from '@/components/header';
+import { Theme } from '@/components/theme';
+import { ToTop } from '@/components/to-top';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
-import { myWarnings } from '@/lib/integrity';
-import { looksFor } from '@/lib/shop';
-import { Name } from './name';
-import { signOut } from './login/actions';
 import './globals.css';
+
+const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600', '700', '800'], variable: '--font-vietnam' });
 
 export const metadata: Metadata = { title: 'TalkBuddyNTU', description: 'Practise speaking with tutors at Nha Trang University' };
 
@@ -16,38 +18,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     throw e;
   });
   return (
-    <html lang="en">
+    // the theme script sets the class before React starts
+    <html lang="en" className={font.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
-        <header>
-          <Link href="/"><strong>TalkBuddyNTU</strong></Link>
-          {user && (
-            <nav>
-              <Link href="/meetings">Meetings</Link>
-              <Link href="/my-meetings">My meetings</Link>
-              <Link href="/shop">Shop</Link>
-              <Link href="/tutor/apply">{user.tutorStatus === 'approved' ? 'Tutoring' : 'Become a tutor'}</Link>
-              {user.adminLevel !== 'none' && (
-                <>
-                  <Link href="/admin/users">People</Link>
-                  <Link href="/admin/cases">Cases</Link>
-                  <Link href="/admin/log">Log</Link>
-                  <Link href="/admin/flags">Flags</Link>
-                  <Link href="/admin/suspicious">Suspicious</Link>
-                  {user.adminLevel === 'owner' && (
-                    <>
-                      <Link href="/admin/items">Items</Link>
-                      <Link href="/admin/settings">Points</Link>
-                    </>
-                  )}
-                </>
-              )}
-              {(await myWarnings(user.id)).length > 0 && <Link href="/appeal">Warnings</Link>}
-              <Name name={user.fullName} look={(await looksFor([user.id]))[user.id]} />
-              <form action={signOut}><button>Sign out</button></form>
-            </nav>
-          )}
-        </header>
-        <main>{children}</main>
+        <Theme>
+          <Header user={user} />
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+          <footer className="text-muted-foreground border-t text-sm">
+            <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-5">
+              <span>Every NTU student deserves a friendly place to practise speaking out loud.</span>
+              <span className="flex gap-4">
+                <Link href="/about">About</Link>
+                <a href="/about#contact">Contact</a>
+                <Link href="/privacy">Privacy</Link>
+              </span>
+            </div>
+          </footer>
+          <ToTop />
+        </Theme>
       </body>
     </html>
   );

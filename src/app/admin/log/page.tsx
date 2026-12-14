@@ -1,3 +1,5 @@
+import { Empty } from '@/components/empty';
+import { SubmitButton } from '@/components/submit';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { namesOf, searchLog } from '@/lib/audit';
@@ -18,19 +20,20 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ em
   return (
     <>
       <h1>Log</h1>
-      <form className="row">
+      <form className="row items-end">
         <label>Email <input type="email" name="email" defaultValue={email} /></label>
         <label>Class ID <input name="meeting" defaultValue={meeting} /></label>
         <label>From <input type="date" name="from" defaultValue={from} /></label>
         <label>To <input type="date" name="to" defaultValue={to} /></label>
         {params.case && <input type="hidden" name="case" value={params.case} />}
-        <button>Search</button>
+        <SubmitButton>Search</SubmitButton>
       </form>
       {params.case && <p>Showing one case. <Link href="/admin/log">Show everything</Link></p>}
       {me.adminLevel === 'owner' && (
         <p><a href={`/admin/log/export?${new URLSearchParams(params as Record<string, string>)}`}>Download these entries as CSV</a></p>
       )}
-      {entries.length === 0 && <p>No entries.</p>}
+      {entries.length === 0 && <Empty title="No entries." />}
+      <div className="table-box">
       <table>
         <thead><tr><th>When</th><th>Who</th><th>Action</th><th>About</th><th>Change</th></tr></thead>
         <tbody>
@@ -45,6 +48,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ em
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

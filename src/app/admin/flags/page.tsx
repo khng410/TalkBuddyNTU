@@ -1,3 +1,6 @@
+import { Empty } from '@/components/empty';
+import { ErrorBanner } from '@/components/error-banner';
+import { SubmitButton } from '@/components/submit';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
@@ -20,16 +23,16 @@ export default async function Flags({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <h1>Flags</h1>
-      {error && <p className="error" role="alert">{error}</p>}
-      {flags.length === 0 && <p>No flags.</p>}
+      <ErrorBanner error={error} />
+      {flags.length === 0 && <Empty title="No flags." />}
       <ul>
         {flags.map((f) => (
-          <li key={f.id} className="row">
+          <li key={f.id} className="row justify-between">
             <span>
               {formatVN(f.created_at)}: {f.profiles.full_name} ({f.role}), {reasons[f.reason]},{' '}
               <Link href={`/meetings/${f.meeting_id}`}>{f.meetings.topic}</Link>
             </span>
-            <form action={remove.bind(null, f.id)}><button>Remove flag</button></form>
+            <form action={remove.bind(null, f.id)}><SubmitButton look="quiet">Remove flag</SubmitButton></form>
           </li>
         ))}
       </ul>

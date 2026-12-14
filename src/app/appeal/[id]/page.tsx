@@ -1,3 +1,5 @@
+import { ErrorBanner } from '@/components/error-banner';
+import { SubmitButton } from '@/components/submit';
 import { notFound } from 'next/navigation';
 import { appellant } from '../appellant';
 import { appeal, myWarning } from '@/lib/integrity';
@@ -21,7 +23,7 @@ export default async function Appeal({ params, searchParams }: { params: Promise
     <>
       <h1>Integrity warning</h1>
       <p>{formatVN(warning.created_at)}: {warning.reason}</p>
-      {error && <p className="error" role="alert">{error}</p>}
+      <ErrorBanner error={error} />
       {warning.removed_at && <p>This warning was removed.</p>}
       {warning.appeals && (
         <>
@@ -36,7 +38,7 @@ export default async function Appeal({ params, searchParams }: { params: Promise
       {open && (
         <form action={send.bind(null, id)}>
           <label>Why this is wrong <textarea name="text" maxLength={2000} required /></label>
-          <button>Send appeal</button>
+          <SubmitButton>Send appeal</SubmitButton>
         </form>
       )}
       {!open && !warning.appeals && !warning.removed_at && <p>The 7 days for an appeal are over.</p>}

@@ -1,4 +1,7 @@
 'use client';
+import { LoaderCircle } from 'lucide-react';
+import { SuccessBanner } from '@/components/error-banner';
+import { Button } from '@/components/ui/button';
 import { useState, useTransition } from 'react';
 import { send, slots } from './actions';
 
@@ -32,7 +35,7 @@ export function ReportForm({ meetingId, people, messages }: Props) {
       else setSent(true);
     });
 
-  if (sent) return <p>Your report was sent. An admin will look at it.</p>;
+  if (sent) return <SuccessBanner>Your report was sent. An admin will look at it.</SuccessBanner>;
   return (
     <form action={submit}>
       <label>Who <select name="who" required>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
@@ -47,7 +50,10 @@ export function ReportForm({ meetingId, people, messages }: Props) {
         </fieldset>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-      <button disabled={busy}>Send report</button>
+      <Button type="submit" disabled={busy} className="h-10 px-4">
+        {busy && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+        Send report
+      </Button>
     </form>
   );
 }

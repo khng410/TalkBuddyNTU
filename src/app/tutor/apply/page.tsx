@@ -1,3 +1,5 @@
+import { ErrorBanner } from '@/components/error-banner';
+import { SubmitButton } from '@/components/submit';
 import { applyAsTutor } from '@/lib/users';
 import { act, signedIn } from '@/lib/web';
 import { requireUser } from '@/lib/auth';
@@ -20,13 +22,13 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <h1>Tutoring</h1>
-      {error && <p className="error" role="alert">{error}</p>}
+      <ErrorBanner error={error} />
       {user.tutorStatus === 'approved' && <p>You are an approved tutor.</p>}
       {user.tutorStatus === 'pending' && <p>Your application is waiting for an admin.</p>}
       {user.tutorStatus === 'none' && (
         <form action={apply}>
           <p>Tutors are students or lecturers in a foreign-language major. An admin approves each one.</p>
-          <button>Apply</button>
+          <SubmitButton look="cta">Apply</SubmitButton>
         </form>
       )}
       {blocked.length > 0 && (
@@ -34,9 +36,9 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
           <h2>Blocked students</h2>
           <ul>
             {blocked.map((s) => (
-              <li key={s.id} className="row">
+              <li key={s.id} className="row justify-between">
                 {s.name}
-                <form action={unblockStudent.bind(null, s.id)}><button>Unblock</button></form>
+                <form action={unblockStudent.bind(null, s.id)}><SubmitButton look="quiet">Unblock</SubmitButton></form>
               </li>
             ))}
           </ul>

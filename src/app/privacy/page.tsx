@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
+import { contact } from '@/components/contact';
 
 export const metadata: Metadata = { title: 'Privacy - TalkBuddyNTU' };
-
-const contact = 'ngkhanh4102005@gmail.com';
 
 export default function Privacy() {
   return (

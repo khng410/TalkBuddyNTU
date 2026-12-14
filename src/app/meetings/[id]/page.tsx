@@ -1,3 +1,10 @@
+import { Video } from 'lucide-react';
+import { ClassFacts } from '@/components/class-facts';
+import { ErrorBanner, SuccessBanner } from '@/components/error-banner';
+import { Section } from '@/components/section';
+import { SubmitButton } from '@/components/submit';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadProfile } from '@/lib/auth';
@@ -5,7 +12,6 @@ import { turnout } from '@/lib/cancel';
 import { getMeeting, listSignups, seatsTaken } from '@/lib/meetings';
 import { listBlocked } from '@/lib/safety';
 import { looksFor } from '@/lib/shop';
-import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 import { Name } from '../../name';
 import { MeetingFields } from '../fields';
@@ -32,94 +38,140 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   const justBlocked = hosting && blocked ? (await listBlocked(user.id)).find((b) => b.id === blocked) : undefined;
   const looks = await looksFor([meeting.tutor_id, ...joined.map((s) => s.user_id)]);
 
+  const isOpenToMe = open && (hosting || mine?.status === 'joined');
+
   return (
     <>
-      <h1>{meeting.topic}</h1>
-      {error && <p className="error" role="alert">{error}</p>}
-      {justBlocked && <p role="status">{justBlocked.name} is now blocked from your classes. You can unblock them on the <Link href="/tutor/apply">Tutoring page</Link>.</p>}
-      {meeting.status === 'cancelled' && <p>Cancelled: {meeting.cancel_reason}</p>}
-      <p>
-        {meeting.language}, {meeting.level}. {formatVN(meeting.starts_at)}, {meeting.length_min} minutes, with{' '}
-        <Name name={(await loadProfile(meeting.tutor_id)).fullName} look={looks[meeting.tutor_id]} />. {await seatsTaken(id)} of {meeting.seats} seats taken. Status: {meeting.status}.
-      </p>
+      <ErrorBanner error={error} />
+      {justBlocked && (
+        <SuccessBanner>
+          {justBlocked.name} is now blocked from your classes. You can unblock them on the <Link href="/tutor/apply">Tutoring page</Link>.
+        </SuccessBanner>
+      )}
 
-      {open && (hosting || mine?.status === 'joined') && <p><Link href={`/meetings/${id}/room`}>Enter the room</Link></p>}
-      {!hosting && open && (!mine || (mine.status === 'held' && !held)) && <form action={join.bind(null, id)}><button>Book a seat</button></form>}
-      {held && (
-        <div className="row">
-          <p>Your seat is held for <Countdown until={mine!.hold_expires_at!} />.</p>
-          <form action={confirm.bind(null, id)}><button>Confirm booking</button></form>
-          <form action={leave.bind(null, id)}><button>Release</button></form>
+      <Section className="border-t-primary border-t-4">
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="secondary">{meeting.language}</Badge>
+          <Badge variant="outline">{meeting.level}</Badge>
+          <Badge className={meeting.status === 'live' ? 'bg-cta text-cta-foreground animate-pulse' : ''}>{meeting.status}</Badge>
         </div>
-      )}
-      {!hosting && open && mine?.status === 'joined' && (
-        <form action={leave.bind(null, id)}><p>You are booked.</p><button>Give up my seat</button></form>
-      )}
-      {mine?.status === 'removed' && <p>You were removed from this meeting.</p>}
+        <h1 className="mt-3">{meeting.topic}</h1>
+        {meeting.status === 'cancelled' && <ErrorBanner error={`Cancelled: ${meeting.cancel_reason}`} />}
+        <ClassFacts
+          startsAt={meeting.starts_at}
+          minutes={meeting.length_min}
+          tutor={<Name name={(await loadProfile(meeting.tutor_id)).fullName} look={looks[meeting.tutor_id]} />}
+          seats={`${await seatsTaken(id)} of ${meeting.seats} seats taken`}
+        />
+
+        {held && (
+          <p>
+            Your seat is held for <Countdown until={mine!.hold_expires_at!} />.
+          </p>
+        )}
+        {!hosting && open && mine?.status === 'joined' && <p className="text-primary font-semibold">You are booked.</p>}
+        {mine?.status === 'removed' && <p className="error">You were removed from this class.</p>}
+
+        <div className="row mt-4">
+          {isOpenToMe && (
+            <Button asChild className="bg-cta text-cta-foreground hover:bg-cta/85 h-10 rounded-full px-6 font-bold">
+              <Link href={`/meetings/${id}/room`}>
+                <Video /> Enter the room
+              </Link>
+            </Button>
+          )}
+          {!hosting && open && (!mine || (mine.status === 'held' && !held)) && (
+            <form action={join.bind(null, id)}>
+              <SubmitButton look="cta">Book a seat</SubmitButton>
+            </form>
+          )}
+          {held && (
+            <>
+              <form action={confirm.bind(null, id)}>
+                <SubmitButton look="cta">Confirm booking</SubmitButton>
+              </form>
+              <form action={leave.bind(null, id)}>
+                <SubmitButton look="quiet">Release</SubmitButton>
+              </form>
+            </>
+          )}
+          {!hosting && open && mine?.status === 'joined' && (
+            <form action={leave.bind(null, id)}>
+              <SubmitButton look="quiet">Give up my seat</SubmitButton>
+            </form>
+          )}
+        </div>
+      </Section>
 
       {hosting && (
         <>
           {poor?.allowed && (
-            <>
-              <h2>Poor turnout</h2>
+            <Section title="Poor turnout">
               <form action={cancelTurnout.bind(null, id)}>
                 <p>Fewer than 70% arrived by minute 15. You can cancel without a flag. Tick students to flag them.</p>
                 {poor.absent.map((s) => (
                   <label key={s.id} className="row"><input type="checkbox" name="flag" value={s.id} /> {s.name}</label>
                 ))}
                 <label>Reason <input name="reason" maxLength={500} required /></label>
-                <button>Cancel for poor turnout</button>
+                <SubmitButton look="danger">Cancel for poor turnout</SubmitButton>
               </form>
-            </>
+            </Section>
           )}
-          <h2>Students</h2>
-          {joined.length === 0 && <p>Nobody has signed up yet.</p>}
-          <ul>
-            {joined.map((s) => (
-              <li key={s.user_id} className="row">
-                <Name name={s.profiles.full_name} look={looks[s.user_id]} />
-                {open && <form action={remove.bind(null, id, s.user_id)}><button>Remove</button></form>}
-              </li>
-            ))}
-          </ul>
-          {open && removed.length > 0 && (
-            <>
-              <h3>Removed</h3>
-              <ul>
-                {removed.map((s) => (
-                  <li key={s.user_id} className="row">
-                    <span>{s.profiles.full_name}</span>
-                    <form action={restore.bind(null, id, s.user_id)}><button>Let back in</button></form>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <Section title="Students">
+            {joined.length === 0 && <p className="text-muted-foreground">Nobody has signed up yet.</p>}
+            <ul>
+              {joined.map((s) => (
+                <li key={s.user_id} className="row justify-between">
+                  <Name name={s.profiles.full_name} look={looks[s.user_id]} />
+                  {open && <form action={remove.bind(null, id, s.user_id)}><SubmitButton look="danger">Remove</SubmitButton></form>}
+                </li>
+              ))}
+            </ul>
+            {open && removed.length > 0 && (
+              <>
+                <h3>Removed</h3>
+                <ul>
+                  {removed.map((s) => (
+                    <li key={s.user_id} className="row justify-between">
+                      <span>{s.profiles.full_name}</span>
+                      <form action={restore.bind(null, id, s.user_id)}><SubmitButton look="quiet">Let back in</SubmitButton></form>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </Section>
           {meeting.status === 'scheduled' && (
-            <>
-              <h2>Edit</h2>
+            <Section title="Edit">
               <form action={save.bind(null, id)}>
                 <MeetingFields meeting={meeting} />
-                <button>Save</button>
+                <SubmitButton>Save</SubmitButton>
               </form>
-              <h2>Cancel this class</h2>
-              <form action={cancel.bind(null, id)}>
-                <p>Less than 12 hours before the start, cancelling gives you a flag.</p>
-                <label>Reason <textarea name="reason" maxLength={500} required /></label>
-                <button>Cancel this class</button>
-              </form>
-            </>
+            </Section>
           )}
         </>
       )}
-      {open && !hosting && user.adminLevel !== 'none' && (
-        <form action={adminCancel.bind(null, id)}>
-          <label>Admin: reason for cancelling <input name="reason" maxLength={500} required /></label>
-          <button>Cancel this class</button>
-        </form>
-      )}
+
       <Memo meeting={meeting} user={user} />
       <Safety meeting={meeting} user={user} />
+
+      {hosting && meeting.status === 'scheduled' && (
+        <Section title="Cancel this class" className="border-destructive/40">
+          <form action={cancel.bind(null, id)}>
+            <p>Less than 12 hours before the start, cancelling gives you a flag.</p>
+            <label>Reason <textarea name="reason" maxLength={500} required /></label>
+            <SubmitButton look="danger">Cancel this class</SubmitButton>
+          </form>
+        </Section>
+      )}
+      {open && !hosting && user.adminLevel !== 'none' && (
+        <Section title="Admin" className="border-destructive/40">
+          <form action={adminCancel.bind(null, id)}>
+            <label>Reason for cancelling <input name="reason" maxLength={500} required /></label>
+            <SubmitButton look="danger">Cancel this class</SubmitButton>
+          </form>
+        </Section>
+      )}
     </>
   );
 }

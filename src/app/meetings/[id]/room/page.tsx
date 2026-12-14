@@ -1,3 +1,4 @@
+import { ErrorBanner } from '@/components/error-banner';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppError } from '@/lib/errors';
@@ -24,7 +25,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     if (!(e instanceof AppError)) throw e;
     return (
       <>
-        <p className="error" role="alert">{e.message}</p>
+        <ErrorBanner error={e.message} />
         <Link href={`/meetings/${id}`}>Back to the meeting</Link>
       </>
     );
@@ -36,8 +37,10 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <h1>{meeting.topic}</h1>
-      <Notices />
-      {!hosting && <Hand meetingId={id} first={state} />}
+      <div className="mb-3 flex flex-wrap items-start gap-2">
+        <Notices />
+        {!hosting && <Hand meetingId={id} first={state} />}
+      </div>
       <Room
         serverUrl={process.env.LIVEKIT_URL!}
         token={token}

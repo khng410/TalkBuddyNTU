@@ -1,3 +1,5 @@
+import { Section } from '@/components/section';
+import { SubmitButton } from '@/components/submit';
 import type { Profile } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
 import type { Meeting } from '@/lib/meetings';
@@ -20,20 +22,18 @@ export async function Memo({ meeting, user }: { meeting: Meeting; user: Profile 
   return (
     <>
       {hosting && meeting.status !== 'cancelled' && (
-        <>
-          <h2>Notes for the class</h2>
+        <Section title="Notes for the class">
           <form action={saveNotes.bind(null, meeting.id)}>
             <label>Useful words <textarea name="words" maxLength={2000} defaultValue={notes?.words} /></label>
             <label>Common mistakes <textarea name="mistakes" maxLength={2000} defaultValue={notes?.mistakes} /></label>
             <label>What to practise next <textarea name="practise" maxLength={2000} defaultValue={notes?.practise} /></label>
-            <button>Save notes</button>
+            <SubmitButton>Save notes</SubmitButton>
           </form>
-        </>
+        </Section>
       )}
 
       {page && (
-        <>
-          <h2>Memo</h2>
+        <Section title="Memo">
           <p>{page.topic} ({page.language}, {page.level}), {formatVN(page.startsAt)}</p>
           <p>Took part: {page.attended.join(', ') || 'nobody'}</p>
           {!hosting && <p>You were in the room for {page.minutes} minutes.</p>}
@@ -52,9 +52,9 @@ export async function Memo({ meeting, user }: { meeting: Meeting; user: Profile 
           )}
           <form action={saveNote.bind(null, meeting.id)}>
             <label>My private notes <textarea name="note" maxLength={4000} defaultValue={page.myNote} /></label>
-            <button>Save my notes</button>
+            <SubmitButton>Save my notes</SubmitButton>
           </form>
-        </>
+        </Section>
       )}
     </>
   );

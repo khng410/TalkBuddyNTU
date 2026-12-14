@@ -1,3 +1,6 @@
+import { ErrorBanner } from '@/components/error-banner';
+import { Section } from '@/components/section';
+import { SubmitButton } from '@/components/submit';
 import { notFound, redirect } from 'next/navigation';
 import { requireTutor } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
@@ -22,12 +25,14 @@ export default async function NewMeeting({ searchParams }: { searchParams: Promi
   const { error } = await searchParams;
   return (
     <>
-      <h1>Host a meeting</h1>
-      {error && <p className="error" role="alert">{error}</p>}
-      <form action={create}>
-        <MeetingFields />
-        <button>Create</button>
-      </form>
+      <h1>Host a class</h1>
+      <ErrorBanner error={error} />
+      <Section className="max-w-xl">
+        <form action={create}>
+          <MeetingFields />
+          <SubmitButton look="cta">Create</SubmitButton>
+        </form>
+      </Section>
     </>
   );
 }

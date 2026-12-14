@@ -1,4 +1,6 @@
 'use client';
+import { Section } from '@/components/section';
+import { Button } from '@/components/ui/button';
 import { useEffect, useState, useTransition } from 'react';
 import { chat, say } from './actions';
 
@@ -25,8 +27,7 @@ export function Chat({ meetingId }: { meetingId: string }) {
     });
 
   return (
-    <section className="in-class">
-      <h2>Chat</h2>
+    <Section title="Chat" className="in-class">
       <ul className="chat" aria-live="polite">
         {messages.map((m) => (
           <li key={m.id}><strong>{m.name}:</strong> {m.text}</li>
@@ -34,9 +35,9 @@ export function Chat({ meetingId }: { meetingId: string }) {
       </ul>
       {error && <p className="error" role="alert">{error}</p>}
       <form action={send} className="row">
-        <input name="text" aria-label="Message" placeholder="Message" maxLength={500} required autoComplete="off" />
-        <button disabled={busy}>Send</button>
+        <input name="text" className="min-w-0 flex-1" aria-label="Message" placeholder="Message" maxLength={500} required autoComplete="off" />
+        <Button type="submit" disabled={busy} className="h-10 px-4">Send</Button>
       </form>
-    </section>
+    </Section>
   );
 }
