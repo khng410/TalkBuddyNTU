@@ -78,6 +78,10 @@ npx supabase db dump --linked --data-only -f backups/$(date +%F)-data.sql
 
 Delete copies older than a year. Evidence files live in Supabase Storage and are not part of this dump.
 
+A second copy of these files can be kept off the computer as a password-locked disk image (`hdiutil create
+-encryption AES-256` on a Mac). Double-click it and enter the password to get the two files back. Keep the password
+somewhere other than the computer that made the backup.
+
 ### Restoring
 
 Do **not** load the schema file into an empty database: the result lets the browser key reach the tables, accepts

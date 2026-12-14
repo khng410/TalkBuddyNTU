@@ -91,6 +91,7 @@ Claude's suggestions.
 | 61 | Restore by building the database from the repository and loading only the data; steps in the README | Claude, after testing both ways | All rows load either way, but the schema file alone left the browser key with access, no NTU-only rule and no scheduled job | Needs the repository as well as the backup; not tried on an online project |
 | 62 | Later: move the Google button onto the site so sign-in stops showing the Supabase address | Claude proposed, owner chose to do it later | Free, unlike a Supabase custom domain (about $35 a month) | Until then students see an unfamiliar address; that the change removes it is expected, not confirmed |
 | 63 | Prove ownership of the domain to Google with a TXT record in Vercel DNS | Owner asked, Claude added it (2026-12-14) | Needed for Google search and later for brand verification | Removing the record loses the verification |
+| 64 | The weekly job also saves an encrypted disk image in the owner's iCloud Drive; the password is in the Mac's Keychain and kept elsewhere by the owner | Owner chose iCloud; Claude set it up and tested it (2026-12-14) | Losing the Mac would lose the only backups | Useless if the password is lost; depends on the Apple account |
 
 ## Open
 
@@ -114,8 +115,8 @@ Later:
 
 Soon:
 - [x] Try restoring a backup into an empty database. Done 2026-12-14 on a local database (row 61).
-- [ ] Copy the backups to a second, encrypted place now and then.
+- [x] Copy the backups to a second, encrypted place now and then. Done 2026-12-14: automatic each week to iCloud Drive (row 64).
 - [x] Add `talkbuddyntu.com` in Google Search Console and ask for indexing, so a Google search finds the site. Done 2026-12-14: domain verified, `/login` and `/privacy` requested; showing up in results is not yet checked.
 - [x] Complete the billing address in Vercel, so the domain renewal does not fail. Done 2026-12-14, per the owner.
 
-Not yet confirmed: the refusal message for a Gmail account, and a class-sized group signing in at once.
+Confirmed 2026-12-14 by the owner: a Gmail account is refused. Not yet confirmed: a class-sized group signing in at once.
