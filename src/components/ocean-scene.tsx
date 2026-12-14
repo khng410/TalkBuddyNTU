@@ -55,7 +55,7 @@ export function OceanScene({ title, children }: { title: string; children: React
       {/* sky */}
       <div className="relative h-56 bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)]">
         <div aria-hidden="true">
-          <span className="sea-glow absolute top-4 right-5 size-10 md:right-10 md:size-16 rounded-full bg-[var(--sun)]" />
+          <span className="sea-sun sea-glow absolute top-4 right-5 size-10 md:right-10 md:size-16 rounded-full bg-[var(--sun)]" />
           <div className="sea-drift absolute inset-0 [animation-duration:55s]">
             <Cloud className="top-3 left-[8%] w-32" />
             <Cloud className="top-24 left-[62%] w-24 opacity-80" />

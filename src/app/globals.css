@@ -188,9 +188,16 @@ main:has(.lk-prejoin) .in-class { display: none; }
   overflow: hidden;
 }
 
-/* the sea scene in "Why we exist" (components/ocean-scene.tsx) */
+/* the sea's colours: day, then the other times of day (components/sea-clock.tsx). Put .sea-scene on anything that draws the sea. */
 .sea-scene { --sky-top: #8fd3f4; --sky-low: #e3f6fb; --sky-text: #0b2a42; --sun: #ffd166; --cloud: #ffffff; --gull: #33546b; --sea-top: #2bb3c0; --sea-deep: #0a4f6b; --sand: #f3d9a4; }
-.dark .sea-scene { --sky-top: #040d1a; --sky-low: #12324a; --sky-text: #e8f4f7; --sun: #e8f4f7; --cloud: #2b4f69; --gull: #cfe3ea; --sea-top: #0e6570; --sea-deep: #04202f; --sand: #8a7650; }
+[data-sea='dawn'] .sea-scene { --sky-top: #a9bdf0; --sky-low: #ffdccb; --sky-text: #0b2a42; --sun: #ffb37a; --cloud: #fff1ec; --gull: #3d4a70; --sea-top: #4aaebd; --sea-deep: #1a4a6e; --sand: #f2cfae; }
+[data-sea='sunset'] .sea-scene { --sky-top: #c493c9; --sky-low: #ffc07a; --sky-text: #0b2a42; --sun: #ff6f47; --cloud: #ffd9c9; --gull: #2f2f55; --sea-top: #5a83a8; --sea-deep: #222c5c; --sand: #e6b27e; }
+/* the dark theme is always night; html.dark outweighs the daytime rules above */
+[data-sea='night'] .sea-scene,
+html.dark .sea-scene { --sky-top: #040d1a; --sky-low: #12324a; --sky-text: #e8f4f7; --sun: #e8f4f7; --cloud: #2b4f69; --gull: #cfe3ea; --sea-top: #0e6570; --sea-deep: #04202f; --sand: #8a7650; }
+/* at night the sun (.sea-sun) is a moon: the same disc with craters */
+[data-sea='night'] .sea-sun,
+html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd6 0 13%, #0000 15%), radial-gradient(circle at 66% 57%, #b7ccd6 0 17%, #0000 19%), radial-gradient(circle at 39% 73%, #b7ccd6 0 7%, #0000 9%); }
 .sea-wave { animation: sea-wave 10s linear infinite; }
 .sea-drift { animation: sea-drift 40s linear infinite; animation-delay: -20s; pointer-events: none; }
 .sea-bob { position: absolute; inset: 0; animation: sea-bob 4s ease-in-out infinite; }

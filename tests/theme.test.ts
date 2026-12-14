@@ -23,3 +23,18 @@ test.each([':root', '.dark'])('theme colours are readable in %s', (selector) => 
     expect((light + 0.05) / (dark + 0.05), `${front} on ${back}`).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test.each([
+  ['day', '.sea-scene {'],
+  ['dawn', "[data-sea='dawn'] .sea-scene {"],
+  ['sunset', "[data-sea='sunset'] .sea-scene {"],
+  // one rule, so the dark theme cannot drift from the night sky
+  ['night and dark theme', "[data-sea='night'] .sea-scene,\nhtml.dark .sea-scene {"],
+])('sky text is readable at %s', (_, selector) => {
+  const block = css.split(`\n${selector}`)[1]?.split('}')[0] ?? '';
+  const colours = Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]));
+  for (const sky of ['sky-top', 'sky-low']) {
+    const [light, dark] = [luminance(colours[sky]), luminance(colours['sky-text'])].sort((a, b) => b - a);
+    expect((light + 0.05) / (dark + 0.05), `sky-text on ${sky}`).toBeGreaterThanOrEqual(4.5);
+  }
+});

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import Link from 'next/link';
 import { Header } from '@/components/header';
+import { SeaClock } from '@/components/sea-clock';
 import { Theme } from '@/components/theme';
 import { ToTop } from '@/components/to-top';
 import { requireUser } from '@/lib/auth';
@@ -22,6 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={font.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <Theme>
+          <SeaClock />
           <Header user={user} />
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
           <footer className="text-muted-foreground border-t text-sm">
