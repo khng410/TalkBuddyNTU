@@ -14,7 +14,7 @@ export default async function MyMeetings({ searchParams }: { searchParams: Promi
     <>
       <h1>My classes</h1>
       <form className="row">
-        <input type="search" name="q" defaultValue={q} aria-label="Search topics and notes" placeholder="Search topics and notes" />
+        <input type="search" name="q" defaultValue={q} aria-label="Search topics and notes" placeholder="Search topics and notes" className="w-60" />
         <SubmitButton>Search</SubmitButton>
       </form>
       {meetings.length === 0 ? (
