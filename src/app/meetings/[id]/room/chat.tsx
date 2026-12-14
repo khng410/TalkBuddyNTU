@@ -27,12 +27,15 @@ export function Chat({ meetingId }: { meetingId: string }) {
     });
 
   return (
-    <Section title="Chat" className="in-class">
-      <ul className="chat" aria-live="polite">
-        {messages.map((m) => (
-          <li key={m.id}><strong>{m.name}:</strong> {m.text}</li>
-        ))}
-      </ul>
+    <Section title="Chat">
+      {/* the box is laid out bottom-up, so the browser itself keeps the newest message in view */}
+      <div className="chat">
+        <ul className="m-0" aria-live="polite">
+          {messages.map((m) => (
+            <li key={m.id}><strong>{m.name}:</strong> {m.text}</li>
+          ))}
+        </ul>
+      </div>
       {error && <p className="error" role="alert">{error}</p>}
       <form action={send} className="row">
         <input name="text" className="min-w-0 flex-1" aria-label="Message" placeholder="Message" maxLength={500} required autoComplete="off" />

@@ -146,6 +146,9 @@
   .row form { @apply m-0; }
   .error { @apply text-destructive font-medium; }
   .chat { @apply bg-card my-3 max-h-56 overflow-y-auto rounded-lg border p-3; }
+  /* the room's box only (a div): laid out bottom-up. The memo's list is also .chat and reads top-down. */
+  div.chat { @apply flex flex-col-reverse; }
+  .chat > ul { @apply shrink-0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -169,6 +172,28 @@ main:has(.lk-prejoin) .in-class { display: none; }
    controls stay on screen) or has a sea of its own (the home page at /about), and there the shore goes too. */
 .sea-scene:has(~ main :is([data-lk-theme], .sea-ocean)),
 main:has(.sea-ocean) ~ .sea-shore { display: none; }
+
+/* the video room: the height leaves room for the header, title and buttons row, so the control bar stays on screen */
+main:has(.room-grid) { max-width: 80rem; }
+/* two classes, to outweigh the video service's own height: 100% */
+.room-stage > .room-video { height: calc(100svh - 19rem); min-height: 16rem; }
+/* the notes that the tutor turned a student's mic or camera off sit beside Raise hand, so they push nothing down */
+main:has(.room-grid) h1 + div > section { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
+main:has(.room-grid) h1 + div p { margin: 0; font-size: 0.875rem; }
+/* a long class title takes less of a phone screen */
+@media (max-width: 639px) {
+  main:has(.room-grid) h1 { font-size: 1.25rem; line-height: 1.75rem; margin-block: 0 0.5rem; }
+}
+/* wide screens: chat and tutor controls beside the video, exactly as tall, scrolling inside */
+@media (min-width: 1024px) {
+  .room-stage > .room-video { height: calc(100svh - 14rem); min-height: 20rem; }
+  .room-grid:has(.room-video) { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1rem; }
+  .room-grid:has(.room-video) > .room-side { display: flex; flex-direction: column; gap: 1rem; contain: size; overflow-y: auto; }
+  .room-side > section { margin: 0; flex-shrink: 0; }
+  /* a student has only the chat, so it fills the column */
+  .room-side > section:only-child { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .room-side > section:only-child > .chat { flex: 1; min-height: 4rem; max-height: none; }
+}
 
 /* the video room: the video service's own theme, in Ocean colours */
 :root [data-lk-theme='default'] {

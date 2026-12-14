@@ -62,7 +62,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked }: Props
           }}
           onError={(e) => setProblem(e.message)}
           data-lk-theme="default"
-          style={{ height: '70vh' }}
+          className="room-video"
         >
           <VideoConference />
           {!preview && <Arrivals />}

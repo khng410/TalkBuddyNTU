@@ -41,15 +41,22 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
         <Notices />
         {!hosting && <Hand meetingId={id} first={state} />}
       </div>
-      <Room
-        serverUrl={process.env.LIVEKIT_URL!}
-        token={token}
-        meetingId={id}
-        preview={!hosting}
-        camBlocked={!state.host && state.camBlocked}
-      />
-      <Chat meetingId={id} />
-      {hosting && <Panel meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} />}
+      <div className="room-grid">
+        <div className="room-stage">
+          <Room
+            serverUrl={process.env.LIVEKIT_URL!}
+            token={token}
+            meetingId={id}
+            preview={!hosting}
+            camBlocked={!state.host && state.camBlocked}
+          />
+        </div>
+        {/* hidden until a student has joined, like everything else marked in-class */}
+        <div className="room-side in-class">
+          <Chat meetingId={id} />
+          {hosting && <Panel meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} />}
+        </div>
+      </div>
     </>
   );
 }
