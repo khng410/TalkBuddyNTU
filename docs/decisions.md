@@ -137,6 +137,10 @@ Claude's suggestions.
 | 92 | In the dark theme the sea is always night; `?sea=` shows any time of day on demand | Claude | A day sky on a dark page glares, and judges may only see daytime | Dark theme users never see the sky change |
 | 93 | The booking moment is a small card in the page, not a full-screen overlay: a boat splashes into the sea and Gió hops, once, about 1.2 s | Claude | Joyful without covering a button or making anyone wait | It can be missed by someone who has scrolled down |
 | 94 | The shop is a reef: one card per item floating in the water, words always on the card; a price too high shows a greyed button and "Need N more points" | Claude | A place to visit, readable at every time of day | The server, not the button, still decides whether a purchase is allowed |
+| 95 | Gió flies to and fro inside the sea strip and turns round at each end, instead of crossing and leaving it | Claude | She was out of sight for almost half of each loop | She passes in front of the boat and the sun at times |
+| 96 | On a class card the animal sits in the bottom corner, beside the short lines | Claude | Beside the title it squeezed the words at desktop width | A very long tutor name wraps one word sooner |
+| 97 | The loading picture uses two pale waves, the same at every time of day | Claude | The night sea colour looked like a dark stain on a light page | The one piece of sea that does not follow the clock |
+| 98 | The class list and shop pictures in the competition documents are retaken with made-up people, in daytime, at the same pixel size | Claude, as the plan asked | The old pictures showed the screens before the sea | The room picture is still the old one |
 
 ## Open
 
