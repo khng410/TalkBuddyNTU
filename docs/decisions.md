@@ -127,6 +127,15 @@ Claude's suggestions.
 | 87 | Correct the home page FAQ: a student is flagged only when the tutor cancels for poor turnout, not for every missed booking | Claude found it, owner asked for the fix and to publish it | The FAQ did not match what the app does | Text only |
 | 88 | Write the pledge ourselves, with the AI declaration, kept outside the repository | Owner asked (no faculty form found); Claude wrote the wording | The submission needs a signed pledge | The faculty may expect its own wording |
 
+## Living sea design (2026-12-14)
+
+| # | Decision | Who | Why | Cost if wrong |
+|---|---|---|---|---|
+| 89 | One layout, with sea scenery that follows Nha Trang time; not two full layouts | Claude proposed, owner approved | The owner wants the look to switch by itself; two layouts would not fit before 18/12 | Less variety than asked for |
+| 90 | A seagull guide, Gió, and the sea on signed-in pages, with moments for booking, points and finished classes | Owner asked for signature sea things and emotion; Claude designed it | The inside screens had none of the theme | More drawing and motion to check in a few days |
+| 91 | Sea strip, Gió, booking, shop and class list by 17/12; video room and the rest 19-25/12 | Claude proposed, owner approved | Stability is worth more than design, and the deadline is 18/12 | The submitted screenshots show a plain video room |
+| 92 | In the dark theme the sea is always night; `?sea=` shows any time of day on demand | Claude | A day sky on a dark page glares, and judges may only see daytime | Dark theme users never see the sky change |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
