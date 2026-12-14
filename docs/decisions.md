@@ -53,6 +53,17 @@ Claude's suggestions.
 | 28 | Log a failed sign-in only when Google has confirmed who it was; replaces part of 16 | Owner, from two options; Claude recommended it | The other failures arrive as an address anyone can type, so rows could be faked | No record of cancels or of accounts refused at Google |
 | 29 | Commit the fix with the design note, plan and this log, and push to the pull request | Owner asked to commit and push; Claude included the documents | The fix changes the note and log, and tracing needs them in the repository | They are public |
 
+## Putting it online (2026-12-13)
+
+| # | Decision | Who | Why | Cost if wrong |
+|---|---|---|---|---|
+| 30 | Supabase region: Southeast Asia (Singapore) | Claude proposed, owner chose it | Closest to Nha Trang | Moving means a new project |
+| 31 | GitHub repository is connected to Supabase, with "Deploy to production" off (seen 2026-12-13) | Owner connected it; Claude advised keeping the deploy off until the first merge works | The online database changes only when someone runs the push | New database files must be pushed by hand |
+| 32 | Push the database with `npx supabase db push --remote`; the README lacks `--remote` (not yet fixed) | Claude | The installed CLI targets the local database by default | Following the README changes nothing online |
+| 33 | Supabase token rate limit raised from 150 to 600 per 5 minutes | Claude proposed, owner saved it; carries out 18 | A class signs in through one server address | Untested with a class; may need raising again |
+| 34 | Vercel Node.js version 22.x instead of the default 26.x | Claude proposed, owner set it (seen 2026-12-14) | The version the tests run on locally | Must move up when 22 is retired |
+| 35 | Vercel function region: Singapore (`sin1`) | Claude proposed, owner reports it set; not checked by Claude | Next to the database | Slow pages if it was not saved |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
