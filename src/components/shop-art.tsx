@@ -1,5 +1,6 @@
 import { drawnLook, type Drawn } from '@/lib/sea';
 import { Cheek, Eye, Line, SeaAnimal } from './animals';
+import { cn } from '@/lib/utils';
 import { PearlIcon } from './icons';
 
 /** The three shop things that are not animals, drawn the same way. */
@@ -56,10 +57,68 @@ function Ticket() {
 const things = { wave: Wave, star: Star, ticket: Ticket };
 const isThing = (kind: Drawn): kind is keyof typeof things => kind in things;
 
-/** What a shop item looks like: our drawing when we have one, else the emoji the admin typed. */
-export function ShopArt({ look, className = 'size-16' }: { look: string; className?: string }) {
+type Layer = { e: string; s: number; x: number; y: number; move: string; delay?: string };
+
+// Two emoji that belong together are built into one new picture: one behind, one in front, each moving its own way.
+// Sizes and places are in percent of the picture's width. Any other pair gets the first big behind and the second small in front.
+const combos: Record<string, Layer[]> = {
+  '🌈👑': [{ e: '🌈', s: 84, x: 50, y: 62, move: 'combo-pulse' }, { e: '👑', s: 46, x: 50, y: 30, move: 'combo-bob' }],
+  '🔱👑': [{ e: '🔱', s: 78, x: 50, y: 58, move: 'combo-sway' }, { e: '👑', s: 52, x: 50, y: 30, move: 'combo-bob' }],
+  '🔥🦅': [{ e: '🔥', s: 80, x: 50, y: 62, move: 'combo-flicker' }, { e: '🦅', s: 54, x: 50, y: 44, move: 'combo-bob' }],
+  '🦑🌊': [{ e: '🌊', s: 80, x: 50, y: 74, move: 'combo-sway' }, { e: '🦑', s: 56, x: 50, y: 40, move: 'combo-bob' }],
+  '🐳✨': [
+    { e: '🐳', s: 66, x: 50, y: 54, move: 'combo-bob' },
+    { e: '✨', s: 34, x: 20, y: 24, move: 'combo-twinkle' },
+    { e: '✨', s: 26, x: 82, y: 28, move: 'combo-twinkle', delay: '0.7s' },
+    { e: '✨', s: 22, x: 78, y: 82, move: 'combo-twinkle', delay: '1.3s' },
+  ],
+  '🌟✨': [
+    { e: '🌟', s: 62, x: 50, y: 52, move: 'combo-pulse' },
+    { e: '✨', s: 34, x: 22, y: 24, move: 'combo-twinkle' },
+    { e: '✨', s: 28, x: 80, y: 30, move: 'combo-twinkle', delay: '0.8s' },
+    { e: '✨', s: 22, x: 76, y: 82, move: 'combo-twinkle', delay: '1.4s' },
+  ],
+  '☄️👑': [{ e: '☄️', s: 78, x: 40, y: 54, move: 'combo-streak' }, { e: '👑', s: 46, x: 62, y: 42, move: 'combo-bob' }],
+  '🎩✨': [
+    { e: '🎩', s: 58, x: 50, y: 56, move: 'combo-bob' },
+    { e: '✨', s: 38, x: 22, y: 26, move: 'combo-twinkle' },
+    { e: '✨', s: 28, x: 80, y: 32, move: 'combo-twinkle', delay: '0.6s' },
+    { e: '✨', s: 24, x: 74, y: 82, move: 'combo-twinkle', delay: '1.2s' },
+  ],
+};
+
+function Combo({ look, className }: { look: string; className: string }) {
+  const [first, second] = [...new Intl.Segmenter().segment(look)].map((g) => g.segment);
+  const layers = combos[look] ?? [{ e: first, s: 92, x: 46, y: 50, move: 'combo-bob' }, { e: second, s: 46, x: 74, y: 74, move: 'combo-twinkle' }];
+  return (
+    <span aria-hidden="true" className={cn('@container relative block', className)}>
+      {layers.map((l, i) => (
+        <span key={i} className="absolute block leading-none" style={{ left: `${l.x}%`, top: `${l.y}%`, translate: '-50% -50%', fontSize: `${l.s}cqw` }}>
+          <span className={cn('block', l.move)} style={{ animationDelay: l.delay }}>
+            {l.e}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const headwear = ['👑', '🎩', '🎓', '👒', '🧢', '🤠', '🎅', '⛑️', '🪖'];
+
+/** A hat made of two emoji, as worn: the hat goes on the head and the other one becomes a glow behind the person. */
+export function splitHat(look: string) {
+  const parts = [...new Intl.Segmenter().segment(look)].map((g) => g.segment);
+  if (parts.length !== 2) return { hat: look, aura: undefined };
+  const hat = parts.find((p) => headwear.includes(p)) ?? parts[0];
+  return { hat, aura: parts.find((p) => p !== hat) };
+}
+
+/** What a shop item looks like: our drawing when we have one, else the emoji the admin typed (two make one combined picture). */
+export function ShopArt({ look, className = 'size-16', emojiClass }: { look: string; className?: string; emojiClass?: string }) {
   const kind = drawnLook(look);
-  if (!kind) return look ? <span aria-hidden="true" className="max-w-full text-center text-5xl leading-none wrap-anywhere sm:text-6xl">{look}</span> : <PearlIcon className={className} />;
+  const parts = [...new Intl.Segmenter().segment(look)].length;
+  if (!kind && parts === 2) return <Combo look={look} className={className} />;
+  if (!kind) return look ? <span aria-hidden="true" className={emojiClass ?? 'max-w-full text-center text-5xl leading-none wrap-anywhere sm:text-6xl'}>{look}</span> : <PearlIcon className={className} />;
   if (!isThing(kind)) return <SeaAnimal kind={kind} className={className} />;
   const Drawing = things[kind];
   return (

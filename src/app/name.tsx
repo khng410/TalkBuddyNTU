@@ -4,7 +4,13 @@ import type { Look } from '@/lib/shop';
 export function Name({ name, look }: { name: string; look?: Look }) {
   return (
     <span style={look?.frame ? { border: `2px solid ${look.frame}`, borderRadius: 6, padding: '0 0.3rem' } : undefined}>
-      {look?.avatar && `${look.avatar} `}
+      {look?.hat && `${look.hat} `}
+      {look?.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a 160 px picture of our own, nothing for next/image to resize
+        <img src={look.photo} alt="" className="mr-1 inline-block size-[1.4em] rounded-full object-cover align-text-bottom" />
+      ) : (
+        look?.avatar && `${look.avatar} `
+      )}
       {name}
       {look?.badge && ` ${look.badge}`}
     </span>

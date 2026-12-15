@@ -23,8 +23,12 @@ const flaggedAt = async (userId: string, times: string[]) => {
 };
 const give = (userId: string, role: 'student' | 'tutor') =>
   db().from('ledger').insert({ user_id: userId, role, amount: 100, kind: 'correction' });
-const item = async (over: Record<string, unknown> = {}) =>
-  createItem((await admin()).id, { shop: 'student', type: 'badge', name: 'Star', price: 10, look: '⭐', ...over });
+// a normal item's price is random, so these tests fix it at 50
+const item = async (over: Record<string, unknown> = {}) => {
+  const id = await createItem((await admin()).id, { shop: 'student', type: 'badge', name: 'Star', rarity: 'normal', look: '⭐', ...over });
+  await sql(`update items set price = 50 where id = $1 and rarity = 'normal'`, [id]);
+  return id;
+};
 
 describe('flags and shop bans', () => {
   beforeAll(resetDb);

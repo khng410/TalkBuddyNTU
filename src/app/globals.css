@@ -474,3 +474,86 @@ html.dark .sea-stars { display: block; }
 @keyframes sea-splashdown { 0% { transform: translateY(-3rem) rotate(-12deg); animation-timing-function: ease-in; } 40% { transform: translateY(0.5rem) rotate(4deg); } 60% { transform: translateY(-0.35rem) rotate(-4deg); } 80% { transform: translateY(0.15rem) rotate(2deg); } 100% { transform: none; } }
 @keyframes sea-splash { 0% { transform: none; opacity: 0; } 10% { opacity: 1; } 55% { transform: translate(calc(var(--x) * 0.7), var(--y)); opacity: 1; } 100% { transform: translate(var(--x), 0.25rem); opacity: 0; } }
 @keyframes sea-land { 35% { transform: translateY(-1rem) rotate(-6deg); } 65% { transform: translateY(0); } 80% { transform: translateY(-0.35rem); } }
+
+/* Shop cards from epic up: a gradient rim and a tinted face. Legendary and mythic turn their rim slowly and
+   sweep a glint across now and then. */
+@property --rim { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.card-epic, .card-legendary, .card-mythic { position: relative; overflow: hidden; border: 2px solid transparent; }
+.card-epic {
+  background: linear-gradient(165deg, color-mix(in srgb, #8b5cf6 16%, var(--card)), var(--card) 60%) padding-box,
+    linear-gradient(135deg, #8b5cf6, #d946ef, #6366f1) border-box;
+  box-shadow: 0 6px 22px -8px #8b5cf6;
+}
+.card-legendary {
+  background: linear-gradient(165deg, color-mix(in srgb, #fbbf24 20%, var(--card)), var(--card) 62%) padding-box,
+    conic-gradient(from var(--rim), #fbbf24, #fff4c2, #f59e0b, #fde68a, #fbbf24) border-box;
+  box-shadow: 0 6px 26px -6px #f59e0b;
+}
+.card-mythic {
+  background: linear-gradient(165deg, color-mix(in srgb, #d946ef 18%, var(--card)), var(--card) 62%) padding-box,
+    conic-gradient(from var(--rim), #f43f5e, #d946ef, #6366f1, #22d3ee, #84cc16, #f59e0b, #f43f5e) border-box;
+  box-shadow: 0 6px 28px -6px #d946ef;
+}
+.card-legendary::after, .card-mythic::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, white 45%, transparent) 50%, transparent 60%);
+  transform: translateX(-120%);
+}
+.art-disc-fancy { background: radial-gradient(circle at 50% 38%, color-mix(in srgb, white 70%, transparent), color-mix(in srgb, var(--secondary) 80%, transparent) 70%); }
+.card-epic .art-disc-fancy { background: radial-gradient(circle at 50% 38%, color-mix(in srgb, #c4b5fd 55%, transparent), color-mix(in srgb, #8b5cf6 25%, var(--secondary)) 75%); }
+.card-legendary .art-disc-fancy { background: radial-gradient(circle at 50% 38%, color-mix(in srgb, #fde68a 75%, transparent), color-mix(in srgb, #f59e0b 28%, var(--secondary)) 75%); }
+.card-mythic .art-disc-fancy { background: radial-gradient(circle at 50% 38%, color-mix(in srgb, #f5d0fe 70%, transparent), color-mix(in srgb, #d946ef 26%, var(--secondary)) 75%); }
+.art-rays {
+  position: absolute; inset: -1.1rem; border-radius: 50%; opacity: 0.55;
+  background: repeating-conic-gradient(from 0deg, var(--ray, #fbbf24) 0 8deg, transparent 8deg 24deg);
+  mask: radial-gradient(circle, transparent 38%, black 40%, transparent 72%);
+}
+.card-epic .art-rays { --ray: #a78bfa; }
+.card-mythic .art-rays { --ray: #e879f9; }
+.art-twinkle { color: var(--ray-star, #fbbf24); font-size: 0.9rem; line-height: 1; }
+.card-epic .art-twinkle { --ray-star: #c4b5fd; }
+.card-mythic .art-twinkle { --ray-star: #f0abfc; }
+@media (prefers-reduced-motion: no-preference) {
+  .card-legendary, .card-mythic { animation: card-rim 6s linear infinite; }
+  .card-legendary::after, .card-mythic::after { animation: card-sweep 5s ease-in-out infinite; }
+  .art-rays { animation: art-turn 24s linear infinite; }
+  .art-twinkle { animation: art-twinkle 2.4s ease-in-out infinite; }
+}
+/* more motion: the art floats and its glow breathes, legendary and mythic get a circling star and rising embers, the
+   tag glints, mythic slowly changes colour; and the combined pictures move in their own ways */
+.art-orbit { position: absolute; inset: -0.4rem; pointer-events: none; }
+.art-orbit > span { position: absolute; top: 0; left: 50%; translate: -50% 0; color: #fff; font-size: 0.8rem; text-shadow: 0 0 6px #fbbf24; }
+.ember { position: absolute; bottom: 4%; width: 0.3rem; height: 0.3rem; border-radius: 50%; background: #fcd34d; box-shadow: 0 0 6px 1px #f59e0b; opacity: 0; pointer-events: none; }
+.card-mythic .ember { background: #f0abfc; box-shadow: 0 0 6px 1px #d946ef; }
+.tag-sheen { position: relative; overflow: hidden; }
+.tag-sheen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%); transform: translateX(-130%); }
+.combo-bob, .combo-pulse, .combo-flicker, .combo-sway, .combo-turn, .combo-streak, .combo-twinkle { transform-origin: 50% 60%; }
+@media (prefers-reduced-motion: no-preference) {
+  .art-float { animation: art-float 3.4s ease-in-out infinite; }
+  .card-epic .art-disc-fancy, .card-legendary .art-disc-fancy, .card-mythic .art-disc-fancy { animation: art-float 3.4s ease-in-out infinite, art-breathe 2.8s ease-in-out infinite; }
+  .art-orbit { animation: art-turn 7s linear infinite; }
+  .ember { animation: ember-rise 3.6s ease-out infinite; }
+  .tag-sheen::after { animation: tag-glint 4.5s ease-in-out infinite; }
+  .card-mythic .art-rays { animation: art-turn 24s linear infinite, art-hue 9s linear infinite; }
+  .combo-bob { animation: combo-bob 2.6s ease-in-out infinite; }
+  .combo-pulse { animation: combo-pulse 3s ease-in-out infinite; }
+  .combo-flicker { animation: combo-flicker 0.9s ease-in-out infinite; }
+  .combo-sway { animation: combo-sway 3.2s ease-in-out infinite; }
+  .combo-turn { animation: art-turn 30s linear infinite; }
+  .combo-streak { animation: combo-streak 3.4s ease-in-out infinite; }
+  .combo-twinkle { animation: art-twinkle 2.2s ease-in-out infinite; }
+}
+@keyframes art-float { 50% { translate: 0 -4px; } }
+@keyframes art-breathe { 50% { box-shadow: 0 0 22px 4px color-mix(in srgb, var(--ray, #fbbf24) 55%, transparent); } }
+@keyframes art-hue { to { filter: hue-rotate(360deg); } }
+@keyframes ember-rise { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4.5rem) translateX(0.5rem) scale(1); } }
+@keyframes tag-glint { 0%, 60% { transform: translateX(-130%); } 90%, 100% { transform: translateX(130%); } }
+@keyframes combo-bob { 50% { transform: translateY(-6%) rotate(-3deg); } }
+@keyframes combo-pulse { 50% { transform: scale(1.1); } }
+@keyframes combo-flicker { 0%, 100% { transform: scale(1) rotate(-2deg); opacity: 0.9; } 30% { transform: scale(1.08, 1.14) rotate(2deg); opacity: 1; } 60% { transform: scale(0.96, 1.05) rotate(-1deg); } }
+@keyframes combo-sway { 50% { transform: translateX(6%) rotate(4deg); } }
+@keyframes combo-streak { 0%, 100% { transform: translate(-4%, 4%); } 50% { transform: translate(5%, -5%); } }
+@keyframes card-rim { to { --rim: 360deg; } }
+@keyframes card-sweep { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@keyframes art-turn { to { transform: rotate(360deg); } }
+@keyframes art-twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.2); } }

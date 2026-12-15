@@ -1,76 +1,32 @@
 import { Empty } from '@/components/empty';
+import { KindTabs, kindOf } from '@/components/kind-tabs';
 import { ErrorBanner } from '@/components/error-banner';
-import { Gull } from '@/components/gull';
 import { PearlIcon } from '@/components/icons';
 import { Branch, Fish } from '@/components/ocean-scene';
 import { Shell, Starfish } from '@/components/sea-strip';
-import { ShopArt } from '@/components/shop-art';
-import { SubmitButton } from '@/components/submit';
-import { Badge } from '@/components/ui/badge';
+import { ShopTile } from '@/components/shop-tile';
 import { requireUser } from '@/lib/auth';
 import { shopClosed } from '@/lib/flags';
-import { pointsShort } from '@/lib/sea';
-import { balance, buy, equip, listItems, owned, type Item, type Role } from '@/lib/shop';
-import { cn } from '@/lib/utils';
+import { balance, buy, equip, listItems, owned, takeOff as takeOffItem, type Role } from '@/lib/shop';
 import { act, signedIn } from '@/lib/web';
 
 async function purchase(itemId: string) {
   'use server';
   await act('/shop', async () => buy((await requireUser()).id, itemId));
 }
+async function takeOff(itemId: string) {
+  'use server';
+  await act('/shop', async () => takeOffItem((await requireUser()).id, itemId));
+}
 async function wear(itemId: string) {
   'use server';
   await act('/shop', async () => equip((await requireUser()).id, itemId));
 }
 
-/** One thing for sale, floating in its bubble above the text. The words sit on the card, so the water never dims them. */
-function Tile({ item, have, points, delay }: { item: Item; have?: { equipped: boolean }; points: number; delay: number }) {
-  const short = pointsShort(item.price, points);
-  return (
-    <div className={`bg-card text-card-foreground flex min-w-0 flex-col items-center gap-2 rounded-2xl border px-1.5 py-3 text-center sm:px-3 shadow-lg transition hover:-translate-y-1 ${have?.equipped ? 'ring-cta ring-4' : ''}`}>
-      <div className="sea-float relative" style={{ animationDelay: `${-delay * 0.8}s` }}>
-        {/* the bubble: a soft rim and a glint */}
-        <div className="bg-secondary border-highlight relative grid size-24 place-items-center rounded-full border-2 p-2 shadow-[inset_0_-8px_16px_-6px_var(--highlight)] sm:size-28">
-          <span aria-hidden="true" className="absolute top-2.5 left-4 h-2 w-5 -rotate-30 rounded-full bg-white/80 dark:bg-white/25" />
-          {item.type === 'frame' ? (
-            // the frame as worn, with Gió inside it
-            <span className="bg-card grid place-items-center rounded-xl border-[6px] p-1" style={{ borderColor: item.look }}>
-              <Gull pose="wait" className="size-12 sm:size-14" />
-            </span>
-          ) : (
-            <ShopArt look={item.look} className="size-16 sm:size-20" />
-          )}
-        </div>
-      </div>
-      <h3 className="m-0 w-full text-base leading-snug wrap-anywhere">{item.name}</h3>
-      <div className="mt-auto grid w-full justify-items-center gap-1">
-        {!have && (
-          <form action={purchase.bind(null, item.id)} className="m-0 justify-items-center">
-            <SubmitButton look="cta" disabled={short > 0} className={cn('gap-1 px-2 sm:gap-1.5 sm:px-4', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
-              <PearlIcon className="size-5 max-[359px]:hidden sm:size-6" />
-              Buy for {item.price}
-              <span className="sr-only"> points</span>
-            </SubmitButton>
-          </form>
-        )}
-        {!have && short > 0 && <p className="text-muted-foreground m-0 text-xs font-medium">Need {short} more points</p>}
-        {have && item.type === 'priority_booking' && <Badge variant="secondary" className="h-10 px-4 text-sm">Yours</Badge>}
-        {have && item.type !== 'priority_booking' &&
-          (have.equipped ? (
-            <Badge className="h-10 px-4 text-sm">Wearing</Badge>
-          ) : (
-            <form action={wear.bind(null, item.id)} className="m-0">
-              <SubmitButton look="quiet">Wear</SubmitButton>
-            </form>
-          ))}
-      </div>
-    </div>
-  );
-}
-
-export default async function Shop({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function Shop({ searchParams }: { searchParams: Promise<{ error?: string; kind?: string }> }) {
   const user = await signedIn();
-  const { error } = await searchParams;
+  const { error, kind: asked } = await searchParams;
+  const kind = kindOf(asked);
   const [items, mine] = await Promise.all([listItems(), owned(user.id)]);
   const shops: Role[] = user.tutorStatus === 'approved' ? ['student', 'tutor'] : ['student'];
 
@@ -80,7 +36,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ e
       <ErrorBanner error={error} />
       {await Promise.all(
         shops.map(async (role) => {
-          const forSale = items.filter((i) => i.shop === role && (i.active || mine.some((o) => o.item_id === i.id)));
+          const forSale = items.filter((i) => i.shop === role && (i.active || mine.some((o) => o.item_id === i.id)) && (kind === 'all' || i.type === kind));
           const [points, closed] = await Promise.all([balance(user.id, role), shopClosed(user.id, role)]);
           return (
             <section key={role} className="my-6">
@@ -104,13 +60,22 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ e
                     <strong className="text-2xl font-extrabold">{points}</strong> points
                   </span>
                 </p>
+                <KindTabs base="/shop" current={kind} />
                 {closed && <p className="error bg-card w-fit rounded-lg px-3 py-2">This shop is closed to you for now.</p>}
                 {forSale.length === 0 ? (
                   <Empty title="Nothing here yet." />
                 ) : (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
-                    {forSale.map((item, i) => (
-                      <Tile key={item.id} item={item} have={mine.find((o) => o.item_id === item.id)} points={points} delay={i} />
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {forSale.map((item) => (
+                      <ShopTile
+                        key={item.id}
+                        item={item}
+                        have={mine.find((o) => o.item_id === item.id)}
+                        points={points}
+                        buy={purchase}
+                        wear={wear}
+                        takeOff={takeOff}
+                      />
                     ))}
                   </div>
                 )}

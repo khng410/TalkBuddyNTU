@@ -2,12 +2,14 @@ import 'server-only';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 import { shopClosed } from './flags';
+import { photoUrl } from './photo';
+import { inRange, RARITIES, rarityPrice, type Rarity } from './rarity';
 
 export type Role = 'student' | 'tutor';
-export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean };
-export type Look = { avatar?: string; frame?: string; badge?: string };
+export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean; rarity: Rarity };
+export type Look = { avatar?: string; frame?: string; badge?: string; hat?: string; photo?: string };
 
-export const TYPES = ['avatar', 'frame', 'badge', 'priority_booking'] as const;
+export const TYPES = ['avatar', 'frame', 'badge', 'hat', 'priority_booking'] as const;
 
 const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 1_000_000;
 
@@ -22,20 +24,28 @@ export async function listItems() {
 }
 
 export async function owned(userId: string) {
-  const { data, error } = await db().from('inventory').select('item_id, equipped, items(type)').eq('user_id', userId);
+  const { data, error } = await db().from('inventory').select('item_id, equipped, items(type, name)').eq('user_id', userId);
   if (error) throw error;
-  return data as unknown as { item_id: string; equipped: boolean; items: { type: string } }[];
+  return data as unknown as { item_id: string; equipped: boolean; items: { type: string; name: string } }[];
 }
 
+/** Puts something on. Only one thing of each kind is worn, so whatever of that kind was on comes off. */
 export async function equip(userId: string, itemId: string) {
   const mine = await owned(userId);
   const chosen = mine.find((o) => o.item_id === itemId);
   if (!chosen) throw new AppError('You do not own this item');
-  const sameType = mine.filter((o) => o.items.type === chosen.items.type).map((o) => o.item_id);
-  const off = await db().from('inventory').update({ equipped: false }).eq('user_id', userId).in('item_id', sameType);
+  const sameKind = mine.filter((o) => o.items.type === chosen.items.type).map((o) => o.item_id);
+  const off = await db().from('inventory').update({ equipped: false }).eq('user_id', userId).in('item_id', sameKind);
   if (off.error) throw off.error;
   const on = await db().from('inventory').update({ equipped: true }).eq('user_id', userId).eq('item_id', itemId);
   if (on.error) throw on.error;
+  // a shop avatar and the person's own photo cannot both be the avatar
+  if (chosen.items.type === 'avatar') await db().from('profile_photos').update({ in_use: false }).eq('user_id', userId);
+}
+
+export async function takeOff(userId: string, itemId: string) {
+  const { error } = await db().from('inventory').update({ equipped: false }).eq('user_id', userId).eq('item_id', itemId);
+  if (error) throw error;
 }
 
 /** What each of these people is wearing, for showing next to their names. Nothing from a closed shop shows. */
@@ -55,31 +65,40 @@ export async function looksFor(userIds: string[]) {
   }
   const looks: Record<string, Look> = {};
   for (const row of rows) {
-    if (!closed.has(`${row.user_id} ${row.items.shop}`)) (looks[row.user_id] ??= {})[row.items.type] = row.items.look;
+    if (!closed.has(`${row.user_id} ${row.items.shop}`)) (looks[row.user_id] ??= {})[row.items.type as keyof Look] = row.items.look;
   }
+  const photos = await db().from('profile_photos').select('user_id, updated_at').eq('in_use', true).in('user_id', userIds);
+  if (photos.error) throw photos.error;
+  for (const p of photos.data) (looks[p.user_id] ??= {}).photo = photoUrl(p.user_id, p.updated_at);
   return looks;
 }
 
-export async function createItem(adminId: string, input: { shop: string; type: string; name: string; price: number; look: string }) {
+export async function createItem(adminId: string, input: { shop: string; type: string; name: string; rarity: string; look: string }) {
   if (!(TYPES as readonly string[]).includes(input.type)) throw new AppError('That kind of item is not available yet');
   if (input.shop !== 'student' && input.shop !== 'tutor') throw new AppError('Choose a shop');
   if (input.type === 'priority_booking' && input.shop !== 'student') throw new AppError('Priority booking belongs in the student shop');
   const name = input.name.trim();
   if (!name || name.length > 60) throw new AppError('Enter a name (up to 60 characters)');
-  if (!whole(input.price)) throw new AppError('The price must be a whole number of points');
+  if (!(RARITIES as readonly string[]).includes(input.rarity)) throw new AppError('Choose how rare it is');
   return rpc<string>('create_item', {
     p_actor: adminId,
     p_shop: input.shop,
     p_type: input.type,
     p_name: name,
-    p_price: input.price,
+    p_price: rarityPrice(input.rarity as Rarity),
     p_look: input.look.trim().slice(0, 20),
+    p_rarity: input.rarity,
   });
 }
 
-export async function updateItem(adminId: string, itemId: string, change: { price: number; active: boolean }) {
-  if (!whole(change.price)) throw new AppError('The price must be a whole number of points');
-  await rpc('update_item', { p_actor: adminId, p_item: itemId, p_price: change.price, p_active: change.active });
+/** Changing the rarity gives a new random price from its range, unless the price already fits it. */
+export async function updateItem(adminId: string, itemId: string, change: { rarity: string; active: boolean }) {
+  if (!(RARITIES as readonly string[]).includes(change.rarity)) throw new AppError('Choose how rare it is');
+  const rarity = change.rarity as Rarity;
+  const { data, error } = await db().from('items').select('price').eq('id', itemId).single();
+  if (error) throw error;
+  const price = inRange(rarity, data.price) ? data.price : rarityPrice(rarity);
+  await rpc('update_item', { p_actor: adminId, p_item: itemId, p_price: price, p_active: change.active, p_rarity: rarity });
 }
 
 export async function getSettings() {

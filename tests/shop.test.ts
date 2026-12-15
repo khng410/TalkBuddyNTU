@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
 import { createMeeting } from '@/lib/meetings';
-import { balance, buy, createItem, equip, looksFor, owned, updateItem, updateSettings } from '@/lib/shop';
+import { balance, buy, createItem, equip, listItems, looksFor, owned, takeOff, updateItem, updateSettings } from '@/lib/shop';
 import { createUser, inHours, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const give = async (userId: string, role: 'student' | 'tutor', amount: number) => {
@@ -9,30 +9,34 @@ const give = async (userId: string, role: 'student' | 'tutor', amount: number) =
   if (error) throw error;
 };
 const admin = () => createUser({ adminLevel: 'owner' });
-const item = async (over: Record<string, unknown> = {}) =>
-  createItem((await admin()).id, { shop: 'student', type: 'badge', name: 'Star', price: 10, look: '⭐', ...over });
+// a normal item's price is random, so these tests fix it at 50
+const item = async (over: Record<string, unknown> = {}) => {
+  const id = await createItem((await admin()).id, { shop: 'student', type: 'badge', name: 'Star', rarity: 'normal', look: '⭐', ...over });
+  await sql(`update items set price = 50 where id = $1 and rarity = 'normal'`, [id]);
+  return id;
+};
 
 describe('shops', () => {
   beforeAll(resetDb);
 
   test('buy deducts the price and adds the item', async () => {
     const [user, id] = [await createUser(), await item()];
-    await give(user.id, 'student', 25);
+    await give(user.id, 'student', 75);
     await buy(user.id, id);
-    expect(await balance(user.id, 'student')).toBe(15);
+    expect(await balance(user.id, 'student')).toBe(25);
     expect((await owned(user.id)).map((o) => o.item_id)).toEqual([id]);
   });
 
   test('not enough points is rejected', async () => {
     const [user, id] = [await createUser(), await item()];
-    await give(user.id, 'student', 9);
+    await give(user.id, 'student', 49);
     await expect(buy(user.id, id)).rejects.toThrow('points');
     expect(await owned(user.id)).toHaveLength(0);
   });
 
   test('two simultaneous buys with points for one: one succeeds', async () => {
     const [user, a, b] = [await createUser(), await item(), await item({ name: 'Moon' })];
-    await give(user.id, 'student', 10);
+    await give(user.id, 'student', 50);
     const results = await Promise.allSettled([buy(user.id, a), buy(user.id, b)]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(await balance(user.id, 'student')).toBe(0);
@@ -54,30 +58,47 @@ describe('shops', () => {
     await buy(user.id, id);
     await expect(buy(user.id, id)).rejects.toThrow('already');
     const off = await item({ name: 'Gone' });
-    await updateItem(boss.id, off, { price: 10, active: false });
+    await updateItem(boss.id, off, { rarity: 'normal', active: false });
     await expect(buy(user.id, off)).rejects.toThrow('not for sale');
   });
 
   test('only an admin manages items and settings, and future-phase types cannot be created', async () => {
     const [user, boss] = [await createUser(), await admin()];
-    await expect(createItem(user.id, { shop: 'student', type: 'badge', name: 'x', price: 1, look: '' })).rejects.toThrow('admin');
+    await expect(createItem(user.id, { shop: 'student', type: 'badge', name: 'x', rarity: 'normal', look: '' })).rejects.toThrow('admin');
     await expect(updateSettings(user.id, { studentPoints: 99, tutorPoints: 99, dailyCap: 99 })).rejects.toThrow('admin');
     await expect(item({ type: 'study_benefit' })).rejects.toThrow('yet');
     await expect(item({ type: 'priority_booking', shop: 'tutor' })).rejects.toThrow('student shop');
-    await expect(item({ price: -1 })).rejects.toThrow('price');
+    await expect(item({ rarity: 'shiny' })).rejects.toThrow('rare');
     await expect(updateSettings(boss.id, { studentPoints: -1, tutorPoints: 20, dailyCap: 2 })).rejects.toThrow('whole');
   });
 
-  test('only one item of each kind is worn, and only an owned one', async () => {
+  test('only one thing of each kind is worn: wearing another takes the first off', async () => {
     const user = await createUser();
-    const [a, b] = [await item({ look: '🌙' }), await item({ look: '🔥' })];
-    await give(user.id, 'student', 20);
+    const [a, b, hat] = [await item({ look: '🌙' }), await item({ look: '🔥' }), await item({ type: 'hat', look: '🎩' })];
+    await give(user.id, 'student', 150);
     await buy(user.id, a);
     await expect(equip(user.id, b)).rejects.toThrow('own');
     await buy(user.id, b);
+    await buy(user.id, hat);
     await equip(user.id, a);
+    await equip(user.id, hat);
+    expect((await looksFor([user.id]))[user.id]).toEqual({ badge: '🌙', hat: '🎩' });
     await equip(user.id, b);
+    expect((await looksFor([user.id]))[user.id]).toEqual({ badge: '🔥', hat: '🎩' });
+    await takeOff(user.id, hat);
     expect((await looksFor([user.id]))[user.id]).toEqual({ badge: '🔥' });
+  });
+
+  test('the price is picked from the rarity range, and a rarity change picks a new one', async () => {
+    const boss = await admin();
+    const made: string[] = [];
+    for (const rarity of ['normal', 'rare', 'epic', 'legendary', 'mythic']) made.push(await item({ rarity, name: `R-${rarity}` }));
+    const prices = (await listItems()).filter((i) => made.includes(i.id)).map((i) => i.price);
+    const within = (price: number, low: number, high: number) => price >= low && price <= high;
+    expect(within(prices[0], 0, 100) && within(prices[1], 400, 500) && within(prices[2], 900, 1000)).toBe(true);
+    expect(prices.slice(3).sort()).toEqual([10000, 5000].sort());
+    await updateItem(boss.id, made[0], { rarity: 'legendary', active: true });
+    expect((await listItems()).find((i) => i.id === made[0])).toMatchObject({ rarity: 'legendary', price: 5000 });
   });
 });
 
@@ -93,7 +114,7 @@ describe('priority booking', () => {
   test('holders get the first 24 hours', async () => {
     const pass = await item({ type: 'priority_booking', look: '' });
     const [holder, other, id] = [await createUser(), await createUser(), await meeting()];
-    await give(holder.id, 'student', 10);
+    await give(holder.id, 'student', 50);
     await buy(holder.id, pass);
     await expect(bookAndConfirm(other.id, id)).rejects.toThrow('priority');
     await expect(bookAndConfirm(holder.id, id)).resolves.toBeUndefined();
