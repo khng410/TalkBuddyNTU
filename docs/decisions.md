@@ -156,6 +156,7 @@ Claude's suggestions.
 | 111 | A removed student no longer sees Raise hand, Mute sounds, the tutor's notes, the chat or the sea strip; only the message and the way back | Claude | None of them work for someone who is out of the class | They return when the page is reloaded after being let back in |
 | 112 | The room picture in the competition documents is retaken with drawn cameras, showing the new side-by-side layout in an ordinary wide window (2160 x 1350 instead of the old 1920 x 2340) | Claude, as the plan asked | The old picture showed the old room; this replaces the last part of row 98 | The picture shows the room before it is published (row 109) |
 | 113 | Extra space between the tutor's first row of buttons and the row below it | Claude, after the final review | End meeting has no confirmation and sat almost touching All mics off, so a slip would end the class | The tutor's list starts a little lower, and on short wide screens the tutor's chat box is 16 px shorter so that All mics off stays in view |
+| 114 | Publish the video room (2026-12-15) before the two-person call, then try the call on the live site at once; this ends the hold in row 109 | Owner | The room picture in the submission shows the new room, and the deadline is 18/12 | A call problem would be live until Vercel Instant Rollback |
 
 ## Open
 
