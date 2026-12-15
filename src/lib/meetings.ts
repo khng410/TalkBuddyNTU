@@ -4,12 +4,13 @@ import { loadProfile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 
-export type MeetingInput = { topic: string; language: string; level: string; startsAt: Date; lengthMin: number; seats: number };
+export type MeetingInput = { topic: string; language: string; level: string; startsAt: Date; lengthMin: number; seats: number; about?: string };
 
 export type Meeting = {
   id: string;
   tutor_id: string;
   topic: string;
+  about: string;
   language: string;
   level: string;
   starts_at: string;
@@ -31,6 +32,9 @@ function toRow(input: MeetingInput) {
   const topic = input.topic.trim();
   const language = input.language.trim();
   const level = input.level.trim();
+  // forms send \r\n for each line break; store one character, as the box counted it
+  const about = (input.about ?? '').replace(/\r\n/g, '\n').trim();
+  if (about.length > 1000) throw new AppError('Keep the description to 1000 characters');
   if (!topic || !language || !level || Math.max(topic.length, language.length, level.length) > 120) {
     throw new AppError('Enter a topic, language and level (up to 120 characters each)');
   }
@@ -38,7 +42,7 @@ function toRow(input: MeetingInput) {
   const whole = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
   if (!whole(input.lengthMin, 30, 60)) throw new AppError('A meeting lasts 30 to 60 minutes');
   if (!whole(input.seats, 3, 7)) throw new AppError('Offer 3 to 7 seats');
-  return { topic, language, level, starts_at: input.startsAt.toISOString(), length_min: input.lengthMin, seats: input.seats };
+  return { topic, about, language, level, starts_at: input.startsAt.toISOString(), length_min: input.lengthMin, seats: input.seats };
 }
 
 export async function getMeeting(id: string): Promise<Meeting | null> {

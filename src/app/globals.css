@@ -168,6 +168,24 @@
 .lk-prejoin .lk-username-container input { display: none; }
 /* and the things that only make sense once you are in */
 main:has(.lk-prejoin) .in-class { display: none; }
+/* Soft water behind every page, following the time of day. It is still, so nothing moves behind the video. */
+html { --water-top: #f2f9fb; --water-low: #d6eef4; --water-line: rgb(14 124 134 / 0.14); }
+html[data-sea='dawn'] { --water-top: #fdf3ee; --water-low: #dcedf5; }
+html[data-sea='sunset'] { --water-top: #fdf1e7; --water-low: #e6e8f5; }
+html[data-sea='night'] { --water-top: #eef4fb; --water-low: #d9e8f5; }
+html.dark { --water-top: #071826; --water-low: #0b2b3d; --water-line: rgb(127 209 216 / 0.13); }
+body::before, body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before { background: linear-gradient(var(--water-top), var(--water-low)); }
+/* bubbles up both sides and waves along the bottom, cut out of one colour */
+body::after {
+  --bubbles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='420' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='30' cy='40' r='9'/%3E%3Ccircle cx='62' cy='92' r='4'/%3E%3Ccircle cx='22' cy='170' r='14'/%3E%3Ccircle cx='80' cy='230' r='6'/%3E%3Ccircle cx='44' cy='300' r='4'/%3E%3Ccircle cx='70' cy='372' r='11'/%3E%3C/svg%3E");
+  background: var(--water-line);
+  mask:
+    var(--bubbles) left top / 110px 420px repeat-y,
+    var(--bubbles) right -210px / 110px 420px repeat-y,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M0 20q60-18 120 0t120 0M0 62q60 18 120 0t120 0M0 104q60-18 120 0t120 0'/%3E%3C/svg%3E") left bottom / 240px 120px repeat-x;
+}
+
 /* One sea at a time. The strip above <main> goes where the page needs the height (the video room, so its
    controls stay on screen) or has a sea of its own (the home page at /about), and there the shore goes too. */
 .sea-scene:has(~ main :is([data-lk-theme], .sea-ocean, .room-removed)),

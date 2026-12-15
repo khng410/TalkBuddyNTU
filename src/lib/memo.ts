@@ -27,15 +27,15 @@ export async function sendChat(userId: string, meetingId: string, text: string) 
 }
 
 async function chatOf(meetingId: string) {
-  const { data, error } = await db().from('chat').select('id, at, text, profiles(full_name)').eq('meeting_id', meetingId).order('id').limit(1000);
+  const { data, error } = await db().from('chat').select('id, at, text, user_id, profiles(full_name)').eq('meeting_id', meetingId).order('id').limit(1000);
   if (error) throw error;
-  const rows = data as unknown as { id: number; at: string; text: string; profiles: { full_name: string } }[];
-  return rows.map((r) => ({ id: r.id, at: r.at, text: r.text, name: r.profiles.full_name }));
+  const rows = data as unknown as { id: number; at: string; text: string; user_id: string; profiles: { full_name: string } }[];
+  return rows.map((r) => ({ id: r.id, at: r.at, text: r.text, name: r.profiles.full_name, userId: r.user_id }));
 }
 
 export async function listChat(userId: string, meetingId: string) {
-  await inClass(userId, meetingId);
-  return chatOf(meetingId);
+  const meeting = await inClass(userId, meetingId);
+  return (await chatOf(meetingId)).map(({ userId: from, ...message }) => ({ ...message, mine: from === userId, tutor: from === meeting.tutor_id }));
 }
 
 export type Notes = { words: string; mistakes: string; practise: string };

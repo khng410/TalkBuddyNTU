@@ -9,5 +9,8 @@ export const toInputVN = (date: Date) => new Date(date.getTime() + 7 * 3600_000)
 /** "2026-12-14 12:39:04", for files: spreadsheets sort and read it. */
 export const stampVN = (date: Date | string) => new Date(date).toLocaleString('sv-SE', { timeZone: zone });
 
+/** "09:02", for chat bubbles. */
+export const clockVN = (date: Date | string) => new Intl.DateTimeFormat('en-GB', { timeZone: zone, timeStyle: 'short' }).format(new Date(date));
+
 export const formatVN = (date: Date | string) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));

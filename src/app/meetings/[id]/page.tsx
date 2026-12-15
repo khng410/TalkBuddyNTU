@@ -1,4 +1,5 @@
 import { Video } from 'lucide-react';
+import { SeaAnimal } from '@/components/animals';
 import { Booked } from '@/components/booked';
 import { ClassFacts } from '@/components/class-facts';
 import { ErrorBanner, SuccessBanner } from '@/components/error-banner';
@@ -11,11 +12,12 @@ import { notFound } from 'next/navigation';
 import { loadProfile } from '@/lib/auth';
 import { turnout } from '@/lib/cancel';
 import { getMeeting, listSignups, seatsTaken } from '@/lib/meetings';
+import { animalFor } from '@/lib/sea';
 import { listBlocked } from '@/lib/safety';
 import { looksFor } from '@/lib/shop';
 import { signedIn } from '@/lib/web';
 import { Name } from '../../name';
-import { MeetingFields } from '../fields';
+import { ClassBuilder } from '../class-builder';
 import { adminCancel, cancel, cancelTurnout, confirm, join, leave, remove, restore, save } from './actions';
 import { Countdown } from './countdown';
 import { Memo } from './memo';
@@ -53,12 +55,14 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
       )}
 
       <Section className="border-t-primary border-t-4">
+        <SeaAnimal kind={animalFor(meeting.language)} className="float-right ml-2 size-16" />
         <div className="flex flex-wrap gap-2">
           <Badge variant="secondary">{meeting.language}</Badge>
           <Badge variant="outline">{meeting.level}</Badge>
           <Badge className={meeting.status === 'live' ? 'bg-cta text-cta-foreground animate-pulse' : ''}>{meeting.status}</Badge>
         </div>
         <h1 className="mt-3">{meeting.topic}</h1>
+        {meeting.about && <p className="whitespace-pre-line wrap-break-word">{meeting.about}</p>}
         {meeting.status === 'cancelled' && <ErrorBanner error={`Cancelled: ${meeting.cancel_reason}`} />}
         <ClassFacts
           startsAt={meeting.starts_at}
@@ -146,9 +150,11 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           </Section>
           {meeting.status === 'scheduled' && (
             <Section title="Edit">
-              <form action={save.bind(null, id)}>
-                <MeetingFields meeting={meeting} />
-                <SubmitButton>Save</SubmitButton>
+              {/* a new key after a save, so the form starts again from what was saved */}
+              <form key={JSON.stringify(meeting)} action={save.bind(null, id)}>
+                <ClassBuilder meeting={meeting} tutor={user.fullName}>
+                  <SubmitButton>Save</SubmitButton>
+                </ClassBuilder>
               </form>
             </Section>
           )}

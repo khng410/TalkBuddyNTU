@@ -9,7 +9,7 @@ export function Roost({ className }: { className: string }) {
       <svg viewBox="0 0 128 80" className="absolute inset-0 size-full overflow-visible" strokeLinecap="round" strokeLinejoin="round">
         <path d="M30 60Q20 40 28 16" fill="none" stroke="#8a5a3b" strokeWidth="5" />
         <path d="M28 16Q14 6 2 16M28 16Q16 16 10 30M28 16Q30 3 46 4M28 16Q44 12 52 24M28 16Q18 3 10 4" fill="none" stroke="#2f9e74" strokeWidth="5" />
-        <path d="M4 80Q10 58 30 57Q44 50 62 56L66 53H112Q122 62 126 80Z" fill="#5d7482" />
+        <path d="M4 80Q10 58 30 57Q44 50 62 56L66 53H112Q122 62 126 80L127 92H3Z" fill="#5d7482" />
         <ellipse cx="88" cy="52" rx="24" ry="6" fill="#6d4a2a" />
       </svg>
       <div className="sea-night absolute top-[22%] left-[52%] w-[34%]">

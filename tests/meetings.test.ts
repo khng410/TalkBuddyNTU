@@ -31,6 +31,17 @@ describe('meetings', () => {
     await expect(createMeeting(t.id, meetingInput({ startsAt: new Date('nonsense') }))).rejects.toThrow('future');
   });
 
+  test('the description is optional, keeps line breaks and stops at 1000 characters', async () => {
+    const t = await tutor();
+    const about = async (id: string) => (await db().from('meetings').select('about').eq('id', id).single()).data!.about;
+    expect(await about(await createMeeting(t.id, meetingInput()))).toBe('');
+    const id = await createMeeting(t.id, meetingInput({ about: '  Ordering food.\r\nBring a dish.  ' }));
+    expect(await about(id)).toBe('Ordering food.\nBring a dish.');
+    // a browser counts a line break as one character but sends two
+    await updateMeeting(t.id, id, meetingInput({ about: 'a\r\n'.repeat(500) }));
+    await expect(updateMeeting(t.id, id, meetingInput({ about: 'x'.repeat(1001) }))).rejects.toThrow('1000');
+  });
+
   test('only an approved tutor creates', async () => {
     const user = await createUser({ tutorStatus: 'pending' });
     await expect(createMeeting(user.id, meetingInput())).rejects.toThrow('tutor');

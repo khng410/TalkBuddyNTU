@@ -84,7 +84,7 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
         <Roost className="bottom-[calc(100%+1rem)] left-[2%] w-32 md:bottom-[calc(100%+1.25rem)] md:w-48" />
         <Wave className="sea-wave -top-[47px] [animation-direction:reverse] [animation-duration:9s] md:-top-[55px] md:h-14!" fill="var(--sea-top)" />
         {/* Gió glides to and fro just above the water: below the greetings, and turning back before the boat */}
-        <div className="sea-day sea-glide absolute -top-20 right-20 left-0 md:right-48">
+        <div className="sea-day sea-glide absolute -top-20 right-20 left-0 md:-top-[7.75rem] md:right-48">
           <div className="sea-float">
             <div className="sea-turn w-fit">
               <Gull pose="fly" className="block size-12 md:size-24" />

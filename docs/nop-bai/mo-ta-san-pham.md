@@ -133,7 +133,7 @@ Cơ sở dữ liệu gồm 20 bảng. Chi tiết quy trình người dùng, ki�
 ## 8. Độ hoàn thiện và ổn định
 
 - Đã triển khai tại https://talkbuddyntu.com.
-- 218 ca kiểm thử tự động cho các quy tắc quan trọng: đặt chỗ, điểm danh, trả điểm, huỷ lớp, phân quyền, nhật ký.
+- 219 ca kiểm thử tự động cho các quy tắc quan trọng: đặt chỗ, điểm danh, trả điểm, huỷ lớp, phân quyền, nhật ký.
 - Quy tắc dễ bị tranh chấp (đặt chỗ, trả điểm, mua vật phẩm) được thực hiện trong CSDL, có khoá, nên nhiều người thao tác cùng lúc không làm sai dữ liệu.
 - Webhook gửi trùng hoặc sai thứ tự vẫn cho kết quả đúng.
 - Sao lưu CSDL hằng tuần, có bản mã hoá ở nơi thứ hai; đã thử khôi phục trên máy cục bộ.

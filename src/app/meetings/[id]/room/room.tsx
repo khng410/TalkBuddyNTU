@@ -3,7 +3,7 @@ import { Empty } from '@/components/empty';
 import { Gull } from '@/components/gull';
 import { LiveKitRoom, PreJoin, useRoomContext, VideoConference } from '@livekit/components-react';
 import '@livekit/components-styles';
-import { DisconnectReason, RoomEvent, type RemoteParticipant } from 'livekit-client';
+import { DisconnectReason, RoomEvent, VideoPreset, VideoPresets, type RemoteParticipant } from 'livekit-client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -13,7 +13,20 @@ type Props = { serverUrl: string; token: string; meetingId: string; preview: boo
 
 // Send each viewer only the picture size their tile needs, and stop sending sizes nobody watches.
 // Without these, one full class can use most of a month's free video download.
-const options = { adaptiveStream: true, dynacast: true };
+// Left alone, a laptop screen with 2 real pixels per point is sent pictures for 1, which look soft. 1.5 is the
+// middle: sharper without asking for full-size video. Denser phone screens keep the library's own 2.
+const density = typeof window === 'undefined' ? 1 : window.devicePixelRatio > 2 ? 2 : Math.min(window.devicePixelRatio, 1.5);
+const options = {
+  adaptiveStream: { pixelDensity: density },
+  dynacast: true,
+  // cameras: 540p is enough for a tile in a small group, and a full grid gets a lighter 360p (width, height, bits, frames)
+  videoCaptureDefaults: { resolution: VideoPresets.h540.resolution },
+  publishDefaults: {
+    videoSimulcastLayers: [VideoPresets.h180, new VideoPreset(640, 360, 300_000, 20)],
+    // a shared screen is sent at full size only, so the words on slides are never scaled down
+    screenShareSimulcastLayers: [],
+  },
+};
 
 /** Tells the tutor who comes and goes. */
 function Arrivals() {

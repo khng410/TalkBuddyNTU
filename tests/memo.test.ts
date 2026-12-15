@@ -34,6 +34,9 @@ describe('chat, notes and memo', () => {
     await sendChat(m.students[0].id, m.id, '  Hello  ');
     await sendChat(m.tutor.id, m.id, 'Welcome');
     expect((await listChat(m.students[1].id, m.id)).map((c) => c.text)).toEqual(['Hello', 'Welcome']);
+    // the reader is told which messages are theirs and which are the tutor's, never anyone's account id
+    expect((await listChat(m.students[0].id, m.id)).map((c) => [c.mine, c.tutor])).toEqual([[true, false], [false, true]]);
+    expect(Object.keys((await listChat(m.students[0].id, m.id))[0]).sort()).toEqual(['at', 'id', 'mine', 'name', 'text', 'tutor']);
     const outsider = await createUser();
     await expect(sendChat(outsider.id, m.id, 'hi')).rejects.toThrow('not in this class');
     await expect(listChat(outsider.id, m.id)).rejects.toThrow('not in this class');
