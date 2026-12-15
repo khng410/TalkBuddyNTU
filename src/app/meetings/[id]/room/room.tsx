@@ -40,7 +40,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked }: Props
   const [removed, setRemoved] = useState(false);
   if (removed) {
     return (
-      <div role="alert">
+      <div role="alert" className="room-removed">
         <Empty title="You were removed from this class.">
           If that was a mistake, the tutor can let you back in; then reload this page.{' '}
           <Link href={`/meetings/${meetingId}`}>Back to the class page</Link>

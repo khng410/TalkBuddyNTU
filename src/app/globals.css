@@ -170,7 +170,7 @@
 main:has(.lk-prejoin) .in-class { display: none; }
 /* One sea at a time. The strip above <main> goes where the page needs the height (the video room, so its
    controls stay on screen) or has a sea of its own (the home page at /about), and there the shore goes too. */
-.sea-scene:has(~ main :is([data-lk-theme], .sea-ocean)),
+.sea-scene:has(~ main :is([data-lk-theme], .sea-ocean, .room-removed)),
 main:has(.sea-ocean) ~ .sea-shore { display: none; }
 
 /* the video room: the height leaves room for the header, title and buttons row, so the control bar stays on screen */
@@ -180,6 +180,9 @@ main:has(.room-grid) { max-width: 80rem; }
 /* the notes that the tutor turned a student's mic or camera off sit beside Raise hand, so they push nothing down */
 main:has(.room-grid) h1 + div > section { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
 main:has(.room-grid) h1 + div p { margin: 0; font-size: 0.875rem; }
+/* removed from the class: nothing that needs the person in it (Raise hand, chat, sounds, the tutor's notes) */
+main:has(.room-removed) .in-class,
+main:has(.room-removed) h1 + div > section { display: none; }
 /* a long class title takes less of a phone screen */
 @media (max-width: 639px) {
   main:has(.room-grid) h1 { font-size: 1.25rem; line-height: 1.75rem; margin-block: 0 0.5rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
