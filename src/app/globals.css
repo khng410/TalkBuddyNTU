@@ -183,6 +183,8 @@ main:has(.room-grid) h1 + div p { margin: 0; font-size: 0.875rem; }
 /* removed from the class: nothing that needs the person in it (Raise hand, chat, sounds, the tutor's notes) */
 main:has(.room-removed) .in-class,
 main:has(.room-removed) h1 + div > section { display: none; }
+/* End meeting has no confirmation: keep the next row of buttons well clear of it */
+.room-side div.row + div.row { margin-top: 1rem; }
 /* a long class title takes less of a phone screen */
 @media (max-width: 639px) {
   main:has(.room-grid) h1 { font-size: 1.25rem; line-height: 1.75rem; margin-block: 0 0.5rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -238,7 +240,7 @@ main:has(h1 + div p) .room-hello { display: none; }
   .room-grid:has(.room-video) > .room-side { gap: 0.5rem; }
   .room-side > section:not(:only-child) { padding: 0.75rem; }
   .room-side > section:not(:only-child) h2 { margin-bottom: 0.25rem; }
-  .room-side > section:not(:only-child) > .chat { max-height: 5rem; margin-block: 0.5rem; }
+  .room-side > section:not(:only-child) > .chat { max-height: 4rem; margin-block: 0.5rem; }
 }
 
 /* the video room: the video service's own theme, in Ocean colours */
