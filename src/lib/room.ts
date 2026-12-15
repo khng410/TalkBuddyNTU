@@ -36,7 +36,7 @@ export async function roomState(userId: string, meetingId: string): Promise<Room
       camBlocked: s.cam_blocked,
     }));
     // raised hands first, longest waiting at the top
-    students.sort((a, b) => (a.handRaisedAt ?? '~').localeCompare(b.handRaisedAt ?? '~') || a.name.localeCompare(b.name));
+    students.sort((a, b) => (a.handRaisedAt ?? '9').localeCompare(b.handRaisedAt ?? '9') || a.name.localeCompare(b.name));
     const removed = signups.filter((s) => s.status === 'removed').map((s) => ({ id: s.user_id, name: s.profiles.full_name }));
     return { host: true, students, removed };
   }

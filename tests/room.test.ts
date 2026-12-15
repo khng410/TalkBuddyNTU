@@ -166,6 +166,20 @@ describe('room controls', () => {
     expect((await seat(m.id, m.student)).hand_raised_at).toBeNull();
   });
 
+  test("the tutor's list has raised hands on top, the longest waiting first", async () => {
+    const m = await setup();
+    // names in the opposite order to the hands, so that sorting by name cannot pass
+    const first = await createUser({ fullName: 'Zed' });
+    const second = await createUser({ fullName: 'Yen' });
+    const quiet = await createUser({ fullName: 'Amy' });
+    for (const s of [first, second, quiet]) await bookAndConfirm(s.id, m.id);
+    await raiseHand(first.id, m.id);
+    await new Promise((r) => setTimeout(r, 5));
+    await raiseHand(second.id, m.id);
+    const state = await roomState(m.host, m.id);
+    expect(state.host && state.students.map((s) => s.name)).toEqual(['Zed', 'Yen', 'Amy', 'Test User']);
+  });
+
   test('the tutor sees every hand, a student only their own state', async () => {
     const m = await setup();
     await raiseHand(m.student, m.id);
