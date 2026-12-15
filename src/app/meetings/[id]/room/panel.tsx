@@ -17,7 +17,10 @@ export function Panel({ meetingId, first, locked, screenShare, micsOff, camerasO
       variant={action.type === 'end' || action.type === 'remove' ? 'destructive' : 'outline'}
       className="h-9"
       disabled={busy}
-      onClick={() => run(() => host(meetingId, action), () => router.refresh())}
+      onClick={() => {
+        if (action.type === 'end' && !confirm('End the meeting for everyone? This cannot be undone.')) return;
+        run(() => host(meetingId, action), () => router.refresh());
+      }}
     >
       {label}
     </Button>

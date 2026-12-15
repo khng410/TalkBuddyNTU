@@ -183,7 +183,7 @@ main:has(.room-grid) h1 + div p { margin: 0; font-size: 0.875rem; }
 /* removed from the class: nothing that needs the person in it (Raise hand, chat, sounds, the tutor's notes) */
 main:has(.room-removed) .in-class,
 main:has(.room-removed) h1 + div > section { display: none; }
-/* End meeting has no confirmation: keep the next row of buttons well clear of it */
+/* End meeting ends the class for everyone: keep the next row of buttons well clear of it */
 .room-side div.row + div.row { margin-top: 1rem; }
 /* a long class title takes less of a phone screen */
 @media (max-width: 639px) {

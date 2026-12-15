@@ -157,6 +157,7 @@ Claude's suggestions.
 | 112 | The room picture in the competition documents is retaken with drawn cameras, showing the new side-by-side layout in an ordinary wide window (2160 x 1350 instead of the old 1920 x 2340) | Claude, as the plan asked | The old picture showed the old room; this replaces the last part of row 98 | The picture shows the room before it is published (row 109) |
 | 113 | Extra space between the tutor's first row of buttons and the row below it | Claude, after the final review | End meeting has no confirmation and sat almost touching All mics off, so a slip would end the class | The tutor's list starts a little lower, and on short wide screens the tutor's chat box is 16 px shorter so that All mics off stays in view |
 | 114 | Publish the video room (2026-12-15) before the two-person call, then try the call on the live site at once; this ends the hold in row 109 | Owner | The room picture in the submission shows the new room, and the deadline is 18/12 | A call problem would be live until Vercel Instant Rollback |
+| 115 | End meeting asks "End the meeting for everyone?" first, with the browser's own dialog | Claude suggested, owner approved (2026-12-15) | One mis-click ended the class for everyone | The dialog looks plain and differs between browsers |
 
 ## Open
 
