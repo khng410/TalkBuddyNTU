@@ -1,19 +1,13 @@
 'use client';
 import { Gull } from '@/components/gull';
-import { Section } from '@/components/section';
 import { Button } from '@/components/ui/button';
 import { clockVN } from '@/lib/time';
 import { SendHorizontal } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
 import { chat, say } from './actions';
+import { colourOf, initial } from './avatar';
 
 type Message = { id: number; name: string; text: string; at: string; mine: boolean; tutor: boolean };
-
-// the circle behind a person's initial: the same name always gets the same colour
-const colours = ['bg-[#ff7a59]', 'bg-[#ffb627]', 'bg-[#7fd1d8]', 'bg-[#c86bd1] text-white!', 'bg-[#4aaebd]', 'bg-[#ff5d8f]'];
-const colourOf = (name: string) => colours[[...name].reduce((sum, ch) => sum + ch.codePointAt(0)!, 0) % colours.length];
-// Vietnamese names end with the given name, the one people are called by
-const initial = (name: string) => name.trim().split(/\s+/).at(-1)?.[0]?.toUpperCase() ?? '?';
 
 export function Messages({ messages }: { messages: Message[] }) {
   return (
@@ -42,7 +36,7 @@ export function Messages({ messages }: { messages: Message[] }) {
 }
 
 /** Class chat goes through our server, so it can be kept for the memo. */
-export function Chat({ meetingId }: { meetingId: string }) {
+export function Chat({ meetingId, onCount }: { meetingId: string; onCount?: (count: number) => void }) {
   // null until the first answer, so the greeting does not flash before the messages arrive
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [error, setError] = useState('');
@@ -55,6 +49,9 @@ export function Chat({ meetingId }: { meetingId: string }) {
     return () => clearInterval(timer);
   }, [meetingId]);
 
+  const count = messages?.length ?? 0;
+  useEffect(() => onCount?.(count), [count, onCount]);
+
   const send = (form: FormData) =>
     start(async () => {
       const result = await say(meetingId, String(form.get('text') ?? ''));
@@ -63,7 +60,7 @@ export function Chat({ meetingId }: { meetingId: string }) {
     });
 
   return (
-    <Section title="Chat">
+    <>
       {/* the box is laid out bottom-up, so the browser itself keeps the newest message in view */}
       <div className="chat">
         {messages?.length === 0 ? (
@@ -81,6 +78,6 @@ export function Chat({ meetingId }: { meetingId: string }) {
           <SendHorizontal />
         </Button>
       </form>
-    </Section>
+    </>
   );
 }

@@ -1,0 +1,107 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { Gull } from './gull';
+import { Fish, Wave } from './ocean-scene';
+import { onScreen } from './tap-gull';
+
+// stars across her whole sky: left and top in per cent, size in pixels, when each starts to shine
+const stars = [[3, 22, 9, 0], [14, 52, 6, -1.4], [24, 8, 7, -0.7], [35, 40, 10, -2.1], [46, 14, 6, -1], [55, 46, 8, -2.8], [66, 4, 9, -1.8], [96, 34, 7, -0.3]];
+// fish at play in the dark water: left edge, how high, how long between leaps, when it starts
+const fish = [
+  [4, 0.8, 4.5, -1, '#ffb627'],
+  [15, 0.5, 5.5, -3, '#7fd1d8'],
+  [27, 0.9, 6, -0.2, '#ff8f73'],
+  [40, 0.6, 4, -2, '#ff5d8f'],
+] as const;
+
+const mumbles = ['Mmm… five more minutes…', 'Is it morning yet?', 'I dreamt of a giant fish…', 'Shh… still studying… zzz'];
+
+/** Gió's night: she sleeps by a lantern under the lighthouse. Tap her and she wakes, mumbles and dozes off again. */
+export function NightCamp() {
+  const [taps, setTaps] = useState(0);
+  const [awake, setAwake] = useState(false);
+
+  useEffect(() => {
+    if (!awake) return;
+    const timer = setTimeout(() => setAwake(false), 3000);
+    return () => clearTimeout(timer);
+  }, [awake, taps]);
+
+  return (
+    <>
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {stars.map(([left, top, size, start]) => (
+          <svg key={left} viewBox="0 0 10 10" className="camp-star absolute" style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${start}s` }}>
+            <path d="M5 0q.6 4.4 5 5q-4.4.6-5 5q-.6-4.4-5-5q4.4-.6 5-5z" fill="#fff6c9" />
+          </svg>
+        ))}
+      </div>
+      <div className="absolute inset-x-0 bottom-0 h-5 overflow-hidden" aria-hidden="true">
+        <Wave className="sea-wave bottom-0 h-4! opacity-70 [animation-duration:13s]" fill="#0e6570" />
+        <Wave className="sea-wave -bottom-1 h-3! [animation-direction:reverse] [animation-duration:9s]" fill="#0a4a5c" />
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-1" aria-hidden="true">
+        {fish.map(([left, high, every, start, colour]) => (
+          <span key={left} className="sea-leap absolute bottom-0 block" style={{ left: `${left}%`, '--high': high, animationDuration: `${every}s`, animationDelay: `${start}s` } as React.CSSProperties}>
+            {/* drawn facing left, so it is flipped to leap to the right */}
+            <span className="block -scale-x-100">
+              <Fish className="bottom-0 left-0 h-3 w-5" colour={colour} />
+            </span>
+          </span>
+        ))}
+      </div>
+      <div className="absolute right-0 bottom-0 aspect-[2/1] w-40 max-w-full">
+        <svg viewBox="0 0 160 80" className="absolute inset-0 size-full overflow-visible" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path className="camp-beam" d="M138 15L18 0v30z" fill="#ffe9a3" opacity="0.18" />
+          {/* a full moon in its halo */}
+          <circle className="camp-glow" cx="22" cy="18" r="19" fill="#f4f1d8" opacity="0.2" />
+          <circle cx="22" cy="18" r="12" fill="#f4f1d8" />
+          <g fill="#d9d4b4">
+            <circle cx="18" cy="15" r="3" />
+            <circle cx="27" cy="21" r="2" />
+            <circle cx="20" cy="24" r="1.500" />
+          </g>
+          <path d="M20 80q8-16 44-16t50-4q34-4 46 20z" fill="#8a7650" />
+          {/* lighthouse */}
+          <path d="M129 64l4-43h10l4 43z" fill="#e8f4f7" />
+          <path d="M131.500 37h13l1 10h-15z" fill="#c9503c" />
+          <path d="M132 21h12v2h-12z" fill="#24455c" />
+          <rect x="133.500" y="11" width="9" height="10" fill="#ffd166" />
+          <path d="M131 11l7-7l7 7z" fill="#c9503c" />
+          <rect x="135" y="55" width="6" height="9" rx="3" fill="#24455c" />
+          {/* lantern, with its pool of light */}
+          <circle className="camp-glow" cx="96" cy="58" r="15" fill="#ffb627" opacity="0.25" />
+          <rect x="91" y="53" width="10" height="12" rx="2" fill="#ffd166" stroke="#8a5a3b" strokeWidth="1.500" />
+          <path d="M90 53h12M92 65h8M93 53q3-7 6 0" fill="none" stroke="#8a5a3b" strokeWidth="1.500" />
+        </svg>
+        <button
+          type="button"
+          data-slot="button"
+          aria-label="Wake Gió the seagull"
+          onClick={() => {
+            setTaps(taps + 1);
+            setAwake(true);
+          }}
+          className="focus-visible:ring-ring/50 absolute top-[29%] left-[22%] aspect-square w-[30%] cursor-pointer touch-manipulation rounded-full border-0 bg-transparent p-0 outline-none select-none focus-visible:ring-3"
+        >
+          <span className="camp-breathe block size-full">
+            <Gull pose={awake ? 'wait' : 'sleep'} className="block size-full" />
+          </span>
+          {!awake &&
+            [0, 1, 2].map((i) => (
+              <span key={i} aria-hidden="true" className="camp-z absolute top-0 right-0 text-xs font-bold text-[#e8f4f7]" style={{ animationDelay: `${i}s`, translate: `${i * 40}% ${-i * 45}%` }}>
+                z
+              </span>
+            ))}
+          <span aria-live="polite" className="pointer-events-none absolute top-full left-1/2 z-10 -translate-x-1/2">
+            {awake && (
+              <span ref={onScreen} className="block">
+                <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{mumbles[(taps - 1) % mumbles.length]}</span>
+              </span>
+            )}
+          </span>
+        </button>
+      </div>
+    </>
+  );
+}

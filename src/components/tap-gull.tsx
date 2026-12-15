@@ -10,6 +10,16 @@ const reactions: { mood: Mood; move: string; says: string; bits?: string }[] = [
   { mood: 'dizzy', move: 'gio-spin', says: 'So dizzy…', bits: '💫' },
 ];
 
+/** Slides a speech bubble sideways as far as it takes to be wholly on the screen. */
+export function onScreen(bubble: HTMLElement | null) {
+  if (!bubble) return;
+  bubble.style.translate = '';
+  const { left, right } = bubble.getBoundingClientRect();
+  const past = right - (document.documentElement.clientWidth - 8);
+  const short = 8 - left;
+  bubble.style.translate = past > 0 ? `${-past}px` : short > 0 ? `${short}px` : '';
+}
+
 /**
  * Gió flying to and fro across the box she is put in, now and then diving for a fish. Tap her and she stops,
  * faces you and answers; after a little while she flies on. Without motion she sits still and still answers.
@@ -60,7 +70,11 @@ export function TapGull({ className }: { className: string }) {
               </span>
             )}
             <span aria-live="polite" className="pointer-events-none absolute top-full right-1/2 z-10 translate-x-1/2">
-              {now && <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{now.says}</span>}
+              {now && (
+                <span ref={onScreen} className="block">
+                  <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{now.says}</span>
+                </span>
+              )}
             </span>
           </button>
         </div>

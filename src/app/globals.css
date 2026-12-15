@@ -168,6 +168,20 @@
 .lk-prejoin .lk-username-container input { display: none; }
 /* and the things that only make sense once you are in */
 main:has(.lk-prejoin) .in-class { display: none; }
+/* her night (components/night-camp.tsx): without motion the beam, the light and the z's stay still */
+.camp-beam { transform-origin: 138px 15px; }
+@media (prefers-reduced-motion: no-preference) {
+  .camp-beam { animation: camp-beam 7s ease-in-out infinite; }
+  .camp-glow { animation: camp-glow 2.5s ease-in-out infinite; }
+  .camp-breathe { transform-origin: bottom; animation: camp-breathe 3.5s ease-in-out infinite; }
+  .camp-z { opacity: 0; animation: sea-zzz 3s ease-out infinite; }
+  .camp-star { animation: camp-star 3s ease-in-out infinite; }
+}
+@keyframes camp-star { 50% { opacity: 0.25; transform: scale(0.5) rotate(45deg); } }
+@keyframes camp-beam { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+@keyframes camp-glow { 50% { opacity: 0.42; } }
+@keyframes camp-breathe { 50% { transform: scale(1.03, 1.06); } }
+
 /* switching light and dark (components/theme.tsx): the sun sinks into the sea, or comes up out of it */
 .sky { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: linear-gradient(#3b2a63, #c75b7a 45%, #ff8a4c 70%, #ffc857); animation: sky 1.8s ease-in-out both; }
 .sky-sun { position: absolute; left: calc(50% - 4rem); width: 8rem; height: 8rem; border-radius: 50%; background: radial-gradient(#fff3c4, #ffb627 60%, #ff7a59); box-shadow: 0 0 80px 30px #ffb62788; animation: sun-set 1.8s ease-in-out both; }
@@ -234,17 +248,28 @@ main:has(.sea-ocean) ~ .sea-shore { display: none; }
 main:has(.room-grid) { max-width: 80rem; }
 /* two classes, to outweigh the video service's own height: 100% */
 .room-stage > .room-video { height: calc(100svh - 19rem); min-height: 16rem; }
+/* one row over the video: the class's name, then what concerns the whole class */
+.room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.room-title { display: flex; flex: 1; align-items: center; gap: 0.75rem; min-width: 18rem; }
+.room-title h1 { min-width: 0; margin: 0; }
+/* her gap holds the beach or the lighthouse; the video gives up that much */
+.room-sky { position: relative; flex: 1; min-width: 8rem; height: 5rem; }
+.room-stage > .room-video { height: calc(100svh - 21.5rem); }
+/* Gió glides past the edges of her gap; the page must not scroll sideways for it */
+main:has(.room-bar) { overflow-x: clip; }
 /* the notes that the tutor turned a student's mic or camera off sit beside Raise hand, so they push nothing down */
-main:has(.room-grid) h1 + div > section { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
-main:has(.room-grid) h1 + div p { margin: 0; font-size: 0.875rem; }
-/* removed from the class: nothing that needs the person in it (Raise hand, chat, sounds, the tutor's notes) */
+.room-hand { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
+.room-hand p { margin: 0; font-size: 0.875rem; }
+/* removed from the class: nothing that needs the person in it (Raise hand, chat, sounds) */
 main:has(.room-removed) .in-class,
-main:has(.room-removed) h1 + div > section { display: none; }
-/* End meeting ends the class for everyone: keep the next row of buttons well clear of it */
-.room-side div.row + div.row { margin-top: 1rem; }
+main:has(.room-removed) .room-hand { display: none; }
+/* what one tab of the tutor's side card holds */
+.room-pane { display: flex; flex-direction: column; min-height: 0; }
+.room-pane > .chat { margin-top: 0; }
 /* a long class title takes less of a phone screen */
 @media (max-width: 639px) {
-  main:has(.room-grid) h1 { font-size: 1.25rem; line-height: 1.75rem; margin-block: 0 0.5rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  main:has(.room-grid) .room-title { flex-basis: 100%; }
+  main:has(.room-grid) h1 { font-size: 1.25rem; line-height: 1.75rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
 /* a camera or microphone problem takes as little height as it can, so the controls stay on screen */
 .room-stage > .error { margin: 0 0 0.25rem; font-size: 0.875rem; }
@@ -263,7 +288,7 @@ main:has(.room-removed) h1 + div > section { display: none; }
 .room-hello p::before { content: ''; position: absolute; left: -0.3rem; top: calc(50% - 0.3rem); width: 0.6rem; height: 0.6rem; background: inherit; border: solid var(--border); border-width: 0 0 1px 1px; transform: rotate(45deg); }
 /* a camera problem or the tutor's note matters more: the greeting gives up its place, so that Join class stays on screen */
 .room-stage > .error ~ .room-hello,
-main:has(h1 + div p) .room-hello { display: none; }
+main:has(.room-hand p) .room-hello { display: none; }
 /* a short phone: a smaller bird, so that Join class stays on screen */
 @media (max-height: 600px) {
   .room-hello { margin-bottom: 0.25rem; }
@@ -280,26 +305,20 @@ main:has(h1 + div p) .room-hello { display: none; }
 /* wide screens: chat and tutor controls beside the video, exactly as tall, scrolling inside.
    From 1100px: a narrower video column would cut off the tutor's control bar ("Stop screen share") */
 @media (min-width: 1100px) {
-  .room-stage > .room-video { height: calc(100svh - 14rem); min-height: 20rem; }
+  .room-stage > .room-video { height: calc(100svh - 13.5rem); min-height: 20rem; }
+  /* a long title is cut short before it squeezes her place */
+  .room-sky { min-width: 14rem; }
   .room-grid:has(.room-video) { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1rem; }
   .room-grid:has(.room-video) > .room-side { display: flex; flex-direction: column; gap: 1rem; contain: size; overflow-y: auto; }
-  .room-side > section { margin: 0; flex-shrink: 0; }
-  /* a student has only the chat, so it fills the column */
-  .room-side > section:only-child { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .room-side > section:only-child > .chat { flex: 1; min-height: 4rem; max-height: none; }
+  /* one card fills the column: the student's chat, or the tutor's tabs */
+  .room-side > section { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
+  .room-side > section > .chat, .room-pane > .chat { flex: 1; min-height: 4rem; max-height: none; }
+  .room-pane { flex: 1; }
   /* pop-up notices go to the top, away from Send and the tutor's buttons */
   main:has(.room-grid) .notices { bottom: auto; top: 5rem; }
   /* a very long class title stays on one line here (hover shows all of it), so it pushes no controls down */
   main:has(.room-grid) h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
 }
-/* wide but short: the tutor gets a smaller chat box, so that more of the controls show without scrolling */
-@media (min-width: 1100px) and (max-height: 800px) {
-  .room-grid:has(.room-video) > .room-side { gap: 0.5rem; }
-  .room-side > section:not(:only-child) { padding: 0.75rem; }
-  .room-side > section:not(:only-child) h2 { margin-bottom: 0.25rem; }
-  .room-side > section:not(:only-child) > .chat { max-height: 4rem; margin-block: 0.5rem; }
-}
-
 /* the video room: the video service's own theme, in Ocean colours */
 :root [data-lk-theme='default'] {
   --lk-bg: #071826;

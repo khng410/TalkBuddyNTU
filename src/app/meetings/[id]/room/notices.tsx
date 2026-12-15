@@ -1,5 +1,6 @@
 'use client';
 import { Button } from '@/components/ui/button';
+import { Bell, BellOff } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 type Notice = { id: number; text: string };
@@ -59,7 +60,9 @@ export function Notices() {
 
   return (
     <>
-      <Button variant="outline" className="in-class h-10 rounded-full px-4" onClick={toggle}>{muted ? 'Turn sounds on' : 'Mute sounds'}</Button>
+      <Button variant="outline" size="icon-lg" className="in-class size-10 rounded-full" title={muted ? 'Turn sounds on' : 'Mute sounds'} aria-label={muted ? 'Turn sounds on' : 'Mute sounds'} onClick={toggle}>
+        {muted ? <BellOff /> : <Bell />}
+      </Button>
       <ul className="notices" role="status">
         {notices.map((n) => <li key={n.id}>{n.text}</li>)}
       </ul>

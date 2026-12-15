@@ -9,7 +9,7 @@ export function Hand({ meetingId, first }: { meetingId: string; first: RoomState
   const { state, error, busy, run } = useRoomState(meetingId, first);
   if (state.host) return null;
   return (
-    <section aria-live="polite">
+    <section className="room-hand" aria-live="polite">
       {error && <p className="error" role="alert">{error}</p>}
       <Button className="in-class bg-cta text-cta-foreground hover:bg-cta/85 relative h-10 overflow-hidden rounded-full px-5 font-bold" disabled={busy} onClick={() => run(() => hand(meetingId, !state.handRaised))}>
         {state.handRaised ? 'Lower hand' : 'Raise hand ✋'}
