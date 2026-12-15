@@ -1,8 +1,10 @@
 'use client';
 import { Fish } from 'lucide-react';
-import { useState } from 'react';
+import { useActionState, useState } from 'react';
 import { SeaAnimal } from '@/components/animals';
 import { ClassFacts } from '@/components/class-facts';
+import { ErrorBanner } from '@/components/error-banner';
+import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
 import type { Meeting } from '@/lib/meetings';
 import { animalFor } from '@/lib/sea';
@@ -49,8 +51,12 @@ function Choice({ name, legend, known, value, onChange, picture }: { name: strin
   );
 }
 
+type Send = (before: { error: string }, form: FormData) => Promise<{ error: string }>;
+type Props = { meeting?: Meeting; tutor: string; action: Send; submit: string; cta?: boolean };
+
 /** The host and edit form: filling it in builds the page students will see. */
-export function ClassBuilder({ meeting, tutor, children }: { meeting?: Meeting; tutor: string; children: React.ReactNode }) {
+export function ClassBuilder({ meeting, tutor, action, submit, cta }: Props) {
+  const [result, send] = useActionState(action, { error: '' });
   const [language, setLanguage] = useState(meeting?.language ?? '');
   const [level, setLevel] = useState(meeting?.level ?? '');
   const [topic, setTopic] = useState(meeting?.topic ?? '');
@@ -61,6 +67,8 @@ export function ClassBuilder({ meeting, tutor, children }: { meeting?: Meeting; 
   const start = parseVN(startsAt);
 
   return (
+    // React empties a form once its action has run; what was typed stays, so that one mistake can be put right
+    <form action={send} onReset={(e) => e.preventDefault()}>
     <div className="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       {/* first on a phone, beside the form on a wide screen. It is laid out as the class page is. */}
       <aside className="lg:sticky lg:top-20 lg:order-last lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto">
@@ -94,7 +102,7 @@ export function ClassBuilder({ meeting, tutor, children }: { meeting?: Meeting; 
         </label>
         <label>
           Start (Vietnam time)
-          <input type="datetime-local" name="startsAt" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required />
+          <input type="datetime-local" name="startsAt" max="2099-12-31T23:59" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required />
         </label>
         <label>
           Length: {lengthMin} minutes
@@ -116,8 +124,11 @@ export function ClassBuilder({ meeting, tutor, children }: { meeting?: Meeting; 
             })}
           </div>
         </fieldset>
-        {children}
+        {/* beside the button, where the eyes are when it is pressed */}
+        <ErrorBanner error={result.error} />
+        <SubmitButton look={cta ? 'cta' : 'main'} className="justify-self-start">{submit}</SubmitButton>
       </div>
     </div>
+    </form>
   );
 }

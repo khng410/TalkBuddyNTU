@@ -6,7 +6,7 @@ import { hostAction } from '@/lib/livekit';
 import { saveStudentNote, saveTutorNotes } from '@/lib/memo';
 import { confirmParticipants } from '@/lib/points';
 import { block, rate } from '@/lib/safety';
-import { act } from '@/lib/web';
+import { act, attempt } from '@/lib/web';
 import { readMeeting } from '../fields';
 
 const page = (id: string) => `/meetings/${encodeURIComponent(id)}`;
@@ -20,8 +20,8 @@ export async function confirm(id: string) {
 export async function leave(id: string) {
   await act(page(id), async () => withdraw((await requireUser()).id, id));
 }
-export async function save(id: string, form: FormData) {
-  await act(page(id), async () => updateMeeting((await requireUser()).id, id, readMeeting(form)));
+export async function save(id: string, _: { error: string }, form: FormData) {
+  return attempt(page(id), async () => updateMeeting((await requireUser()).id, id, readMeeting(form)));
 }
 export async function cancel(id: string, form: FormData) {
   await act(page(id), async () => cancelByTutor((await requireUser()).id, id, String(form.get('reason') ?? '')));

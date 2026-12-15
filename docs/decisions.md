@@ -178,6 +178,9 @@ Claude's suggestions.
 | 133 | Gió flies in the gap beside the class title in the room, and answers a tap | Owner: she could not be seen there | The sea strip is hidden in the room, so she showed only in an empty chat | Movement near the video may distract; she sits still for reduced motion |
 | 134 | By day Gió has an island in the room's title row: sand, palm, umbrella, crab, starfish and water; the video is 40 px shorter for it | Owner asked | She had no place of her own in the room | Less height for the video by day |
 | 135 | By night her place in the room is a lighthouse island: she sleeps by a lantern with z's; a tap wakes her, she mumbles and dozes off; a full moon, twinkling stars and leaping fish around her; the video is 40 px shorter in dark mode too | Owner, from Claude's ideas (lighthouse and night camp combined) | She had a place only by day | Less height for the video |
+| 136 | The sign-in page shows Gió's shore beside the button (by day Nha Trang's hills, sun, clouds, fish and a busy beach; lighthouse by night) with a greeting, and three short lines about the app under it | Owner found it plain; Claude designed it, owner approved | The first page a visitor or judge sees had no character and said nothing about the app | More moving things on a page meant for one click |
+| 137 | A refused class form (host or edit) shows its reason beside the button and keeps everything typed; the date box takes no year after 2099 | Owner: one wrong start time lost the whole form | The refusal reloaded the page with the error in its address, which built the form again, empty | Other forms still reload on a refusal |
+| 138 | Her night fire is a slow campfire with sparks in place of the lantern, and her z's are large enough to see | Owner | The lantern looked still and the z's were tiny | Changes the room's night too |
 
 ## Open
 

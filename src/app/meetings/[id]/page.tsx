@@ -164,11 +164,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           {meeting.status === 'scheduled' && (
             <Section title="Edit">
               {/* a new key after a save, so the form starts again from what was saved */}
-              <form key={JSON.stringify(meeting)} action={save.bind(null, id)}>
-                <ClassBuilder meeting={meeting} tutor={user.fullName}>
-                  <SubmitButton>Save</SubmitButton>
-                </ClassBuilder>
-              </form>
+              <ClassBuilder key={JSON.stringify(meeting)} meeting={meeting} tutor={user.fullName} action={save.bind(null, id)} submit="Save" />
             </Section>
           )}
         </>

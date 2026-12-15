@@ -22,6 +22,23 @@ export async function signedIn() {
   return user;
 }
 
+/**
+ * Like act(), but a refusal comes back to the form that asked, which keeps what was typed in it. Sending the
+ * reader to ?error= would build the form again, empty. `run` may answer with where to go next.
+ */
+export async function attempt(back: string, run: () => Promise<string | void>): Promise<{ error: string }> {
+  let next = back;
+  try {
+    next = (await run()) || back;
+  } catch (e) {
+    if (!(e instanceof AppError)) throw e;
+    await logRefusal(await currentUserId(), back, e.message);
+    return { error: e.message };
+  }
+  revalidatePath('/', 'layout');
+  redirect(next);
+}
+
 /** For server actions: run, then go to `next`; a user-facing error goes back to `back` instead. */
 export async function act(back: string, run: () => Promise<unknown>, next = back): Promise<never> {
   try {

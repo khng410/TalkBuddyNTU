@@ -168,16 +168,23 @@
 .lk-prejoin .lk-username-container input { display: none; }
 /* and the things that only make sense once you are in */
 main:has(.lk-prejoin) .in-class { display: none; }
-/* her night (components/night-camp.tsx): without motion the beam, the light and the z's stay still */
+/* her night (components/night-camp.tsx): without motion the beam, the fire and the z's stay still, with no sparks */
 .camp-beam { transform-origin: 138px 15px; }
+.camp-flame { transform-box: fill-box; transform-origin: 50% 100%; }
+.camp-spark { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .camp-beam { animation: camp-beam 7s ease-in-out infinite; }
   .camp-glow { animation: camp-glow 2.5s ease-in-out infinite; }
   .camp-breathe { transform-origin: bottom; animation: camp-breathe 3.5s ease-in-out infinite; }
-  .camp-z { opacity: 0; animation: sea-zzz 3s ease-out infinite; }
+  .camp-z { opacity: 0; animation: camp-z 3.6s ease-out infinite; }
+  .camp-flame { animation: camp-flame 2.1s ease-in-out infinite; }
+  .camp-spark { animation: camp-spark 3.3s ease-out infinite; }
   .camp-star { animation: camp-star 3s ease-in-out infinite; }
 }
 @keyframes camp-star { 50% { opacity: 0.25; transform: scale(0.5) rotate(45deg); } }
+@keyframes camp-flame { 30% { transform: scale(0.9, 1.14) skewX(3deg); } 65% { transform: scale(1.06, 0.9) skewX(-3deg); } }
+@keyframes camp-spark { 10% { opacity: 1; } 100% { opacity: 0; transform: translate(3px, -22px); } }
+@keyframes camp-z { 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -9px); } }
 @keyframes camp-beam { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
 @keyframes camp-glow { 50% { opacity: 0.42; } }
 @keyframes camp-breathe { 50% { transform: scale(1.03, 1.06); } }

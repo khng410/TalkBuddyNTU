@@ -16,8 +16,8 @@ const fish = [
 
 const mumbles = ['Mmm… five more minutes…', 'Is it morning yet?', 'I dreamt of a giant fish…', 'Shh… still studying… zzz'];
 
-/** Gió's night: she sleeps by a lantern under the lighthouse. Tap her and she wakes, mumbles and dozes off again. */
-export function NightCamp() {
+/** Gió's night: she sleeps by a campfire under the lighthouse. Tap her and she wakes, mumbles and dozes off again. */
+export function NightCamp({ scene = 'w-40' }: { scene?: string }) {
   const [taps, setTaps] = useState(0);
   const [awake, setAwake] = useState(false);
 
@@ -50,16 +50,17 @@ export function NightCamp() {
           </span>
         ))}
       </div>
-      <div className="absolute right-0 bottom-0 aspect-[2/1] w-40 max-w-full">
+      <div className={`absolute right-0 bottom-0 aspect-[2/1] max-w-full ${scene}`}>
         <svg viewBox="0 0 160 80" className="absolute inset-0 size-full overflow-visible" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path className="camp-beam" d="M138 15L18 0v30z" fill="#ffe9a3" opacity="0.18" />
+          {/* the beam stops short of the moon at every point of its sweep */}
+          <path className="camp-beam" d="M138 15L60 5v20z" fill="#ffe9a3" opacity="0.18" />
           {/* a full moon in its halo */}
-          <circle className="camp-glow" cx="22" cy="18" r="19" fill="#f4f1d8" opacity="0.2" />
-          <circle cx="22" cy="18" r="12" fill="#f4f1d8" />
+          <circle className="camp-glow" cx="22" cy="10" r="19" fill="#f4f1d8" opacity="0.2" />
+          <circle cx="22" cy="10" r="12" fill="#f4f1d8" />
           <g fill="#d9d4b4">
-            <circle cx="18" cy="15" r="3" />
-            <circle cx="27" cy="21" r="2" />
-            <circle cx="20" cy="24" r="1.500" />
+            <circle cx="18" cy="7" r="3" />
+            <circle cx="27" cy="13" r="2" />
+            <circle cx="20" cy="16" r="1.500" />
           </g>
           <path d="M20 80q8-16 44-16t50-4q34-4 46 20z" fill="#8a7650" />
           {/* lighthouse */}
@@ -69,10 +70,31 @@ export function NightCamp() {
           <rect x="133.500" y="11" width="9" height="10" fill="#ffd166" />
           <path d="M131 11l7-7l7 7z" fill="#c9503c" />
           <rect x="135" y="55" width="6" height="9" rx="3" fill="#24455c" />
-          {/* lantern, with its pool of light */}
-          <circle className="camp-glow" cx="96" cy="58" r="15" fill="#ffb627" opacity="0.25" />
-          <rect x="91" y="53" width="10" height="12" rx="2" fill="#ffd166" stroke="#8a5a3b" strokeWidth="1.500" />
-          <path d="M90 53h12M92 65h8M93 53q3-7 6 0" fill="none" stroke="#8a5a3b" strokeWidth="1.500" />
+          {/* a campfire: its pool of light, a ring of stones, two logs, three tongues of flame and sparks going up */}
+          <circle className="camp-glow" cx="97" cy="60" r="18" fill="#ff9a3c" opacity="0.25" />
+          <path d="M88 67l18-5M88 62l18 5" fill="none" stroke="#7a4a2b" strokeWidth="4" />
+          <path className="camp-flame" d="M97 42q11 12 8 18q-2 6-8 6t-8-6q-3-8 8-18z" fill="#ff6b2c" />
+          <path className="camp-flame" style={{ animationDelay: '-0.7s' }} d="M95 50q8 7 6 11q-2 4-6 4t-6-4q-1-5 6-11z" fill="#ffa62b" />
+          <path className="camp-flame" style={{ animationDelay: '-1.4s' }} d="M98 55q5 4 3.500 7q-1.500 3-4.500 3t-4-3q-1-3 5-7z" fill="#ffe27a" />
+          <g fill="#6f7f8c">
+            {[87, 93, 101, 107].map((x) => (
+              <ellipse key={x} cx={x} cy="68" rx="3.500" ry="2.200" />
+            ))}
+          </g>
+          {[93, 99, 102].map((x, i) => (
+            <circle key={x} className="camp-spark" cx={x} cy="44" r="0.900" fill="#ffd166" style={{ animationDelay: `${i * 1.1}s` }} />
+          ))}
+          {/* drawn in the scene, so they are as big as she is */}
+          {!awake &&
+            [
+              [70, 34, 8],
+              [76, 25, 10],
+              [84, 15, 13],
+            ].map(([x, y, size], i) => (
+              <text key={x} className="camp-z" x={x} y={y} fontSize={size} fontWeight="800" fill="#e8f4f7" style={{ animationDelay: `${i * 0.9}s` }}>
+                z
+              </text>
+            ))}
         </svg>
         <button
           type="button"
@@ -87,12 +109,6 @@ export function NightCamp() {
           <span className="camp-breathe block size-full">
             <Gull pose={awake ? 'wait' : 'sleep'} className="block size-full" />
           </span>
-          {!awake &&
-            [0, 1, 2].map((i) => (
-              <span key={i} aria-hidden="true" className="camp-z absolute top-0 right-0 text-xs font-bold text-[#e8f4f7]" style={{ animationDelay: `${i}s`, translate: `${i * 40}% ${-i * 45}%` }}>
-                z
-              </span>
-            ))}
           <span aria-live="polite" className="pointer-events-none absolute top-full left-1/2 z-10 -translate-x-1/2">
             {awake && (
               <span ref={onScreen} className="block">
