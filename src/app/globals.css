@@ -199,6 +199,9 @@ main:has(.room-grid) h1 + div p { margin: 0; font-size: 0.875rem; }
 .room-hello p { position: relative; margin: 0; padding: 0.25rem 0.875rem; font-weight: 700; background: var(--card); border: 1px solid var(--border); border-radius: 999px; }
 /* the bubble's tail points at her */
 .room-hello p::before { content: ''; position: absolute; left: -0.3rem; top: calc(50% - 0.3rem); width: 0.6rem; height: 0.6rem; background: inherit; border: solid var(--border); border-width: 0 0 1px 1px; transform: rotate(45deg); }
+/* a camera problem or the tutor's note matters more: the greeting gives up its place, so that Join class stays on screen */
+.room-stage > .error ~ .room-hello,
+main:has(h1 + div p) .room-hello { display: none; }
 /* a short phone: a smaller bird, so that Join class stays on screen */
 @media (max-height: 600px) {
   .room-hello { margin-bottom: 0.25rem; }
@@ -288,7 +291,7 @@ html.dark .sea-stars { display: block; }
   .sea-glow { box-shadow: 0 0 40px 10px color-mix(in srgb, var(--sun) 60%, transparent); animation: sea-bob 7s ease-in-out infinite; }
   .sea-float { animation: sea-bob 5s ease-in-out infinite; }
   .sea-cheer { animation: sea-cheer 0.9s ease-in-out infinite; }
-  .sea-hand { display: inline-block; margin-left: 0.25rem; transform-origin: 60% 90%; animation: sea-hand 1.2s ease-in-out infinite; }
+  .sea-hand { display: inline-block; transform-origin: 60% 90%; animation: sea-hand 1.2s ease-in-out infinite; }
   /* Gió in the strip; the plain transform is where she rests when motion is off */
   .sea-glide { transform: translateX(30%); animation: sea-glide 36s ease-in-out -9s infinite; }
   .sea-turn { animation: sea-turn 36s linear -9s infinite; }
@@ -300,7 +303,7 @@ html.dark .sea-stars { display: block; }
 @keyframes sea-pop { 0% { transform: scale(1.2); } 30% { transform: scale(0.85); } 55% { transform: translateY(-14px) scale(1.08); } 80% { transform: translateY(0) scale(0.96); } }
 @keyframes sea-glide { 0%, 100% { transform: translateX(4%); } 50% { transform: translateX(80%); } }
 @keyframes sea-turn { 0%, 49% { transform: scaleX(1); } 51%, 98% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
-@keyframes sea-hand { 25% { transform: rotate(-18deg); } 75% { transform: rotate(22deg); } }
+@keyframes sea-hand { 25% { transform: rotate(-10deg); } 75% { transform: rotate(22deg); } }
 @keyframes sea-cheer { 50% { transform: translateY(-4px); } }
 @keyframes sea-wave { to { transform: translateX(-50%); } }
 @keyframes sea-drift { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
