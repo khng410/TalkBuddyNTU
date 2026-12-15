@@ -1,5 +1,5 @@
 /**
- * Gió, our seagull: she waits on empty lists, flies while something loads and cheers on good news.
+ * Gió, our seagull: she waits on empty lists, flies while something loads and cheers on good news and sleeps at night.
  * Her colours are fixed, so she is the same bird day and night. She faces right.
  */
 const ink = '#24455c';
@@ -27,16 +27,23 @@ const Beak = ({ x, y }: { x: number; y: number }) => (
   </g>
 );
 
-function Waiting() {
+function Waiting({ asleep = false }: { asleep?: boolean }) {
   return (
     <>
-      <path d="M27 49v8m-5 2q1-3 5-2q4-1 5 2zM39 49v8m-5 2q1-3 5-2q4-1 5 2z" fill={coral} stroke={coral} strokeWidth="2.500" />
+      {/* asleep she sits on her legs, eyes shut */}
+      {!asleep && <path d="M27 49v8m-5 2q1-3 5-2q4-1 5 2zM39 49v8m-5 2q1-3 5-2q4-1 5 2z" fill={coral} stroke={coral} strokeWidth="2.500" />}
       <path d="M3 42c9-1 17-5 20-11c2-4 2-8 1.500-11C25 11 31 6 39 6s15 6 15 15c0 4-1 6 1 10c4 11-5 21-21 21c-11 0-19-3-23-7z" fill="#fff" />
       <path d="M14 38c7-9 20-10 28-3c-4 9-13 12-23 10L2 47q8-4 12-9z" fill={grey} />
       <path d="M2 47q8-4 12-9q1 5 6 7z" fill={tip} />
       <path d="M22 40q7 3 13-1" fill="none" />
-      <circle cx="43" cy="18" r="3.200" fill={ink} stroke="none" />
-      <circle cx="44.200" cy="16.800" r="1.200" fill="#fff" stroke="none" />
+      {asleep ? (
+        <path d="M39.500 18q3.500 3.500 7 0" fill="none" />
+      ) : (
+        <>
+          <circle cx="43" cy="18" r="3.200" fill={ink} stroke="none" />
+          <circle cx="44.200" cy="16.800" r="1.200" fill="#fff" stroke="none" />
+        </>
+      )}
       <ellipse cx="40" cy="26" rx="3.500" ry="2.300" fill={coral} opacity="0.450" stroke="none" />
       <Beak x={52} y={17.5} />
       <Tuft x={37} y={6} />
@@ -92,7 +99,9 @@ function Cheering() {
   );
 }
 
-const poses = { wait: Waiting, fly: Flying, cheer: Cheering };
+const Sleeping = () => <Waiting asleep />;
+
+const poses = { wait: Waiting, fly: Flying, cheer: Cheering, sleep: Sleeping };
 
 export function Gull({ pose, className = 'size-12' }: { pose: keyof typeof poses; className?: string }) {
   const Pose = poses[pose];

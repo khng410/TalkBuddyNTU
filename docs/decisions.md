@@ -158,6 +158,9 @@ Claude's suggestions.
 | 113 | Extra space between the tutor's first row of buttons and the row below it | Claude, after the final review | End meeting has no confirmation and sat almost touching All mics off, so a slip would end the class | The tutor's list starts a little lower, and on short wide screens the tutor's chat box is 16 px shorter so that All mics off stays in view |
 | 114 | Publish the video room (2026-12-15) before the two-person call, then try the call on the live site at once; this ends the hold in row 109 | Owner | The room picture in the submission shows the new room, and the deadline is 18/12 | A call problem would be live until Vercel Instant Rollback |
 | 115 | End meeting asks "End the meeting for everyone?" first, with the browser's own dialog | Claude suggested, owner approved (2026-12-15) | One mis-click ended the class for everyone | The dialog looks plain and differs between browsers |
+| 116 | Remove the coral wave under the second line of the home page title (replaces that part of row 104) | Owner | The owner does not want the line | The title has no accent colour |
+| 117 | At night (dark theme, or 19:00-05:00 in Nha Trang), on the sea strip and the home page, Gió flies home to a nest on a rock and sleeps | Owner asked for a nest; Claude designed it, owner accepted | The night sea was only the day scene in dark colours | More drawing and motion to check |
+| 118 | At night the sailing boat goes and fish leap in its place | Owner | The owner wants the night to feel alive | Eleven moving fish may distract on a booking page |
 
 ## Open
 

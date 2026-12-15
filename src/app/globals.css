@@ -274,6 +274,11 @@ main:has(h1 + div p) .room-hello { display: none; }
 html.dark .sea-scene { --sky-top: #040d1a; --sky-low: #12324a; --sky-text: #e8f4f7; --sun: #e8f4f7; --cloud: #2b4f69; --gull: #cfe3ea; --sea-top: #0e6570; --sea-deep: #04202f; --sand: #8a7650; --hull: #cfe3ea; --sea-back: var(--sea-top); }
 /* the shore and the home page's sand lie against the page itself, so on a light page at night they stay pale */
 html:not(.dark)[data-sea='night'] :is(.sea-shore, .sea-hero) { --sand: #d9c8a0; }
+/* night only: Gió asleep and the leaping fish; by day, the boat and Gió on the wing (components/night.tsx) */
+.sea-night { display: none; }
+.sea-homing { opacity: 0; } /* stays unseen without motion: she is simply asleep */
+[data-sea='night'] .sea-night, html.dark .sea-night { display: block; }
+[data-sea='night'] .sea-day, html.dark .sea-day { display: none; }
 /* at night the sun (.sea-sun) is a moon: the same disc with craters */
 [data-sea='night'] .sea-sun,
 html.dark .sea-sun { background-image: radial-gradient(circle at 34% 34%, #b7ccd6 0 13%, #0000 15%), radial-gradient(circle at 66% 57%, #b7ccd6 0 17%, #0000 19%), radial-gradient(circle at 39% 73%, #b7ccd6 0 7%, #0000 9%); }
@@ -288,6 +293,10 @@ html.dark .sea-stars { display: block; }
 /* The animation classes sit in the components layer, so that an [animation-duration:...] on one element can override them. */
 @layer components {
   .sea-wave { animation: sea-wave 10s linear infinite; }
+  .sea-homing { animation: sea-homing 4s ease-out both; }
+  .sea-asleep { animation: sea-asleep 4s linear both; }
+  .sea-zzz { opacity: 0; animation: sea-zzz 3s ease-out infinite; }
+  .sea-leap { opacity: 0; animation: sea-leap 5s linear infinite; }
   .sea-drift { animation: sea-drift 40s linear infinite; animation-delay: -20s; pointer-events: none; }
   .sea-bob { position: absolute; inset: 0; animation: sea-bob 4s ease-in-out infinite; }
   .sea-flap { transform-box: fill-box; transform-origin: center; animation: sea-flap 1.1s ease-in-out infinite; }
@@ -310,6 +319,11 @@ html.dark .sea-stars { display: block; }
 @keyframes sea-turn { 0%, 49% { transform: scaleX(1); } 51%, 98% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
 @keyframes sea-hand { 25% { transform: rotate(-10deg); } 75% { transform: rotate(22deg); } }
 @keyframes sea-cheer { 50% { transform: translateY(-4px); } }
+@keyframes sea-homing { 0% { opacity: 1; transform: translate(40vw, -30%); } 94% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes sea-asleep { 0%, 94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes sea-zzz { 20% { opacity: 1; } 100% { opacity: 0; transform: translate(0.5rem, -1rem); } }
+/* up and over in the first half, then under water until the next leap. --high is each fish's share of the full leap. */
+@keyframes sea-leap { 0% { opacity: 0; transform: translate(0, 0.5rem) rotate(-45deg); } 6% { opacity: 1; } 26% { transform: translate(1.25rem, calc(var(--high) * -2.75rem)) rotate(0); } 44% { opacity: 1; } 52%, 100% { opacity: 0; transform: translate(2.5rem, 0.5rem) rotate(45deg); } }
 @keyframes sea-wave { to { transform: translateX(-50%); } }
 @keyframes sea-drift { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes sea-bob { 50% { transform: translateY(-9px); } }

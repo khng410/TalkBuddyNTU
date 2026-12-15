@@ -1,5 +1,6 @@
 /** The thin band of sea under the header and the shore above the footer, for signed-in pages. */
 import { Gull } from './gull';
+import { Leapers, Roost } from './night';
 import { Branch, Cloud, Wave } from './ocean-scene';
 import { Boat } from './voyage';
 
@@ -14,12 +15,15 @@ export function SeaStrip() {
         <Cloud className="top-1 left-[56%] w-10 opacity-80 md:top-4 md:w-16" />
       </div>
       <Wave className="sea-wave bottom-0 h-9! opacity-60 [animation-duration:13s] md:h-12!" fill="var(--sea-back, var(--sea-top))" />
-      <div className="sea-rock absolute bottom-2 left-[70%] w-8 md:bottom-3 md:w-12">
+      <div className="sea-day sea-rock absolute bottom-2 left-[70%] w-8 md:bottom-3 md:w-12">
         <Boat className="w-full" />
       </div>
+      {/* between the waves, so the front one laps at the rock */}
+      <Roost className="bottom-0 left-[3%] w-24 md:w-36" />
       <Wave className="sea-wave -bottom-1 h-6! [animation-direction:reverse] [animation-duration:9s] md:h-8!" fill="var(--sea-top)" />
-      {/* Gió glides to and fro, never out of sight, and turns round at each end */}
-      <div className="sea-glide absolute inset-0">
+      <Leapers className="bottom-1" size="w-4 md:w-7" />
+      {/* by day Gió glides to and fro, never out of sight, and turns round at each end */}
+      <div className="sea-day sea-glide absolute inset-0">
         <div className="sea-bob">
           <div className="sea-turn absolute top-2.5 left-0 md:top-4">
             <Gull pose="fly" className="block size-10 md:size-14" />

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { signInWithGoogle } from '@/app/login/actions';
 import { Gull } from './gull';
+import { Leapers, Roost } from './night';
 import { Branch, Cloud, Fan, Fish, Wave, Weed } from './ocean-scene';
 import { Shell, Starfish } from './sea-strip';
 import { SubmitButton } from './submit';
@@ -46,7 +47,7 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
           <h1 className="mt-3 mb-3 text-4xl leading-tight min-[360px]:text-[2.6rem] sm:text-5xl lg:mt-6 lg:text-6xl">
             {t.title[0]}
             <br />
-            <span className="decoration-cta underline decoration-wavy decoration-3 underline-offset-8 [text-decoration-skip-ink:none]">{t.title[1]}</span>
+            {t.title[1]}
           </h1>
           <p className="max-w-md text-base font-medium sm:text-lg">{t.lead}</p>
           {signedIn ? (
@@ -76,18 +77,22 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
 
       <div aria-hidden="true" className="pointer-events-none relative h-28 shrink-0 bg-linear-to-b from-[var(--sea-top)] to-[var(--sea-deep)] md:h-[clamp(10rem,26svh,15rem)]">
         <Wave className="sea-wave -top-[3.6rem] opacity-60 [animation-duration:13s] md:-top-[4.6rem] md:h-16!" fill="var(--sea-back, var(--sea-top))" />
-        <div className="sea-rock absolute -top-16 right-[4%] w-14 md:-top-28 md:right-[6%] md:w-28">
+        <div className="sea-day sea-rock absolute -top-16 right-[4%] w-14 md:-top-28 md:right-[6%] md:w-28">
           <Boat className="w-full" />
         </div>
+        {/* between the waves, so the front one laps at the rock */}
+        <Roost className="bottom-[calc(100%+1rem)] left-[2%] w-32 md:bottom-[calc(100%+1.25rem)] md:w-48" />
         <Wave className="sea-wave -top-[47px] [animation-direction:reverse] [animation-duration:9s] md:-top-[55px] md:h-14!" fill="var(--sea-top)" />
         {/* Gió glides to and fro just above the water: below the greetings, and turning back before the boat */}
-        <div className="sea-glide absolute -top-20 right-20 left-0 md:right-48">
+        <div className="sea-day sea-glide absolute -top-20 right-20 left-0 md:right-48">
           <div className="sea-float">
             <div className="sea-turn w-fit">
               <Gull pose="fly" className="block size-12 md:size-24" />
             </div>
           </div>
         </div>
+
+        <Leapers className="-top-6 md:-top-8" size="w-6 md:w-11" />
 
         <div className="absolute inset-0 overflow-hidden">
           {[6, 27, 49, 73, 92].map((left, i) => (
