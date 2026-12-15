@@ -1,4 +1,6 @@
 'use client';
+import { Empty } from '@/components/empty';
+import { Gull } from '@/components/gull';
 import { LiveKitRoom, PreJoin, useRoomContext, VideoConference } from '@livekit/components-react';
 import '@livekit/components-styles';
 import { DisconnectReason, RoomEvent, type RemoteParticipant } from 'livekit-client';
@@ -38,10 +40,12 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked }: Props
   const [removed, setRemoved] = useState(false);
   if (removed) {
     return (
-      <p className="error" role="alert">
-        You were removed from this class. If that was a mistake, the tutor can let you back in; then reload this page.{' '}
-        <Link href={`/meetings/${meetingId}`}>Back to the class page</Link>
-      </p>
+      <div role="alert">
+        <Empty title="You were removed from this class.">
+          If that was a mistake, the tutor can let you back in; then reload this page.{' '}
+          <Link href={`/meetings/${meetingId}`}>Back to the class page</Link>
+        </Empty>
+      </div>
     );
   }
   return (
@@ -68,17 +72,23 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked }: Props
           {!preview && <Arrivals />}
         </LiveKitRoom>
       ) : (
-        <div data-lk-theme="default">
-          {/* the component insists on a name; the class already has one, so its box is hidden */}
-          <PreJoin
-            defaults={{ username: 'me', audioEnabled: false, videoEnabled: !camBlocked }}
-            persistUserChoices={false}
-            onValidate={() => true}
-            joinLabel="Join class"
-            onSubmit={(v) => setChoice({ mic: v.audioEnabled, camera: v.videoEnabled && !camBlocked })}
-            onError={(e) => setProblem(e.message)}
-          />
-        </div>
+        <>
+          <div className="room-hello">
+            <Gull pose="wait" className="sea-float" />
+            <p>Ready to dive in?</p>
+          </div>
+          <div data-lk-theme="default">
+            {/* the component insists on a name; the class already has one, so its box is hidden */}
+            <PreJoin
+              defaults={{ username: 'me', audioEnabled: false, videoEnabled: !camBlocked }}
+              persistUserChoices={false}
+              onValidate={() => true}
+              joinLabel="Join class"
+              onSubmit={(v) => setChoice({ mic: v.audioEnabled, camera: v.videoEnabled && !camBlocked })}
+              onError={(e) => setProblem(e.message)}
+            />
+          </div>
+        </>
       )}
     </>
   );

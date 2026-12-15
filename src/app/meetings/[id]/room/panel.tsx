@@ -38,8 +38,11 @@ export function Panel({ meetingId, first, locked, screenShare, micsOff, camerasO
       <ul>
         {state.host &&
           state.students.map((s) => (
-            <li key={s.id} className="row">
-              <span>{s.name}{s.handRaisedAt && ' ✋'}</span>
+            <li key={s.id} className={s.handRaisedAt ? 'row hand-up' : 'row'}>
+              <span>
+                {s.name}
+                {s.handRaisedAt && <> <span className="sea-hand">✋</span></>}
+              </span>
               {s.handRaisedAt && button('Lower hand', { type: 'declineHand', userId: s.id })}
               {s.micAllowed ? button('Mic off', { type: 'micOff', userId: s.id }) : button('Allow mic', { type: 'allowMic', userId: s.id })}
               {s.camBlocked ? button('Allow camera', { type: 'allowCamera', userId: s.id }) : button('Camera off', { type: 'cameraOff', userId: s.id })}

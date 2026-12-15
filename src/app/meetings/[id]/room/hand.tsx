@@ -1,4 +1,5 @@
 'use client';
+import { Wave } from '@/components/ocean-scene';
 import { Button } from '@/components/ui/button';
 import type { RoomState } from '@/lib/room';
 import { hand } from './actions';
@@ -10,8 +11,14 @@ export function Hand({ meetingId, first }: { meetingId: string; first: RoomState
   return (
     <section aria-live="polite">
       {error && <p className="error" role="alert">{error}</p>}
-      <Button className="in-class bg-cta text-cta-foreground hover:bg-cta/85 h-10 rounded-full px-5 font-bold" disabled={busy} onClick={() => run(() => hand(meetingId, !state.handRaised))}>
+      <Button className="in-class bg-cta text-cta-foreground hover:bg-cta/85 relative h-10 overflow-hidden rounded-full px-5 font-bold" disabled={busy} onClick={() => run(() => hand(meetingId, !state.handRaised))}>
         {state.handRaised ? 'Lower hand' : 'Raise hand ✋'}
+        {/* the water comes up in the button while the hand is up */}
+        {state.handRaised && (
+          <span aria-hidden="true">
+            <Wave className="sea-wave bottom-0 h-2.5! [animation-duration:2.5s]" fill="var(--sea-water)" />
+          </span>
+        )}
       </Button>
       {!state.micAllowed && <p>The tutor turned your microphone off.</p>}
       {state.camBlocked && <p>The tutor turned your camera off.</p>}
