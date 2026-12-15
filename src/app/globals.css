@@ -168,6 +168,38 @@
 .lk-prejoin .lk-username-container input { display: none; }
 /* and the things that only make sense once you are in */
 main:has(.lk-prejoin) .in-class { display: none; }
+/* Gió's day follows the hour in Nha Trang (data-sea on <html>, from the sea clock): she stretches at dawn, flies by day,
+   watches the sun go down. By night, or in dark mode, it is her camp. */
+.gio-at { display: none; }
+html:not([data-sea='dawn'], [data-sea='sunset'], [data-sea='night']) .gio-at-day,
+[data-sea='dawn'] .gio-at-dawn,
+[data-sea='sunset'] .gio-at-sunset { display: block; }
+.login-sun { position: absolute; top: 14%; left: 7%; }
+[data-sea='dawn'] .login-sun { top: 46%; }
+[data-sea='sunset'] .login-sun { left: 62%; top: 40%; }
+.gio-sun { position: absolute; left: 14%; top: 6%; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--sun); box-shadow: 0 0 18px 6px color-mix(in srgb, var(--sun) 55%, transparent); }
+[data-sea='dawn'] .gio-sun { left: 8%; top: 46%; }
+[data-sea='sunset'] .gio-sun { left: auto; right: 12%; top: 36%; }
+@media (prefers-reduced-motion: no-preference) {
+  .gio-sun, [data-sea='dawn'] .gio-sun, [data-sea='sunset'] .gio-sun { transition: top 2s, left 2s, right 2s; }
+  .gio-nod { transform-origin: 30% 100%; animation: gio-nod 6s ease-in-out infinite; }
+  .gio-stretch { transform-origin: bottom; animation: gio-stretch 5s ease-in-out infinite; }
+  /* the scenery leans a little away from the pointer, near things more than far ones; Gió's eyes follow it */
+  .par-far { translate: calc(var(--px, 0) * -3px) calc(var(--py, 0) * -2px); }
+  .par-near { translate: calc(var(--px, 0) * 4px) calc(var(--py, 0) * 2px); }
+  .gio-pupil { transform: translate(calc(var(--px, 0) * 1.4px), calc(var(--py, 0) * 1.1px)); transition: transform 0.15s; }
+  .camp-firefly { animation: camp-firefly 4s ease-in-out infinite; }
+  .camp-shoot { animation: camp-shoot 18s linear infinite; }
+}
+.camp-firefly { opacity: 0.8; }
+/* the wishing star is only there when things move */
+.camp-shoot { display: none; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .camp-shoot { display: block; } }
+@keyframes gio-nod { 0%, 35%, 100% { transform: none; } 50%, 75% { transform: rotate(7deg) translateY(2px); } }
+@keyframes gio-stretch { 0%, 100% { transform: none; } 40% { transform: scale(0.94, 1.12) rotate(-3deg); } 60% { transform: scale(0.94, 1.12) rotate(3deg); } }
+@keyframes camp-firefly { 0%, 100% { opacity: 0.15; transform: translate(0, 0); } 50% { opacity: 1; transform: translate(4px, -5px); } }
+@keyframes camp-shoot { 0% { visibility: hidden; left: 98%; top: -4%; } 1% { visibility: visible; left: 98%; top: -4%; } 22% { visibility: visible; left: 52%; top: 26%; } 23%, 100% { visibility: hidden; left: 52%; top: 26%; } }
+
 /* her night (components/night-camp.tsx): without motion the beam, the fire and the z's stay still, with no sparks */
 .camp-beam { transform-origin: 138px 15px; }
 .camp-flame { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -248,7 +280,7 @@ body::after {
 
 /* One sea at a time. The strip above <main> goes where the page needs the height (the video room, so its
    controls stay on screen) or has a sea of its own (the home page at /about), and there the shore goes too. */
-.sea-scene:has(~ main :is([data-lk-theme], .sea-ocean, .room-removed)),
+.sea-scene:has(~ main :is([data-lk-theme], .sea-ocean, .room-removed, .logbook)),
 main:has(.sea-ocean) ~ .sea-shore { display: none; }
 
 /* the video room: the height leaves room for the header, title and buttons row, so the control bar stays on screen */

@@ -40,8 +40,10 @@ function Waiting({ asleep = false }: { asleep?: boolean }) {
         <path d="M39.500 18q3.500 3.500 7 0" fill="none" />
       ) : (
         <>
-          <circle cx="43" cy="18" r="3.200" fill={ink} stroke="none" />
-          <circle cx="44.200" cy="16.800" r="1.200" fill="#fff" stroke="none" />
+          <g className="gio-pupil">
+            <circle cx="43" cy="18" r="3.200" fill={ink} stroke="none" />
+            <circle cx="44.200" cy="16.800" r="1.200" fill="#fff" stroke="none" />
+          </g>
         </>
       )}
       <ellipse cx="40" cy="26" rx="3.500" ry="2.300" fill={coral} opacity="0.450" stroke="none" />
@@ -140,11 +142,26 @@ const Sleeping = () => <Waiting asleep />;
 
 const poses = { wait: Waiting, fly: Flying, cheer: Cheering, sleep: Sleeping };
 
-export function Gull({ pose, className = 'size-12', mood }: { pose: keyof typeof poses; className?: string; mood?: Mood }) {
+export function Gull({ pose, className = 'size-12', mood, shades, tired }: { pose: keyof typeof poses; className?: string; mood?: Mood; shades?: boolean; tired?: boolean }) {
   const Pose = poses[pose];
   return (
     <svg viewBox="0 0 64 64" className={`overflow-visible ${className}`} aria-hidden="true" stroke={ink} strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round">
       {pose === 'cheer' ? <Cheering mood={mood} /> : <Pose />}
+      {/* a tired Gió: heavy lids over the eye and a slow nod */}
+      {tired && pose === 'wait' && (
+        <g>
+          <path d="M39.400 18.200a3.600 3.600 0 0 1 7.200 0z" fill="#fff" />
+          <path d="M39.400 18.200h7.200" fill="none" strokeWidth="1.400" />
+        </g>
+      )}
+      {/* sunglasses, over the eye wherever the pose puts it: (43, 18) sitting, (49, 26) flying */}
+      {shades && (pose === 'fly' || pose === 'wait') && (
+        <g transform={pose === 'fly' ? 'translate(6 8)' : undefined} fill={ink} stroke={ink}>
+          <path d="M39.200 14.600h8.400v4q0 2.800-2.800 2.800h-2.800q-2.800 0-2.800-2.800z" />
+          <path d="M39.200 15.600L35.500 14.800" fill="none" />
+          <path d="M40.800 16.400h2.800" stroke="#8fd3f4" strokeWidth="1" />
+        </g>
+      )}
     </svg>
   );
 }

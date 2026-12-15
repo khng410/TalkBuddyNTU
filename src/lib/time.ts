@@ -14,3 +14,6 @@ export const clockVN = (date: Date | string) => new Intl.DateTimeFormat('en-GB',
 
 export const formatVN = (date: Date | string) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));
+
+/** How long a class really ran, from its start until it was ended: not the length it was booked for. */
+export const ranMinutes = (startsAt: string, endedAt: string) => Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startsAt)) / 60_000));

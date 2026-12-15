@@ -17,15 +17,23 @@ const fish = [
 const mumbles = ['Mmm… five more minutes…', 'Is it morning yet?', 'I dreamt of a giant fish…', 'Shh… still studying… zzz'];
 
 /** Gió's night: she sleeps by a campfire under the lighthouse. Tap her and she wakes, mumbles and dozes off again. */
-export function NightCamp({ scene = 'w-40' }: { scene?: string }) {
+export function NightCamp({ scene = 'w-40', tier = 5 }: { scene?: string; tier?: number }) {
   const [taps, setTaps] = useState(0);
   const [awake, setAwake] = useState(false);
+  const [wishes, setWishes] = useState(0);
+  const [wished, setWished] = useState(false);
 
   useEffect(() => {
     if (!awake) return;
     const timer = setTimeout(() => setAwake(false), 3000);
     return () => clearTimeout(timer);
   }, [awake, taps]);
+
+  useEffect(() => {
+    if (!wished) return;
+    const timer = setTimeout(() => setWished(false), 2200);
+    return () => clearTimeout(timer);
+  }, [wished, wishes]);
 
   return (
     <>
@@ -55,6 +63,7 @@ export function NightCamp({ scene = 'w-40' }: { scene?: string }) {
           {/* the beam stops short of the moon at every point of its sweep */}
           <path className="camp-beam" d="M138 15L60 5v20z" fill="#ffe9a3" opacity="0.18" />
           {/* a full moon in its halo */}
+          <g className="par-far">
           <circle className="camp-glow" cx="22" cy="10" r="19" fill="#f4f1d8" opacity="0.2" />
           <circle cx="22" cy="10" r="12" fill="#f4f1d8" />
           <g fill="#d9d4b4">
@@ -62,7 +71,26 @@ export function NightCamp({ scene = 'w-40' }: { scene?: string }) {
             <circle cx="27" cy="13" r="2" />
             <circle cx="20" cy="16" r="1.500" />
           </g>
+          </g>
           <path d="M20 80q8-16 44-16t50-4q34-4 46 20z" fill="#8a7650" />
+          {/* the island grows with the points earned */}
+          {tier >= 1 && (
+            <g className="par-near">
+              <path d="M154 72q5-14 0-30" fill="none" stroke="#5a3d2a" strokeWidth="3.500" />
+              <path d="M154 42q-12-5-20 4q10-3 20-1zM154 42q-4-12-18-9q10 1 16 11zM154 42q6-12 18-8q-11 0-16 10zM154 42q13-2 18 7q-9-5-18-3z" fill="#1f6b50" stroke="#14513c" strokeWidth="0.800" />
+            </g>
+          )}
+          {tier >= 3 && (
+            <g>
+              <circle className="camp-glow" cx="113" cy="64" r="9" fill="#ffd166" opacity="0.25" />
+              <path d="M108 70v-5q0-3 5-3t5 3v5z" fill="#a9744f" stroke="#6b4a2f" strokeWidth="1" />
+              <circle cx="113" cy="60" r="2" fill="#fff" stroke="none" />
+            </g>
+          )}
+          {tier >= 5 &&
+            [[40, 46], [122, 38], [70, 14]].map(([x, y], i) => (
+              <circle key={x} className="camp-firefly" cx={x} cy={y} r="1.400" fill="#d9f56b" style={{ animationDelay: `${i * 0.8}s` }} />
+            ))}
           {/* lighthouse */}
           <path d="M129 64l4-43h10l4 43z" fill="#e8f4f7" />
           <path d="M131.500 37h13l1 10h-15z" fill="#c9503c" />
@@ -96,6 +124,27 @@ export function NightCamp({ scene = 'w-40' }: { scene?: string }) {
               </text>
             ))}
         </svg>
+        {/* now and then a shooting star crosses; a tap makes a wish on it */}
+        <button
+          type="button"
+          data-slot="button"
+          aria-label="Make a wish on the shooting star"
+          className="camp-shoot absolute z-10 size-7 cursor-pointer border-0 bg-transparent p-0"
+          onClick={() => {
+            setWishes(wishes + 1);
+            setWished(true);
+          }}
+        >
+          <svg viewBox="0 0 28 28" className="size-full" aria-hidden="true" stroke="none">
+            <path d="M0 24L19 9" stroke="#fff6c9" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+            <path d="M20 4q.6 4 4.800 4.800q-4.200 .8-4.800 4.800q-.6-4-4.800-4.800q4.200-.8 4.800-4.800z" fill="#fff6c9" />
+          </svg>
+        </button>
+        {wished && (
+          <span key={wishes} role="status" className="gio-say bg-card text-card-foreground absolute top-[8%] left-1/2 z-10 -translate-x-1/2 rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">
+            Wish made ✨
+          </span>
+        )}
         <button
           type="button"
           data-slot="button"

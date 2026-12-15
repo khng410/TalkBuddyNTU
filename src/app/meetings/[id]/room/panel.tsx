@@ -9,7 +9,7 @@ import { Notices } from './notices';
 import { TutorView } from './panel-view';
 import { useRoomState } from './use-room-state';
 
-type Props = { title: string; meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean; stage: React.ReactNode };
+type Props = { title: string; tier: number; meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean; stage: React.ReactNode };
 
 export function TutorRoom({ meetingId, first, ...props }: Props) {
   const router = useRouter();

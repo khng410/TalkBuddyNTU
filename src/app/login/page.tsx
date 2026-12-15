@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { ErrorBanner } from '@/components/error-banner';
+import { DayGio } from '@/components/gio-place';
 import { Mark } from '@/components/logo';
 import { NightCamp } from '@/components/night-camp';
 import { StatIcon, type Stat } from '@/components/stat-icons';
 import { SubmitButton } from '@/components/submit';
-import { TapGull } from '@/components/tap-gull';
+import { PointerVars } from '@/components/pointer-vars';
 import { signInWithGoogle } from './actions';
 import { Shore } from './shore';
 
@@ -17,15 +18,16 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <div className="mx-auto my-4 max-w-4xl overflow-x-clip md:my-10">
       <section className="bg-card grid grid-cols-1 rounded-3xl border text-center shadow-lg md:grid-cols-2">
         {/* Gió's shore: her beach by day, her lighthouse by night. A banner on a phone, half the card on wider screens */}
-        <div className="relative h-48 rounded-t-3xl bg-linear-to-b from-[#bfe6f7] to-[#eef9fc] md:h-auto md:min-h-[28rem] md:rounded-l-3xl md:rounded-tr-none dark:from-[#040d1a] dark:to-[#12324a]">
+        <div className="sea-scene relative h-48 rounded-t-3xl bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] md:h-auto md:min-h-[28rem] md:rounded-l-3xl md:rounded-tr-none">
+          <PointerVars />
           <Shore />
           <p className="bg-card absolute top-3 left-1/2 z-10 m-0 -translate-x-1/2 rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-sm">
             Chào bạn! Ready to speak?
           </p>
-          <div className="absolute inset-x-0 top-12 bottom-0 dark:hidden">
-            <TapGull className="size-14 md:size-24" />
+          <div className="sea-day absolute inset-x-0 top-12 bottom-0">
+            <DayGio size="size-14 md:size-24" perch="right-[42%] bottom-[1rem] md:bottom-[1.5rem]" />
           </div>
-          <div className="absolute inset-x-0 top-12 bottom-0 hidden overflow-hidden rounded-bl-3xl dark:block">
+          <div className="sea-night absolute inset-x-0 top-12 bottom-0 overflow-hidden rounded-bl-3xl">
             <NightCamp scene="w-56 md:w-full" />
           </div>
         </div>

@@ -9,6 +9,7 @@ import { RoomTitle } from './title';
 
 type Props = {
   title: string;
+  tier?: number;
   state: Extract<RoomState, { host: true }>;
   locked: boolean;
   screenShare: boolean;
@@ -28,7 +29,7 @@ type Props = {
 const off = 'border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive dark:border-destructive/50 dark:bg-destructive/20';
 
 /** The tutor's room: what concerns the class in the top bar, what concerns people beside the video. */
-export function TutorView({ title, state, locked, screenShare, micsOff, camerasOff, busy, error, act, tools, stage, chat, messages }: Props) {
+export function TutorView({ title, tier, state, locked, screenShare, micsOff, camerasOff, busy, error, act, tools, stage, chat, messages }: Props) {
   const [tab, setTab] = useState<'chat' | 'people'>('chat');
   // how many messages there were when the chat was last in sight
   const [seen, setSeen] = useState(0);
@@ -74,7 +75,7 @@ export function TutorView({ title, state, locked, screenShare, micsOff, camerasO
   return (
     <>
       <div className="room-bar">
-        <RoomTitle title={title} />
+        <RoomTitle title={title} tier={tier} />
         {tools}
         <Button variant="outline" className={`h-10 rounded-full px-4 ${locked ? off : ''}`} disabled={busy} aria-pressed={locked} title={locked ? 'Let students in again' : 'Keep anyone else out'} onClick={() => act({ type: 'lock', on: !locked })}>
           {locked ? <Lock /> : <LockOpen />}

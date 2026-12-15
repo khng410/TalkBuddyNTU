@@ -1,9 +1,9 @@
 import { BookOpen, Compass, PencilLine } from 'lucide-react';
 import { SeaAnimal } from '@/components/animals';
-import { Wave } from '@/components/ocean-scene';
+import { Fold } from '@/components/fold';
+import { GioPlace } from '@/components/gio-place';
 import { PearlDrop } from '@/components/pearl-drop';
 import { StatIcon, type Stat } from '@/components/stat-icons';
-import { TapGull } from '@/components/tap-gull';
 import { Section } from '@/components/section';
 import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
@@ -99,6 +99,13 @@ export function LogbookView(props: {
   stats: [icon: Stat, text: string][];
   confirm?: React.ReactNode;
   notes?: React.ReactNode;
+  /** one line about the notes, shown while the card is shut */
+  notesHint?: string;
+  /** open from the start: for a tutor with nothing written yet */
+  notesOpen?: boolean;
+  /** how far Gió's island has grown, and the line that says so */
+  gioTier?: number;
+  island?: string;
   chat?: React.ComponentProps<typeof Messages>['messages'];
   people?: Person[];
   rate?: React.ReactNode;
@@ -108,7 +115,7 @@ export function LogbookView(props: {
 }) {
   return (
     <>
-      <Section className="border-t-primary from-card to-accent overflow-x-clip border-t-4 bg-linear-to-br">
+      <Section className="logbook border-t-primary from-card to-accent overflow-x-clip border-t-4 bg-linear-to-br">
         {/* the title on one side, Gió's own bit of sky on the other; on a phone the sky goes underneath */}
         <div className="flex flex-wrap items-stretch gap-x-4 gap-y-2">
           <div className="flex min-w-0 flex-[1_1_18rem] items-start gap-3">
@@ -123,15 +130,12 @@ export function LogbookView(props: {
               </div>
             </div>
           </div>
-          <div className="relative h-32 min-w-0 flex-[1_1_16rem]">
-            <div className="absolute inset-x-0 bottom-0 h-5 overflow-hidden" aria-hidden="true">
-              <Wave className="sea-wave bottom-0 h-4! opacity-50 [animation-duration:11s]" fill="var(--sea-water)" />
-              <Wave className="sea-wave -bottom-1 h-3! opacity-70 [animation-direction:reverse] [animation-duration:7s]" fill="var(--sea-water)" />
-            </div>
-            <TapGull className="size-20" />
+          <div className="relative h-20 min-w-32 flex-[1_1_14rem]">
+            <GioPlace tier={props.gioTier} />
           </div>
         </div>
         {props.about && <p className="whitespace-pre-line wrap-break-word">{props.about}</p>}
+        {props.island && <p className="text-muted-foreground mt-0 mb-0 text-sm">{props.island}</p>}
         {props.stats.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {props.stats.map(([icon, text]) => (
@@ -149,16 +153,13 @@ export function LogbookView(props: {
 
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 [&>section]:first:mt-0">
-          {props.notes && <Section title="Class notes">{props.notes}</Section>}
+          {props.notes && <Fold title="Class notes" hint={props.notesHint} open={props.notesOpen}>{props.notes}</Fold>}
           {props.chat && props.chat.length > 0 && (
-            <Section>
-              <details>
-                <summary className="cursor-pointer text-xl font-bold">Chat ({props.chat.length})</summary>
-                <div className="mt-3 max-h-96 overflow-y-auto">
-                  <Messages messages={props.chat} />
-                </div>
-              </details>
-            </Section>
+            <Fold title={`Chat (${props.chat.length})`} hint={`${props.chat.at(-1)!.name}: ${props.chat.at(-1)!.text}`}>
+              <div className="max-h-96 overflow-y-auto">
+                <Messages messages={props.chat} />
+              </div>
+            </Fold>
           )}
         </div>
         <div className="min-w-0 [&>section]:first:mt-0">

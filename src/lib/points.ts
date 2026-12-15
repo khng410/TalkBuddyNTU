@@ -22,6 +22,13 @@ export async function pointsFrom(userId: string, meetingId: string) {
   return data.reduce((sum, row) => sum + row.amount, 0);
 }
 
+/** Everything someone has earned, in either role: what Gió's island is built from. Shop spending does not count. */
+export async function earnedPoints(userId: string) {
+  const { data, error } = await db().from('ledger').select('amount').eq('user_id', userId).eq('kind', 'earn');
+  if (error) throw error;
+  return data.reduce((sum, row) => sum + row.amount, 0);
+}
+
 /** Who was booked and stayed long enough, judged between the scheduled start and the end of the class. */
 async function presence(meeting: Meeting, endedAt: number) {
   const attended = await attendanceOf(meeting.id);

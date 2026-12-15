@@ -1,3 +1,4 @@
+import { Balloon } from '@/components/gio-place';
 import { Island } from '@/components/island';
 import { Cloud, Fish, Wave } from '@/components/ocean-scene';
 
@@ -17,13 +18,19 @@ const fish = [
 /** Behind Gió by day: Nha Trang's hills across the bay, sun, clouds, and a busy beach. */
 export function Shore() {
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-t-3xl md:rounded-l-3xl md:rounded-tr-none dark:hidden" aria-hidden="true">
-      <svg viewBox="0 0 60 60" className="absolute top-[14%] left-[7%] size-12 md:size-20">
-        <g className="origin-center motion-safe:animate-[spin_40s_linear_infinite]">
-          <path d="M30 2v8M30 50v8M2 30h8M50 30h8M10 10l6 6M44 44l6 6M10 50l6-6M44 16l6-6" stroke="#ffc53d" strokeWidth="3.500" strokeLinecap="round" />
-        </g>
-        <circle cx="30" cy="30" r="14" fill="#ffd166" />
-      </svg>
+    <div className="sea-day absolute inset-0 overflow-hidden rounded-t-3xl md:rounded-l-3xl md:rounded-tr-none" aria-hidden="true">
+      {/* the sun is where the hour of the day puts it */}
+      <div className="login-sun par-far">
+        <svg viewBox="0 0 60 60" className="size-12 md:size-20">
+          <g className="origin-center motion-safe:animate-[spin_40s_linear_infinite]">
+            <path d="M30 2v8M30 50v8M2 30h8M50 30h8M10 10l6 6M44 44l6 6M10 50l6-6M44 16l6-6" style={{ stroke: 'var(--sun)' }} strokeWidth="3.500" strokeLinecap="round" />
+          </g>
+          <circle cx="30" cy="30" r="14" style={{ fill: 'var(--sun)' }} />
+        </svg>
+      </div>
+      <div className="sea-drift absolute inset-x-0 top-[24%] h-16" style={{ animationDuration: '90s' }}>
+        <Balloon className="left-[46%] h-14 w-10" />
+      </div>
       {clouds.map(([top, width, takes, from]) => (
         <div key={top} className={`sea-drift absolute inset-x-0 h-10 ${top}`} style={{ animationDuration: `${takes}s`, animationDelay: `${from}s` }}>
           <Cloud className={`left-[40%] fill-white! ${width}`} />
@@ -34,7 +41,7 @@ export function Shore() {
         <path d="M4 10q7-7 12 0q5-7 12 0M36 16q5-5 9 0q4-5 9 0" />
       </svg>
       {/* hills across the bay */}
-      <svg viewBox="0 0 400 80" preserveAspectRatio="none" className="absolute inset-x-0 bottom-[30%] h-[22%] w-full">
+      <svg viewBox="0 0 400 80" preserveAspectRatio="none" className="par-far absolute inset-x-0 bottom-[30%] h-[22%] w-full">
         <path d="M0 80V44Q40 18 78 40T150 30Q176 14 204 36L240 80z" fill="#a9d2df" />
         <path d="M170 80q40-46 74-44t52-22q26-8 46 14t58 16v36z" fill="#8cc3d4" />
         <path d="M0 80V66q60-18 120-4t120 8t160-10v20z" fill="#79b48f" />
@@ -51,6 +58,7 @@ export function Shore() {
           </span>
         </span>
       ))}
+      <div className="par-near absolute inset-0">
       <Island className="h-28 w-full md:h-48">
         {/* a sandcastle, a beach ball and two shells */}
         <g stroke="#c99a4a" strokeWidth="1" strokeLinejoin="round">
@@ -59,14 +67,10 @@ export function Shore() {
           <path d="M37 37v-8l8 3l-8 3" fill="#ff5d8f" />
         </g>
         <path d="M34 58v-4q2-3 4 0v4z" fill="#8a5a3b" />
-        <g stroke="#24455c" strokeWidth="0.800">
-          <circle cx="172" cy="54" r="7" fill="#fff" />
-          <path d="M172 47q-7 7 0 14q-2-7 0-14z" fill="#ff7a59" />
-          <path d="M172 47q7 7 0 14q2-7 0-14z" fill="#2bb3c0" />
-        </g>
         <path d="M70 60q-5-8 3-9q8 1 3 9z" fill="#ffc2b3" stroke="#d9705c" strokeWidth="0.800" />
         <path d="M136 60q-4-6 2-7q6 1 2 7z" fill="#fff" stroke="#c99a4a" strokeWidth="0.800" />
       </Island>
+      </div>
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation';
 import { AppError } from '@/lib/errors';
 import { joinToken } from '@/lib/livekit';
 import { getMeeting } from '@/lib/meetings';
+import { tierFor } from '@/lib/island';
+import { earnedPoints } from '@/lib/points';
 import { roomState } from '@/lib/room';
 import { signedIn } from '@/lib/web';
 import { Chat } from './chat';
@@ -35,6 +37,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
 
   const hosting = meeting.tutor_id === user.id;
   const state = await roomState(user.id, id);
+  const tier = tierFor(await earnedPoints(user.id));
   const stage = (
     <Room
       serverUrl={process.env.LIVEKIT_URL!}
@@ -46,12 +49,12 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
   );
 
   if (hosting) {
-    return <TutorRoom title={meeting.topic} meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} stage={stage} />;
+    return <TutorRoom title={meeting.topic} tier={tier} meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} stage={stage} />;
   }
   return (
     <>
       <div className="room-bar">
-        <RoomTitle title={meeting.topic} />
+        <RoomTitle title={meeting.topic} tier={tier} />
         <Notices />
         <Hand meetingId={id} first={state} />
       </div>

@@ -6,7 +6,9 @@ import { loadProfile, type Profile } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
 import { memo, tutorNotes } from '@/lib/memo';
 import { listSignups, type Meeting } from '@/lib/meetings';
-import { attendanceOf, pointsFrom } from '@/lib/points';
+import { attendanceOf, earnedPoints, pointsFrom } from '@/lib/points';
+import { islandLine, tierFor } from '@/lib/island';
+import { ranMinutes } from '@/lib/time';
 import { attendanceReport, ratingsFor } from '@/lib/safety';
 import { looksFor } from '@/lib/shop';
 import { Name } from '../../name';
@@ -27,16 +29,21 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
   const came = hosting ? await attendanceReport(user.id, id) : [];
   const ratings = hosting || user.adminLevel !== 'none' ? await ratingsFor(user.id, id) : null;
   const notes = hosting ? await tutorNotes(id) : null;
+  // what the tutor has written, whoever is reading it
+  const shown = hosting ? notes : (page?.notes ?? null);
+  const written = shown && (shown.words || shown.mistakes || shown.practise) ? shown : null;
   const attended = !hosting && mine?.status === 'joined' && (await attendanceOf(id))[user.id];
   const tutor = await loadProfile(meeting.tutor_id);
   const looks = await looksFor([meeting.tutor_id]);
+  const earned = await earnedPoints(user.id);
   // only someone with a part in the class is shown pearls; a student who never came has none on the way
   const pearls =
     hosting || mine?.status === 'joined'
       ? { points: await pointsFrom(user.id, id), waiting: meeting.counted && !meeting.paid_at && (hosting || !!attended), once: `pearls:${id}` }
       : undefined;
 
-  const stats: [Stat, string][] = [['time', `${page && !hosting ? page.minutes : meeting.length_min} ${page && !hosting ? 'minutes for you' : 'minutes'}`]];
+  const ran = ranMinutes(meeting.starts_at, meeting.ended_at ?? meeting.starts_at);
+  const stats: [Stat, string][] = [['time', page && !hosting ? `${page.minutes} minutes for you` : `${ran} ${ran === 1 ? 'minute' : 'minutes'}`]];
   if (page) stats.push(['students', `${page.attended.length} ${page.attended.length === 1 ? 'student' : 'students'}`]);
   if (ratings?.length) stats.push(['stars', (ratings.reduce((sum, r) => sum + r.stars, 0) / ratings.length).toFixed(1)]);
   if (hosting) stats.push(meeting.counted ? ['counted', 'Counted for points'] : ['uncounted', 'Did not count for points']);
@@ -83,6 +90,10 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
             </Section>
           )
         }
+        gioTier={tierFor(earned)}
+        island={islandLine(earned)}
+        notesHint={written ? [written.words, written.mistakes, written.practise].filter(Boolean).join(' · ') : hosting ? 'Nothing written yet' : 'The tutor wrote no notes'}
+        notesOpen={hosting && !written}
         notes={hosting ? <NotesForm notes={notes} action={saveNotes.bind(null, id)} /> : page?.notes && <NotesRead notes={page.notes} />}
         chat={page?.chat}
         people={people}
