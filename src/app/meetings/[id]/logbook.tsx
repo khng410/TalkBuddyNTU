@@ -1,0 +1,99 @@
+import Link from 'next/link';
+import type { Stat } from '@/components/stat-icons';
+import { SubmitButton } from '@/components/submit';
+import { Section } from '@/components/section';
+import { loadProfile, type Profile } from '@/lib/auth';
+import { AppError } from '@/lib/errors';
+import { memo, tutorNotes } from '@/lib/memo';
+import { listSignups, type Meeting } from '@/lib/meetings';
+import { attendanceOf, pointsFrom } from '@/lib/points';
+import { attendanceReport, ratingsFor } from '@/lib/safety';
+import { looksFor } from '@/lib/shop';
+import { Name } from '../../name';
+import { blockStudent, confirmTicks, rateMeeting, saveNote, saveNotes } from './actions';
+import { LogbookView, MyNote, NotesForm, NotesRead, RateForm } from './logbook-view';
+
+/** A finished class: what each person sees depends on their part in it. */
+export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profile }) {
+  const { id } = meeting;
+  const hosting = meeting.tutor_id === user.id;
+  const signups = await listSignups(id);
+  const mine = signups.find((s) => s.user_id === user.id);
+  // null for someone who did not take part
+  const page = await memo(user.id, id).catch((e) => {
+    if (e instanceof AppError) return null;
+    throw e;
+  });
+  const came = hosting ? await attendanceReport(user.id, id) : [];
+  const ratings = hosting || user.adminLevel !== 'none' ? await ratingsFor(user.id, id) : null;
+  const notes = hosting ? await tutorNotes(id) : null;
+  const attended = !hosting && mine?.status === 'joined' && (await attendanceOf(id))[user.id];
+  const tutor = await loadProfile(meeting.tutor_id);
+  const looks = await looksFor([meeting.tutor_id]);
+  // only someone with a part in the class is shown pearls; a student who never came has none on the way
+  const pearls =
+    hosting || mine?.status === 'joined'
+      ? { points: await pointsFrom(user.id, id), waiting: meeting.counted && !meeting.paid_at && (hosting || !!attended), once: `pearls:${id}` }
+      : undefined;
+
+  const stats: [Stat, string][] = [['time', `${page && !hosting ? page.minutes : meeting.length_min} ${page && !hosting ? 'minutes for you' : 'minutes'}`]];
+  if (page) stats.push(['students', `${page.attended.length} ${page.attended.length === 1 ? 'student' : 'students'}`]);
+  if (ratings?.length) stats.push(['stars', (ratings.reduce((sum, r) => sum + r.stars, 0) / ratings.length).toFixed(1)]);
+  if (hosting) stats.push(meeting.counted ? ['counted', 'Counted for points'] : ['uncounted', 'Did not count for points']);
+
+  // the tutor gets everyone who booked, with the minutes of those who came and the block button
+  const people = hosting
+    ? signups.map((s) => {
+        const there = came.find((c) => c.id === s.user_id);
+        return {
+          id: s.user_id,
+          name: s.profiles.full_name,
+          detail: there ? `${there.minutes} minutes` : 'Did not come',
+          action: (
+            <form action={blockStudent.bind(null, id, s.user_id)} className="m-0">
+              <SubmitButton look="danger">Block</SubmitButton>
+            </form>
+          ),
+        };
+      })
+    : page?.attended.map((name, i) => ({ id: String(i), name }));
+
+  return (
+    <>
+      <LogbookView
+        topic={meeting.topic}
+        about={meeting.about}
+        language={meeting.language}
+        level={meeting.level}
+        startsAt={meeting.starts_at}
+        tutor={<Name name={tutor.fullName} look={looks[meeting.tutor_id]} />}
+        stats={stats}
+        confirm={
+          hosting && meeting.counted && !meeting.paid_at && (
+            <Section title="Who took part?" className="border-cta">
+              <form action={confirmTicks.bind(null, id)}>
+                <p>Untick anyone who did not take part. Ticked students who stayed long enough get points. If you send nothing within 24 hours, everyone who stayed long enough gets them.</p>
+                {signups.filter((s) => s.status === 'joined').map((s) => (
+                  <label key={s.user_id} className="row">
+                    <input type="checkbox" name="took" value={s.user_id} defaultChecked /> {s.profiles.full_name}
+                  </label>
+                ))}
+                <SubmitButton look="cta">Confirm and give points</SubmitButton>
+              </form>
+            </Section>
+          )
+        }
+        notes={hosting ? <NotesForm notes={notes} action={saveNotes.bind(null, id)} /> : page?.notes && <NotesRead notes={page.notes} />}
+        chat={page?.chat}
+        people={people}
+        rate={attended && <RateForm action={rateMeeting.bind(null, id)} />}
+        ratings={ratings}
+        pearls={pearls}
+        myNote={page && <MyNote note={page.myNote} action={saveNote.bind(null, id)} />}
+      />
+      {(hosting || (mine && mine.status !== 'held')) && (
+        <p><Link href={`/report?meeting=${id}`}>Report a problem with this class</Link></p>
+      )}
+    </>
+  );
+}

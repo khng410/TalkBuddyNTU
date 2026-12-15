@@ -76,7 +76,36 @@ function Flying() {
   );
 }
 
-function Cheering() {
+export type Mood = 'happy' | 'love' | 'surprised' | 'dizzy';
+
+/** The front-facing eyes for each mood. */
+function Eyes({ mood }: { mood: Mood }) {
+  if (mood === 'love') {
+    return (
+      <g fill="#ff4d6d" stroke="none">
+        {[24.5, 39.5].map((x) => (
+          <path key={x} d={`M${x} 28.500l-4.500-4.300q-2.500-3.500 1-5q2.500-.800 3.500 1.800q1-2.600 3.500-1.800q3.500 1.500 1 5z`} />
+        ))}
+      </g>
+    );
+  }
+  if (mood === 'surprised') {
+    return (
+      <>
+        {[24.5, 39.5].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="23" r="4.500" fill="#fff" />
+            <circle cx={x} cy="23" r="2" fill={ink} stroke="none" />
+          </g>
+        ))}
+      </>
+    );
+  }
+  if (mood === 'dizzy') return <path d="M21 20l7 7m0-7l-7 7M36 20l7 7m0-7l-7 7" fill="none" strokeWidth="2.500" />;
+  return <path d="M21 25q3.500-5 7 0M36 25q3.500-5 7 0" fill="none" strokeWidth="2.500" />;
+}
+
+function Cheering({ mood = 'happy' }: { mood?: Mood }) {
   return (
     <g className="sea-cheer">
       <path d="M26 50l-3 7m-5 1q2-3 5-1q4 0 4 3zM38 50l3 7m-4 3q0-3 4-3q3-2 5 1z" fill={coral} stroke={coral} strokeWidth="2.500" />
@@ -88,11 +117,19 @@ function Cheering() {
         <Wing fill={grey} />
       </g>
       <path d="M32 10c11 0 17 8 17 18c0 4 1 6 2 10c1 9-7 15-19 15s-20-6-19-15c1-4 2-6 2-10c0-10 6-18 17-18z" fill="#fff" />
-      <path d="M21 25q3.500-5 7 0M36 25q3.500-5 7 0" fill="none" strokeWidth="2.500" />
+      <Eyes mood={mood} />
       <ellipse cx="21" cy="31" rx="3.500" ry="2.300" fill={coral} opacity="0.450" stroke="none" />
       <ellipse cx="43" cy="31" rx="3.500" ry="2.300" fill={coral} opacity="0.450" stroke="none" />
-      <path d="M26 30q6-4 12 0q-2 9-6 10q-4-1-6-10z" fill={coral} />
-      <path d="M27 31q5 2 10 0" fill="none" strokeWidth="1.200" />
+      {mood === 'surprised' ? (
+        <ellipse cx="32" cy="34" rx="4.500" ry="5.500" fill={coral} />
+      ) : mood === 'dizzy' ? (
+        <path d="M25 34q3.500-4 7 0t7 0" fill="none" />
+      ) : (
+        <>
+          <path d="M26 30q6-4 12 0q-2 9-6 10q-4-1-6-10z" fill={coral} />
+          <path d="M27 31q5 2 10 0" fill="none" strokeWidth="1.200" />
+        </>
+      )}
       <Tuft x={31} y={10} />
       <path d="M8 46l-5 2m7 4l-3 4M56 46l5 2m-7 4l3 4" stroke="#ffb627" strokeWidth="2.500" />
     </g>
@@ -103,11 +140,11 @@ const Sleeping = () => <Waiting asleep />;
 
 const poses = { wait: Waiting, fly: Flying, cheer: Cheering, sleep: Sleeping };
 
-export function Gull({ pose, className = 'size-12' }: { pose: keyof typeof poses; className?: string }) {
+export function Gull({ pose, className = 'size-12', mood }: { pose: keyof typeof poses; className?: string; mood?: Mood }) {
   const Pose = poses[pose];
   return (
     <svg viewBox="0 0 64 64" className={`overflow-visible ${className}`} aria-hidden="true" stroke={ink} strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round">
-      <Pose />
+      {pose === 'cheer' ? <Cheering mood={mood} /> : <Pose />}
     </svg>
   );
 }

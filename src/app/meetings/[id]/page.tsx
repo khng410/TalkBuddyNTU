@@ -20,8 +20,15 @@ import { Name } from '../../name';
 import { ClassBuilder } from '../class-builder';
 import { adminCancel, cancel, cancelTurnout, confirm, join, leave, remove, restore, save } from './actions';
 import { Countdown } from './countdown';
+import { Logbook } from './logbook';
 import { Memo } from './memo';
 import { Safety } from './safety';
+
+const Blocked = ({ name }: { name: string }) => (
+  <SuccessBanner>
+    {name} is now blocked from your classes. You can unblock them on the <Link href="/tutor/apply">Tutoring page</Link>.
+  </SuccessBanner>
+);
 
 export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; blocked?: string; booked?: string }> }) {
   const user = await signedIn();
@@ -29,6 +36,16 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   const { error, blocked, booked } = await searchParams;
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
+  if (meeting.status === 'ended') {
+    const gone = blocked && meeting.tutor_id === user.id ? (await listBlocked(user.id)).find((b) => b.id === blocked) : undefined;
+    return (
+      <>
+        <ErrorBanner error={error} />
+        {gone && <Blocked name={gone.name} />}
+        <Logbook meeting={meeting} user={user} />
+      </>
+    );
+  }
   const signups = await listSignups(id);
   const joined = signups.filter((s) => s.status === 'joined');
   const mine = signups.find((s) => s.user_id === user.id);
@@ -48,11 +65,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
       <ErrorBanner error={error} />
       {/* the address bar only asks: the card needs a real seat */}
       {booked && open && mine?.status === 'joined' && <Booked />}
-      {justBlocked && (
-        <SuccessBanner>
-          {justBlocked.name} is now blocked from your classes. You can unblock them on the <Link href="/tutor/apply">Tutoring page</Link>.
-        </SuccessBanner>
-      )}
+      {justBlocked && <Blocked name={justBlocked.name} />}
 
       <Section className="border-t-primary border-t-4">
         <SeaAnimal kind={animalFor(meeting.language)} className="float-right ml-2 size-16" />

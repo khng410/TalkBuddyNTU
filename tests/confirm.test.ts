@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { createMeeting } from '@/lib/meetings';
-import { confirmParticipants, endMeeting, payOverdue } from '@/lib/points';
+import { confirmParticipants, endMeeting, payOverdue, pointsFrom } from '@/lib/points';
 import { bookAndConfirm, createUser, meetingInput, resetDb, sql } from './helpers';
 
 vi.mock('livekit-server-sdk', async (original) => ({
@@ -50,6 +50,9 @@ describe('ticks and payment', () => {
     expect(await earned(m.students[0])).toEqual([10]);
     expect(await earned(m.students[2])).toEqual([]); // not ticked
     expect(await earned(m.students[3])).toEqual([]); // ticked, but left after 5 minutes
+    expect(await pointsFrom(m.students[0], m.id)).toBe(10);
+    expect(await pointsFrom(m.tutor, m.id)).toBe(20);
+    expect(await pointsFrom(m.students[2], m.id)).toBe(0);
   });
 
   test('a second submission changes nothing', async () => {

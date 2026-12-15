@@ -33,9 +33,13 @@ async function chatOf(meetingId: string) {
   return rows.map((r) => ({ id: r.id, at: r.at, text: r.text, name: r.profiles.full_name, userId: r.user_id }));
 }
 
+/** Says which messages are the reader's and which the tutor's, and leaves out everyone's account id. */
+const chatFor = (userId: string, tutorId: string, chat: Awaited<ReturnType<typeof chatOf>>) =>
+  chat.map(({ userId: from, ...message }) => ({ ...message, mine: from === userId, tutor: from === tutorId }));
+
 export async function listChat(userId: string, meetingId: string) {
   const meeting = await inClass(userId, meetingId);
-  return (await chatOf(meetingId)).map(({ userId: from, ...message }) => ({ ...message, mine: from === userId, tutor: from === meeting.tutor_id }));
+  return chatFor(userId, meeting.tutor_id, await chatOf(meetingId));
 }
 
 export type Notes = { words: string; mistakes: string; practise: string };
@@ -88,7 +92,7 @@ export async function memo(viewerId: string, meetingId: string) {
     startsAt: meeting.starts_at,
     attended: students.map((s) => s.profiles.full_name),
     minutes: Math.round(minutesPresent(attendance[viewerId] ?? [], Date.parse(meeting.ended_at!))),
-    chat,
+    chat: chatFor(viewerId, meeting.tutor_id, chat),
     notes,
     myNote: (mine.data?.text as string | undefined) ?? '',
   };

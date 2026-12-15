@@ -15,6 +15,13 @@ export async function attendanceOf(meetingId: string) {
   return byUser;
 }
 
+/** What one class has put into someone's points, corrections included. */
+export async function pointsFrom(userId: string, meetingId: string) {
+  const { data, error } = await db().from('ledger').select('amount').eq('user_id', userId).eq('meeting_id', meetingId);
+  if (error) throw error;
+  return data.reduce((sum, row) => sum + row.amount, 0);
+}
+
 /** Who was booked and stayed long enough, judged between the scheduled start and the end of the class. */
 async function presence(meeting: Meeting, endedAt: number) {
   const attended = await attendanceOf(meeting.id);
