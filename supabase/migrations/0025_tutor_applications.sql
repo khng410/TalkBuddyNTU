@@ -43,6 +43,8 @@ begin
   perform public.require_may_act_on(p_actor, p_target);
   if p_actor = p_target and p_status = 'approved' then raise exception 'You cannot approve your own application'; end if;
   select tutor_status into before from public.profiles where id = p_target for update;
+  -- an applicant is turned down only by decline_tutor, which gives them the reason
+  if before = 'pending' and p_status = 'none' then raise exception 'Decline this on the Tutor applications page, with a reason'; end if;
   update public.profiles set tutor_status = p_status where id = p_target;
   if p_status <> before then
     update public.tutor_applications set photo = null, decline_reason = null where user_id = p_target;

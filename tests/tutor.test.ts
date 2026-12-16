@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { loadProfile } from '@/lib/auth';
-import { applicationOf, approveTutor, declineTutor, listApplications, submitApplication, tutorPhoto } from '@/lib/tutor';
+import { applicationOf, approveTutor, declineTutor, listApplications, pickedLanguages, submitApplication, tutorPhoto } from '@/lib/tutor';
 import { setTutorStatus } from '@/lib/users';
 import { anon, createUser, resetDb, sql } from './helpers';
 
@@ -113,8 +113,19 @@ describe('deciding an application', () => {
     await setTutorStatus(admin.id, a.id, 'approved');
     expect((await applicationOf(a.id))!.hasPhoto).toBe(false);
     expect(await mails(a.id)).toHaveLength(1);
-    await setTutorStatus(admin.id, b.id, 'none');
-    expect((await applicationOf(b.id))!.hasPhoto).toBe(false);
+    await expect(setTutorStatus(admin.id, b.id, 'none')).rejects.toThrow('reason');
+    expect((await loadProfile(b.id)).tutorStatus).toBe('pending');
+    await setTutorStatus(admin.id, a.id, 'none');
+    expect((await loadProfile(a.id)).tutorStatus).toBe('none');
+  });
+
+  test('line breaks count once, as the text box counts them', async () => {
+    const [admin, user] = [await createUser({ adminLevel: 'owner' }), await createUser()];
+    const long = (n: number) => 'a\r\n'.repeat(n / 2);
+    await submitApplication(user.id, { ...good, why: long(1000) });
+    expect((await applicationOf(user.id))!.why).not.toContain('\r');
+    await declineTutor(admin.id, user.id, long(500));
+    expect((await loadProfile(user.id)).tutorStatus).toBe('none');
   });
 
   test('the list shows who is waiting, with or without details', async () => {
@@ -123,5 +134,29 @@ describe('deciding an application', () => {
     const [old, sent] = [await createUser({ tutorStatus: 'pending' }), await applicant()];
     expect((await listApplications(admin.id)).map((a) => [a.userId, a.details !== null])).toEqual([[sent.id, true], [old.id, false]]);
     await expect(listApplications(sent.id)).rejects.toThrow('admin');
+  });
+});
+
+describe('the languages on the form', () => {
+  const form = (fields: Record<string, string>, ticked: string[]) => {
+    const f = new FormData();
+    for (const l of ticked) f.append('language', l);
+    for (const [k, v] of Object.entries(fields)) f.set(k, v);
+    return f;
+  };
+
+  test('ticked languages are read, with the other one by its name', () => {
+    expect(pickedLanguages(form({ 'level-English': 'C1', 'level-Other': 'B2', otherLanguage: 'German' }, ['English', 'Other']))).toEqual([
+      { language: 'English', level: 'C1' },
+      { language: 'German', level: 'B2' },
+    ]);
+  });
+
+  test.each([
+    [{ 'level-Japanese': 'B1' }, 'Japanese'],
+    [{ 'level-Other': 'B1' }, 'Other'],
+    [{ otherLanguage: 'German' }, 'Other'],
+  ])('filled in but not ticked is refused, not dropped: %o', (fields, name) => {
+    expect(() => pickedLanguages(form({ 'level-English': 'C1', ...fields }, ['English']))).toThrow(name);
   });
 });

@@ -1,7 +1,7 @@
 import { ErrorBanner } from '@/components/error-banner';
 import { SubmitButton } from '@/components/submit';
 import { getSettings } from '@/lib/shop';
-import { applicationOf, submitApplication } from '@/lib/tutor';
+import { applicationOf, pickedLanguages, submitApplication } from '@/lib/tutor';
 import { act, attempt, signedIn } from '@/lib/web';
 import { requireUser } from '@/lib/auth';
 import { listBlocked, unblock } from '@/lib/safety';
@@ -18,7 +18,7 @@ async function apply(_: { error: string }, form: FormData) {
       {
         major: field('major'),
         year: field('year'),
-        languages: form.getAll('language').map(String).map((l) => ({ language: l === 'Other' ? field('otherLanguage') : l, level: field(`level-${l}`) })),
+        languages: pickedLanguages(form),
         certificate: field('certificate'),
         why: field('why'),
         agreed: form.get('agreed') === 'on',

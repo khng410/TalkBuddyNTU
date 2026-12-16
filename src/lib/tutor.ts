@@ -3,7 +3,7 @@ import { loadProfile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 import { readable } from './photo';
-import { LEVELS, YEARS } from './tutor-options';
+import { LANGUAGES, LEVELS, YEARS } from './tutor-options';
 import { assertAdmin } from './users';
 
 export type ApplicationInput = {
@@ -17,10 +17,24 @@ export type ApplicationInput = {
 
 export type Application = Omit<ApplicationInput, 'agreed'> & { hasPhoto: boolean; submittedAt: string; declineReason: string | null };
 
+// a form sends a line break as two characters, the text box counts it as one
+const typed = (text: string) => text.replace(/\r\n/g, '\n').trim();
+
+/** The ticked languages. One filled in but not ticked is refused, so it is never silently left out. */
+export function pickedLanguages(form: FormData) {
+  const field = (name: string) => String(form.get(name) ?? '').trim();
+  const ticked = form.getAll('language').map(String);
+  for (const l of [...LANGUAGES, 'Other']) {
+    if (!ticked.includes(l) && (field(`level-${l}`) || (l === 'Other' && field('otherLanguage'))))
+      throw new AppError(`Tick “${l}” to include it, or clear what you chose there`);
+  }
+  return ticked.map((l) => ({ language: l === 'Other' ? field('otherLanguage') : l, level: field(`level-${l}`) }));
+}
+
 export async function submitApplication(userId: string, input: ApplicationInput, photo?: Buffer) {
   const major = input.major.trim();
   const certificate = input.certificate.trim();
-  const why = input.why.trim();
+  const why = typed(input.why);
   const languages = input.languages.map((l) => ({ language: l.language.trim(), level: l.level }));
   if (!major || major.length > 120) throw new AppError('Write your major or faculty, up to 120 characters');
   if (!YEARS.includes(input.year)) throw new AppError('Choose your year, or lecturer');
@@ -75,7 +89,7 @@ export async function tutorPhoto(viewerId: string, userId: string) {
 export const approveTutor = (adminId: string, userId: string) => rpc<void>('approve_tutor', { p_actor: adminId, p_target: userId });
 
 export async function declineTutor(adminId: string, userId: string, reason: string) {
-  const why = reason.trim();
+  const why = typed(reason);
   if (!why || why.length > 500) throw new AppError('Give a reason, up to 500 characters');
   await rpc<void>('decline_tutor', { p_actor: adminId, p_target: userId, p_reason: why });
 }
