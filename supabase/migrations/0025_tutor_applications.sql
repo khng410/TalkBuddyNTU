@@ -35,3 +35,52 @@ end $$;
 
 revoke execute on function public.apply_as_tutor from public, anon, authenticated;
 grant execute on function public.apply_as_tutor to service_role;
+
+-- As in 0008, and now also tidying the application and telling a new tutor.
+create or replace function public.set_tutor_status(p_actor uuid, p_target uuid, p_status text) returns void language plpgsql as $$
+declare before text;
+begin
+  perform public.require_may_act_on(p_actor, p_target);
+  if p_actor = p_target and p_status = 'approved' then raise exception 'You cannot approve your own application'; end if;
+  select tutor_status into before from public.profiles where id = p_target for update;
+  update public.profiles set tutor_status = p_status where id = p_target;
+  if p_status <> before then
+    update public.tutor_applications set photo = null, decline_reason = null where user_id = p_target;
+    if p_status = 'approved' then
+      insert into public.emails (to_user, subject, body) values (p_target, 'You are now a tutor',
+        'Your tutor application was approved. You can now host classes: {site}/meetings/new');
+    end if;
+  end if;
+  if p_status <> 'approved' then perform public.cancel_all_hosted(p_target, 'The tutor is no longer available'); end if;
+  perform public.log_event(p_actor, 'tutor.status', p_target, null, to_jsonb(before), to_jsonb(p_status));
+end $$;
+
+create function public.require_waiting(p_target uuid) returns void language plpgsql as $$
+begin
+  -- the lock makes a second admin wait, and then be refused
+  perform 1 from public.profiles where id = p_target and tutor_status = 'pending' for update;
+  if not found then raise exception 'This application is no longer waiting'; end if;
+end $$;
+
+create function public.approve_tutor(p_actor uuid, p_target uuid) returns void language plpgsql as $$
+begin
+  perform public.require_may_act_on(p_actor, p_target);
+  perform public.require_waiting(p_target);
+  perform public.set_tutor_status(p_actor, p_target, 'approved');
+end $$;
+
+create function public.decline_tutor(p_actor uuid, p_target uuid, p_reason text) returns void language plpgsql as $$
+begin
+  perform public.require_may_act_on(p_actor, p_target);
+  if p_actor = p_target then raise exception 'You cannot decide your own application'; end if;
+  perform public.require_waiting(p_target);
+  update public.profiles set tutor_status = 'none' where id = p_target;
+  update public.tutor_applications set photo = null, decline_reason = p_reason where user_id = p_target;
+  insert into public.emails (to_user, subject, body) values (p_target, 'Your tutor application',
+    'Your application was not approved.' || E'\n\nReason: ' || p_reason
+      || E'\n\nYou can fix your answers and apply again: {site}/tutor/apply');
+  perform public.log_event(p_actor, 'tutor.decline', p_target, null, to_jsonb('pending'::text), to_jsonb('none'::text), p_reason);
+end $$;
+
+revoke execute on function public.require_waiting, public.approve_tutor, public.decline_tutor from public, anon, authenticated;
+grant execute on function public.require_waiting, public.approve_tutor, public.decline_tutor to service_role;

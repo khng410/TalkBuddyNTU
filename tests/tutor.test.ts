@@ -1,8 +1,9 @@
 import sharp from 'sharp';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { loadProfile } from '@/lib/auth';
-import { applicationOf, submitApplication, tutorPhoto } from '@/lib/tutor';
-import { anon, createUser, resetDb } from './helpers';
+import { applicationOf, approveTutor, declineTutor, listApplications, submitApplication, tutorPhoto } from '@/lib/tutor';
+import { setTutorStatus } from '@/lib/users';
+import { anon, createUser, resetDb, sql } from './helpers';
 
 const good = {
   major: 'English Studies',
@@ -62,5 +63,65 @@ describe('tutor application', () => {
     expect(await tutorPhoto(other.id, user.id)).toBeNull();
     expect(await tutorPhoto(admin.id, user.id)).not.toBeNull();
     expect((await anon().from('tutor_applications').select('*')).data ?? []).toHaveLength(0);
+  });
+});
+
+const mails = (id: string) => sql('select subject, body from emails where to_user = $1', [id]);
+const applicant = async () => {
+  const user = await createUser();
+  await submitApplication(user.id, good, await picture());
+  return user;
+};
+
+describe('deciding an application', () => {
+  beforeAll(resetDb);
+
+  test('approve: tutor, one email, photo gone, second decision refused', async () => {
+    const [admin, user] = [await createUser({ adminLevel: 'moderator' }), await applicant()];
+    await approveTutor(admin.id, user.id);
+    expect((await loadProfile(user.id)).tutorStatus).toBe('approved');
+    expect((await applicationOf(user.id))!.hasPhoto).toBe(false);
+    expect(await mails(user.id)).toHaveLength(1);
+    await expect(declineTutor(admin.id, user.id, 'late')).rejects.toThrow('waiting');
+  });
+
+  test('decline: reason kept, emailed, logged, photo gone, and they may apply again', async () => {
+    const [admin, user] = [await createUser({ adminLevel: 'owner' }), await applicant()];
+    await declineTutor(admin.id, user.id, 'Add your certificate');
+    expect((await loadProfile(user.id)).tutorStatus).toBe('none');
+    expect(await applicationOf(user.id)).toMatchObject({ declineReason: 'Add your certificate', hasPhoto: false });
+    expect((await mails(user.id))[0].body).toContain('Add your certificate');
+    expect(await sql(`select reason from audit where action = 'tutor.decline' and subject_id = $1`, [user.id])).toEqual([{ reason: 'Add your certificate' }]);
+    await submitApplication(user.id, good);
+    expect((await applicationOf(user.id))!.declineReason).toBeNull();
+  });
+
+  test('who may decide, and what a reason must be', async () => {
+    const user = await applicant();
+    const boss = await createUser({ adminLevel: 'owner' });
+    await expect(approveTutor((await createUser()).id, user.id)).rejects.toThrow('admin');
+    await expect(declineTutor((await createUser()).id, user.id, 'no')).rejects.toThrow('admin');
+    await expect(declineTutor(boss.id, user.id, ' ')).rejects.toThrow('reason');
+    await expect(declineTutor(boss.id, user.id, 'x'.repeat(501))).rejects.toThrow('reason');
+    const self = await createUser({ adminLevel: 'owner', tutorStatus: 'pending' });
+    await expect(approveTutor(self.id, self.id)).rejects.toThrow('own');
+    await expect(declineTutor(self.id, self.id, 'no')).rejects.toThrow('own');
+  });
+
+  test('the People page buttons also tidy up', async () => {
+    const [admin, a, b] = [await createUser({ adminLevel: 'owner' }), await applicant(), await applicant()];
+    await setTutorStatus(admin.id, a.id, 'approved');
+    expect((await applicationOf(a.id))!.hasPhoto).toBe(false);
+    expect(await mails(a.id)).toHaveLength(1);
+    await setTutorStatus(admin.id, b.id, 'none');
+    expect((await applicationOf(b.id))!.hasPhoto).toBe(false);
+  });
+
+  test('the list shows who is waiting, with or without details', async () => {
+    await resetDb();
+    const admin = await createUser({ adminLevel: 'owner' });
+    const [old, sent] = [await createUser({ tutorStatus: 'pending' }), await applicant()];
+    expect((await listApplications(admin.id)).map((a) => [a.userId, a.details !== null])).toEqual([[sent.id, true], [old.id, false]]);
+    await expect(listApplications(sent.id)).rejects.toThrow('admin');
   });
 });

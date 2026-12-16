@@ -4,6 +4,7 @@ import { db, rpc } from './db';
 import { AppError } from './errors';
 import { readable } from './photo';
 import { LEVELS, YEARS } from './tutor-options';
+import { assertAdmin } from './users';
 
 export type ApplicationInput = {
   major: string;
@@ -40,14 +41,14 @@ export async function submitApplication(userId: string, input: ApplicationInput,
   });
 }
 
-export const COLUMNS = 'major, year, languages, certificate, why, photo, submitted_at, decline_reason';
+const COLUMNS = 'major, year, languages, certificate, why, photo, submitted_at, decline_reason';
 
-export type Row = {
+type Row = {
   major: string; year: string; languages: Application['languages']; certificate: string; why: string;
   photo: string | null; submitted_at: string; decline_reason: string | null;
 };
 
-export const fromRow = ({ photo, submitted_at, decline_reason, ...rest }: Row): Application => ({
+const fromRow = ({ photo, submitted_at, decline_reason, ...rest }: Row): Application => ({
   ...rest,
   hasPhoto: photo !== null,
   submittedAt: submitted_at,
@@ -69,4 +70,25 @@ export async function tutorPhoto(viewerId: string, userId: string) {
   const { data, error } = await db().from('tutor_applications').select('photo').eq('user_id', userId).maybeSingle();
   if (error) throw error;
   return data?.photo ?? null;
+}
+
+export const approveTutor = (adminId: string, userId: string) => rpc<void>('approve_tutor', { p_actor: adminId, p_target: userId });
+
+export async function declineTutor(adminId: string, userId: string, reason: string) {
+  const why = reason.trim();
+  if (!why || why.length > 500) throw new AppError('Give a reason, up to 500 characters');
+  await rpc<void>('decline_tutor', { p_actor: adminId, p_target: userId, p_reason: why });
+}
+
+/** Who is waiting, the longest first; those who applied before there was a form come last. */
+export async function listApplications(adminId: string) {
+  await assertAdmin(adminId);
+  const people = await db().from('profiles').select('id, full_name, email').eq('tutor_status', 'pending').order('full_name');
+  if (people.error) throw people.error;
+  const sent = await db().from('tutor_applications').select(`user_id, ${COLUMNS}`).in('user_id', people.data.map((p) => p.id));
+  if (sent.error) throw sent.error;
+  const details = new Map((sent.data as unknown as (Row & { user_id: string })[]).map(({ user_id, ...row }) => [user_id, fromRow(row)]));
+  return people.data
+    .map((p) => ({ userId: p.id as string, name: p.full_name as string, email: p.email as string, details: details.get(p.id) ?? null }))
+    .sort((a, b) => Date.parse(a.details?.submittedAt ?? '9999-01-01') - Date.parse(b.details?.submittedAt ?? '9999-01-01'));
 }
