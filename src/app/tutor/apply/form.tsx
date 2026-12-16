@@ -58,7 +58,7 @@ export function ApplyForm({ old, action }: { old: Application | null; action: Se
       </label>
       <div>
         <p className="mt-0 mb-1 font-semibold">Tutor rules</p>
-        <ul className="mt-0">{RULES.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+        <ul className="mt-0 list-disc pl-5">{RULES.map((rule) => <li key={rule}>{rule}</li>)}</ul>
         <label className="row">
           <input type="checkbox" name="agreed" required /> I agree to these rules
         </label>
