@@ -18,11 +18,24 @@ const exchange = vi.fn();
 const signOut = vi.fn(async () => ({ error: null }));
 const visit = (query: string) => GET(new Request(`http://127.0.0.1:3000/auth/callback?${query}`));
 const to = (message: string) => `redirect /login?error=${encodeURIComponent(message)}`;
-const google = (id: string, data: Record<string, string>) =>
+type Who = { id: string; email: string };
+const identity = (data: Record<string, string>, created_at: string, updated_at: string) => ({ provider: 'google', identity_data: data, created_at, updated_at });
+const signsIn = (user: Who, identities: object[]) =>
   exchange.mockResolvedValueOnce({
     error: null,
-    data: { user: { id, user_metadata: { full_name: 'Typed By User' }, identities: [{ provider: 'google', identity_data: data }] } },
+    data: { user: { id: user.id, email: user.email, user_metadata: { full_name: 'Typed By User' }, identities } },
   });
+const google = (user: Who, data: Record<string, string>) =>
+  signsIn(user, [identity({ email: user.email, ...data }, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')]);
+/** The NTU account plus a linked personal one; `used` is the one whose `updated_at` Google just moved. */
+const both = (user: Who, used: 'main' | 'personal') => {
+  const at = (which: string) => (which === used ? '2026-03-01T00:00:00Z' : '2026-02-01T00:00:00Z');
+  signsIn(user, [
+    identity({ email: 'Lan@Gmail.com', full_name: 'Someone Else' }, '2026-02-01T00:00:00Z', at('personal')),
+    identity({ email: user.email.toUpperCase(), full_name: 'Lan Tran' }, '2026-01-01T00:00:00Z', at('main')),
+  ]);
+};
+const profileOf = async (id: string) => (await sql('select full_name, personal_email, alumni from profiles where id = $1', [id]))[0];
 const nameOf = async (id: string) => (await sql('select full_name from profiles where id = $1', [id]))[0].full_name;
 const logins = () => sql(`select action, actor_id, reason from audit where action like 'login.%' order by id`);
 
@@ -38,7 +51,7 @@ describe('Google callback', () => {
   test("takes Google's name at every sign-in, not the editable one", async () => {
     const user = await createUser({ fullName: '' });
     for (const name of ['Nguyen Van A', '  Nguyễn  Văn A ']) {
-      google(user.id, { full_name: name });
+      google(user, { full_name: name });
       await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
     }
     expect(await nameOf(user.id)).toBe('Nguyễn Văn A');
@@ -47,14 +60,14 @@ describe('Google callback', () => {
 
   test('uses `name` when there is no `full_name`, and cuts it at 80 characters', async () => {
     const user = await createUser();
-    google(user.id, { name: 'a'.repeat(200) });
+    google(user, { name: 'a'.repeat(200) });
     await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
     expect(await nameOf(user.id)).toBe('a'.repeat(80));
   });
 
   test('no name from Google: signed out, old name kept', async () => {
     const user = await createUser({ fullName: 'Lan Tran' });
-    google(user.id, { full_name: '   ' });
+    google(user, { full_name: '   ' });
     await expect(visit('code=abc')).rejects.toThrow(to('Your NTU Google account has no name. Contact NTU IT.'));
     expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(await nameOf(user.id)).toBe('Lan Tran');
@@ -66,6 +79,44 @@ describe('Google callback', () => {
     await expect(visit('code=abc')).rejects.toThrow(to('Use your @ntu.edu.vn Google account'));
     expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(await sql(`select action, subject_id from audit`)).toEqual([{ action: 'login.failed', subject_id: user.id }]);
+  });
+
+  test('a linked personal account signs in: NTU name, alumni, address kept', async () => {
+    const user = await createUser();
+    both(user, 'personal');
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+    expect(await profileOf(user.id)).toEqual({ full_name: 'Lan Tran', personal_email: 'lan@gmail.com', alumni: true });
+  });
+
+  test('signing in with NTU again removes the tag', async () => {
+    const user = await createUser();
+    both(user, 'personal');
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+    both(user, 'main');
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+    expect(await profileOf(user.id)).toEqual({ full_name: 'Lan Tran', personal_email: 'lan@gmail.com', alumni: false });
+  });
+
+  test('a second personal account is refused', async () => {
+    const user = await createUser({ fullName: 'Lan Tran' });
+    signsIn(user, [
+      identity({ email: user.email, full_name: 'Lan Tran' }, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z'),
+      identity({ email: 'lan@gmail.com' }, '2026-02-01T00:00:00Z', '2026-02-01T00:00:00Z'),
+      identity({ email: 'other@gmail.com' }, '2026-03-01T00:00:00Z', '2026-04-01T00:00:00Z'),
+    ]);
+    await expect(visit('code=abc')).rejects.toThrow(to('This account is not linked to TalkBuddyNTU'));
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect((await logins()).map((r) => r.action)).toEqual(['login.failed']);
+    expect(await profileOf(user.id)).toEqual({ full_name: 'Lan Tran', personal_email: null, alumni: false });
+  });
+
+  test('removing the link clears the address', async () => {
+    const user = await createUser();
+    both(user, 'personal');
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+    google(user, { full_name: 'Lan Tran' });
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+    expect(await profileOf(user.id)).toEqual({ full_name: 'Lan Tran', personal_email: null, alumni: false });
   });
 
   test.each([

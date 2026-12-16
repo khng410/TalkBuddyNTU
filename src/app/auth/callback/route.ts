@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { accountsOf } from '@/lib/accounts';
 import { log } from '@/lib/audit';
 import { db } from '@/lib/db';
 import { supabaseSession } from '@/lib/session';
@@ -30,12 +31,19 @@ export async function GET(request: Request): Promise<never> {
     return refuse(reason);
   };
   // identity_data comes from Google; user_metadata can be edited by the user
-  const identity = data.user.identities?.find((i) => i.provider === 'google')?.identity_data;
+  const { main, personal, used } = accountsOf(data.user);
+  const identity = main?.identity_data;
   if (!identity) return reject(WRONG_ACCOUNT);
+  // a further account can be linked by calling Supabase directly, so it is refused here
+  if (used !== main && used !== personal) return reject('This account is not linked to TalkBuddyNTU');
   const fullName = String(identity.full_name ?? identity.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
   if (!fullName) return reject('Your NTU Google account has no name. Contact NTU IT.');
 
-  const saved = await db().from('profiles').update({ full_name: fullName }).eq('id', data.user.id);
+  const saved = await db().from('profiles').update({
+    full_name: fullName,
+    personal_email: personal?.identity_data?.email?.toLowerCase() ?? null,
+    alumni: used === personal,
+  }).eq('id', data.user.id);
   if (saved.error) throw saved.error;
   await log({ actorId: data.user.id, action: 'login.ok', subjectId: data.user.id });
   redirect('/');
