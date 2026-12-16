@@ -240,6 +240,7 @@ describe('linking a personal account', () => {
   test.each([
     ['error=server_error&error_description=%3Dsecret', 'That account could not be linked'],
     ['error=access_denied', 'Linking was cancelled'],
+    ['error=server_error&error_code=identity_already_exists', 'Could not be linked because this Google account is already linked to another NTU account'],
   ])('a failed or cancelled link returns to the profile: %s', async (query, message) => {
     await expect(back(query)).rejects.toThrow(toProfile(message));
     expect(signOut).not.toHaveBeenCalled();

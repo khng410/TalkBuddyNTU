@@ -3,6 +3,7 @@ import { accountsOf, savePersonal } from '@/lib/accounts';
 import { currentUserId, supabaseSession } from '@/lib/session';
 
 const FAILED = 'That account could not be linked';
+const TAKEN = 'Could not be linked because this Google account is already linked to another NTU account';
 
 /** Back to the profile with a fixed message. The person stays signed in. */
 function refuse(message: string): never {
@@ -14,7 +15,8 @@ export async function GET(request: Request): Promise<never> {
   const params = new URL(request.url).searchParams;
   // an account of another person, or a second one of a kind, arrives here as a provider error
   const error = params.get('error');
-  if (error) return refuse(error === 'access_denied' ? 'Linking was cancelled' : FAILED);
+  if (error === 'access_denied') return refuse('Linking was cancelled');
+  if (error) return refuse(params.get('error_code') === 'identity_already_exists' ? TAKEN : FAILED);
   const code = params.get('code');
   if (!code) redirect('/profile');
 
