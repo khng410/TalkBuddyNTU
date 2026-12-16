@@ -13,6 +13,10 @@ export type Profile = {
   /** False when deactivated by an admin, or while a block is running. */
   isActive: boolean;
   blockedUntil: string | null;
+  /** The linked personal Google address, if any. */
+  personalEmail: string | null;
+  /** The last sign-in used the personal account. */
+  alumni: boolean;
 };
 
 export async function loadProfile(id: string): Promise<Profile> {
@@ -26,6 +30,8 @@ export async function loadProfile(id: string): Promise<Profile> {
     adminLevel: data.admin_level,
     isActive: data.is_active && !(data.blocked_until && Date.parse(data.blocked_until) > Date.now()),
     blockedUntil: data.blocked_until,
+    personalEmail: data.personal_email,
+    alumni: data.alumni,
   };
 }
 

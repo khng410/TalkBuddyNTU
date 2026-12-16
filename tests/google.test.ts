@@ -1,6 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { GET } from '@/app/auth/callback/route';
-import { signInWithGoogle } from '@/app/login/actions';
+import { GET as linked } from '@/app/auth/linked/route';
+import { signInAsAlumni, signInWithGoogle } from '@/app/login/actions';
+import { linkPersonal, unlinkPersonal } from '@/lib/accounts';
 import { currentUserId, supabaseSession } from '@/lib/session';
 import { signedIn } from '@/lib/web';
 import { createUser, resetDb, sql } from './helpers';
@@ -168,4 +170,91 @@ test('the database takes one personal and one NTU Google account per person', as
   await expect(link('other@gmail.com')).rejects.toThrow('already linked');
   await expect(link('second@NTU.edu.vn')).rejects.toThrow('already linked');
   await link('other@gmail.com', 'github');
+});
+
+test('the alumni button does not narrow Google to NTU', async () => {
+  const signInWithOAuth = vi.fn(async () => ({ error: null, data: { url: 'https://accounts.google.test/x' } }));
+  vi.mocked(supabaseSession).mockResolvedValue({ auth: { signInWithOAuth } } as never);
+  await expect(signInAsAlumni()).rejects.toThrow('redirect https://accounts.google.test/x');
+  expect(signInWithOAuth).toHaveBeenCalledWith({
+    provider: 'google',
+    options: { redirectTo: 'http://127.0.0.1:3000/auth/callback', queryParams: { prompt: 'select_account' } },
+  });
+});
+
+describe('linking a personal account', () => {
+  const unlinkIdentity = vi.fn(async () => ({ error: null }));
+  const linkIdentity = vi.fn(async () => ({ error: null, data: { url: 'https://accounts.google.test/link' } }));
+  const getUser = vi.fn();
+  const back = (query: string) => linked(new Request(`http://127.0.0.1:3000/auth/linked?${query}`));
+  const toProfile = (message: string) => `redirect /profile?error=${encodeURIComponent(message)}`;
+  const has = (user: Who, ...emails: string[]) =>
+    getUser.mockResolvedValue({
+      data: { user: { id: user.id, email: user.email, identities: [user.email, ...emails].map((email) => identity({ email }, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')) } },
+    });
+  const links = () => sql(`select action, actor_id from audit where action like 'account.%' order by id`);
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    exchange.mockReset();
+    await sql('truncate public.audit');
+    vi.mocked(supabaseSession).mockResolvedValue({ auth: { exchangeCodeForSession: exchange, signOut, getUser, linkIdentity, unlinkIdentity } } as never);
+  });
+
+  test('asks Google for any account and returns to /auth/linked', async () => {
+    has(await createUser());
+    expect(await linkPersonal('http://127.0.0.1:3000')).toBe('https://accounts.google.test/link');
+    expect(linkIdentity).toHaveBeenCalledWith({
+      provider: 'google',
+      options: { redirectTo: 'http://127.0.0.1:3000/auth/linked', queryParams: { prompt: 'select_account' } },
+    });
+  });
+
+  test('linking saves the address and does not tag', async () => {
+    const user = await createUser();
+    both(user, 'personal');
+    await expect(back('code=abc')).rejects.toThrow(/^redirect \/profile$/);
+    expect(await profileOf(user.id)).toMatchObject({ personal_email: 'lan@gmail.com', alumni: false });
+    expect(await links()).toEqual([{ action: 'account.link', actor_id: user.id }]);
+  });
+
+  test.each([
+    ['error=server_error&error_description=%3Dsecret', 'That account could not be linked'],
+    ['error=access_denied', 'Linking was cancelled'],
+  ])('a failed or cancelled link returns to the profile: %s', async (query, message) => {
+    await expect(back(query)).rejects.toThrow(toProfile(message));
+    expect(signOut).not.toHaveBeenCalled();
+    expect(await links()).toEqual([]);
+  });
+
+  test('a used code says so and keeps the session', async () => {
+    exchange.mockResolvedValueOnce({ error: { message: 'used' }, data: { user: null } });
+    await expect(back('code=abc')).rejects.toThrow(toProfile('That account could not be linked'));
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  test('only one personal account', async () => {
+    has(await createUser(), 'lan@gmail.com');
+    await expect(linkPersonal('http://127.0.0.1:3000')).rejects.toThrow('Remove the linked account first');
+    expect(linkIdentity).not.toHaveBeenCalled();
+  });
+
+  test('removing clears the address', async () => {
+    const user = await createUser();
+    await sql(`update profiles set personal_email = 'lan@gmail.com' where id = $1`, [user.id]);
+    has(user, 'lan@gmail.com');
+    await unlinkPersonal(user.id);
+    expect(unlinkIdentity).toHaveBeenCalledWith(expect.objectContaining({ identity_data: { email: 'lan@gmail.com' } }));
+    expect(await profileOf(user.id)).toMatchObject({ personal_email: null, alumni: false });
+    expect(await links()).toEqual([{ action: 'account.unlink', actor_id: user.id }]);
+  });
+
+  test('an alumnus cannot remove the account they signed in with', async () => {
+    const user = await createUser();
+    await sql(`update profiles set personal_email = 'lan@gmail.com', alumni = true where id = $1`, [user.id]);
+    has(user, 'lan@gmail.com');
+    await expect(unlinkPersonal(user.id)).rejects.toThrow('Sign in with your NTU account to remove this');
+    expect(unlinkIdentity).not.toHaveBeenCalled();
+    expect(await profileOf(user.id)).toMatchObject({ personal_email: 'lan@gmail.com' });
+  });
 });

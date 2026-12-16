@@ -6,7 +6,7 @@ import { NightCamp } from '@/components/night-camp';
 import { StatIcon, type Stat } from '@/components/stat-icons';
 import { SubmitButton } from '@/components/submit';
 import { PointerVars } from '@/components/pointer-vars';
-import { signInWithGoogle } from './actions';
+import { signInAsAlumni, signInWithGoogle } from './actions';
 import { Shore } from './shore';
 
 const promises: [Stat, string][] = [['students', 'Small live classes'], ['stars', 'Approved tutors'], ['counted', 'Points for rewards']];
@@ -39,6 +39,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <ErrorBanner error={error} />
           <form action={signInWithGoogle} className="justify-items-center">
             <SubmitButton look="cta" className="h-auto min-h-12 rounded-full px-4 py-2 text-base whitespace-normal sm:px-6">Sign in with NTU Google account</SubmitButton>
+          </form>
+          <form action={signInAsAlumni} className="m-0 justify-items-center">
+            <SubmitButton look="quiet" className="h-auto rounded-full py-2 text-sm whitespace-normal">Graduated? Sign in with your linked personal account</SubmitButton>
           </form>
           <p className="text-muted-foreground m-0 text-sm">Forgot your password? It&apos;s your NTU email password; contact NTU IT.</p>
           <p className="m-0 text-sm">

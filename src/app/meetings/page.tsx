@@ -28,6 +28,11 @@ export default async function Meetings() {
           </Button>
         )}
       </div>
+      {!user.personalEmail && (
+        <p className="text-muted-foreground text-sm">
+          <Link href="/profile">Graduating one day? Link a personal account to keep your points and items.</Link>
+        </p>
+      )}
       {meetings.length === 0 ? (
         <Empty title="No classes are planned yet.">Check back soon.</Empty>
       ) : (
