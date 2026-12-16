@@ -9,11 +9,6 @@ export async function assertAdmin(adminId: string) {
   if (admin.adminLevel === 'none' || !admin.isActive) throw new AppError('Only an admin can do this');
 }
 
-export async function applyAsTutor(userId: string) {
-  const { error } = await db().from('profiles').update({ tutor_status: 'pending' }).eq('id', userId).eq('tutor_status', 'none');
-  if (error) throw error;
-}
-
 export const setTutorStatus = (adminId: string, userId: string, status: Profile['tutorStatus']) =>
   rpc<void>('set_tutor_status', { p_actor: adminId, p_target: userId, p_status: status });
 
