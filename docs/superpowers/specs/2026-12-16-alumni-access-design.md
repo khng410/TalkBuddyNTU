@@ -48,7 +48,7 @@ Not goals: letting in anyone who never had an NTU account; helping people whose 
 ## Check before building
 
 1. Supabase accepts a second Google identity on one account.
-2. It records which identity was used for each sign-in (`identities[].last_sign_in_at`).
+2. It records which identity was used for each sign-in. Checked 2026-12-16: `identities[].updated_at` does; `last_sign_in_at` does not.
 3. The Google consent screen is "External" and published, or a Gmail cannot sign in at all.
 
 If 1 fails, come back and choose again. If 2 fails, the callback needs another way to know which account was used.

@@ -49,9 +49,9 @@
 
 **Interfaces — produces:**
 - `profiles.personal_email text` (null), `profiles.alumni boolean not null default false`
-- `accountsOf(user: User): { main?: UserIdentity; personal?: UserIdentity; used?: UserIdentity }` (`User`, `UserIdentity` from `@supabase/supabase-js`; only `provider === 'google'`; `used` has the newest `last_sign_in_at`; emails compared in lower case)
+- `accountsOf(user: User): { main?: UserIdentity; personal?: UserIdentity; used?: UserIdentity }` (`User`, `UserIdentity` from `@supabase/supabase-js`; only `provider === 'google'`; `used` has the newest `updated_at`; `last_sign_in_at` does not move on later sign-ins, found in Task 1; emails compared in lower case)
 
-- [ ] In `tests/google.test.ts`, give the `google` helper's user an `email` and its identity the same email in `identity_data`. Add a helper `both(user, used: 'main' | 'personal')` with a second identity (`lan@gmail.com`, name `Someone Else`, later `created_at`) and `last_sign_in_at` newer on the one used. Tests:
+- [ ] In `tests/google.test.ts`, give the `google` helper's user an `email` and its identity the same email in `identity_data`. Add a helper `both(user, used: 'main' | 'personal')` with a second identity (`lan@gmail.com`, name `Someone Else`, later `created_at`) and `updated_at` newer on the one used. Tests:
   - `a linked personal account signs in: NTU name, alumni, address kept`: `full_name` is the NTU name, `alumni` true, `personal_email` `lan@gmail.com`.
   - `signing in with NTU again removes the tag`: `alumni` false, `personal_email` kept.
   - `a second personal account is refused`: redirect to `/login?error=` with `This account is not linked to TalkBuddyNTU`, `signOut` called, `login.failed` logged.
