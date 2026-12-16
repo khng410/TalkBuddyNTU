@@ -12,8 +12,7 @@ import { signedIn } from '@/lib/web';
 
 export default async function Meetings() {
   const user = await signedIn();
-  const meetings = await listOpenMeetings();
-  const past = await listPastMeetings(user.id);
+  const [meetings, past] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id)]);
   // ponytail: one count per card (at most 100); one grouped query if the list gets slow
   const taken = await Promise.all(meetings.map((m) => seatsTaken(m.id)));
   return (

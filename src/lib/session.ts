@@ -1,6 +1,7 @@
 import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 
 export async function supabaseSession() {
   const store = await cookies();
@@ -18,8 +19,8 @@ export async function supabaseSession() {
   });
 }
 
-/** The verified id of the signed-in user, or null. */
-export async function currentUserId(): Promise<string | null> {
+/** The verified id of the signed-in user, or null. Asked once per page: the layout and the page both want it. */
+export const currentUserId = cache(async (): Promise<string | null> => {
   const { data } = await (await supabaseSession()).auth.getUser();
   return data.user?.id ?? null;
-}
+});

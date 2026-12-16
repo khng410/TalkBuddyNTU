@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { db } from './db';
 import { AppError } from './errors';
 import { currentUserId } from './session';
@@ -19,7 +20,7 @@ export type Profile = {
   alumni: boolean;
 };
 
-export async function loadProfile(id: string): Promise<Profile> {
+export const loadProfile = cache(async (id: string): Promise<Profile> => {
   const { data, error } = await db().from('profiles').select('*').eq('id', id).single();
   if (error) throw error;
   return {
@@ -33,7 +34,7 @@ export async function loadProfile(id: string): Promise<Profile> {
     personalEmail: data.personal_email,
     alumni: data.alumni,
   };
-}
+});
 
 export async function requireUser(): Promise<Profile> {
   const id = await currentUserId();
