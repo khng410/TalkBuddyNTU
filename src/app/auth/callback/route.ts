@@ -4,7 +4,7 @@ import { log } from '@/lib/audit';
 import { db } from '@/lib/db';
 import { supabaseSession } from '@/lib/session';
 
-const WRONG_ACCOUNT = 'Use your @ntu.edu.vn Google account';
+const WRONG_ACCOUNT = 'Use your @ntu.edu.vn Google account, or the personal one you linked on your profile';
 
 /** Back to the login page with a fixed message, never the provider's own text. */
 function refuse(message: string): never {

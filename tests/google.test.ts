@@ -19,6 +19,7 @@ vi.mock('next/headers', () => ({ headers: async () => new Headers({ origin: 'htt
 const exchange = vi.fn();
 const signOut = vi.fn(async () => ({ error: null }));
 const visit = (query: string) => GET(new Request(`http://127.0.0.1:3000/auth/callback?${query}`));
+const WRONG = 'Use your @ntu.edu.vn Google account, or the personal one you linked on your profile';
 const to = (message: string) => `redirect /login?error=${encodeURIComponent(message)}`;
 type Who = { id: string; email: string };
 const identity = (data: Record<string, string>, created_at: string, updated_at: string) => ({ provider: 'google', identity_data: data, created_at, updated_at });
@@ -78,7 +79,7 @@ describe('Google callback', () => {
   test('a session without a Google identity is refused and logged against that person', async () => {
     const user = await createUser();
     exchange.mockResolvedValueOnce({ error: null, data: { user: { id: user.id, identities: [{ provider: 'email' }] } } });
-    await expect(visit('code=abc')).rejects.toThrow(to('Use your @ntu.edu.vn Google account'));
+    await expect(visit('code=abc')).rejects.toThrow(to(WRONG));
     expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(await sql(`select action, subject_id from audit`)).toEqual([{ action: 'login.failed', subject_id: user.id }]);
   });
@@ -121,9 +122,26 @@ describe('Google callback', () => {
     expect(await profileOf(user.id)).toEqual({ full_name: 'Lan Tran', personal_email: null, alumni: false });
   });
 
+  test('a renamed NTU address still signs in', async () => {
+    const user = await createUser();
+    google(user, { email: 'renamed@NTU.edu.vn', full_name: 'Lan Tran' });
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+  });
+
+  test('the account used is the latest in time, not in string order', async () => {
+    const user = await createUser();
+    // `.12Z` sorts after `.123456Z` as text, though it is earlier
+    signsIn(user, [
+      identity({ email: user.email, full_name: 'Lan Tran' }, '2026-01-01T00:00:00Z', '2026-03-01T00:00:00.12Z'),
+      identity({ email: 'lan@gmail.com' }, '2026-02-01T00:00:00Z', '2026-03-01T00:00:00.123456Z'),
+    ]);
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+    expect(await profileOf(user.id)).toMatchObject({ alumni: true });
+  });
+
   test.each([
     ['error=access_denied', 'Sign-in was cancelled'],
-    ['error=server_error&error_description=%3Dsecret', 'Use your @ntu.edu.vn Google account'],
+    ['error=server_error&error_description=%3Dsecret', WRONG],
   ])('%s: shown, but not logged, since anyone can type this address', async (query, message) => {
     await expect(visit(query)).rejects.toThrow(to(message));
     expect(await logins()).toEqual([]);
@@ -212,6 +230,7 @@ describe('linking a personal account', () => {
 
   test('linking saves the address and does not tag', async () => {
     const user = await createUser();
+    vi.mocked(currentUserId).mockResolvedValue(user.id);
     both(user, 'personal');
     await expect(back('code=abc')).rejects.toThrow(/^redirect \/profile$/);
     expect(await profileOf(user.id)).toMatchObject({ personal_email: 'lan@gmail.com', alumni: false });
@@ -228,15 +247,44 @@ describe('linking a personal account', () => {
   });
 
   test('a used code says so and keeps the session', async () => {
+    const user = await createUser();
+    vi.mocked(currentUserId).mockResolvedValue(user.id);
+    has(user);
     exchange.mockResolvedValueOnce({ error: { message: 'used' }, data: { user: null } });
     await expect(back('code=abc')).rejects.toThrow(toProfile('That account could not be linked'));
     expect(signOut).not.toHaveBeenCalled();
   });
 
-  test('only one personal account', async () => {
-    has(await createUser(), 'lan@gmail.com');
-    await expect(linkPersonal('http://127.0.0.1:3000')).rejects.toThrow('Remove the linked account first');
+  test('a link whose address was never saved is saved on the next press', async () => {
+    const user = await createUser();
+    has(user, 'Lan@Gmail.com');
+    expect(await linkPersonal('http://127.0.0.1:3000')).toBe('/profile');
     expect(linkIdentity).not.toHaveBeenCalled();
+    expect(await profileOf(user.id)).toMatchObject({ personal_email: 'lan@gmail.com', alumni: false });
+    expect(await links()).toEqual([{ action: 'account.link', actor_id: user.id }]);
+  });
+
+  test('a failed exchange after a link that did happen saves the address without an error', async () => {
+    const user = await createUser();
+    vi.mocked(currentUserId).mockResolvedValue(user.id);
+    has(user, 'lan@gmail.com');
+    exchange.mockResolvedValueOnce({ error: { message: 'no verifier' }, data: { user: null } });
+    await expect(back('code=abc')).rejects.toThrow(/^redirect \/profile$/);
+    expect(await profileOf(user.id)).toMatchObject({ personal_email: 'lan@gmail.com' });
+  });
+
+  test('a signed-out visitor cannot use a code, and one for another account is signed out', async () => {
+    vi.mocked(currentUserId).mockResolvedValue(null);
+    await expect(back('code=abc')).rejects.toThrow(/^redirect \/login$/);
+    expect(exchange).not.toHaveBeenCalled();
+
+    const [me, other] = [await createUser(), await createUser()];
+    vi.mocked(currentUserId).mockResolvedValue(me.id);
+    both(other, 'personal');
+    await expect(back('code=abc')).rejects.toThrow(/^redirect \/login$/);
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(await profileOf(other.id)).toMatchObject({ personal_email: null });
+    expect(await links()).toEqual([]);
   });
 
   test('removing clears the address', async () => {

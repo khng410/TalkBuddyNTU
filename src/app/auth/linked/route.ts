@@ -1,8 +1,6 @@
 import { redirect } from 'next/navigation';
-import { accountsOf } from '@/lib/accounts';
-import { log } from '@/lib/audit';
-import { db } from '@/lib/db';
-import { supabaseSession } from '@/lib/session';
+import { accountsOf, savePersonal } from '@/lib/accounts';
+import { currentUserId, supabaseSession } from '@/lib/session';
 
 const FAILED = 'That account could not be linked';
 
@@ -20,13 +18,22 @@ export async function GET(request: Request): Promise<never> {
   const code = params.get('code');
   if (!code) redirect('/profile');
 
-  const { data, error: failed } = await (await supabaseSession()).auth.exchangeCodeForSession(code);
-  if (failed) return refuse(FAILED);
-  const email = accountsOf(data.user).personal?.identity_data?.email?.toLowerCase();
-  if (!email) return refuse(FAILED);
-  // `alumni` is left alone: only a sign-in sets it
-  const saved = await db().from('profiles').update({ personal_email: email }).eq('id', data.user.id);
-  if (saved.error) throw saved.error;
-  await log({ actorId: data.user.id, action: 'account.link', subjectId: data.user.id });
+  // only someone already signed in can link: a code must not sign a visitor in
+  const userId = await currentUserId();
+  if (!userId) redirect('/login');
+
+  const { auth } = await supabaseSession();
+  const { data, error: failed } = await auth.exchangeCodeForSession(code);
+  if (failed) {
+    // the link itself may have worked (used code, missing cookie)
+    const { user } = (await auth.getUser()).data;
+    if (user && (await savePersonal(userId, accountsOf(user).personal))) redirect('/profile');
+    return refuse(FAILED);
+  }
+  if (data.user.id !== userId) {
+    await auth.signOut({ scope: 'local' });
+    redirect('/login');
+  }
+  if (!(await savePersonal(userId, accountsOf(data.user).personal))) return refuse(FAILED);
   redirect('/profile');
 }

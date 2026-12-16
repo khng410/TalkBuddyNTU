@@ -102,6 +102,11 @@
 ### Task 5: Try it for real and publish (needs the owner)
 
 - [ ] Local, two real Google accounts: link, sign out, sign in with the Gmail, sign in with NTU, remove, confirm the Gmail is refused. Also try linking a Gmail already used by another account.
-- [ ] Owner, live: enable manual linking in Supabase; add `https://talkbuddyntu.com/auth/linked` to the redirect URLs; confirm the Google consent screen is "External" and published.
-- [ ] With the owner's word: no live class, run `~/TalkBuddyNTU-backups/backup.sh`, `npx supabase db push --remote` (needs `--yes` from an agent), check `migration list`, then `git push origin HEAD:main HEAD:feature-branch`.
+- [ ] With the owner's word, live, in this order (pushing publishes the site; the new code without migration 0024 breaks every sign-in):
+  1. No live class; run `~/TalkBuddyNTU-backups/backup.sh`; `npx supabase db push --remote` (needs `--yes` from an agent) for migration 0024; check `migration list`.
+  2. Owner: enable manual linking in Supabase.
+  3. Owner: add `https://talkbuddyntu.com/auth/linked` to the redirect URLs.
+  4. Owner: confirm the Google consent screen is "External" and published.
+  5. Only then merge and push the code: `git push origin HEAD:main HEAD:feature-branch`.
+- [ ] By hand on the live site: a repeat sign-in, one link, one remove, and that the "Alumni" tag follows the account used.
 - [ ] Add the outcome to `docs/decisions.md`.
