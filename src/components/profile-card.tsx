@@ -67,6 +67,7 @@ export function ProfileCard({ name, look, tutor, rarity = 'normal' }: { name: st
         <p className="m-0 flex flex-wrap items-center justify-center gap-1.5">
           <span className="bg-background/70 text-foreground rounded-full border px-3 py-0.5 text-xs font-bold">Student</span>
           {tutor && <span className="bg-primary text-primary-foreground rounded-full px-3 py-0.5 text-xs font-bold">Tutor</span>}
+          {look?.alumni && <span className="bg-background/70 text-foreground rounded-full border px-3 py-0.5 text-xs font-bold">Alumni</span>}
           {rarity !== 'normal' && <RarityTag rarity={rarity} className={rimmed ? 'tag-sheen' : undefined} />}
         </p>
       </div>

@@ -167,4 +167,27 @@ describe('cancelling', () => {
     expect(logged).toHaveLength(3);
     expect(JSON.stringify(logged)).not.toContain('re_test_secret_value');
   });
+
+  test('a linked person gets mail at both addresses, and one success is enough', async () => {
+    await sql('update emails set sent_at = now()');
+    await sql('truncate audit');
+    const m = await setup(1);
+    await sql(`update profiles set personal_email = 'graduate@gmail.com' where id = $1`, [m.students[0]]);
+    await cancelByTutor(m.host, m.id, 'Sick');
+    process.env.RESEND_API_KEY = 're_test';
+    const to: string[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (!String(url).includes('resend.com')) return original(url, init);
+      const address: string = JSON.parse(String(init!.body)).to;
+      to.push(address);
+      return new Response('', { status: address.endsWith('@ntu.edu.vn') ? 500 : 200 });
+    }) as typeof fetch;
+    await sendPendingMail();
+    globalThis.fetch = original;
+    delete process.env.RESEND_API_KEY;
+    expect(to).toEqual([expect.stringMatching(/@ntu\.edu\.vn$/), 'graduate@gmail.com']);
+    expect((await db().from('emails').select('id').is('sent_at', null)).data).toEqual([]);
+    expect(await sql(`select * from audit where action = 'email.failed'`)).toEqual([]);
+  });
 });

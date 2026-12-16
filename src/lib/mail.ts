@@ -24,9 +24,15 @@ export async function sendPendingMail() {
   if (!process.env.RESEND_API_KEY && !process.env.MAIL_DEV_URL) return; // stays queued
   const claimed = await rpc<{ id: number; to_user: string; subject: string; body: string }[]>('claim_emails', { p_limit: 20 });
   for (const mail of claimed) {
-    const person = await db().from('profiles').select('email').eq('id', mail.to_user).single();
+    const person = await db().from('profiles').select('email, personal_email').eq('id', mail.to_user).single();
     if (person.error) throw person.error;
-    const sent = await deliver(person.data.email, mail.subject, mail.body.replaceAll('{site}', process.env.SITE_URL ?? '')).catch(() => false);
+    const text = mail.body.replaceAll('{site}', process.env.SITE_URL ?? '');
+    let sent = false;
+    // one success is enough: a graduate's NTU mailbox bounces for good
+    // shortcut: a linked person counts twice against Resend's free 100 a day; move to a paid plan when email.failed shows up
+    for (const to of [person.data.email, person.data.personal_email]) {
+      if (to && (await deliver(to, mail.subject, text).catch(() => false))) sent = true;
+    }
     if (!sent) await log({ action: 'email.failed', subjectId: mail.to_user, reason: mail.subject });
     else {
       const { error } = await db().from('emails').update({ sent_at: new Date().toISOString() }).eq('id', mail.id);

@@ -212,4 +212,4 @@ Cách sao lưu hằng tuần và khôi phục CSDL được mô tả trong tệp
 | Mới sửa khoá Google nhưng không có tác dụng | `npx supabase stop`, rồi `npx supabase start` |
 | Không vào được phòng video | Kiểm tra cửa sổ máy chủ video (A.6) còn chạy |
 | Vào phòng nhưng không được điểm danh | Website phải chạy ở cổng 3000; trên Linux xem ghi chú ở A.6 |
-| Bị từ chối đăng nhập | Phải dùng tài khoản `@ntu.edu.vn` |
+| Bị từ chối đăng nhập | Phải dùng tài khoản `@ntu.edu.vn`, hoặc tài khoản Google cá nhân đã liên kết trong trang hồ sơ |

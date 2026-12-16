@@ -89,6 +89,14 @@ describe('shops', () => {
     expect((await looksFor([user.id]))[user.id]).toEqual({ badge: '🔥' });
   });
 
+  test('an alumnus carries the tag, others do not', async () => {
+    const [graduate, student] = [await createUser(), await createUser()];
+    await sql(`update profiles set alumni = true where id = $1`, [graduate.id]);
+    const looks = await looksFor([graduate.id, student.id]);
+    expect(looks[graduate.id]).toEqual({ alumni: true });
+    expect(looks[student.id]).toBeUndefined();
+  });
+
   test('the price is picked from the rarity range, and a rarity change picks a new one', async () => {
     const boss = await admin();
     const made: string[] = [];

@@ -28,7 +28,7 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 **Cách tiếp cận:**
 
 - **Lớp nhỏ**, ai cũng có lượt nói.
-- **Chỉ người trong trường**, dùng tên thật, nên an tâm hơn các phòng trò chuyện công khai.
+- **Chỉ sinh viên và cựu sinh viên NTU**, dùng tên thật, nên an tâm hơn các phòng trò chuyện công khai.
 - **Có động lực quay lại**: trợ giảng và sinh viên đều được điểm khi thực sự luyện nói.
 - **Điểm khó gian lận**: dựa trên điểm danh do máy chủ ghi, không dựa vào lời khai.
 
@@ -56,7 +56,7 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 
 ### 5.1. Đăng nhập và tài khoản
 
-Đăng nhập bằng Google, chỉ chấp nhận email `@ntu.edu.vn`. Họ tên lấy từ tài khoản trường. Không có mật khẩu riêng.
+Đăng nhập bằng Google, chỉ dành cho sinh viên và cựu sinh viên NTU: tài khoản đầu tiên phải là email `@ntu.edu.vn`, sau đó có thể liên kết một tài khoản Google cá nhân để tiếp tục dùng sau khi tốt nghiệp. Họ tên lấy từ tài khoản trường. Không có mật khẩu riêng.
 
 ### 5.2. Lớp học
 

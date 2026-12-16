@@ -12,7 +12,7 @@ Tài liệu gồm bốn phần: [quy trình người dùng](#1-quy-trình-ngư�
 
 | Vai trò | Ai | Được làm gì |
 |---|---|---|
-| Sinh viên | Mọi tài khoản `@ntu.edu.vn` | Đặt chỗ, vào lớp, đánh giá, đọc biên bản, mua đồ ở cửa hàng sinh viên, báo cáo vi phạm |
+| Sinh viên | Sinh viên và cựu sinh viên NTU (tài khoản `@ntu.edu.vn`, hoặc tài khoản Google cá nhân đã liên kết) | Đặt chỗ, vào lớp, đánh giá, đọc biên bản, mua đồ ở cửa hàng sinh viên, báo cáo vi phạm |
 | Trợ giảng | Sinh viên hoặc giảng viên được quản trị viên duyệt | Tạo và điều hành lớp, xác nhận người tham gia, ghi chú sau lớp, dùng cửa hàng trợ giảng |
 | Điều hành viên (moderator) | Do chủ hệ thống chỉ định | Duyệt trợ giảng, xử lý báo cáo và cờ vi phạm, huỷ lớp, khoá và mở tài khoản |
 | Chủ hệ thống (owner) | Do chủ hệ thống khác chỉ định (người đầu tiên đặt trực tiếp trong CSDL) | Mọi quyền của điều hành viên, thêm: chỉ định quản trị viên, đặt mức điểm, quản lý vật phẩm, xuất nhật ký |
@@ -24,7 +24,7 @@ Một người có thể vừa là sinh viên vừa là trợ giảng, với **h
 ```mermaid
 flowchart LR
   A[Trang chủ công khai] --> B[Đăng nhập bằng Google]
-  B --> C{"Email @ntu.edu.vn?"}
+  B --> C{"Email @ntu.edu.vn hoặc đã liên kết?"}
   C -- Không --> D[Từ chối]
   C -- Có --> E{Tài khoản còn hoạt động?}
   E -- Bị khoá --> F[Trang khiếu nại]
@@ -193,7 +193,7 @@ Chúng tôi chọn phòng video tích hợp thay vì Google Meet hoặc Zoom, v�
 
 ### 2.4. Bảo mật
 
-- Chỉ nhận email `@ntu.edu.vn`, kiểm tra ngay trong CSDL bằng trigger.
+- Tài khoản mới chỉ nhận email `@ntu.edu.vn`, kiểm tra ngay trong CSDL bằng trigger. Cựu sinh viên đăng nhập bằng tài khoản Google cá nhân đã liên kết trước đó (tối đa một).
 - Mọi bảng bật Row Level Security và không có chính sách nào cho khoá công khai: trình duyệt **không đọc, ghi trực tiếp** được bảng nào. Chỉ máy chủ, với khoá bí mật, làm được.
 - Quyền được kiểm tra ở máy chủ cho từng thao tác, không dựa vào việc ẩn nút trên giao diện.
 - Webhook LiveKit phải có chữ ký hợp lệ; API định kỳ phải có mã bí mật.

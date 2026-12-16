@@ -7,7 +7,7 @@ import { inRange, RARITIES, rarityPrice, type Rarity } from './rarity';
 
 export type Role = 'student' | 'tutor';
 export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean; rarity: Rarity };
-export type Look = { avatar?: string; frame?: string; badge?: string; hat?: string; photo?: string };
+export type Look = { avatar?: string; frame?: string; badge?: string; hat?: string; photo?: string; alumni?: boolean };
 
 export const TYPES = ['avatar', 'frame', 'badge', 'hat', 'priority_booking'] as const;
 
@@ -48,7 +48,7 @@ export async function takeOff(userId: string, itemId: string) {
   if (error) throw error;
 }
 
-/** What each of these people is wearing, for showing next to their names. Nothing from a closed shop shows. */
+/** What each of these people is wearing, and who is an alumnus, for showing next to their names. Nothing from a closed shop shows. */
 export async function looksFor(userIds: string[]) {
   const { data, error } = await db()
     .from('inventory')
@@ -56,7 +56,7 @@ export async function looksFor(userIds: string[]) {
     .eq('equipped', true)
     .in('user_id', userIds);
   if (error) throw error;
-  const rows = data as unknown as { user_id: string; items: { type: keyof Look; look: string; shop: Role } }[];
+  const rows = data as unknown as { user_id: string; items: { type: 'avatar' | 'frame' | 'badge' | 'hat'; look: string; shop: Role } }[];
   const keys = [...new Set(rows.map((r) => `${r.user_id} ${r.items.shop}`))];
   const closed = new Set<string>();
   for (const key of keys) {
@@ -65,11 +65,14 @@ export async function looksFor(userIds: string[]) {
   }
   const looks: Record<string, Look> = {};
   for (const row of rows) {
-    if (!closed.has(`${row.user_id} ${row.items.shop}`)) (looks[row.user_id] ??= {})[row.items.type as keyof Look] = row.items.look;
+    if (!closed.has(`${row.user_id} ${row.items.shop}`)) (looks[row.user_id] ??= {})[row.items.type] = row.items.look;
   }
   const photos = await db().from('profile_photos').select('user_id, updated_at').eq('in_use', true).in('user_id', userIds);
   if (photos.error) throw photos.error;
   for (const p of photos.data) (looks[p.user_id] ??= {}).photo = photoUrl(p.user_id, p.updated_at);
+  const alumni = await db().from('profiles').select('id').eq('alumni', true).in('id', userIds);
+  if (alumni.error) throw alumni.error;
+  for (const a of alumni.data) (looks[a.id] ??= {}).alumni = true;
   return looks;
 }
 

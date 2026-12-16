@@ -13,6 +13,7 @@ export function Name({ name, look }: { name: string; look?: Look }) {
       )}
       {name}
       {look?.badge && ` ${look.badge}`}
+      {look?.alumni && <span className="ml-1.5 rounded-full border px-2 align-middle text-xs font-bold">Alumni</span>}
     </span>
   );
 }
