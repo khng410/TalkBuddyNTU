@@ -156,3 +156,16 @@ test('an account with no name is sent to sign in with Google', async () => {
   vi.mocked(currentUserId).mockResolvedValue(user.id);
   await expect(signedIn()).rejects.toThrow(to('Sign in with your NTU Google account'));
 });
+
+test('the database takes one personal and one NTU Google account per person', async () => {
+  const user = await createUser();
+  const link = (email: string, provider = 'google') =>
+    sql('insert into auth.identities (provider_id, user_id, identity_data, provider) values ($1, $2, $3, $4)', [
+      `${provider}-${user.id}-${email}`, user.id, { sub: email, email }, provider,
+    ]);
+  await link(user.email);
+  await link('lan@gmail.com');
+  await expect(link('other@gmail.com')).rejects.toThrow('already linked');
+  await expect(link('second@NTU.edu.vn')).rejects.toThrow('already linked');
+  await link('other@gmail.com', 'github');
+});
