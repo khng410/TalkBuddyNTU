@@ -1,19 +1,35 @@
-/** The thin band of sea under the header and the shore above the footer, for signed-in pages. */
+/** The thin band of sea under the header for signed-in pages, and two small finds for the sand. */
+import { BeachDay, Skyline } from './day-sky';
 import { Gull } from './gull';
-import { Leapers, Roost } from './night';
-import { Branch, Cloud, Wave } from './ocean-scene';
+import { Leapers, Meteors, Roost } from './night';
+import { Cloud, Wave } from './ocean-scene';
 import { Boat } from './voyage';
+
+// shining stars: left and top in per cent, size in pixels, when each starts to shine
+const stars = [
+  [3, 8, 8, 0], [13, 30, 6, -1.4], [19, 6, 10, -0.7], [27, 24, 7, -2.1], [34, 10, 12, -1], [42, 36, 6, -2.8], [48, 5, 9, -1.8],
+  [55, 22, 11, -0.3], [62, 40, 7, -2.4], [68, 8, 8, -1.2], [74, 30, 12, -0.5], [81, 12, 6, -2], [86, 42, 9, -1.6], [97, 18, 8, -0.9],
+] as const;
 
 export function SeaStrip() {
   return (
-    <div aria-hidden="true" className="sea-scene pointer-events-none relative isolate h-16 overflow-hidden bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] md:h-24">
+    <div className="sea-scene pointer-events-none relative isolate h-20 overflow-hidden bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] md:h-28">
       <span className="sea-sun absolute top-2 right-[7%] size-7 rounded-full bg-[var(--sun)] shadow-[0_0_20px_4px_var(--sun)]/50 md:top-3 md:size-11" />
+      <div className="sea-night absolute inset-0">
+        {stars.map(([left, top, size, start]) => (
+          <svg key={left} viewBox="0 0 10 10" className="camp-star absolute drop-shadow-[0_0_3px_#fff6c9]" style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${start}s` }}>
+            <path d="M5 0q.6 4.4 5 5q-4.4.6-5 5q-.6-4.4-5-5q4.4-.6 5-5z" fill="#fff6c9" />
+          </svg>
+        ))}
+      </div>
+      <Meteors className="inset-y-0" />
       <div className="sea-drift absolute inset-0 [animation-delay:-35s] [animation-duration:70s]">
         <Cloud className="top-2 left-[8%] w-14 md:w-24" />
       </div>
       <div className="sea-drift absolute inset-0 [animation-delay:-50s] [animation-duration:100s]">
         <Cloud className="top-1 left-[56%] w-10 opacity-80 md:top-4 md:w-16" />
       </div>
+      <Skyline />
       <Wave className="sea-wave bottom-0 h-9! opacity-60 [animation-duration:13s] md:h-12!" fill="var(--sea-back, var(--sea-top))" />
       <div className="sea-day sea-rock absolute bottom-2 left-[70%] w-8 md:bottom-3 md:w-12">
         <Boat className="w-full" />
@@ -21,6 +37,7 @@ export function SeaStrip() {
       {/* between the waves, so the front one laps at the rock */}
       <Roost className="bottom-0 left-[3%] w-24 md:w-36" />
       <Wave className="sea-wave -bottom-1 h-6! [animation-direction:reverse] [animation-duration:9s] md:h-8!" fill="var(--sea-top)" />
+      <BeachDay />
       <Leapers className="bottom-1" size="w-4 md:w-7" />
       {/* by day Gió glides to and fro, never out of sight, and turns round at each end */}
       <div className="sea-day sea-glide absolute inset-0">
@@ -47,17 +64,3 @@ export const Shell = ({ className }: { className: string }) => (
     <path d="M16 23V6M14 23L8 10M18 23l6-13" fill="none" stroke="#d9705c" strokeWidth="1.500" strokeLinecap="round" />
   </svg>
 );
-
-export function Shore() {
-  return (
-    <div aria-hidden="true" className="sea-scene sea-shore pointer-events-none relative isolate h-10 overflow-hidden">
-      <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute bottom-0 h-6 w-full fill-[var(--sand)]">
-        <path d="M0 16q150-22 320-4t330 3t300-6t250 4V40H0z" />
-      </svg>
-      <Branch className="bottom-1 left-[4%] h-9" colour="#ff7a59" />
-      <Shell className="bottom-1 left-[24%] w-6" />
-      <Starfish className="right-[28%] bottom-0.5 w-6 rotate-12" />
-      <Branch className="right-[5%] bottom-1 h-8" colour="#ff5d8f" delay="-3s" />
-    </div>
-  );
-}

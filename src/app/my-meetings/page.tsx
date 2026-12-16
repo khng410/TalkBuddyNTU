@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BottleSea } from '@/components/bottle';
 import { Empty } from '@/components/empty';
 import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
@@ -18,9 +19,13 @@ export default async function MyMeetings({ searchParams }: { searchParams: Promi
         <SubmitButton>Search</SubmitButton>
       </form>
       {meetings.length === 0 ? (
-        <Empty title={q ? 'Nothing matches.' : 'No classes here yet.'}>
-          {q ? <Link href="/my-meetings">Show all</Link> : 'Classes you took part in appear here after they end.'}
-        </Empty>
+        q ? (
+          <Empty title="Nothing matches.">
+            <Link href="/my-meetings">Show all</Link>
+          </Empty>
+        ) : (
+          <BottleSea />
+        )
       ) : (
         <ul>
           {meetings.map((m) => (

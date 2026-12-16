@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { signInWithGoogle } from '@/app/login/actions';
 import { Gull } from './gull';
-import { Leapers, Roost } from './night';
+import { Leapers, Meteors, Roost } from './night';
 import { Branch, Cloud, Fan, Fish, Wave, Weed } from './ocean-scene';
 import { Shell, Starfish } from './sea-strip';
 import { SubmitButton } from './submit';
@@ -25,6 +25,7 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
     <section className="sea-scene sea-hero relative isolate -mt-6 flex overflow-hidden min-h-[min(calc(100svh-3.6rem),54rem)] flex-col bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] text-[var(--sky-text)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="sea-stars absolute inset-x-0 top-0 h-2/3" />
+        <Meteors className="top-0 h-2/3" />
         <span className="sea-sun sea-glow absolute top-4 right-5 size-11 rounded-full bg-[var(--sun)] md:top-3 md:right-[3%] md:size-14 xl:top-6 xl:size-20" />
         <div className="sea-drift absolute inset-0 [animation-duration:60s]">
           <Cloud className="top-3 left-[46%] w-24 md:top-8 md:left-[12%] md:w-44" />

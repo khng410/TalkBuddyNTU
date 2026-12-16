@@ -3,7 +3,8 @@ import { Be_Vietnam_Pro } from 'next/font/google';
 import Link from 'next/link';
 import { Header } from '@/components/header';
 import { SeaClock } from '@/components/sea-clock';
-import { SeaStrip, Shore } from '@/components/sea-strip';
+import { Reef } from '@/components/reef';
+import { SeaStrip } from '@/components/sea-strip';
 import { Theme } from '@/components/theme';
 import { ToTop } from '@/components/to-top';
 import { requireUser } from '@/lib/auth';
@@ -30,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* signed in only: the home page has its own sea */}
           {user && <SeaStrip />}
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
-          {user && <Shore />}
+          {user && <Reef />}
           <footer className="text-muted-foreground border-t text-sm">
             <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-5">
               <span>Every NTU student deserves a friendly place to practise speaking out loud.</span>

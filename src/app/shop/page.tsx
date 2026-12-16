@@ -2,8 +2,7 @@ import { Empty } from '@/components/empty';
 import { KindTabs, kindOf } from '@/components/kind-tabs';
 import { ErrorBanner } from '@/components/error-banner';
 import { PearlIcon } from '@/components/icons';
-import { Branch, Fish } from '@/components/ocean-scene';
-import { Shell, Starfish } from '@/components/sea-strip';
+import { Fish } from '@/components/ocean-scene';
 import { ShopTile } from '@/components/shop-tile';
 import { requireUser } from '@/lib/auth';
 import { shopClosed } from '@/lib/flags';
@@ -42,8 +41,8 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ e
             <section key={role} className="my-6">
               {/* always there for the heading order, shown only when there are two shops to tell apart */}
               <h2 className={shops.length > 1 ? 'mt-0' : 'sr-only'}>{role === 'student' ? 'Student shop' : 'Tutor shop'}</h2>
-              {/* the reef: water, a few fish and bubbles, sand and coral underneath */}
-              <div className="sea-scene relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-[var(--sea-top)] to-[var(--sea-deep)] px-3 pt-4 pb-24 sm:px-5">
+              {/* the reef: water with a few fish and bubbles */}
+              <div className="sea-scene relative isolate overflow-hidden rounded-3xl bg-linear-to-b from-[var(--sea-top)] to-[var(--sea-deep)] px-3 pt-4 pb-4 sm:px-5 sm:pb-5">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
                   {[3, 31, 66, 96].map((left, i) => (
                     <span key={left} className="sea-bubble absolute bottom-10 rounded-full border border-white/60" style={{ left: `${left}%`, width: 8 + (i % 3) * 4, height: 8 + (i % 3) * 4, animationDelay: `${-i * 2.1}s` }} />
@@ -79,18 +78,6 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ e
                     ))}
                   </div>
                 )}
-
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24">
-                  <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute bottom-0 h-10 w-full fill-[var(--sand)]">
-                    <path d="M0 16q150-22 320-4t330 3t300-6t250 4V40H0z" />
-                  </svg>
-                  <Branch className="bottom-4 left-[3%] h-16" colour="#ff7a59" />
-                  <Branch className="bottom-3 left-[14%] h-10" colour="#ffb627" delay="-2s" />
-                  <Shell className="bottom-2 left-[34%] w-7" />
-                  <Starfish className="right-[30%] bottom-2 w-7 rotate-12" />
-                  <Branch className="right-[12%] bottom-3 h-11" colour="#c86bd1" delay="-1s" />
-                  <Branch className="right-[3%] bottom-4 h-[4.5rem]" colour="#ff5d8f" delay="-3s" />
-                </div>
               </div>
             </section>
           );

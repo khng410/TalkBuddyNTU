@@ -28,8 +28,7 @@ test.each([
   ['day', '.sea-scene {'],
   ['dawn', "[data-sea='dawn'] .sea-scene {"],
   ['sunset', "[data-sea='sunset'] .sea-scene {"],
-  // one rule, so the dark theme cannot drift from the night sky
-  ['night and dark theme', "[data-sea='night'] .sea-scene,\nhtml.dark .sea-scene {"],
+  ['night (the dark theme)', 'html.dark .sea-scene {'],
 ])('sky text is readable at %s', (_, selector) => {
   const block = css.split(`\n${selector}`)[1]?.split('}')[0] ?? '';
   const colours = Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]));

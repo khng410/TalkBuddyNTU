@@ -53,13 +53,31 @@ const fish = [
 export function Leapers({ className, size }: { className: string; size: string }) {
   return (
     <div className={`sea-night absolute inset-x-0 ${className}`}>
-      {fish.map(([left, high, every, start, colour], i) => (
+      {fish.map(([left, high, every, start, colour]) => (
         <span key={left} className="sea-leap absolute bottom-0 block" style={{ left: `${left}%`, '--high': high, animationDuration: `${every}s`, animationDelay: `${start}s` } as React.CSSProperties}>
-          {/* drawn facing left, so it is flipped to leap to the right; every third one goes the other way */}
-          <span className={`block ${i % 3 ? '-scale-x-100' : ''}`}>
+          {/* drawn facing left, so it is flipped to leap to the right */}
+          <span className="block -scale-x-100">
             <Fish className={`bottom-0 left-0 ${size}`} colour={colour} />
           </span>
         </span>
+      ))}
+    </div>
+  );
+}
+
+// shooting stars: left and top in per cent, seconds between two, when the first one starts
+const meteors = [
+  [22, 4, 7, 0],
+  [47, 18, 11, 3],
+  [68, 0, 9, 5.5],
+  [88, 14, 13, 1.5],
+] as const;
+
+export function Meteors({ className }: { className: string }) {
+  return (
+    <div className={`sea-night pointer-events-none absolute inset-x-0 overflow-hidden ${className}`} aria-hidden="true">
+      {meteors.map(([left, top, every, start]) => (
+        <span key={left} className="sea-meteor" style={{ left: `${left}%`, top: `${top}%`, animationDuration: `${every}s`, animationDelay: `${start}s` }} />
       ))}
     </div>
   );

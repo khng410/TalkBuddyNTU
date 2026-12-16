@@ -39,7 +39,8 @@ export async function Header({ user }: { user: Profile | null }) {
         { href: '/#contact', label: 'Contact' },
       ];
   const admin = !user || user.adminLevel === 'none' ? [] : [...adminPages, ...(user.adminLevel === 'owner' ? ownerPages : [])];
-  const who = user && <Name name={user.fullName} look={(await looksFor([user.id]))[user.id]} />;
+  const look = user ? (await looksFor([user.id]))[user.id] : undefined;
+  const who = user && <Name name={user.fullName} look={look} />;
   const out = user && (
     <form action={signOut} className="m-0">
       <SubmitButton look="quiet">Sign out</SubmitButton>
@@ -58,7 +59,11 @@ export async function Header({ user }: { user: Profile | null }) {
           {user ? (
             <div className="hidden items-center gap-3 text-sm font-semibold whitespace-nowrap lg:flex">
               {/* a long name would squeeze the links, so it waits for a wide screen */}
-              <span className="hidden max-w-48 truncate xl:block">{who}</span>
+              <span className="hidden max-w-40 truncate xl:block">
+                <Name name={user.fullName} look={look && { ...look, alumni: false }} />
+              </span>
+              {/* outside the truncated name, so it is never cut */}
+              {look?.alumni && <span className="hidden rounded-full border px-2 text-xs font-bold xl:block">Alumni</span>}
               {out}
             </div>
           ) : (
