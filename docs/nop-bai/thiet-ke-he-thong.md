@@ -59,8 +59,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A[Nộp đơn làm trợ giảng] --> B{Quản trị viên duyệt?}
-  B -- Không --> A
+  A[Điền đơn: ngành, ngôn ngữ, chứng chỉ, lý do] --> B{Quản trị viên duyệt?}
+  B -- Không, kèm lý do qua email --> A
   B -- Có --> C[Tạo lớp: chủ đề, ngôn ngữ, trình độ, giờ, thời lượng, số chỗ]
   C --> D[Vào phòng và điều hành lớp]
   D --> E[Kết thúc lớp]
@@ -268,6 +268,7 @@ erDiagram
 | `meetings` | Lớp học, trạng thái (`scheduled`, `live`, `ended`, `cancelled`), cài đặt phòng |
 | `signups` | Chỗ ngồi: `held` (đang giữ), `joined` (đã xác nhận), `removed` (bị mời ra); quyền micro, camera |
 | `attendance` | Mỗi kết nối vào phòng là một dòng, do webhook ghi |
+| `tutor_applications` | Đơn làm trợ giảng; ảnh chứng chỉ chỉ người nộp và quản trị viên xem được, xoá ngay khi có quyết định |
 | `blocks` | Trợ giảng chặn sinh viên |
 | `chat` | Tin nhắn trong lớp (tối đa 500 ký tự) |
 | `tutor_notes`, `student_notes` | Ghi chú của trợ giảng (chung) và của sinh viên (riêng tư) |
@@ -474,5 +475,6 @@ sequenceDiagram
 | Sổ điểm | Vĩnh viễn |
 | Nhật ký, email đã gửi | 1 năm |
 | Bằng chứng | 1 năm kể từ khi báo cáo |
+| Ảnh chứng chỉ trong đơn làm trợ giảng | Đến khi đơn được quyết định |
 | Âm thanh, hình ảnh lớp học | Không lưu |
 | Bản sao lưu CSDL | Hằng tuần, lưu ngoài máy chủ, có bản mã hoá |

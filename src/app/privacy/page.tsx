@@ -13,6 +13,7 @@ export default function Privacy() {
       <ul>
         <li>From your NTU Google account: your name, email address and profile picture link. We never see your password.</li>
         <li>A personal Google address, if you link one to keep your account after graduation. We use it to sign you in and to send notices.</li>
+        <li>If you apply to be a tutor: your major, year, languages, certificate and your reasons, and a certificate photo if you add one. Only you and admins see them. The photo is deleted once your application is decided.</li>
         <li>Your classes: what you host or sign up for, when you join and leave, and whether you raised your hand.</li>
         <li>What you write or send: class chat, notes, ratings, reports, appeals and files you attach as evidence.</li>
         <li>A photo of your own, if you upload one as your avatar. We keep only a small square copy, until you delete it on your profile page.</li>
