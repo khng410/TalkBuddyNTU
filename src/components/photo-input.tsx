@@ -1,0 +1,37 @@
+'use client';
+
+/** Scales a picture down so its longer side is at most `max` pixels, as a JPEG. */
+export async function smaller(file: File, max = 1024) {
+  const picture = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(picture.width, picture.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(picture.width * scale);
+  canvas.height = Math.round(picture.height * scale);
+  const paint = canvas.getContext('2d')!;
+  paint.fillStyle = '#fff'; // JPEG has no see-through: without this it turns black
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.9));
+  if (!blob) throw new Error('could not shrink');
+  return new File([blob], 'photo.jpg', { type: blob.type });
+}
+
+/** The photo box. A phone photo is made small here, because the server refuses a form over 4 MB before our code runs. */
+export function PhotoInput() {
+  async function shrinkChosen({ currentTarget: input }: React.ChangeEvent<HTMLInputElement>) {
+    const file = input.files?.[0];
+    if (!file) return;
+    input.setCustomValidity('The photo is still being prepared: try again in a moment');
+    try {
+      const box = new DataTransfer();
+      box.items.add(await smaller(file));
+      input.files = box.files;
+      input.setCustomValidity('');
+    } catch {
+      // not a picture the browser can read: send it as it is, unless it is too big for the server
+      input.setCustomValidity(file.size > 3 * 1024 * 1024 ? 'The photo is too big: use one under 3 MB' : '');
+      input.reportValidity();
+    }
+  }
+  return <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required aria-label="Choose a photo" onChange={shrinkChosen} className="max-w-full text-sm" />;
+}

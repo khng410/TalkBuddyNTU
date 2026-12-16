@@ -1,6 +1,7 @@
 import { Empty } from '@/components/empty';
 import { ErrorBanner } from '@/components/error-banner';
 import { KindTabs } from '@/components/kind-tabs';
+import { PhotoInput } from '@/components/photo-input';
 import { ProfileCard } from '@/components/profile-card';
 import { ShopArt } from '@/components/shop-art';
 import { ShopTile } from '@/components/shop-tile';
@@ -69,7 +70,7 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
             ) : null}
           </div>
           <form action={upload} className="m-0 flex flex-wrap items-center gap-2">
-            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required aria-label="Choose a photo" className="max-w-full text-sm" />
+            <PhotoInput />
             <SubmitButton look="cta">{photo ? 'Change photo' : 'Upload photo'}</SubmitButton>
           </form>
         </div>
@@ -83,7 +84,7 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
             <form action={deletePhoto} className="m-0"><SubmitButton look="danger">Delete photo</SubmitButton></form>
           </div>
         )}
-        <p className="text-muted-foreground mt-3 mb-0 text-xs">JPG, PNG or WebP, up to 3 MB. It is cut to a small square. Keep it suitable for a class: reports about photos are handled like any other report.</p>
+        <p className="text-muted-foreground mt-3 mb-0 text-xs">JPG, PNG or WebP. It is cut to a small square. Keep it suitable for a class: reports about photos are handled like any other report.</p>
       </section>
 
       <section className="my-6">

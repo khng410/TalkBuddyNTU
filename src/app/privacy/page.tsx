@@ -7,13 +7,14 @@ export default function Privacy() {
   return (
     <>
       <h1>Privacy</h1>
-      <p>TalkBuddyNTU is a site where students of Nha Trang University practise speaking with tutors. Last updated 14 December 2026.</p>
+      <p>TalkBuddyNTU is a site where students of Nha Trang University practise speaking with tutors. Last updated 16 December 2026.</p>
 
       <h2>What we store</h2>
       <ul>
         <li>From your NTU Google account: your name, email address and profile picture link. We never see your password.</li>
         <li>Your classes: what you host or sign up for, when you join and leave, and whether you raised your hand.</li>
         <li>What you write or send: class chat, notes, ratings, reports, appeals and files you attach as evidence.</li>
+        <li>A photo of your own, if you upload one as your avatar. We keep only a small square copy, until you delete it on your profile page.</li>
         <li>Your points, shop items, warnings and flags, and a log of actions taken on the site.</li>
       </ul>
       <p>Video and audio are sent live and are not recorded. We use cookies only to keep you signed in. We show no ads and sell no data.</p>
@@ -21,6 +22,7 @@ export default function Privacy() {
       <h2>Who can see it</h2>
       <ul>
         <li>People in your class see your name, video and chat. After the class, those who took part can read the chat, the tutor&apos;s notes and who attended.</li>
+        <li>If you use your own photo as your avatar, it shows next to your name, and signed-in people can see it.</li>
         <li>A tutor sees the ratings for their class without the names of who gave them.</li>
         <li>The people who run the site can see accounts, activity, ratings, reports and evidence, to run it and to deal with complaints.</li>
       </ul>
