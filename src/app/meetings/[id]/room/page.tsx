@@ -45,11 +45,13 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
       meetingId={id}
       preview={!hosting}
       camBlocked={!state.host && state.camBlocked}
+      tutorId={meeting.tutor_id}
+      startsAt={meeting.starts_at}
     />
   );
 
   if (hosting) {
-    return <TutorRoom title={meeting.topic} tier={tier} meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} stage={stage} />;
+    return <TutorRoom title={meeting.topic} tier={tier} meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} stage={stage} startsAt={meeting.starts_at} />;
   }
   return (
     <>

@@ -6,6 +6,7 @@ import { db } from './db';
 import { AppError } from './errors';
 import { assertNotOver, getMeeting, ownMeeting, removeStudent, restoreStudent, type Meeting } from './meetings';
 import { endMeeting } from './points';
+import { roomOpensAt } from './room-clock';
 import { RULES } from './settle';
 
 export type HostAction =
@@ -101,7 +102,7 @@ async function mayJoin(user: Profile, meeting: Meeting) {
   if (!user.isActive) throw new AppError('Your account is deactivated');
   if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is closed');
   const start = Date.parse(meeting.starts_at);
-  if (Date.now() < start - 10 * 60_000) throw new AppError('The room opens 10 minutes before the start');
+  if (Date.now() < roomOpensAt(meeting.starts_at)) throw new AppError('The room opens 10 minutes before the start');
   if (Date.now() >= start + RULES.maxMinutes * 60_000) throw new AppError('This meeting is closed');
 
   const { data: attended, error } = await db().from('attendance').select('user_id').eq('meeting_id', meeting.id);

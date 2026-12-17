@@ -1,10 +1,12 @@
 'use client';
+import { ConfirmDialog } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import type { HostAction } from '@/lib/livekit';
 import type { RoomState } from '@/lib/room';
 import { Hand, Lock, LockOpen, Mic, MicOff, MonitorOff, MonitorUp, UserX, Video, VideoOff } from 'lucide-react';
 import { useState } from 'react';
 import { colourOf, initial } from './avatar';
+import { Strip } from './strip';
 import { RoomTitle } from './title';
 
 type Props = {
@@ -21,6 +23,7 @@ type Props = {
   /** the sounds button and the pop-up notices */
   tools: React.ReactNode;
   stage: React.ReactNode;
+  startsAt: string;
   chat: React.ReactNode;
   messages: number;
 };
@@ -29,8 +32,9 @@ type Props = {
 const off = 'border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive dark:border-destructive/50 dark:bg-destructive/20';
 
 /** The tutor's room: what concerns the class in the top bar, what concerns people beside the video. */
-export function TutorView({ title, tier, state, locked, screenShare, micsOff, camerasOff, busy, error, act, tools, stage, chat, messages }: Props) {
+export function TutorView({ title, tier, state, locked, screenShare, micsOff, camerasOff, busy, error, act, tools, stage, startsAt, chat, messages }: Props) {
   const [tab, setTab] = useState<'chat' | 'people'>('chat');
+  const [asking, setAsking] = useState<{ title: string; label: string; action: HostAction } | null>(null);
   // how many messages there were when the chat was last in sight
   const [seen, setSeen] = useState(0);
   // hands up come first, the longest-waiting at the top
@@ -59,7 +63,8 @@ export function TutorView({ title, tier, state, locked, screenShare, micsOff, ca
       title={does}
       aria-label={does}
       onClick={() => {
-        if (!ask || confirm(ask)) act(action);
+        if (ask) setAsking({ title: ask, label: 'Remove', action });
+        else act(action);
       }}
     >
       <Icon />
@@ -76,6 +81,7 @@ export function TutorView({ title, tier, state, locked, screenShare, micsOff, ca
     <>
       <div className="room-bar">
         <RoomTitle title={title} tier={tier} />
+        <Strip studentIds={students.map((s) => s.id)} startsAt={startsAt} />
         {tools}
         <Button variant="outline" className={`h-10 rounded-full px-4 ${locked ? off : ''}`} disabled={busy} aria-pressed={locked} title={locked ? 'Let students in again' : 'Keep anyone else out'} onClick={() => act({ type: 'lock', on: !locked })}>
           {locked ? <Lock /> : <LockOpen />}
@@ -87,12 +93,13 @@ export function TutorView({ title, tier, state, locked, screenShare, micsOff, ca
           className="ml-2 h-10 rounded-full px-4 font-bold sm:ml-6"
           disabled={busy}
           onClick={() => {
-            if (confirm('End the meeting for everyone? This cannot be undone.')) act({ type: 'end' });
+            setAsking({ title: 'End the meeting for everyone? This cannot be undone.', label: 'End meeting', action: { type: 'end' } });
           }}
         >
           End meeting
         </Button>
       </div>
+      <ConfirmDialog open={!!asking} onOpenChange={(open) => !open && setAsking(null)} title={asking?.title ?? ''} confirmLabel={asking?.label ?? ''} onConfirm={() => asking && act(asking.action)} />
       {error && <p className="error" role="alert">{error}</p>}
       <div className="room-grid">
         <div className="room-stage">{stage}</div>
