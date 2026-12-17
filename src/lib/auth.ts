@@ -18,6 +18,8 @@ export type Profile = {
   personalEmail: string | null;
   /** The last sign-in used the personal account. */
   alumni: boolean;
+  /** Wants the email 10 minutes before a class (students only; tutors always get it). */
+  remindByEmail: boolean;
 };
 
 export const loadProfile = cache(async (id: string): Promise<Profile> => {
@@ -33,6 +35,7 @@ export const loadProfile = cache(async (id: string): Promise<Profile> => {
     blockedUntil: data.blocked_until,
     personalEmail: data.personal_email,
     alumni: data.alumni,
+    remindByEmail: data.remind_by_email,
   };
 });
 

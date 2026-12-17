@@ -4,11 +4,13 @@ import { kindOf } from '@/components/kind-tabs';
 import { linkPersonal, unlinkPersonal } from '@/lib/accounts';
 import { requireUser } from '@/lib/auth';
 import { photoOf, removePhoto, savePhoto, usePhoto } from '@/lib/photo';
+import { setRemindByEmail } from '@/lib/reminders';
 import { equip, listItems, looksFor, owned, takeOff as takeOffItem } from '@/lib/shop';
 import { act, signedIn } from '@/lib/web';
 import { RARITIES, type Rarity } from '@/lib/rarity';
 import type { Item } from '@/lib/shop';
 import { LinkCard } from './link-card';
+import { ReminderCard } from './reminder-card';
 import { ProfileView } from './view';
 
 /** The rarest thing someone wears: it lights up their card. */
@@ -49,6 +51,10 @@ async function unlink() {
   'use server';
   await run(unlinkPersonal);
 }
+async function remind(form: FormData) {
+  'use server';
+  await run((id) => setRemindByEmail(id, form.get('remind') === 'on'));
+}
 async function noBuy() {
   'use server';
 }
@@ -82,7 +88,12 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
       photoOn={photoOn}
       photoOff={photoOff}
       deletePhoto={deletePhoto}
-      keep={<LinkCard personalEmail={user.personalEmail} link={link} unlink={unlink} />}
+      keep={
+        <>
+          <LinkCard personalEmail={user.personalEmail} link={link} unlink={unlink} />
+          {user.tutorStatus !== 'approved' && <ReminderCard on={user.remindByEmail} save={remind} />}
+        </>
+      }
     />
   );
 }

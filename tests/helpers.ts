@@ -57,6 +57,7 @@ export async function createUser(opts: Opts = {}) {
     blockedUntil: null,
     personalEmail: null,
     alumni: false,
+    remindByEmail: true,
   };
 }
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
 import { book, createMeeting } from '@/lib/meetings';
-import { queueReminders } from '@/lib/reminders';
+import { queueReminders, setRemindByEmail } from '@/lib/reminders';
 import { toInputVN } from '@/lib/time';
 import { bookAndConfirm, createUser, meetingInput, resetDb, sql } from './helpers';
 
@@ -116,5 +116,23 @@ describe('class reminder emails', () => {
 
     await sql(`update meetings set starts_at = now() + interval '9 minutes' where id = $1`, [id]);
     expect(await queueReminders()).toBe(1);
+  });
+
+  test('setRemindByEmail switches the choice off and on, and the reminder follows it', async () => {
+    const t = await tutor();
+    const s = await createUser();
+    const first = await createMeeting(t.id, meetingInput());
+    await bookAndConfirm(s.id, first);
+    await due(first, 8);
+    await setRemindByEmail(s.id, false);
+    await queueReminders();
+    expect(await mailsFor(s.id)).toHaveLength(0);
+
+    await setRemindByEmail(s.id, true);
+    const second = await createMeeting(t.id, meetingInput());
+    await bookAndConfirm(s.id, second);
+    await due(second, 8);
+    await queueReminders();
+    expect(await mailsFor(s.id)).toHaveLength(1);
   });
 });
