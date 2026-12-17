@@ -16,7 +16,8 @@ vi.mock('livekit-server-sdk', async (original) => ({
     return { removeParticipant: vi.fn(async () => {}) };
   }),
 }));
-vi.mock('@/lib/session', () => ({ currentUserId: vi.fn(), supabaseSession: vi.fn() }));
+// the session is faked: whoever asks is "signed in", and the live-session check (a call to Supabase) passes
+vi.mock('@/lib/session', () => ({ currentUserId: vi.fn(), supabaseSession: vi.fn(), liveUserId: vi.fn(async () => 'live') }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', () => ({
   redirect: vi.fn((to: string) => {

@@ -31,5 +31,14 @@ export async function userIdOf(client: SupabaseClient): Promise<string | null> {
   return data?.claims.sub ?? null;
 }
 
+/**
+ * Like userIdOf, but asks the sign-in service right now, so a session that was cancelled (signed out elsewhere) is refused at once.
+ * One network call: for actions that change things, not for page views.
+ */
+export async function liveUserId(client: SupabaseClient): Promise<string | null> {
+  const { data } = await client.auth.getUser();
+  return data.user?.id ?? null;
+}
+
 /** The verified id of the signed-in user, or null. Asked once per page: the layout and the page both want it. */
 export const currentUserId = cache(async (): Promise<string | null> => userIdOf(await supabaseSession()));

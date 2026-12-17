@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
-import { userIdOf } from '@/lib/session';
+import { liveUserId, userIdOf } from '@/lib/session';
 import { anon, resetDb } from './helpers';
 
 const password = 'correct-horse-battery-1';
@@ -44,5 +44,19 @@ describe('the signed-in id from a token', () => {
     // the forged token really is what the client holds, so null comes from the signature check
     expect((await forged.auth.getSession()).data.session?.access_token).not.toBe(token);
     expect(await userIdOf(forged)).toBeNull();
+  });
+
+  test('the strict check also catches a session that was cancelled, which the cheap check cannot', async () => {
+    const { client, id, session } = await signedInClient();
+    expect(await liveUserId(client)).toBe(id);
+    // the person signs out somewhere else: the session is cancelled, but the token already issued has not expired
+    const { error } = await db().auth.admin.signOut(session!.access_token, 'global');
+    if (error) throw error;
+    expect(await userIdOf(client)).toBe(id); // the accepted window: valid until it expires
+    expect(await liveUserId(client)).toBeNull(); // actions that change things are not let through
+  });
+
+  test('the strict check is null when nobody is signed in', async () => {
+    expect(await liveUserId(anon())).toBeNull();
   });
 });
