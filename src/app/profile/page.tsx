@@ -91,7 +91,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
       keep={
         <>
           <LinkCard personalEmail={user.personalEmail} link={link} unlink={unlink} />
-          {user.tutorStatus !== 'approved' && <ReminderCard on={user.remindByEmail} save={remind} />}
+          <ReminderCard on={user.remindByEmail} save={remind} />
         </>
       }
     />

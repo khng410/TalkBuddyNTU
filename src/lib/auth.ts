@@ -18,7 +18,7 @@ export type Profile = {
   personalEmail: string | null;
   /** The last sign-in used the personal account. */
   alumni: boolean;
-  /** Wants the email 10 minutes before a class (students only; tutors always get it). */
+  /** Wants the email 10 minutes before a class . */
   remindByEmail: boolean;
 };
 

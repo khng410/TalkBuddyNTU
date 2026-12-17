@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Email the tutor and every confirmed student about 10 minutes before a class starts; students can switch it off, tutors cannot.
+**Goal:** Email the tutor and every confirmed student about 10 minutes before a class starts; anyone can switch it off (changed from students only on 2026-12-17, by the owner).
 
 **Architecture:** One SQL function (`queue_reminders`) marks due classes and inserts the `emails` rows in a single statement. A new `job('reminders', ...)` in the existing one-minute cron route calls it just before the existing `email` job sends the queue. A new `profiles.remind_by_email` column plus a Profile-page checkbox holds the student's choice.
 
@@ -15,7 +15,7 @@
 - Reminder goes out about 10 minutes before `starts_at`; the job runs every minute, so 9 to 10 minutes.
 - Recipients: the tutor, and every signup with `status = 'joined'` and `profiles.remind_by_email`. Never `held`, `removed`, or a cancelled/ended class.
 - Time in the email is Vietnam time, written in SQL as `to_char(starts_at at time zone 'Asia/Ho_Chi_Minh', 'DD Mon YYYY HH24:MI')` (same as migration 0012).
-- Link is `{site}/meetings/<id>/room`; `{site}` is filled in by `sendPendingMail`. Student copy ends with a line linking `{site}/profile`; tutor copy has no such line.
+- Link is `{site}/meetings/<id>/room`; `{site}` is filled in by `sendPendingMail`. Every copy ends with a line linking `{site}/profile`.
 - Other emails (cancellation, warning, appeal, tutor notices) stay unchangeable by the person.
 - New migration is `supabase/migrations/0029_class_reminder.sql`; it revokes execute from `public, anon, authenticated` and grants it to `service_role` (decision 175).
 - Every decision and its reason goes in `docs/decisions.md` (owner's rule).

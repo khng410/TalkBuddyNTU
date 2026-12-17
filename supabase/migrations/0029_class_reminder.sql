@@ -1,4 +1,4 @@
--- A reminder email about 10 minutes before a class, to the tutor and to each confirmed student who has not switched it off.
+-- A reminder email about 10 minutes before a class, to the tutor and to each confirmed student, unless they switched it off.
 -- reminded_at is per class, so nobody is mailed twice; a new start time clears it, so the reminder follows the new time.
 alter table public.meetings add column reminded_at timestamptz;
 alter table public.profiles add column remind_by_email boolean not null default true;
@@ -25,9 +25,10 @@ create function public.queue_reminders() returns int language sql as $$
   ), mails as (
     insert into public.emails (to_user, subject, body)
     select d.tutor_id, 'Your class starts soon: ' || d.topic,
-           format(E'Your class "%s" starts at %s (Vietnam time).\n\nEnter the room: {site}/meetings/%s/room',
+           format(E'Your class "%s" starts at %s (Vietnam time).\n\nEnter the room: {site}/meetings/%s/room\n\nDo not want these emails? Turn them off on your profile page: {site}/profile',
                   d.topic, to_char(d.starts_at at time zone 'Asia/Ho_Chi_Minh', 'DD Mon YYYY HH24:MI'), d.id)
       from due d
+      join public.profiles t on t.id = d.tutor_id and t.remind_by_email
     union all
     select s.user_id, 'Your class starts soon: ' || d.topic,
            format(E'Your class "%s" starts at %s (Vietnam time).\n\nEnter the room: {site}/meetings/%s/room\n\nDo not want these emails? Turn them off on your profile page: {site}/profile',

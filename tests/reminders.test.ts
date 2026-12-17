@@ -32,7 +32,7 @@ describe('class reminder emails', () => {
     for (const who of [held, removed, off]) expect(await mailsFor(who.id)).toHaveLength(0);
   });
 
-  test('the mail names the topic, the Vietnam time and the room link; only the student copy has the profile line', async () => {
+  test('the mail names the topic, the Vietnam time and the room link; both copies end with the profile line', async () => {
     const t = await tutor();
     const s = await createUser();
     const id = await createMeeting(t.id, meetingInput({ topic: 'Night markets' }));
@@ -50,7 +50,7 @@ describe('class reminder emails', () => {
       expect(mail.body).toContain(`${local.slice(8, 10)} `);
     }
     expect(studentMail.body).toContain('{site}/profile');
-    expect(tutorMail.body).not.toContain('{site}/profile');
+    expect(tutorMail.body).toContain('{site}/profile');
   });
 
   test('a second run queues nothing', async () => {
@@ -84,6 +84,18 @@ describe('class reminder emails', () => {
     await due(id, 8);
     expect(await queueReminders()).toBe(1);
     expect(await mailsFor(t.id)).toHaveLength(1);
+  });
+
+  test('a tutor who switched reminders off gets nothing, and the students still do', async () => {
+    const t = await tutor();
+    const s = await createUser();
+    const id = await createMeeting(t.id, meetingInput());
+    await bookAndConfirm(s.id, id);
+    await sql('update profiles set remind_by_email = false where id = $1', [t.id]);
+    await due(id, 8);
+    expect(await queueReminders()).toBe(1);
+    expect(await mailsFor(t.id)).toHaveLength(0);
+    expect(await mailsFor(s.id)).toHaveLength(1);
   });
 
   test('a cancelled class gets nothing', async () => {
