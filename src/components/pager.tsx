@@ -12,11 +12,17 @@ export function Pager({ base, page, pages, param = 'page' }: { base: string; pag
       <span className="text-muted-foreground">{label}</span>
     );
   return (
-    <nav aria-label="Pages" className="bg-card text-card-foreground my-4 flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-full px-4 py-1.5 shadow-md">
+    <nav aria-label="Pages" className="bg-card text-card-foreground my-4 flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-full px-3 py-1.5 shadow-md">
       {step('First', 1, page > 1)}
       {step('Previous', page - 1, page > 1)}
       <span className="text-sm">
-        Page {page} of {pages}
+        {/* short on a phone, where the five links must fit on one line; screen readers always get the full words */}
+        <span className="sm:hidden" aria-hidden="true">
+          {page} / {pages}
+        </span>
+        <span className="max-sm:sr-only">
+          Page {page} of {pages}
+        </span>
       </span>
       {step('Next', page + 1, page < pages)}
       {step('Last', pages, page < pages)}
