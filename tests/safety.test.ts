@@ -64,6 +64,12 @@ describe('ratings', () => {
     await expect(attendanceReport(m.student.id, m.id)).rejects.toThrow('your meeting');
   });
 
+  test('a tutor whose approval was removed still sees the attendance of the classes they taught', async () => {
+    const m = await setup();
+    await sql(`update profiles set tutor_status = 'none' where id = $1`, [m.tutor.id]);
+    expect(await attendanceReport(m.tutor.id, m.id)).toEqual([{ id: m.student.id, name: 'Hoa Pham', minutes: 40 }]);
+  });
+
   test('past meetings are listed for the tutor and the students, not for others', async () => {
     const m = await setup();
     for (const user of [m.tutor.id, m.student.id]) expect((await listPastMeetings(user)).map((x) => x.id)).toEqual([m.id]);
