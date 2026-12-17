@@ -104,6 +104,19 @@ export async function looksFor(userIds: string[]) {
   return looks;
 }
 
+/** What the page header shows about the signed-in person, from one database call: any warning, and what they wear. */
+export async function headerState(userId: string) {
+  const row = await rpc<{ warnings: boolean; worn: { type: 'avatar' | 'frame' | 'badge' | 'hat'; look: string }[]; photo: string | null; alumni: boolean }>(
+    'header_state',
+    { p_user: userId },
+  );
+  const look: Look = {};
+  for (const w of row.worn) look[w.type] = w.look;
+  if (row.photo) look.photo = photoUrl(userId, row.photo);
+  if (row.alumni) look.alumni = true;
+  return { warnings: row.warnings, look };
+}
+
 export async function createItem(adminId: string, input: { shop: string; type: string; name: string; rarity: string; look: string }) {
   if (!(TYPES as readonly string[]).includes(input.type)) throw new AppError('That kind of item is not available yet');
   if (input.shop !== 'student' && input.shop !== 'tutor') throw new AppError('Choose a shop');
