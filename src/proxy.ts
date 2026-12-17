@@ -14,7 +14,8 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  // refreshes the token when it is near its end; checks it here, not at the sign-in service
+  await supabase.auth.getClaims();
   return response;
 }
 
