@@ -40,7 +40,8 @@ export async function submitApplication(userId: string, input: ApplicationInput,
   if (!YEARS.includes(input.year)) throw new AppError('Choose your year, or lecturer');
   if (!languages.length || languages.some((l) => !l.language || l.language.length > 40))
     throw new AppError('Choose at least one language. For “Other”, write its name (up to 40 characters)');
-  if (languages.some((l) => !LEVELS.includes(l.level))) throw new AppError('Choose your level for each language');
+  const unlevelled = languages.find((l) => !LEVELS.includes(l.level));
+  if (unlevelled) throw new AppError(`Choose your level in ${unlevelled.language}`);
   if (certificate.length > 200) throw new AppError('Keep the certificate and score under 200 characters');
   if (!why || why.length > 1000) throw new AppError('Say why you want to tutor, in up to 1,000 characters');
   if (!input.agreed) throw new AppError('Agree to the tutor rules to apply');
@@ -55,24 +56,35 @@ export async function submitApplication(userId: string, input: ApplicationInput,
   });
 }
 
-const COLUMNS = 'major, year, languages, certificate, why, photo, submitted_at, decline_reason';
+// the photo itself is left out: it can be megabytes, and the pages only need to know whether there is one
+const COLUMNS = 'major, year, languages, certificate, why, submitted_at, decline_reason';
 
 type Row = {
   major: string; year: string; languages: Application['languages']; certificate: string; why: string;
-  photo: string | null; submitted_at: string; decline_reason: string | null;
+  submitted_at: string; decline_reason: string | null;
 };
 
-const fromRow = ({ photo, submitted_at, decline_reason, ...rest }: Row): Application => ({
+const fromRow = ({ submitted_at, decline_reason, ...rest }: Row, hasPhoto: boolean): Application => ({
   ...rest,
-  hasPhoto: photo !== null,
+  hasPhoto,
   submittedAt: submitted_at,
   declineReason: decline_reason,
 });
 
+/** Who holds a photo. Photos are deleted when an application is decided, so these are the ones still waiting. */
+async function withPhoto() {
+  const { data, error } = await db().from('tutor_applications').select('user_id').not('photo', 'is', null);
+  if (error) throw error;
+  return new Set(data.map((r) => r.user_id as string));
+}
+
 export async function applicationOf(userId: string) {
   const { data, error } = await db().from('tutor_applications').select(COLUMNS).eq('user_id', userId).maybeSingle();
   if (error) throw error;
-  return data ? fromRow(data as Row) : null;
+  if (!data) return null;
+  const { data: photo, error: photoError } = await db().from('tutor_applications').select('user_id').eq('user_id', userId).not('photo', 'is', null).maybeSingle();
+  if (photoError) throw photoError;
+  return fromRow(data as Row, photo !== null);
 }
 
 /** The certificate photo, for its owner and admins only. */
@@ -94,15 +106,21 @@ export async function declineTutor(adminId: string, userId: string, reason: stri
   await rpc<void>('decline_tutor', { p_actor: adminId, p_target: userId, p_reason: why });
 }
 
-/** Who is waiting, the longest first; those who applied before there was a form come last. */
+/** Who is waiting, the longest first; those who applied before there was a form come last. Deactivated accounts are left out. */
 export async function listApplications(adminId: string) {
   await assertAdmin(adminId);
-  const people = await db().from('profiles').select('id, full_name, email').eq('tutor_status', 'pending').order('full_name');
+  const [people, photos] = await Promise.all([
+    db().from('profiles').select(`id, full_name, email, tutor_applications(${COLUMNS})`).eq('tutor_status', 'pending').eq('is_active', true).order('full_name'),
+    withPhoto(),
+  ]);
   if (people.error) throw people.error;
-  const sent = await db().from('tutor_applications').select(`user_id, ${COLUMNS}`).in('user_id', people.data.map((p) => p.id));
-  if (sent.error) throw sent.error;
-  const details = new Map((sent.data as unknown as (Row & { user_id: string })[]).map(({ user_id, ...row }) => [user_id, fromRow(row)]));
-  return people.data
-    .map((p) => ({ userId: p.id as string, name: p.full_name as string, email: p.email as string, details: details.get(p.id) ?? null }))
+  type Person = { id: string; full_name: string; email: string; tutor_applications: Row | null };
+  return (people.data as unknown as Person[])
+    .map((p) => ({
+      userId: p.id,
+      name: p.full_name,
+      email: p.email,
+      details: p.tutor_applications ? fromRow(p.tutor_applications, photos.has(p.id)) : null,
+    }))
     .sort((a, b) => Date.parse(a.details?.submittedAt ?? '9999-01-01') - Date.parse(b.details?.submittedAt ?? '9999-01-01'));
 }

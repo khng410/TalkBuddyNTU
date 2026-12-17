@@ -49,7 +49,7 @@ export function ApplyForm({ old, action }: { old: Application | null; action: Se
       </label>
       <div className="grid gap-1">
         <span className="font-semibold">Photo of the certificate (optional)</span>
-        <PhotoInput required={false} max={1600} label="Choose a certificate photo" />
+        <PhotoInput required={false} max={1600} label="Photo of the certificate (optional)" />
         <span className="text-muted-foreground text-sm">Only admins see it. It is deleted after the decision.</span>
       </div>
       <label className="max-w-none!">

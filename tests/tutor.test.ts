@@ -33,7 +33,8 @@ describe('tutor application', () => {
     [{ year: '7' }, 'year'],
     [{ languages: [] }, 'language'],
     [{ languages: [{ language: '', level: 'B2' }] }, 'language'],
-    [{ languages: [{ language: 'English', level: 'Z9' }] }, 'level'],
+    [{ languages: [{ language: 'English', level: 'Z9' }] }, 'level.*English'],
+    [{ languages: [{ language: 'English', level: 'C1' }, { language: 'German', level: '' }] }, 'level.*German'],
     [{ certificate: 'x'.repeat(201) }, 'certificate'],
     [{ why: '' }, 'why'],
     [{ why: 'x'.repeat(1001) }, 'why'],
@@ -126,6 +127,12 @@ describe('deciding an application', () => {
     expect((await applicationOf(user.id))!.why).not.toContain('\r');
     await declineTutor(admin.id, user.id, long(500));
     expect((await loadProfile(user.id)).tutorStatus).toBe('none');
+  });
+
+  test('someone whose account was deactivated is not in the list', async () => {
+    const [admin, user] = [await createUser({ adminLevel: 'owner' }), await applicant()];
+    await sql('update profiles set is_active = false where id = $1', [user.id]);
+    expect((await listApplications(admin.id)).map((a) => a.userId)).not.toContain(user.id);
   });
 
   test('the list shows who is waiting, with or without details', async () => {
