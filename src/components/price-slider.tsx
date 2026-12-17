@@ -53,15 +53,24 @@ const Bubble = ({ position, points }: { position: number; points: number }) => (
 );
 
 /**
- * Two handles on one track pick a price range; the boxes under it can be typed in. A value at its end means no limit and sends nothing.
- * `min` and `max` go in the form as plain points.
+ * Two handles on one track pick a price range; the boxes under it can be typed in. A value at its end means no limit, reported as ''.
+ * It starts from `min` and `max` (points as text); to start it over from new values, give it a new `key`.
  */
-export function PriceSlider({ min, max }: { min: string; max: string }) {
+export function PriceSlider({ min, max, onChange }: { min: string; max: string; onChange: (min: string, max: string) => void }) {
   const [low, setLow] = useState(/^\d+$/.test(min) ? Math.min(TOP, Number(min)) : 0);
   const [high, setHigh] = useState(/^\d+$/.test(max) ? Math.min(TOP, Number(max)) : TOP);
   const [lowAt, highAt] = [positionOf(low), positionOf(high)];
-  const setLowSafe = (n: number) => setLow(Math.min(n, high));
-  const setHighSafe = (n: number) => setHigh(Math.max(n, low));
+  const tell = (lo: number, hi: number) => onChange(lo === 0 ? '' : String(lo), hi === TOP ? '' : String(hi));
+  const setLowSafe = (n: number) => {
+    const next = Math.min(n, high);
+    setLow(next);
+    tell(next, high);
+  };
+  const setHighSafe = (n: number) => {
+    const next = Math.max(n, low);
+    setHigh(next);
+    tell(low, next);
+  };
 
   return (
     <fieldset className="m-0 grid w-full min-w-0 gap-2 border-0 p-0">
@@ -91,8 +100,6 @@ export function PriceSlider({ min, max }: { min: string; max: string }) {
       <div className="flex flex-wrap items-center gap-2 text-sm">
         From <Points label="Lowest price" value={low} onCommit={setLowSafe} /> to <Points label="Highest price" value={high} onCommit={setHighSafe} /> points
       </div>
-      <input type="hidden" name="min" value={low} disabled={low === 0} />
-      <input type="hidden" name="max" value={high} disabled={high === TOP} />
     </fieldset>
   );
 }

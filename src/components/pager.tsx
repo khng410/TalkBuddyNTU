@@ -1,12 +1,16 @@
 import Link from 'next/link';
 
-/** First, previous, next and last links for a paged list; `base` is the address with its other filters, e.g. /shop?kind=hat. `param` names the page in the address. */
-export function Pager({ base, page, pages, param = 'page' }: { base: string; page: number; pages: number; param?: string }) {
+/** First, previous, next and last links for a paged list; `base` is the address with its other filters, e.g. /shop?kind=hat. `param` names the page in the address. With `onGo` the controls are buttons that call it (the page changes in the browser, no request); otherwise they are links. */
+export function Pager({ base, page, pages, param = 'page', onGo }: { base: string; page: number; pages: number; param?: string; onGo?: (page: number) => void }) {
   if (pages <= 1) return null;
   const to = (p: number) => `${base}${base.includes('?') ? '&' : '?'}${param}=${p}`;
   // a link where there is somewhere to go, plain greyed text where there is not
   const step = (label: string, target: number, enabled: boolean) =>
-    enabled ? (
+    enabled && onGo ? (
+      <button type="button" data-slot="page-link" onClick={() => onGo(target)} className="text-primary cursor-pointer font-semibold hover:underline">
+        {label}
+      </button>
+    ) : enabled ? (
       <Link href={to(target)}>{label}</Link>
     ) : (
       <span className="text-muted-foreground">{label}</span>
