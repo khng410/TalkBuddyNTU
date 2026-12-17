@@ -1,8 +1,7 @@
 import { ErrorBanner } from '@/components/error-banner';
 import { ShopBrowser } from '@/components/shop-browser';
 import { requireUser } from '@/lib/auth';
-import { shopClosed } from '@/lib/flags';
-import { activeItems, balance, buy, equip, owned, ownedWith, takeOff as takeOffItem, type Role } from '@/lib/shop';
+import { activeItems, buy, equip, ownedWith, shopState, takeOff as takeOffItem, type Role } from '@/lib/shop';
 import { readChoices, writeChoices } from '@/lib/shop-view';
 import { act, signedIn } from '@/lib/web';
 
@@ -33,20 +32,17 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
   const { error, ...rest } = await searchParams;
   const isTutor = user.tutorStatus === 'approved';
   const roles: Role[] = isTutor ? ['student', 'tutor'] : ['student'];
-  const [active, mine, states] = await Promise.all([
-    activeItems(),
-    owned(user.id),
-    Promise.all(roles.map(async (role) => ({ role, points: await balance(user.id, role), closed: await shopClosed(user.id, role) }))),
-  ]);
-  const items = ownedWith(active, mine);
-  const shops = states.map((s) => ({ ...s, items: items.filter((i) => i.shop === s.role) }));
+  // two reads, in parallel: the items everyone shares (cached), and this person's own state (one database call)
+  const [active, state] = await Promise.all([activeItems(), shopState(user.id)]);
+  const items = ownedWith(active, state.owned);
+  const shops = roles.map((role) => ({ role, ...state[role], items: items.filter((i) => i.shop === role) }));
   const initial = new URLSearchParams(Object.entries(rest).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : []))).toString();
 
   return (
     <>
       <h1>Shop</h1>
       <ErrorBanner error={typeof error === 'string' ? error : undefined} />
-      <ShopBrowser shops={shops} owned={mine.map((o) => ({ item_id: o.item_id, equipped: o.equipped }))} isTutor={isTutor} initial={initial} buy={purchase} wear={wear} takeOff={takeOff} />
+      <ShopBrowser shops={shops} owned={state.owned.map((o) => ({ item_id: o.item_id, equipped: o.equipped }))} isTutor={isTutor} initial={initial} buy={purchase} wear={wear} takeOff={takeOff} />
     </>
   );
 }

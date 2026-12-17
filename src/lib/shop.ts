@@ -46,6 +46,11 @@ export async function owned(userId: string) {
   return data as unknown as Owned[];
 }
 
+/** What the shop page needs about a person, in one call: what they own, and each shop's points and whether it is closed to them. */
+export type ShopState = { owned: Owned[]; student: { points: number; closed: boolean }; tutor: { points: number; closed: boolean } };
+
+export const shopState = (userId: string) => rpc<ShopState>('shop_state', { p_user: userId });
+
 /** The items for sale plus the ones the person owns that are switched off, which they keep seeing; none twice. */
 export function ownedWith(active: Item[], mine: Owned[]): Item[] {
   const forSale = new Set(active.map((i) => i.id));
