@@ -207,7 +207,7 @@ Chúng tôi chọn phòng video tích hợp thay vì Google Meet hoặc Zoom, v�
 
 ## 3. Thiết kế cơ sở dữ liệu
 
-PostgreSQL, 20 bảng. `profiles` gắn một-một với tài khoản đăng nhập trong `auth.users`.
+PostgreSQL, 22 bảng. `profiles` gắn một-một với tài khoản đăng nhập trong `auth.users`.
 
 ### 3.1. Lớp học và điểm danh
 
@@ -270,6 +270,7 @@ erDiagram
 | `attendance` | Mỗi kết nối vào phòng là một dòng, do webhook ghi |
 | `tutor_applications` | Đơn làm trợ giảng; ảnh chứng chỉ chỉ người nộp và quản trị viên xem được, xoá ngay khi có quyết định |
 | `blocks` | Trợ giảng chặn sinh viên |
+| `profile_photos` | Ảnh đại diện do người dùng tự tải lên (đã thu nhỏ); chỉ dùng thay ảnh đại diện của cửa hàng khi `in_use` |
 | `chat` | Tin nhắn trong lớp (tối đa 500 ký tự) |
 | `tutor_notes`, `student_notes` | Ghi chú của trợ giảng (chung) và của sinh viên (riêng tư) |
 | `ratings` | Đánh giá 1-5 sao, mỗi sinh viên một lần cho mỗi lớp |
@@ -312,7 +313,7 @@ erDiagram
 |---|---|
 | `ledger` | Sổ điểm: `earn` (nhận), `spend` (tiêu), `correction` (điều chỉnh). **Số dư = tổng các dòng** |
 | `settings` | Một dòng duy nhất: điểm sinh viên, điểm trợ giảng, giới hạn mỗi ngày |
-| `items` | Vật phẩm: ảnh đại diện, khung, huy hiệu, ưu tiên đặt chỗ |
+| `items` | Vật phẩm: ảnh đại diện, khung, huy hiệu, mũ, ưu tiên đặt chỗ; năm bậc hiếm (`normal`, `rare`, `epic`, `legendary`, `mythic`) |
 | `inventory` | Vật phẩm đã mua và đang dùng |
 
 ### 3.3. Kỷ luật và vận hành

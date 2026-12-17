@@ -58,6 +58,8 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 
 Đăng nhập bằng Google, chỉ dành cho sinh viên và cựu sinh viên NTU: tài khoản đầu tiên phải là email `@ntu.edu.vn`, sau đó có thể liên kết một tài khoản Google cá nhân để tiếp tục dùng sau khi tốt nghiệp. Họ tên lấy từ tài khoản trường. Không có mật khẩu riêng.
 
+Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor" (ngôn ngữ, trình độ, ảnh chứng chỉ); quản trị viên duyệt hoặc từ chối kèm lý do, và ảnh chứng chỉ bị xoá ngay sau khi có quyết định.
+
 ### 5.2. Lớp học
 
 - Trợ giảng tạo lớp với chủ đề, ngôn ngữ, trình độ, giờ học, thời lượng và số chỗ.
@@ -91,7 +93,8 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 
 - Lớp được tính khi trợ giảng có mặt ít nhất 30 phút và ít nhất 3 sinh viên ở lại từ 75% thời gian.
 - Mặc định 10 điểm cho sinh viên, 20 điểm cho trợ giảng; tối đa 2 lớp mỗi ngày cho mỗi vai trò.
-- Đổi điểm lấy ảnh đại diện, khung tên, huy hiệu, quyền ưu tiên đặt chỗ.
+- Đổi điểm lấy ảnh đại diện, khung tên, huy hiệu, mũ, quyền ưu tiên đặt chỗ. Vật phẩm có năm bậc hiếm (thường, hiếm, sử thi, huyền thoại, thần thoại), bậc càng cao càng đắt và có hiệu ứng riêng.
+- Trang Hồ sơ cho đổi vật phẩm đang đeo và dùng ảnh của chính mình làm ảnh đại diện (ảnh được thu nhỏ ngay trên trình duyệt trước khi tải lên).
 
 ![Cửa hàng của sinh viên](anh/4-cua-hang.png)
 
@@ -130,7 +133,7 @@ So với họp trên Google Meet hay Zoom rồi điểm danh bằng tay, TalkBud
 
 ![Kiến trúc hệ thống](hinh/06-kien-truc.png)
 
-Cơ sở dữ liệu gồm 20 bảng. Chi tiết quy trình người dùng, kiến trúc, cơ sở dữ liệu và luồng dữ liệu nằm trong tài liệu **Thiết kế hệ thống** đính kèm.
+Cơ sở dữ liệu gồm 22 bảng. Chi tiết quy trình người dùng, kiến trúc, cơ sở dữ liệu và luồng dữ liệu nằm trong tài liệu **Thiết kế hệ thống** đính kèm.
 
 ## 8. Độ hoàn thiện và ổn định
 
