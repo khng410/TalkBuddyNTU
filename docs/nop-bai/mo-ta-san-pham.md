@@ -62,22 +62,24 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 
 - Trợ giảng tạo lớp với chủ đề, ngôn ngữ, trình độ, giờ học, thời lượng và số chỗ.
 - Sinh viên giữ chỗ rồi xác nhận trong 10 phút, tránh giữ chỗ tràn lan.
-- Phòng mở trước giờ học 10 phút. Người học chọn bật/tắt micro và camera trước khi vào.
+- Phòng mở trước giờ học 10 phút; trang lớp ghi rõ giờ mở phòng và nút vào phòng sáng lên đúng lúc, không cần tải lại trang. Người học chọn bật/tắt micro và camera trước khi vào.
+- Hệ thống gửi email nhắc trợ giảng và sinh viên đã đặt chỗ khoảng 10 phút trước giờ học; ai cũng có thể tắt email nhắc trong trang Hồ sơ.
 
 ![Danh sách lớp học](anh/2-danh-sach-lop.png)
 
-*Hình 2. Danh sách lớp học.*
+*Hình 2. Danh sách lớp học. Ảnh chụp trên bản chạy thử cục bộ; người dùng và lớp học là giả định.*
+
+![Trang lớp học trước giờ mở phòng](anh/3-trang-lop.png)
+
+*Hình 3. Trang lớp học của sinh viên đã đặt chỗ: nút vào phòng ghi giờ mở phòng. Dữ liệu giả định.*
 
 ### 5.3. Phòng học trực tuyến
 
 - Gọi video nhóm, nhắn tin, giơ tay, chia sẻ màn hình (khi trợ giảng cho phép).
 - Trợ giảng tắt micro, camera từng người hoặc cả lớp; mời ra và cho vào lại; chặn; khoá phòng.
 - Thông báo và âm báo nhẹ khi có người giơ tay, vào, ra; có nút tắt âm.
+- Sinh viên vào sớm thấy thông báo "trợ giảng chưa đến"; thanh trên cùng của trợ giảng cho biết bao nhiêu sinh viên đã có mặt, còn bao lâu đến giờ học, và cảnh báo khi dưới 70% sinh viên có mặt. Các thao tác như kết thúc lớp, mời ra đều hỏi lại bằng hộp thoại của ứng dụng.
 - **Không ghi hình, ghi âm.** Trợ giảng không thể tự bật micro hay camera của sinh viên.
-
-![Phòng học nhìn từ phía trợ giảng: video, tin nhắn và công cụ điều hành](anh/3-phong-hoc.png)
-
-*Hình 3. Phòng học nhìn từ phía trợ giảng: video, tin nhắn và công cụ điều hành.*
 
 ### 5.4. Sau buổi học
 
@@ -133,7 +135,7 @@ Cơ sở dữ liệu gồm 20 bảng. Chi tiết quy trình người dùng, ki�
 ## 8. Độ hoàn thiện và ổn định
 
 - Đã triển khai tại https://talkbuddyntu.com.
-- 219 ca kiểm thử tự động cho các quy tắc quan trọng: đặt chỗ, điểm danh, trả điểm, huỷ lớp, phân quyền, nhật ký.
+- 318 ca kiểm thử tự động cho các quy tắc quan trọng: đặt chỗ, điểm danh, trả điểm, huỷ lớp, phân quyền, nhật ký.
 - Quy tắc dễ bị tranh chấp (đặt chỗ, trả điểm, mua vật phẩm) được thực hiện trong CSDL, có khoá, nên nhiều người thao tác cùng lúc không làm sai dữ liệu.
 - Webhook gửi trùng hoặc sai thứ tự vẫn cho kết quả đúng.
 - Sao lưu CSDL hằng tuần, có bản mã hoá ở nơi thứ hai; đã thử khôi phục trên máy cục bộ.
