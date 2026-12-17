@@ -3,16 +3,20 @@ import Link from 'next/link';
 import { SeaAnimal } from '@/components/animals';
 import { ClassFacts } from '@/components/class-facts';
 import { Empty } from '@/components/empty';
+import { Pager } from '@/components/pager';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { paged } from '@/lib/paging';
 import { listOpenMeetings, listPastMeetings, seatsTaken } from '@/lib/meetings';
 import { animalFor, seatsLeft } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 
-export default async function Meetings() {
+export default async function Meetings({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const user = await signedIn();
-  const [meetings, past] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id)]);
+  const { page: asked } = await searchParams;
+  const [meetings, everyPast] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id)]);
+  const { rows: past, page, pages } = paged(everyPast, asked, 10);
   // ponytail: one count per card (at most 100); one grouped query if the list gets slow
   const taken = await Promise.all(meetings.map((m) => seatsTaken(m.id)));
   return (
@@ -69,6 +73,7 @@ export default async function Meetings() {
               </li>
             ))}
           </ul>
+          <Pager base="/meetings" page={page} pages={pages} />
         </>
       )}
     </>

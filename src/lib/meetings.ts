@@ -176,7 +176,7 @@ export async function listPastMeetings(userId: string) {
     .in('status', ['ended', 'cancelled'])
     .or(`tutor_id.eq.${userId}${ids.length ? `,id.in.(${ids.join(',')})` : ''}`)
     .order('starts_at', { ascending: false })
-    .limit(50);
+    .limit(200);
   if (error) throw error;
   return data as Meeting[];
 }
