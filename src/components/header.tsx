@@ -12,6 +12,7 @@ import { Button } from './ui/button';
 
 const adminPages: NavLink[] = [
   { href: '/admin/users', label: 'People' },
+  { href: '/admin/tutors', label: 'Tutor applications' },
   { href: '/admin/cases', label: 'Cases' },
   { href: '/admin/log', label: 'Log' },
   { href: '/admin/flags', label: 'Flags' },

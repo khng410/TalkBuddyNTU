@@ -17,14 +17,14 @@ export async function smaller(file: File, max = 1024) {
 }
 
 /** The photo box. A phone photo is made small here, because the server refuses a form over 4 MB before our code runs. */
-export function PhotoInput() {
+export function PhotoInput({ required = true, max = 1024, label = 'Choose a photo' }: { required?: boolean; max?: number; label?: string }) {
   async function shrinkChosen({ currentTarget: input }: React.ChangeEvent<HTMLInputElement>) {
     const file = input.files?.[0];
-    if (!file) return;
+    if (!file) return input.setCustomValidity('');
     input.setCustomValidity('The photo is still being prepared: try again in a moment');
     try {
       const box = new DataTransfer();
-      box.items.add(await smaller(file));
+      box.items.add(await smaller(file, max));
       input.files = box.files;
       input.setCustomValidity('');
     } catch {
@@ -33,5 +33,5 @@ export function PhotoInput() {
       input.reportValidity();
     }
   }
-  return <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required aria-label="Choose a photo" onChange={shrinkChosen} className="max-w-full text-sm" />;
+  return <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required={required} aria-label={label} onChange={shrinkChosen} className="max-w-full text-sm" />;
 }

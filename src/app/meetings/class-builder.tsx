@@ -9,9 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import type { Meeting } from '@/lib/meetings';
 import { animalFor } from '@/lib/sea';
 import { parseVN, toInputVN } from '@/lib/time';
+import { LANGUAGES, LEVELS } from '@/lib/tutor-options';
 
-const languages = ['English', 'Japanese', 'Chinese', 'Korean', 'French'];
-const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const chip =
   'bg-card hover:border-primary has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-ring/50 relative flex cursor-pointer items-center gap-2 rounded-full border-2 px-3 py-1.5 font-semibold transition has-checked:shadow-md has-focus-visible:ring-3';
 // the radio covers its chip unseen, so clicks, keys and the browser's "please pick one" all land on it
@@ -90,8 +89,8 @@ export function ClassBuilder({ meeting, tutor, action, submit, cta }: Props) {
       </aside>
 
       <div className="bg-card grid min-w-0 gap-5 rounded-2xl border p-5 shadow-sm [&_input:not([type=radio],[type=range],[type=hidden])]:w-full [&_label]:font-semibold">
-        <Choice name="language" legend="Language" known={languages} value={language} onChange={setLanguage} picture={(o) => <SeaAnimal kind={animalFor(o)} className="size-7" />} />
-        <Choice name="level" legend="Level" known={levels} value={level} onChange={setLevel} />
+        <Choice name="language" legend="Language" known={LANGUAGES} value={language} onChange={setLanguage} picture={(o) => <SeaAnimal kind={animalFor(o)} className="size-7" />} />
+        <Choice name="level" legend="Level" known={LEVELS} value={level} onChange={setLevel} />
         <label>
           Topic
           <input name="topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120} required placeholder="Ordering food abroad" />

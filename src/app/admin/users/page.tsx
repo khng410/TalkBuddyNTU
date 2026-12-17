@@ -40,7 +40,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <td>
                 <div className="row min-w-max">
                 {u.tutor_status !== 'approved' && <form action={tutorStatus.bind(null, u.id, 'approved')}><SubmitButton>Approve tutor</SubmitButton></form>}
-                {u.tutor_status !== 'none' && <form action={tutorStatus.bind(null, u.id, 'none')}><SubmitButton look="quiet">Remove tutor</SubmitButton></form>}
+                {u.tutor_status === 'approved' && <form action={tutorStatus.bind(null, u.id, 'none')}><SubmitButton look="quiet">Remove tutor</SubmitButton></form>}
                 {me.adminLevel === 'owner' && (
                   <form action={adminLevel.bind(null, u.id)} className="row">
                     <select name="level" defaultValue={u.admin_level} aria-label={`Admin level of ${u.full_name}`}>

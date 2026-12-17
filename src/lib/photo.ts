@@ -5,16 +5,22 @@ import { AppError } from './errors';
 
 export const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 
-/** Cuts a picture to a small square webp. Anything that is not a real picture is refused, and nothing of the original (such as its metadata) is kept. */
-export async function shrink(bytes: Buffer) {
+/** Re-encodes a picture as webp. Anything that is not a real picture is refused, and nothing of the original (such as its metadata) is kept. */
+async function reencode(bytes: Buffer, size: import('sharp').ResizeOptions) {
   if (bytes.length === 0) throw new AppError('Choose a photo first');
   if (bytes.length > MAX_PHOTO_BYTES) throw new AppError('The photo is too big: use one under 3 MB');
   try {
-    return await sharp(bytes, { limitInputPixels: 40_000_000 }).rotate().resize(160, 160, { fit: 'cover' }).webp({ quality: 80 }).toBuffer();
+    return await sharp(bytes, { limitInputPixels: 40_000_000 }).rotate().resize(size).webp({ quality: 80 }).toBuffer();
   } catch {
     throw new AppError('That file is not a photo we can use: try a JPG, PNG or WebP');
   }
 }
+
+/** A small square, for an avatar. */
+export const shrink = (bytes: Buffer) => reencode(bytes, { width: 160, height: 160, fit: 'cover' });
+
+/** Whole and still readable, for a certificate. */
+export const readable = (bytes: Buffer) => reencode(bytes, { width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true });
 
 /** Saves a new photo and starts using it as the avatar. Any shop avatar comes off. */
 export async function savePhoto(userId: string, bytes: Buffer) {

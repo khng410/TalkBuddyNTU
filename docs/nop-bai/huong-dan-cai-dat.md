@@ -121,8 +121,8 @@ Email được gửi thử vào hộp thư giả tại http://127.0.0.1:54324, k
 
 ### A.10. Thử đầy đủ một lớp học
 
-1. Đăng nhập, vào "Become a tutor" để nộp đơn.
-2. Dùng tài khoản NTU khác có quyền quản trị để duyệt (không ai tự duyệt đơn của mình).
+1. Đăng nhập, vào "Become a tutor", điền ngành, năm học, ngôn ngữ và trình độ, lý do, đồng ý quy định (chứng chỉ và ảnh chứng chỉ không bắt buộc), rồi gửi đơn.
+2. Dùng tài khoản NTU khác có quyền quản trị, vào "Admin" → "Tutor applications" để duyệt hoặc từ chối kèm lý do (không ai tự duyệt đơn của mình).
 3. Tạo lớp với giờ bắt đầu gần, rồi dùng tài khoản khác đặt chỗ.
 4. Phòng mở trước giờ học 10 phút.
 
