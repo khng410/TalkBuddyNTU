@@ -1,16 +1,18 @@
 import Link from 'next/link';
 import { BottleSea } from '@/components/bottle';
 import { Empty } from '@/components/empty';
+import { Pager } from '@/components/pager';
 import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
 import { myMeetings } from '@/lib/memo';
+import { paged } from '@/lib/paging';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 
-export default async function MyMeetings({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function MyMeetings({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const user = await signedIn();
-  const { q = '' } = await searchParams;
-  const meetings = await myMeetings(user.id, q);
+  const { q = '', page: asked } = await searchParams;
+  const { rows: meetings, page, pages } = paged(await myMeetings(user.id, q), asked, 20);
   return (
     <>
       <h1>My classes</h1>
@@ -37,6 +39,7 @@ export default async function MyMeetings({ searchParams }: { searchParams: Promi
           ))}
         </ul>
       )}
+      <Pager base={q ? `/my-meetings?q=${encodeURIComponent(q)}` : '/my-meetings'} page={page} pages={pages} />
     </>
   );
 }
