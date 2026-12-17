@@ -6,6 +6,7 @@ import { db } from './db';
 import { AppError } from './errors';
 import { assertNotOver, getMeeting, ownMeeting, removeStudent, restoreStudent, type Meeting } from './meetings';
 import { endMeeting } from './points';
+import { roomOpensAt } from './room-clock';
 import { RULES } from './settle';
 
 export type HostAction =
