@@ -110,7 +110,7 @@ Tải lại website, menu quản trị sẽ xuất hiện.
 
 ### A.9. Đóng lớp và gửi email tự động (không bắt buộc)
 
-Để CSDL gọi website mỗi phút (huỷ lớp trợ giảng vắng, đóng lớp hết giờ, trả điểm, gửi email), chạy trong "SQL Editor", dùng đúng giá trị `CRON_SECRET` đã đặt:
+Để CSDL gọi website mỗi phút (huỷ lớp trợ giảng vắng, đóng lớp hết giờ, trả điểm, gửi email nhắc lớp và các email khác), chạy trong "SQL Editor", dùng đúng giá trị `CRON_SECRET` đã đặt:
 
 ```sql
 select vault.create_secret('http://host.docker.internal:3000', 'app_url');
