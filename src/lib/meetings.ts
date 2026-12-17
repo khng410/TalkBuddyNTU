@@ -52,9 +52,16 @@ export async function getMeeting(id: string): Promise<Meeting | null> {
   return data;
 }
 
-export async function ownMeeting(tutorId: string, id: string) {
+/** A class you taught, for reading: it stays yours after your tutor approval is removed. */
+export async function taughtMeeting(tutorId: string, id: string) {
   const meeting = await getMeeting(id);
   if (!meeting || meeting.tutor_id !== tutorId) throw new AppError('This is not your meeting');
+  return meeting;
+}
+
+/** A class you may change: yours, and you are still an approved tutor. */
+export async function ownMeeting(tutorId: string, id: string) {
+  const meeting = await taughtMeeting(tutorId, id);
   if ((await loadProfile(tutorId)).tutorStatus !== 'approved') throw new AppError('Only an approved tutor can do this');
   return meeting;
 }

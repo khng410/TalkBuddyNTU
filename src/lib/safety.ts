@@ -4,7 +4,7 @@ import { log } from './audit';
 import { db } from './db';
 import { AppError } from './errors';
 import { ignoreGone, removeFromRoom } from './livekit';
-import { getMeeting, listSignups, ownMeeting } from './meetings';
+import { getMeeting, listSignups, taughtMeeting } from './meetings';
 import { attendanceOf } from './points';
 import { minutesPresent } from './settle';
 
@@ -35,7 +35,7 @@ export async function ratingsFor(viewerId: string, meetingId: string) {
 }
 
 export async function attendanceReport(tutorId: string, meetingId: string) {
-  const meeting = await ownMeeting(tutorId, meetingId);
+  const meeting = await taughtMeeting(tutorId, meetingId);
   const attended = await attendanceOf(meetingId);
   const end = Math.min(Date.now(), Date.parse(meeting.starts_at) + meeting.length_min * 60_000);
   return (await listSignups(meetingId))
