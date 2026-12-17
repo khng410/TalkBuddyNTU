@@ -2,8 +2,7 @@ import Link from 'next/link';
 import { signOut } from '@/app/login/actions';
 import { Name } from '@/app/name';
 import type { Profile } from '@/lib/auth';
-import { myWarnings } from '@/lib/integrity';
-import { looksFor } from '@/lib/shop';
+import { headerState } from '@/lib/shop';
 import { Logo } from './logo';
 import { DesktopNav, MobileNav, type NavLink } from './nav';
 import { SubmitButton } from './submit';
@@ -24,7 +23,7 @@ const ownerPages: NavLink[] = [
 ];
 
 export async function Header({ user }: { user: Profile | null }) {
-  const [warnings, looks] = user ? await Promise.all([myWarnings(user.id), looksFor([user.id])]) : [[], {} as Awaited<ReturnType<typeof looksFor>>];
+  const state = user ? await headerState(user.id) : null;
   const links: NavLink[] = user
     ? [
         { href: '/meetings', label: 'Classes' },
@@ -32,7 +31,7 @@ export async function Header({ user }: { user: Profile | null }) {
         { href: '/shop', label: 'Shop' },
         { href: '/profile', label: 'Profile' },
         { href: '/tutor/apply', label: user.tutorStatus === 'approved' ? 'Tutoring' : 'Become a tutor' },
-        ...(warnings.length > 0 ? [{ href: '/appeal', label: 'Warnings' }] : []),
+        ...(state?.warnings ? [{ href: '/appeal', label: 'Warnings' }] : []),
       ]
     : [
         { href: '/#how', label: 'How it works' },
@@ -41,7 +40,7 @@ export async function Header({ user }: { user: Profile | null }) {
         { href: '/#contact', label: 'Contact' },
       ];
   const admin = !user || user.adminLevel === 'none' ? [] : [...adminPages, ...(user.adminLevel === 'owner' ? ownerPages : [])];
-  const look = user ? looks[user.id] : undefined;
+  const look = state?.look;
   const who = user && <Name name={user.fullName} look={look} />;
   const out = user && (
     <form action={signOut} className="m-0">
