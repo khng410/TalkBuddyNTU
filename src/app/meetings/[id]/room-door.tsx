@@ -20,7 +20,7 @@ export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string
   if (now < opens) {
     return (
       <Button disabled className="h-10 rounded-full px-6 font-bold">
-        <Video /> Room opens at {clockVN(opens)}
+        <Video /> Room opens at {clockVN(new Date(opens))}
       </Button>
     );
   }
