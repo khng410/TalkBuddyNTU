@@ -1,4 +1,3 @@
-import { Video } from 'lucide-react';
 import { SeaAnimal } from '@/components/animals';
 import { Booked } from '@/components/booked';
 import { ClassFacts } from '@/components/class-facts';
@@ -22,6 +21,7 @@ import { adminCancel, cancel, cancelTurnout, confirm, join, leave, remove, resto
 import { Countdown } from './countdown';
 import { Logbook } from './logbook';
 import { Memo } from './memo';
+import { RoomDoor } from './room-door';
 import { Safety } from './safety';
 
 const Blocked = ({ name }: { name: string }) => (
@@ -93,13 +93,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
         {mine?.status === 'removed' && <p className="error">You were removed from this class.</p>}
 
         <div className="row mt-4">
-          {isOpenToMe && (
-            <Button asChild className="bg-cta text-cta-foreground hover:bg-cta/85 h-10 rounded-full px-6 font-bold">
-              <Link href={`/meetings/${id}/room`}>
-                <Video /> Enter the room
-              </Link>
-            </Button>
-          )}
+          {isOpenToMe && <RoomDoor meetingId={id} startsAt={meeting.starts_at} serverNow={Date.now()} />}
           {!hosting && open && (!mine || (mine.status === 'held' && !held)) && (
             <form action={join.bind(null, id)}>
               <SubmitButton look="cta">Book a seat</SubmitButton>
