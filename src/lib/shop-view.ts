@@ -1,4 +1,6 @@
+import { KINDS } from '@/components/kind-tabs';
 import { RARITIES } from './rarity';
+import type { Item, Role } from './shop';
 
 export const SORTS = [
   ['price-asc', 'Price, low to high'],
@@ -8,20 +10,66 @@ export const SORTS = [
 ] as const;
 export type Sort = (typeof SORTS)[number][0];
 
-/** What the address says, as typed. */
-export type ShopQuery = { kind?: string; rarity?: string; min?: string; max?: string; q?: string; sort?: string; page?: string };
+/** What the person has chosen in the shop. Runs in the browser too, so it imports nothing that is server-only. */
+export type Choices = { shop: Role; kind: string; rarity: string; min: string; max: string; q: string; sort: Sort; pages: Record<Role, number> };
 
-/** A price bound only counts when it is a whole number of points, 0 or more. */
-const bound = (text?: string) => (text && /^\d+$/.test(text) ? Number(text) : undefined);
+const whole = (text: string | null) => (text && /^\d+$/.test(text) ? text : '');
+const pageOf = (text: string | null) => Math.max(1, Number(whole(text)) || 1);
 
-/** The query with anything it cannot use left out, so the database is only asked sensible things. */
-export function shopFilters(query: ShopQuery) {
+/** The choices an address (the part after "?") stands for; anything that makes no sense falls back to its default. */
+export function readChoices(search: string, isTutor: boolean): Choices {
+  const p = new URLSearchParams(search);
+  const kind = p.get('kind');
   return {
-    kind: query.kind && query.kind !== 'all' ? query.kind : undefined,
-    rarity: RARITIES.find((r) => r === query.rarity),
-    min: bound(query.min),
-    max: bound(query.max),
-    word: (query.q ?? '').trim(),
-    sort: SORTS.find(([s]) => s === query.sort)?.[0] ?? 'price-asc',
+    shop: isTutor && p.get('shop') === 'tutor' ? 'tutor' : 'student',
+    kind: KINDS.some(([k]) => k === kind) ? (kind as string) : 'all',
+    rarity: RARITIES.find((r) => r === p.get('rarity')) ?? '',
+    min: whole(p.get('min')),
+    max: whole(p.get('max')),
+    q: p.get('q') ?? '',
+    sort: SORTS.find(([s]) => s === p.get('sort'))?.[0] ?? 'price-asc',
+    pages: { student: pageOf(p.get('student_page')), tutor: pageOf(p.get('tutor_page')) },
   };
+}
+
+/** The address (without "?") for some choices; defaults are left out, and the tutor shop is only written for tutors. */
+export function writeChoices(c: Choices, isTutor: boolean): string {
+  const p = new URLSearchParams();
+  const put = (key: string, value: string) => value && p.set(key, value);
+  put('shop', isTutor && c.shop === 'tutor' ? 'tutor' : '');
+  put('kind', c.kind === 'all' ? '' : c.kind);
+  put('rarity', c.rarity);
+  put('min', c.min);
+  put('max', c.max);
+  put('q', c.q.trim());
+  put('sort', c.sort === 'price-asc' ? '' : c.sort);
+  put('student_page', c.pages.student > 1 ? String(c.pages.student) : '');
+  put('tutor_page', isTutor && c.pages.tutor > 1 ? String(c.pages.tutor) : '');
+  return p.toString();
+}
+
+/** The chosen shop's items that match, in the chosen order, cut to the page that shop is on. */
+export function browse<T extends Item>(items: T[], c: Choices, size = 10) {
+  const [min, max, word] = [c.min === '' ? undefined : Number(c.min), c.max === '' ? undefined : Number(c.max), c.q.trim().toLowerCase()];
+  const byName = (a: T, b: T) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+  const order: Record<Sort, (a: T, b: T) => number> = {
+    'price-asc': (a, b) => a.price - b.price || byName(a, b),
+    'price-desc': (a, b) => b.price - a.price || byName(a, b),
+    'name-asc': byName,
+    'name-desc': (a, b) => byName(b, a),
+  };
+  const found = items
+    .filter(
+      (i) =>
+        i.shop === c.shop &&
+        (c.kind === 'all' || i.type === c.kind) &&
+        (!c.rarity || i.rarity === c.rarity) &&
+        (min === undefined || i.price >= min) &&
+        (max === undefined || i.price <= max) &&
+        i.name.toLowerCase().includes(word),
+    )
+    .sort(order[c.sort]);
+  const pages = Math.max(1, Math.ceil(found.length / size));
+  const page = Math.min(pages, c.pages[c.shop]);
+  return { rows: found.slice((page - 1) * size, page * size), total: found.length, page, pages };
 }
