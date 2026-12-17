@@ -1,13 +1,14 @@
 'use client';
 import { Empty } from '@/components/empty';
 import { Gull } from '@/components/gull';
-import { LiveKitRoom, PreJoin, useRoomContext, VideoConference } from '@livekit/components-react';
+import { LiveKitRoom, PreJoin, useParticipants, useRoomContext, VideoConference } from '@livekit/components-react';
 import '@livekit/components-styles';
 import { DisconnectReason, RoomEvent, VideoPreset, VideoPresets, type RemoteParticipant } from 'livekit-client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { notify } from './notices';
+import { useSetPresence } from './presence';
 import { Waiting } from './waiting';
 
 type Props = { serverUrl: string; token: string; meetingId: string; preview: boolean; camBlocked: boolean; tutorId: string; startsAt: string };
@@ -42,6 +43,14 @@ function Arrivals() {
     room.on(RoomEvent.ParticipantConnected, joined).on(RoomEvent.ParticipantDisconnected, left);
     return () => void room.off(RoomEvent.ParticipantConnected, joined).off(RoomEvent.ParticipantDisconnected, left);
   }, [room]);
+  return null;
+}
+
+/** Tells the tutor's bar who is in the room. */
+function Presence() {
+  const set = useSetPresence();
+  const key = [...new Set(useParticipants().map((p) => p.identity))].sort().join(',');
+  useEffect(() => set(key ? key.split(',') : []), [key, set]);
   return null;
 }
 
@@ -84,6 +93,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
         >
           <VideoConference />
           {!preview && <Arrivals />}
+          {!preview && <Presence />}
           {preview && <Waiting tutorId={tutorId} startsAt={startsAt} />}
         </LiveKitRoom>
       ) : (

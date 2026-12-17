@@ -6,10 +6,11 @@ import type { RoomState } from '@/lib/room';
 import { host } from './actions';
 import { Chat } from './chat';
 import { Notices } from './notices';
+import { PresenceProvider } from './presence';
 import { TutorView } from './panel-view';
 import { useRoomState } from './use-room-state';
 
-type Props = { title: string; tier: number; meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean; stage: React.ReactNode };
+type Props = { title: string; tier: number; meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean; stage: React.ReactNode; startsAt: string };
 
 export function TutorRoom({ meetingId, first, ...props }: Props) {
   const router = useRouter();
@@ -17,6 +18,7 @@ export function TutorRoom({ meetingId, first, ...props }: Props) {
   const [messages, setMessages] = useState(0);
   if (!state.host) return null;
   return (
+    <PresenceProvider>
     <TutorView
       {...props}
       state={state}
@@ -27,5 +29,6 @@ export function TutorRoom({ meetingId, first, ...props }: Props) {
       chat={<Chat meetingId={meetingId} onCount={setMessages} />}
       messages={messages}
     />
+    </PresenceProvider>
   );
 }

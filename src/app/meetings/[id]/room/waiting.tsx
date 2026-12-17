@@ -9,11 +9,9 @@ export function Waiting({ tutorId, startsAt }: { tutorId: string; startsAt: stri
   const here = useParticipants().some((p) => p.identity === tutorId);
   const [seen, setSeen] = useState(false);
   const [now, setNow] = useState<number | null>(null);
+  // remembered while rendering: once the tutor has been seen the card never returns
+  if (here && !seen) setSeen(true);
   useEffect(() => {
-    if (here) setSeen(true);
-  }, [here]);
-  useEffect(() => {
-    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);

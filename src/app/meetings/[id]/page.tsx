@@ -5,7 +5,6 @@ import { ErrorBanner, SuccessBanner } from '@/components/error-banner';
 import { Section } from '@/components/section';
 import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadProfile } from '@/lib/auth';
@@ -93,7 +92,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
         {mine?.status === 'removed' && <p className="error">You were removed from this class.</p>}
 
         <div className="row mt-4">
-          {isOpenToMe && <RoomDoor meetingId={id} startsAt={meeting.starts_at} serverNow={Date.now()} />}
+          {isOpenToMe && <RoomDoor meetingId={id} startsAt={meeting.starts_at} serverNow={new Date().getTime()} />}
           {!hosting && open && (!mine || (mine.status === 'held' && !held)) && (
             <form action={join.bind(null, id)}>
               <SubmitButton look="cta">Book a seat</SubmitButton>
