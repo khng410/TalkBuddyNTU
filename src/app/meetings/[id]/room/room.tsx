@@ -8,8 +8,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { notify } from './notices';
+import { Waiting } from './waiting';
 
-type Props = { serverUrl: string; token: string; meetingId: string; preview: boolean; camBlocked: boolean };
+type Props = { serverUrl: string; token: string; meetingId: string; preview: boolean; camBlocked: boolean; tutorId: string; startsAt: string };
 
 // Send each viewer only the picture size their tile needs, and stop sending sizes nobody watches.
 // Without these, one full class can use most of a month's free video download.
@@ -44,7 +45,7 @@ function Arrivals() {
   return null;
 }
 
-export function Room({ serverUrl, token, meetingId, preview, camBlocked }: Props) {
+export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId, startsAt }: Props) {
   const router = useRouter();
   // keep the first token: the page re-renders after tutor actions and must not reconnect
   const [first] = useState(token);
@@ -79,10 +80,11 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked }: Props
           }}
           onError={(e) => setProblem(e.message)}
           data-lk-theme="default"
-          className="room-video"
+          className="room-video relative"
         >
           <VideoConference />
           {!preview && <Arrivals />}
+          {preview && <Waiting tutorId={tutorId} startsAt={startsAt} />}
         </LiveKitRoom>
       ) : (
         <>

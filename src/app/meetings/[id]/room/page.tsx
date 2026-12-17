@@ -45,6 +45,8 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
       meetingId={id}
       preview={!hosting}
       camBlocked={!state.host && state.camBlocked}
+      tutorId={meeting.tutor_id}
+      startsAt={meeting.starts_at}
     />
   );
 
