@@ -4,7 +4,15 @@ import { redirect } from 'next/navigation';
 import { logRefusal } from './audit';
 import { loadProfile, requireUser } from './auth';
 import { AppError } from './errors';
-import { currentUserId } from './session';
+import { currentUserId, liveUserId, supabaseSession } from './session';
+
+/**
+ * For actions that change things: asks the sign-in service whether the session is still live. Page views use the cheaper token check,
+ * which cannot see a session cancelled elsewhere until the token expires (about an hour); this closes that window where it matters.
+ */
+export async function assertSessionLive() {
+  if (!(await liveUserId(await supabaseSession()))) throw new AppError('Please sign in');
+}
 
 /** For pages: the signed-in user, sent to /login when there is none, or none who came through Google. */
 export async function signedIn() {
@@ -29,6 +37,7 @@ export async function signedIn() {
 export async function attempt(back: string, run: () => Promise<string | void>): Promise<{ error: string }> {
   let next = back;
   try {
+    await assertSessionLive();
     next = (await run()) || back;
   } catch (e) {
     if (!(e instanceof AppError)) throw e;
@@ -42,6 +51,7 @@ export async function attempt(back: string, run: () => Promise<string | void>): 
 /** For server actions: run, then go to `next`; a user-facing error goes back to `back` instead. */
 export async function act(back: string, run: () => Promise<unknown>, next = back): Promise<never> {
   try {
+    await assertSessionLive();
     await run();
   } catch (e) {
     if (!(e instanceof AppError)) throw e;

@@ -1,10 +1,12 @@
 'use server';
 import { requireUser } from '@/lib/auth';
+import { assertSessionLive } from '@/lib/web';
 import { AppError } from '@/lib/errors';
 import { fileReport, uploadSlots } from '@/lib/integrity';
 
 async function answer<T>(run: (userId: string) => Promise<T>): Promise<{ value?: T; error?: string }> {
   try {
+    await assertSessionLive();
     return { value: await run((await requireUser()).id) };
   } catch (e) {
     if (e instanceof AppError) return { error: e.message };

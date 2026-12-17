@@ -1,10 +1,10 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 import { shopClosed } from './flags';
 import { photoUrl } from './photo';
 import { inRange, RARITIES, rarityPrice, type Rarity } from './rarity';
-import { shopFilters, type ShopQuery } from './shop-view';
 
 export type Role = 'student' | 'tutor';
 export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean; rarity: Rarity };
@@ -24,41 +24,37 @@ export async function listItems() {
   return data as Item[];
 }
 
-/** One page of a shop: its active items and the ones the person owns, filtered and sorted by the database. */
-export async function searchItems(role: Role, ownedIds: string[], query: ShopQuery, size = 10) {
-  const f = shopFilters(query);
-  const [by, ascending] = f.sort.split('-') as ['price' | 'name', 'asc' | 'desc'];
-  const page = async (n: number) => {
-    let q = db().from('items').select('*', { count: 'exact' }).eq('shop', role);
-    q = ownedIds.length ? q.or(`active.eq.true,id.in.(${ownedIds.join(',')})`) : q.eq('active', true);
-    if (f.kind) q = q.eq('type', f.kind);
-    if (f.rarity) q = q.eq('rarity', f.rarity);
-    if (f.min !== undefined) q = q.gte('price', f.min);
-    if (f.max !== undefined) q = q.lte('price', f.max);
-    if (f.word) q = q.ilike('name', `%${f.word.replace(/[\\%_]/g, '\\$&')}%`);
-    q = q.order(by, { ascending: ascending === 'asc' });
-    if (by === 'price') q = q.order('name');
-    const { data, error, count } = await q.order('id').range((n - 1) * size, n * size - 1);
-    // PGRST103: the page starts past the last row
-    if (error && error.code !== 'PGRST103') throw error;
-    return error ? null : { rows: data as Item[], total: count ?? 0 };
-  };
-  const asked = Math.max(1, Math.floor(Number(query.page)) || 1);
-  let found = await page(asked);
-  // a page past the end shows the last one
-  if (!found) {
-    const first = (await page(1))!;
-    found = await page(Math.max(1, Math.ceil(first.total / size)));
-  }
-  found ??= { rows: [], total: 0 };
-  const pages = Math.max(1, Math.ceil(found.total / size));
-  return { ...found, page: Math.min(asked, pages), pages, sort: f.sort };
-}
+/**
+ * Every item that is for sale, the same for everyone, so it is read once and kept for 5 minutes (or until an admin changes an item,
+ * which clears the tag). Items switched on or off by a migration or the database directly show up within those 5 minutes.
+ */
+export const activeItems = unstable_cache(
+  async () => {
+    const { data, error } = await db().from('items').select('*').eq('active', true).order('price');
+    if (error) throw error;
+    return data as Item[];
+  },
+  ['active-items'],
+  { tags: ['items'], revalidate: 300 },
+);
+
+export type Owned = { item_id: string; equipped: boolean; items: Item };
 
 export async function owned(userId: string) {
-  const { data, error } = await db().from('inventory').select('item_id, equipped, items(type, name)').eq('user_id', userId);
+  const { data, error } = await db().from('inventory').select('item_id, equipped, items(*)').eq('user_id', userId);
   if (error) throw error;
-  return data as unknown as { item_id: string; equipped: boolean; items: { type: string; name: string } }[];
+  return data as unknown as Owned[];
+}
+
+/** What the shop page needs about a person, in one call: what they own, and each shop's points and whether it is closed to them. */
+export type ShopState = { owned: Owned[]; student: { points: number; closed: boolean }; tutor: { points: number; closed: boolean } };
+
+export const shopState = (userId: string) => rpc<ShopState>('shop_state', { p_user: userId });
+
+/** The items for sale plus the ones the person owns that are switched off, which they keep seeing; none twice. */
+export function ownedWith(active: Item[], mine: Owned[]): Item[] {
+  const forSale = new Set(active.map((i) => i.id));
+  return [...active, ...mine.map((o) => o.items).filter((i) => !forSale.has(i.id))];
 }
 
 /** Puts something on. Only one thing of each kind is worn, so whatever of that kind was on comes off. */

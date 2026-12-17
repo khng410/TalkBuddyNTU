@@ -1,5 +1,6 @@
 import { ErrorBanner } from '@/components/error-banner';
 import { SubmitButton } from '@/components/submit';
+import { updateTag } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { requireOwner } from '@/lib/auth';
 import { RarityTag } from '@/components/shop-tile';
@@ -10,15 +11,17 @@ import { act, signedIn } from '@/lib/web';
 async function add(form: FormData) {
   'use server';
   const text = (key: string) => String(form.get(key) ?? '');
-  await act('/admin/items', async () =>
-    createItem((await requireOwner()).id, { shop: text('shop'), type: text('type'), name: text('name'), rarity: text('rarity'), look: text('look') }),
-  );
+  await act('/admin/items', async () => {
+    await createItem((await requireOwner()).id, { shop: text('shop'), type: text('type'), name: text('name'), rarity: text('rarity'), look: text('look') });
+    updateTag('items'); // the shop's cached list
+  });
 }
 async function change(itemId: string, form: FormData) {
   'use server';
-  await act('/admin/items', async () =>
-    updateItem((await requireOwner()).id, itemId, { rarity: String(form.get('rarity')), active: form.get('active') === 'on' }),
-  );
+  await act('/admin/items', async () => {
+    await updateItem((await requireOwner()).id, itemId, { rarity: String(form.get('rarity')), active: form.get('active') === 'on' });
+    updateTag('items'); // the shop's cached list
+  });
 }
 
 export default async function Items({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
