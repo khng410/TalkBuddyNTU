@@ -20,7 +20,7 @@ export function Answers({ userId, details }: { userId: string; details: Applicat
           <dd>
             {/* a private picture from our own route: next/image would have to fetch it without the sign-in */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <a href={`/api/tutor-photo/${userId}`} target="_blank"><img src={`/api/tutor-photo/${userId}`} alt="Certificate" className="max-h-80 max-w-full rounded-lg border" /></a>
+            <a href={`/api/tutor-photo/${userId}`} target="_blank" rel="noopener"><img src={`/api/tutor-photo/${userId}`} alt="Certificate" className="max-h-80 max-w-full rounded-lg border" /><span className="sr-only"> (opens in a new tab)</span></a>
           </dd>
         </>
       )}
