@@ -2,7 +2,7 @@ import { ErrorBanner } from '@/components/error-banner';
 import { ShopBrowser } from '@/components/shop-browser';
 import { requireUser } from '@/lib/auth';
 import { shopClosed } from '@/lib/flags';
-import { balance, buy, equip, listItems, owned, takeOff as takeOffItem, type Role } from '@/lib/shop';
+import { activeItems, balance, buy, equip, owned, ownedWith, takeOff as takeOffItem, type Role } from '@/lib/shop';
 import { readChoices, writeChoices } from '@/lib/shop-view';
 import { act, signedIn } from '@/lib/web';
 
@@ -33,12 +33,13 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
   const { error, ...rest } = await searchParams;
   const isTutor = user.tutorStatus === 'approved';
   const roles: Role[] = isTutor ? ['student', 'tutor'] : ['student'];
-  const [items, mine, states] = await Promise.all([
-    listItems(),
+  const [active, mine, states] = await Promise.all([
+    activeItems(),
     owned(user.id),
     Promise.all(roles.map(async (role) => ({ role, points: await balance(user.id, role), closed: await shopClosed(user.id, role) }))),
   ]);
-  const shops = states.map((s) => ({ ...s, items: items.filter((i) => i.shop === s.role && (i.active || mine.some((o) => o.item_id === i.id))) }));
+  const items = ownedWith(active, mine);
+  const shops = states.map((s) => ({ ...s, items: items.filter((i) => i.shop === s.role) }));
   const initial = new URLSearchParams(Object.entries(rest).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : []))).toString();
 
   return (

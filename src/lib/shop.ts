@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 import { shopClosed } from './flags';
@@ -23,10 +24,32 @@ export async function listItems() {
   return data as Item[];
 }
 
+/**
+ * Every item that is for sale, the same for everyone, so it is read once and kept for 5 minutes (or until an admin changes an item,
+ * which clears the tag). Items switched on or off by a migration or the database directly show up within those 5 minutes.
+ */
+export const activeItems = unstable_cache(
+  async () => {
+    const { data, error } = await db().from('items').select('*').eq('active', true).order('price');
+    if (error) throw error;
+    return data as Item[];
+  },
+  ['active-items'],
+  { tags: ['items'], revalidate: 300 },
+);
+
+export type Owned = { item_id: string; equipped: boolean; items: Item };
+
 export async function owned(userId: string) {
-  const { data, error } = await db().from('inventory').select('item_id, equipped, items(type, name)').eq('user_id', userId);
+  const { data, error } = await db().from('inventory').select('item_id, equipped, items(*)').eq('user_id', userId);
   if (error) throw error;
-  return data as unknown as { item_id: string; equipped: boolean; items: { type: string; name: string } }[];
+  return data as unknown as Owned[];
+}
+
+/** The items for sale plus the ones the person owns that are switched off, which they keep seeing; none twice. */
+export function ownedWith(active: Item[], mine: Owned[]): Item[] {
+  const forSale = new Set(active.map((i) => i.id));
+  return [...active, ...mine.map((o) => o.items).filter((i) => !forSale.has(i.id))];
 }
 
 /** Puts something on. Only one thing of each kind is worn, so whatever of that kind was on comes off. */
