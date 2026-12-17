@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { ignoreGone, removeRoom } from '@/lib/livekit';
 import { sendPendingMail } from '@/lib/mail';
 import { endMeeting, payOverdue } from '@/lib/points';
+import { queueReminders } from '@/lib/reminders';
 import { RULES } from '@/lib/settle';
 
 /** One failing job must not stop the others; the failure is logged without details that could hold a secret. */
@@ -28,7 +29,7 @@ async function closeOverdue() {
   }
 }
 
-/** Called every minute by pg_cron: cancels classes without a tutor, closes meetings, sends email. */
+/** Called every minute by pg_cron: cancels classes without a tutor, closes meetings, queues class reminders, sends email. */
 export async function POST(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) return new Response('Unauthorised', { status: 401 });
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
   await job('close meetings', closeOverdue);
   await job('close cancelled rooms', () => closeCancelledRooms(new Date()));
   await job('confirm after 24h', () => payOverdue(new Date()));
+  await job('reminders', queueReminders);
   await job('email', sendPendingMail);
   await job('purge', async () => {
     if (await purgeLogs(new Date())) await purgeEvidence(new Date());
