@@ -8,7 +8,7 @@ The shop has about 315 items. Students should find one fast on a phone or laptop
 ## Goals
 - The shop shows 10 items per page: 5 columns (two rows) on wide screens, 3 or 2 columns on smaller ones.
 - An approved tutor switches between Student shop and Tutor shop with a two-part switch under the title, in the style of the item tabs. One shop shows at a time. Students see no switch.
-- Filter: kind (existing tabs), rarity (the "tag"), price (min and max points), name search.
+- Filter: kind (existing tabs), rarity (the "tag"), price (a two-handle slider, added later at the owner's request; the address still holds `min` and `max` points), name search.
 - Sort: price low to high, price high to low, name A to Z, name Z to A. Default is price low to high (today's order).
 - Every choice lives in the address (`shop`, `kind`, `rarity`, `min`, `max`, `q`, `sort`, `page`). Changing a filter, the sort or the shop goes back to page 1.
 
@@ -24,7 +24,7 @@ The shop has about 315 items. Students should find one fast on a phone or laptop
 
 ## Decisions (the builder's calls, to be checked)
 - Filtering and sorting stay in memory in one small pure function, `src/lib/shop-view.ts`, with a test. 315 items is small. Upgrade to database queries if the shop grows to thousands.
-- Filter box is a plain GET form with a search field, a rarity select, min and max boxes, a sort select and an Apply button; `shop` and `kind` ride along as hidden fields. Works without scripts.
+- Filter box is a plain GET form with a search field, a rarity select, a price slider, a sort select and an Apply button; `shop` and `kind` ride along as hidden fields. Works without scripts.
 - A bad number in min or max is ignored. Name search is case-insensitive, matches part of the name.
 - Items the user owns still show when deactivated (as today) and obey the filters.
 - No match shows "Nothing matches." with a Clear link back to the shop and kind only.

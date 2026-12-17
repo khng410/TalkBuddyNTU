@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { RARITIES } from '@/lib/rarity';
 import { SORTS } from '@/lib/shop-view';
 import type { Role } from '@/lib/shop';
+import { PriceSlider } from './price-slider';
 import { SubmitButton } from './submit';
 
 const field = 'bg-card text-card-foreground rounded-md border px-2 py-1.5 text-sm';
 
-/** Search, rarity, price and sort for the shop. A plain form, so it works without scripts; `shop` and `kind` ride along. */
+/** Search, rarity, price range and sort for the shop. A plain GET form; `shop` and `kind` ride along. */
 export function ShopFilter({ shop, kind, values }: { shop: Role; kind: string; values: { q: string; rarity: string; min: string; max: string; sort: string } }) {
   const clear = `/shop?shop=${shop}${kind === 'all' ? '' : `&kind=${kind}`}`;
   return (
@@ -29,14 +30,6 @@ export function ShopFilter({ shop, kind, values }: { shop: Role; kind: string; v
         </select>
       </label>
       <label className="grid gap-1 text-sm font-semibold">
-        Min points
-        <input type="number" name="min" min={0} defaultValue={values.min} className={`${field} w-24`} />
-      </label>
-      <label className="grid gap-1 text-sm font-semibold">
-        Max points
-        <input type="number" name="max" min={0} defaultValue={values.max} className={`${field} w-24`} />
-      </label>
-      <label className="grid gap-1 text-sm font-semibold">
         Sort by
         <select name="sort" defaultValue={values.sort} className={field}>
           {SORTS.map(([value, label]) => (
@@ -46,6 +39,7 @@ export function ShopFilter({ shop, kind, values }: { shop: Role; kind: string; v
           ))}
         </select>
       </label>
+      <PriceSlider key={`${values.min}-${values.max}`} min={values.min} max={values.max} />
       <SubmitButton>Apply</SubmitButton>
       <Link href={clear} className="py-2 text-sm">
         Clear
