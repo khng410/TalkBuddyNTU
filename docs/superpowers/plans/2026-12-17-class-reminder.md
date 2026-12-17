@@ -43,7 +43,7 @@
 
 - [ ] **Step 1: Write the failing tests** in `tests/reminders.test.ts`, using `resetDb`, `createUser`, `createMeeting`, `meetingInput`, `bookAndConfirm`, `sql` from existing helpers. A local helper `due(meetingId, minutes)` runs `update meetings set starts_at = now() + $2 * interval '1 minute', created_at = now() - interval '1 day' where id = $1`. Tests (each reads rows with `db().from('emails')` filtered by the person's id):
   - `a class starting in 8 minutes queues one mail for the tutor and one for each joined student, and none for a held, removed or opted-out student`
-  - `the mail names the topic, the Vietnam time, and the room link; only the student copy has the profile line` — assert `body` contains `/meetings/${id}/room` and `Asia`-free time string `to_char` format; student body contains `{site}/profile`, tutor body does not.
+  - `the mail names the topic, the Vietnam time, and the room link; only the student copy has the profile line` — assert `body` contains `/meetings/${id}/room` and the start time as `DD Mon YYYY HH24:MI` in Vietnam time (compute the expected text from `formatVN`'s zone, not from the machine's); student body contains `{site}/profile`, tutor body does not.
   - `a second run queues nothing` — `expect(await queueReminders()).toBe(0)`.
   - `a class starting in 15 minutes is skipped; a class that already started is skipped`
   - `a class created 5 minutes before its start gets no reminder` (set `created_at = now()` in that test)
@@ -129,7 +129,7 @@ git commit -m "Let students switch the class reminder off on the Profile page"
 ### Task 4: Put it online (only when the owner says go)
 
 **Files:**
-- Modify: `docs/decisions.md`, `docs/decisions.md` "Open" if anything is left
+- Modify: `docs/decisions.md`
 
 - [ ] **Step 1: Ask the owner for a go**; do nothing online before it. No class should be live or scheduled within the hour.
 
