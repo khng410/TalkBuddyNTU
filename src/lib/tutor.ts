@@ -79,12 +79,13 @@ async function withPhoto() {
 }
 
 export async function applicationOf(userId: string) {
-  const { data, error } = await db().from('tutor_applications').select(COLUMNS).eq('user_id', userId).maybeSingle();
-  if (error) throw error;
-  if (!data) return null;
-  const { data: photo, error: photoError } = await db().from('tutor_applications').select('user_id').eq('user_id', userId).not('photo', 'is', null).maybeSingle();
-  if (photoError) throw photoError;
-  return fromRow(data as Row, photo !== null);
+  const [row, photo] = await Promise.all([
+    db().from('tutor_applications').select(COLUMNS).eq('user_id', userId).maybeSingle(),
+    db().from('tutor_applications').select('user_id').eq('user_id', userId).not('photo', 'is', null).maybeSingle(),
+  ]);
+  if (row.error) throw row.error;
+  if (photo.error) throw photo.error;
+  return row.data ? fromRow(row.data as Row, photo.data !== null) : null;
 }
 
 /** The certificate photo, for its owner and admins only. */
