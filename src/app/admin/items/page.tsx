@@ -16,10 +16,11 @@ async function add(form: FormData) {
     updateTag('items'); // the shop's cached list
   });
 }
+const luckyPriceOf = (v: FormDataEntryValue | null) => (String(v ?? '').trim() === '' ? null : Number(v));
 async function change(itemId: string, form: FormData) {
   'use server';
   await act('/admin/items', async () => {
-    await updateItem((await requireOwner()).id, itemId, { rarity: String(form.get('rarity')), active: form.get('active') === 'on' });
+    await updateItem((await requireOwner()).id, itemId, { rarity: String(form.get('rarity')), active: form.get('active') === 'on', onWheel: form.get('onWheel') === 'on', luckyPrice: luckyPriceOf(form.get('luckyPrice')) });
     updateTag('items'); // the shop's cached list
   });
 }

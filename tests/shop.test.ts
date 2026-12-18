@@ -58,7 +58,7 @@ describe('shops', () => {
     await buy(user.id, id);
     await expect(buy(user.id, id)).rejects.toThrow('already');
     const off = await item({ name: 'Gone' });
-    await updateItem(boss.id, off, { rarity: 'normal', active: false });
+    await updateItem(boss.id, off, { rarity: 'normal', active: false, onWheel: true, luckyPrice: null });
     await expect(buy(user.id, off)).rejects.toThrow('not for sale');
   });
 
@@ -105,7 +105,7 @@ describe('shops', () => {
     const within = (price: number, low: number, high: number) => price >= low && price <= high;
     expect(within(prices[0], 0, 100) && within(prices[1], 400, 500) && within(prices[2], 900, 1000)).toBe(true);
     expect(prices.slice(3).sort()).toEqual([10000, 5000].sort());
-    await updateItem(boss.id, made[0], { rarity: 'legendary', active: true });
+    await updateItem(boss.id, made[0], { rarity: 'legendary', active: true, onWheel: true, luckyPrice: null });
     expect((await listItems()).find((i) => i.id === made[0])).toMatchObject({ rarity: 'legendary', price: 5000 });
   });
 });

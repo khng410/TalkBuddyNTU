@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
-import { balance, createItem, owned, type Role } from '@/lib/shop';
-import { luckyBalance, luckyBuy, spin } from '@/lib/wheel';
+import { balance, createItem, owned, updateItem, type Role } from '@/lib/shop';
+import { getWheelConfig, luckyBalance, luckyBuy, spin, updateWheelConfig } from '@/lib/wheel';
+import { rpc } from '@/lib/db';
 import { addFlag } from '@/lib/flags';
 import { createMeeting } from '@/lib/meetings';
 import { createUser, inHours, meetingInput, resetDb, sql } from './helpers';
@@ -200,5 +201,50 @@ describe('lucky shop', () => {
     await expect(spin(user.id, 'student')).rejects.toThrow('nothing was taken');
     await luckyBuy(user.id, id);
     expect(await owned(user.id)).toHaveLength(1);
+  });
+});
+
+describe('wheel admin', () => {
+  beforeAll(resetDb);
+  beforeEach(async () => {
+    await sql('truncate public.items cascade');
+    await sql('truncate public.audit');
+    await sql(`update settings set wheel_on = true, spin_cost = 200, odds_normal = 85, odds_rare = 10, odds_epic = 3, odds_legendary = 1.8, odds_mythic = 0.2`);
+  });
+  const config = async () => ({ ...(await getWheelConfig()) });
+
+  test('an owner changes the settings and the change is audited as owner-only', async () => {
+    const owner = await createUser({ adminLevel: 'owner' });
+    const c = await config();
+    await updateWheelConfig(owner.id, { ...c, on: false, cost: 150, odds: { ...c.odds, normal: 84, rare: 11 } });
+    expect(await getWheelConfig()).toMatchObject({ on: false, cost: 150, odds: { normal: 84, rare: 11, legendary: 1.8, mythic: 0.2 } });
+    const rows = await sql(`select owner_only from audit where action = 'wheel.settings'`);
+    expect(rows).toEqual([{ owner_only: true }]);
+  });
+
+  test('a moderator or a plain user cannot change them', async () => {
+    const c = await config();
+    await expect(updateWheelConfig((await createUser({ adminLevel: 'moderator' })).id, c)).rejects.toThrow('owner');
+    await expect(updateWheelConfig((await createUser()).id, c)).rejects.toThrow('admin');
+  });
+
+  test('odds totalling 99 are refused by the database even when the TypeScript check is skipped', async () => {
+    const owner = await createUser({ adminLevel: 'owner' });
+    const c = await config();
+    await expect(rpc('update_wheel_settings', { p_actor: owner.id, p_config: { ...c, odds: { ...c.odds, normal: 84 } } })).rejects.toThrow('100');
+    expect((await getWheelConfig()).odds.normal).toBe(85);
+    await expect(updateWheelConfig(owner.id, { ...c, odds: { ...c.odds, normal: 84 } })).rejects.toThrow('100');
+  });
+
+  test('update_item stores on_wheel and the lucky price, refuses 0, and logs the change', async () => {
+    const owner = await createUser({ adminLevel: 'owner' });
+    admin = owner;
+    const id = await prize('legendary');
+    await updateItem(owner.id, id, { rarity: 'legendary', active: true, onWheel: false, luckyPrice: 50 });
+    expect(await sql('select on_wheel, lucky_price from items where id = $1', [id])).toEqual([{ on_wheel: false, lucky_price: 50 }]);
+    await expect(updateItem(owner.id, id, { rarity: 'legendary', active: true, onWheel: true, luckyPrice: 0 })).rejects.toThrow('above 0');
+    await updateItem(owner.id, id, { rarity: 'legendary', active: true, onWheel: true, luckyPrice: null });
+    expect(await sql('select lucky_price from items where id = $1', [id])).toEqual([{ lucky_price: null }]);
+    expect((await sql(`select 1 from audit where action = 'item.change'`)).length).toBe(2);
   });
 });

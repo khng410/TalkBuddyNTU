@@ -136,13 +136,19 @@ export async function createItem(adminId: string, input: { shop: string; type: s
 }
 
 /** Changing the rarity gives a new random price from its range, unless the price already fits it. */
-export async function updateItem(adminId: string, itemId: string, change: { rarity: string; active: boolean }) {
+export async function updateItem(adminId: string, itemId: string, change: { rarity: string; active: boolean; onWheel: boolean; luckyPrice: number | null }) {
   if (!(RARITIES as readonly string[]).includes(change.rarity)) throw new AppError('Choose how rare it is');
   const rarity = change.rarity as Rarity;
   const { data, error } = await db().from('items').select('price').eq('id', itemId).single();
   if (error) throw error;
   const price = inRange(rarity, data.price) ? data.price : rarityPrice(rarity);
-  await rpc('update_item', { p_actor: adminId, p_item: itemId, p_price: price, p_active: change.active, p_rarity: rarity });
+  if (change.luckyPrice !== null && !(Number.isInteger(change.luckyPrice) && change.luckyPrice > 0 && change.luckyPrice <= 1_000_000)) {
+    throw new AppError('The lucky-shop price must be a whole number above 0, or empty to not sell it');
+  }
+  await rpc('update_item', {
+    p_actor: adminId, p_item: itemId, p_price: price, p_active: change.active, p_rarity: rarity,
+    p_on_wheel: change.onWheel, p_lucky_price: change.luckyPrice,
+  });
 }
 
 export async function getSettings() {
