@@ -25,6 +25,9 @@ export async function resetDb() {
   await sql('truncate auth.users cascade');
   await sql('truncate public.audit');
   await sql('update settings set student_points = 10, tutor_points = 20, daily_cap = 2');
+  await sql(`do $$ begin if exists (select 1 from information_schema.columns where table_name = 'settings' and column_name = 'wheel_on') then
+    update settings set wheel_on = true, spin_cost = 200, odds_normal = 85, odds_rare = 10, odds_epic = 3, odds_legendary = 1.8, odds_mythic = 0.2,
+      dup_normal = 1, dup_rare = 2, dup_epic = 5, dup_legendary = 10, dup_mythic = 20; end if; end $$`);
   await sql(`do $$ begin if to_regclass('public.items') is not null then truncate public.items cascade; end if; end $$`);
 }
 

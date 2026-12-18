@@ -7,7 +7,7 @@ import { photoUrl } from './photo';
 import { inRange, RARITIES, rarityPrice, type Rarity } from './rarity';
 
 export type Role = 'student' | 'tutor';
-export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean; rarity: Rarity };
+export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean; rarity: Rarity; on_wheel: boolean; lucky_price: number | null };
 export type Look = { avatar?: string; frame?: string; badge?: string; hat?: string; photo?: string; alumni?: boolean };
 
 export const TYPES = ['avatar', 'frame', 'badge', 'hat', 'priority_booking'] as const;
