@@ -22,6 +22,7 @@ import { Logbook } from './logbook';
 import { Memo } from './memo';
 import { RoomDoor } from './room-door';
 import { Safety } from './safety';
+import { Share } from './share';
 
 const Blocked = ({ name }: { name: string }) => (
   <SuccessBanner>
@@ -93,6 +94,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
 
         <div className="row mt-4">
           {isOpenToMe && <RoomDoor meetingId={id} startsAt={meeting.starts_at} serverNow={new Date().getTime()} />}
+          {open && (hosting || mine?.status === 'joined') && <Share meetingId={id} topic={meeting.topic} />}
           {!hosting && open && (!mine || (mine.status === 'held' && !held)) && (
             <form action={join.bind(null, id)}>
               <SubmitButton look="cta">Book a seat</SubmitButton>
