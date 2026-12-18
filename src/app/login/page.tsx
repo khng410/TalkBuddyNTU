@@ -5,14 +5,17 @@ import { Mark } from '@/components/logo';
 import { StatIcon, type Stat } from '@/components/stat-icons';
 import { SubmitButton } from '@/components/submit';
 import { PointerVars } from '@/components/pointer-vars';
+import { classPath } from '@/lib/next-path';
 import { signInAsAlumni, signInWithGoogle } from './actions';
 import { NightShore } from './night-shore';
 import { Shore } from './shore';
 
 const promises: [Stat, string][] = [['students', 'Small live classes'], ['stars', 'Approved tutors'], ['counted', 'Points for rewards']];
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+  const { error, next: asked } = await searchParams;
+  // a shared class link: only a class page is kept, anything else is dropped
+  const next = classPath(asked);
   return (
     // Gió flies across the whole stage; the page must not scroll sideways for it
     <div className="mx-auto my-4 max-w-5xl overflow-x-clip md:my-10">
@@ -39,9 +42,11 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <p className="text-muted-foreground m-0">Sign in and start speaking.</p>
           <ErrorBanner error={error} />
           <form action={signInWithGoogle} className="justify-items-center">
+            {next && <input type="hidden" name="next" value={next} />}
             <SubmitButton look="cta" className="h-auto min-h-12 rounded-full px-4 py-2 text-base whitespace-normal sm:px-6">Sign in with NTU Google account</SubmitButton>
           </form>
           <form action={signInAsAlumni} className="m-0 justify-items-center">
+            {next && <input type="hidden" name="next" value={next} />}
             <SubmitButton look="quiet" className="h-auto rounded-full py-2 text-sm whitespace-normal">Graduated? Sign in with your linked personal account</SubmitButton>
           </form>
           <p className="text-muted-foreground m-0 text-sm">Forgot your password? It&apos;s your NTU email password; contact NTU IT.</p>

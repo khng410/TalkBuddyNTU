@@ -30,8 +30,8 @@ const Blocked = ({ name }: { name: string }) => (
 );
 
 export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; blocked?: string; booked?: string }> }) {
-  const user = await signedIn();
   const { id } = await params;
+  const user = await signedIn(`/meetings/${id}`);
   const { error, blocked, booked } = await searchParams;
   const meeting = await getMeeting(id);
   if (!meeting) notFound();

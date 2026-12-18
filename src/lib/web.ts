@@ -14,15 +14,15 @@ export async function assertSessionLive() {
   if (!(await liveUserId(await supabaseSession()))) throw new AppError('Please sign in');
 }
 
-/** For pages: the signed-in user, sent to /login when there is none, or none who came through Google. */
-export async function signedIn() {
+/** For pages: the signed-in user, sent to /login when there is none (with `next` to come back to after signing in), or none who came through Google. */
+export async function signedIn(next?: string) {
   const user = await requireUser().catch(async (e) => {
     // a blocked person goes to their warnings, where they can appeal
     const id = e instanceof AppError ? await currentUserId() : null;
     const until = id ? (await loadProfile(id)).blockedUntil : null;
     if (until && Date.parse(until) > Date.now()) redirect('/appeal');
     // someone who has not signed in yet has done nothing wrong, so no error for them
-    if (e instanceof AppError) redirect(id ? `/login?error=${encodeURIComponent(e.message)}` : '/login');
+    if (e instanceof AppError) redirect(id ? `/login?error=${encodeURIComponent(e.message)}` : next ? `/login?next=${encodeURIComponent(next)}` : '/login');
     throw e;
   });
   // only the Google sign-in fills in the name
