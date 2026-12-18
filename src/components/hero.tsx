@@ -5,6 +5,7 @@ import { Gull } from './gull';
 import { Leapers, Meteors, Roost } from './night';
 import { Branch, Cloud, Fan, Fish, Wave, Weed } from './ocean-scene';
 import { Shell, Starfish } from './sea-strip';
+import { SkyWords } from './sky-words';
 import { SubmitButton } from './submit';
 import { Button } from './ui/button';
 import { Boat } from './voyage';
@@ -64,6 +65,7 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
 
         {/* a tap pops a greeting (.sea-hail); they are decoration, so they stay out of the tab order */}
         <div className="relative mx-auto mt-5 h-36 w-full max-w-sm text-lg font-bold md:mt-14 md:h-80 md:max-w-none xl:mt-0 md:text-2xl" aria-hidden="true">
+          <SkyWords />
           {bubbles.map(([word, place, colour], i) => (
             <span key={word} className={`motion-safe:animate-in fade-in zoom-in-0 fill-mode-both absolute duration-500 ${place}`} style={{ animationDelay: `${300 + i * 200}ms` }}>
               <span className="sea-float block" style={{ animationDelay: `${-i * 1.3}s`, animationDuration: `${4 + i * 0.4}s` }}>
