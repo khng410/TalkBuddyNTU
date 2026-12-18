@@ -44,3 +44,8 @@ next-env.d.ts
 # database backups hold people's names
 /backups/
 !.env.example
+
+# third-party agent skills (installed with `npx skills add`)
+.agents/
+.claude/
+skills-lock.json
