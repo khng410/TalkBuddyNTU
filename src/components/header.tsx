@@ -3,6 +3,7 @@ import { signOut } from '@/app/login/actions';
 import { Name } from '@/app/name';
 import type { Profile } from '@/lib/auth';
 import { headerState } from '@/lib/shop';
+import { LangToggle } from './lang';
 import { Logo } from './logo';
 import { DesktopNav, MobileNav, type NavLink } from './nav';
 import { SubmitButton } from './submit';
@@ -50,12 +51,13 @@ export async function Header({ user }: { user: Profile | null }) {
 
   return (
     <header className="bg-card/85 sticky top-0 z-30 border-b backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4">
+      <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-2.5 sm:gap-3">
         <Link href="/">
           <Logo />
         </Link>
         <DesktopNav links={links} admin={admin} />
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <LangToggle />
           <ThemeToggle />
           {user ? (
             <div className="hidden items-center gap-3 text-sm font-semibold whitespace-nowrap lg:flex">
@@ -68,7 +70,7 @@ export async function Header({ user }: { user: Profile | null }) {
               {out}
             </div>
           ) : (
-            <Button asChild className="h-9 rounded-full px-3 max-[359px]:hidden sm:px-4">
+            <Button asChild className="h-9 rounded-full px-3 max-[479px]:hidden sm:px-4">
               <Link href="/login">Sign in</Link>
             </Button>
           )}

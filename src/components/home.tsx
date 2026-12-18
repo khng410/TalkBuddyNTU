@@ -1,11 +1,13 @@
 'use client';
 import { MotionConfig, motion } from 'motion/react';
-import { useState } from 'react';
+import { signInWithGoogle } from '@/app/login/actions';
 import { contact } from './contact';
 import { Faq } from './faq';
 import { Hero } from './hero';
+import { useLang } from './lang';
 import { DawnIcon, LighthouseIcon, SilentIcon } from './icons';
 import { OceanScene } from './ocean-scene';
+import { SubmitButton } from './submit';
 import { Voyage } from './voyage';
 
 const text = {
@@ -14,6 +16,14 @@ const text = {
     lead: 'Small live speaking classes with tutors, made for students of Nha Trang University.',
     signIn: 'Sign in with NTU Google',
     go: 'Go to classes',
+    comingTitle: 'Coming up',
+    comingLead: 'Sign in to take a seat.',
+    locale: 'en-GB',
+    seeClasses: 'See upcoming classes',
+    pause: 'Pause motion',
+    play: 'Play motion',
+    seatsLeft: (left: number, seats: number) => `${left} of ${seats} seats left`,
+    minutes: (n: number) => `${n} minutes`,
     how: 'How it works',
     steps: [
       ['Book a seat', 'Pick a class by language, level and time. Each has only 3 to 7 students, so everyone gets to talk.'],
@@ -47,6 +57,14 @@ const text = {
     lead: 'Lớp luyện nói trực tuyến nhóm nhỏ cùng trợ giảng, dành cho sinh viên Trường Đại học Nha Trang.',
     signIn: 'Đăng nhập bằng Google NTU',
     go: 'Vào danh sách lớp',
+    comingTitle: 'Sắp diễn ra',
+    comingLead: 'Đăng nhập để giữ chỗ.',
+    locale: 'vi-VN',
+    seeClasses: 'Xem các lớp sắp diễn ra',
+    pause: 'Dừng chuyển động',
+    play: 'Bật chuyển động',
+    seatsLeft: (left: number, seats: number) => `Còn ${left}/${seats} chỗ`,
+    minutes: (n: number) => `${n} phút`,
     how: 'Cách hoạt động',
     steps: [
       ['Đặt chỗ', 'Chọn lớp theo ngôn ngữ, trình độ và giờ học. Mỗi lớp chỉ 3 đến 7 sinh viên, ai cũng được nói.'],
@@ -77,19 +95,46 @@ const text = {
   },
 };
 
-const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { duration: 0.5 } };
+// text is always visible; scrolling it into view only lifts it a little
+const rise = { initial: { y: 20 }, whileInView: { y: 0 }, viewport: { once: true }, transition: { duration: 0.5 } };
 
-export function Home({ signedIn = false }: { signedIn?: boolean }) {
-  const [lang, setLang] = useState<'en' | 'vi'>('en');
+/** What a visitor who is not signed in may see of an upcoming class. */
+export type Coming = { language: string; level: string; startsAt: string; minutes: number; left: number; seats: number };
+
+export function Home({ signedIn = false, classes = [] }: { signedIn?: boolean; classes?: Coming[] }) {
+  const [lang] = useLang();
   const t = text[lang];
+  // always Vietnam time, in the visitor's language, so the server and the browser print the same text
+  const when = (iso: string) => new Intl.DateTimeFormat(t.locale, { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
   return (
     <MotionConfig reducedMotion="user">
       <div lang={lang}>
-        <Hero t={t} lang={lang} onLang={setLang} signedIn={signedIn} />
+        <Hero t={t} signedIn={signedIn} coming={classes.length > 0} />
+
+        {classes.length > 0 && (
+          <section id="coming" className="scroll-mt-20 py-6">
+            <h2 className="text-center text-2xl text-balance">{t.comingTitle}</h2>
+            <ul className="my-5 grid list-none gap-4 p-0 sm:grid-cols-3">
+              {classes.map((c, i) => (
+                <li key={i} className="bg-card min-w-0 rounded-2xl border p-5 shadow-sm break-words">
+                  <p className="m-0 text-lg font-bold">{c.language}</p>
+                  <p className="text-muted-foreground m-0 text-sm">{c.level}</p>
+                  <p className="mt-3 mb-0 font-semibold" suppressHydrationWarning>{when(c.startsAt)}</p>
+                  <p className="text-muted-foreground m-0 text-sm">{t.minutes(c.minutes)}</p>
+                  <p className="text-primary mt-2 mb-0 text-sm font-semibold">{t.seatsLeft(c.left, c.seats)}</p>
+                </li>
+              ))}
+            </ul>
+            <form action={signInWithGoogle} className="m-0 flex flex-col items-center text-center">
+              <p className="text-muted-foreground mb-3">{t.comingLead}</p>
+              <SubmitButton look="cta" className="h-12 rounded-full px-6 text-base shadow-lg">{t.signIn}</SubmitButton>
+            </form>
+          </section>
+        )}
 
         <section id="how" className="scroll-mt-20 py-6">
-          <h2 className="text-center text-2xl">{t.how}</h2>
+          <h2 className="text-center text-2xl text-balance">{t.how}</h2>
           <Voyage steps={t.steps} />
         </section>
 
@@ -119,7 +164,7 @@ export function Home({ signedIn = false }: { signedIn?: boolean }) {
         </motion.section>
 
         <motion.section id="contact" className="bg-primary text-primary-foreground my-6 scroll-mt-20 rounded-3xl px-6 py-10 text-center" {...rise}>
-          <h2 className="mt-0 text-2xl">{t.talk}</h2>
+          <h2 className="mt-0 text-2xl text-balance">{t.talk}</h2>
           <p>{t.write}</p>
           <p>
             <a className="text-inherit font-bold underline underline-offset-4" href={`mailto:${contact}`}>

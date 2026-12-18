@@ -40,8 +40,8 @@ export function Voyage({ steps }: { steps: string[][] }) {
             <motion.li
               key={i}
               className="group grid grid-cols-[6rem_1fr] items-start gap-4 md:grid-cols-1 md:justify-items-center md:gap-3"
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 40 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true }}
               transition={{ type: 'spring', bounce: 0.4, duration: 0.8, delay: i * 0.2 }}
             >

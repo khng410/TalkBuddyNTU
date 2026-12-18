@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import Link from 'next/link';
 import { Header } from '@/components/header';
@@ -14,6 +14,13 @@ import './globals.css';
 
 const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600', '700', '800'], variable: '--font-vietnam' });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f2f9fb' },
+    { media: '(prefers-color-scheme: dark)', color: '#071826' },
+  ],
+};
+
 export const metadata: Metadata = { title: 'TalkBuddyNTU', description: 'Practise speaking with tutors at Nha Trang University' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -26,14 +33,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={font.variable} data-sea={seaPhase(new Date())} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <Theme>
+          <a href="#main" className="bg-card text-foreground focus-visible:ring-ring fixed top-2 left-2 z-50 -translate-y-20 rounded-lg px-4 py-2 font-semibold shadow-lg focus-visible:translate-y-0 focus-visible:ring-2">
+            Skip to content
+          </a>
           <SeaClock />
           <Header user={user} />
           {/* signed in only: the home page has its own sea */}
           {user && <SeaStrip />}
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 scroll-mt-16 px-4 py-6 outline-none">{children}</main>
           {user && <Reef />}
           <footer className="text-muted-foreground border-t text-sm">
-            <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-5">
+            <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-3 px-4 py-5">
               <span>Every NTU student deserves a friendly place to practise speaking out loud.</span>
               <span className="flex gap-4">
                 <Link href="/about">About</Link>
