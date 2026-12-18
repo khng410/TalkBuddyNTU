@@ -94,7 +94,6 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
 
         <div className="row mt-4">
           {isOpenToMe && <RoomDoor meetingId={id} startsAt={meeting.starts_at} serverNow={new Date().getTime()} />}
-          {open && (hosting || mine?.status === 'joined') && <Share meetingId={id} topic={meeting.topic} />}
           {!hosting && open && (!mine || (mine.status === 'held' && !held)) && (
             <form action={join.bind(null, id)}>
               <SubmitButton look="cta">Book a seat</SubmitButton>
@@ -115,6 +114,8 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
               <SubmitButton look="quiet">Give up my seat</SubmitButton>
             </form>
           )}
+          {/* last in the row, so the panel it opens sits below all the buttons */}
+          {open && (hosting || mine?.status === 'joined') && <Share meetingId={id} topic={meeting.topic} />}
         </div>
       </Section>
 
