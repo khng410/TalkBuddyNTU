@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
 import { balance, createItem, owned, type Role } from '@/lib/shop';
-import { luckyBalance, spin } from '@/lib/wheel';
+import { luckyBalance, luckyBuy, spin } from '@/lib/wheel';
 import { addFlag } from '@/lib/flags';
 import { createMeeting } from '@/lib/meetings';
 import { createUser, inHours, meetingInput, resetDb, sql } from './helpers';
@@ -130,5 +130,75 @@ describe('lucky wheel spin', () => {
     for (let i = 0; i < 3; i++) await addFlag(user.id, 'student', await createMeeting(host.id, meetingInput({ startsAt: inHours(100) })), 'student_no_show');
     await expect(spin(user.id, 'student')).rejects.toThrow('closed');
     expect(await balance(user.id, 'student')).toBe(1000);
+  });
+});
+
+describe('lucky shop', () => {
+  beforeAll(resetDb);
+  beforeEach(async () => {
+    await sql('truncate public.items cascade');
+    admin = await createUser({ adminLevel: 'owner' });
+  });
+  const lucky = (userId: string, role: Role, points: number) =>
+    sql('insert into lucky (user_id, role, points) values ($1, $2, $3) on conflict (user_id, role) do update set points = $3', [userId, role, points]);
+  const luckyItem = async (price: number | null = 50, over: Record<string, unknown> = {}) => {
+    const id = await prize('legendary', over);
+    await sql('update items set lucky_price = $2 where id = $1', [id, price]);
+    return id;
+  };
+
+  test('buying takes the lucky price and adds the item, not points', async () => {
+    const [user, id] = [await createUser(), await luckyItem()];
+    await lucky(user.id, 'student', 60);
+    await give(user.id, 'student', 30);
+    await luckyBuy(user.id, id);
+    expect(await luckyBalance(user.id, 'student')).toBe(10);
+    expect(await balance(user.id, 'student')).toBe(30);
+    expect((await owned(user.id)).map((o) => o.item_id)).toEqual([id]);
+  });
+
+  test('not enough lucky points, no lucky price, already owned, inactive: all refused', async () => {
+    const user = await createUser();
+    await lucky(user.id, 'student', 49);
+    const [dear, plain, off] = [await luckyItem(), await luckyItem(null), await luckyItem()];
+    await sql('update items set active = false where id = $1', [off]);
+    await expect(luckyBuy(user.id, dear)).rejects.toThrow('lucky points');
+    await lucky(user.id, 'student', 500);
+    await expect(luckyBuy(user.id, plain)).rejects.toThrow('not in the lucky shop');
+    await expect(luckyBuy(user.id, off)).rejects.toThrow('not in the lucky shop');
+    await luckyBuy(user.id, dear);
+    await expect(luckyBuy(user.id, dear)).rejects.toThrow('already have');
+    expect(await luckyBalance(user.id, 'student')).toBe(450);
+  });
+
+  test('a closed shop is refused, and a tutor-shop item needs an approved tutor', async () => {
+    const [student, tutorItem] = [await createUser(), await luckyItem(50, { shop: 'tutor' })];
+    await lucky(student.id, 'tutor', 100);
+    await expect(luckyBuy(student.id, tutorItem)).rejects.toThrow('tutor');
+    const banned = await createUser();
+    const host = await createUser({ tutorStatus: 'approved' });
+    const item = await luckyItem();
+    await lucky(banned.id, 'student', 100);
+    for (let i = 0; i < 3; i++) await addFlag(banned.id, 'student', await createMeeting(host.id, meetingInput({ startsAt: inHours(100) })), 'student_no_show');
+    await expect(luckyBuy(banned.id, item)).rejects.toThrow('closed');
+  });
+
+  test('two simultaneous buys with lucky points for one: one succeeds', async () => {
+    const [user, a, b] = [await createUser(), await luckyItem(), await luckyItem()];
+    await lucky(user.id, 'student', 50);
+    const results = await Promise.allSettled([luckyBuy(user.id, a), luckyBuy(user.id, b)]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(await luckyBalance(user.id, 'student')).toBe(0);
+  });
+
+  test('an item can be in the lucky shop without being on the wheel', async () => {
+    await sql('update settings set odds_normal = 0, odds_rare = 0, odds_epic = 0, odds_legendary = 0, odds_mythic = 100, wheel_on = true');
+    const [user, id] = [await createUser(), await luckyItem()];
+    await sql('update items set on_wheel = false where id = $1', [id]);
+    await lucky(user.id, 'student', 50);
+    await give(user.id, 'student', 200);
+    await expect(spin(user.id, 'student')).rejects.toThrow('nothing was taken');
+    await luckyBuy(user.id, id);
+    expect(await owned(user.id)).toHaveLength(1);
   });
 });
