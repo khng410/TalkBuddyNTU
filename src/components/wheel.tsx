@@ -36,7 +36,13 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds }: Props) {
   async function spin() {
     setSpinning(true);
     setOutcome(null);
-    const result = await spinAction(role);
+    let result: SpinOutcome;
+    try {
+      result = await spinAction(role);
+    } catch {
+      // a network or database failure: say so, and let the person try again instead of leaving the button stuck
+      result = { error: 'Something went wrong. Please try again.' };
+    }
     if ('error' in result) {
       setOutcome(result);
       setSpinning(false);

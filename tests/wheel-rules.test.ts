@@ -18,6 +18,9 @@ describe('checkWheel', () => {
     expect(checkWheel(odds({ normal: 84 }))).toMatch(/99/);
     expect(checkWheel(odds({ normal: 86 }))).toMatch(/101/);
   });
+  test('a chance with more than two decimals is refused, since the database keeps hundredths and the total could change', () => {
+    expect(checkWheel(odds({ normal: 50.005, rare: 49.995, epic: 0, legendary: 0, mythic: 0 }))).toMatch(/two decimals/);
+  });
   test('a negative odd, a negative or fractional cost or bonus are refused', () => {
     expect(checkWheel(odds({ normal: 95, mythic: -10 }))).not.toBeNull();
     expect(checkWheel({ ...fine, cost: -1 })).not.toBeNull();
