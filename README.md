@@ -143,3 +143,7 @@ select id, 'student', -10, 'correction' from public.profiles where email = 'some
 The site keeps one log for a year and then deletes it. Once a month an owner should download it
 (Admin → Log → Download as CSV), keep the file somewhere private (it names people), and delete
 copies older than a year.
+
+## License
+
+MIT, see `LICENSE`.
