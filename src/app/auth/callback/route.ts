@@ -1,7 +1,9 @@
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { accountsOf } from '@/lib/accounts';
 import { log } from '@/lib/audit';
 import { db } from '@/lib/db';
+import { classPath, NEXT_COOKIE } from '@/lib/next-path';
 import { supabaseSession } from '@/lib/session';
 
 const WRONG_ACCOUNT = 'Use your @ntu.edu.vn Google account, or the personal one you linked on your profile';
@@ -14,6 +16,10 @@ function refuse(message: string): never {
 /** Where Google sign-in returns to. */
 export async function GET(request: Request): Promise<never> {
   const params = new URL(request.url).searchParams;
+  // read once and cleared at once, so a failed or cancelled sign-in cannot leave it for the next one
+  const jar = await cookies();
+  const back = classPath(jar.get(NEXT_COOKIE)?.value);
+  jar.delete(NEXT_COOKIE);
   // Nothing is logged until Google has confirmed who this is: anyone can type this address.
   const error = params.get('error');
   if (error) return refuse(error === 'access_denied' ? 'Sign-in was cancelled' : WRONG_ACCOUNT);
@@ -46,5 +52,5 @@ export async function GET(request: Request): Promise<never> {
   }).eq('id', data.user.id);
   if (saved.error) throw saved.error;
   await log({ actorId: data.user.id, action: 'login.ok', subjectId: data.user.id });
-  redirect('/');
+  redirect(back ?? '/');
 }

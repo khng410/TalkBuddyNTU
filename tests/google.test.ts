@@ -14,7 +14,15 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-vi.mock('next/headers', () => ({ headers: async () => new Headers({ origin: 'http://127.0.0.1:3000' }) }));
+const jar = vi.hoisted(() => new Map<string, string>());
+vi.mock('next/headers', () => ({
+  headers: async () => new Headers({ origin: 'http://127.0.0.1:3000' }),
+  cookies: async () => ({
+    get: (name: string) => (jar.has(name) ? { value: jar.get(name) } : undefined),
+    set: (name: string, value: string) => void jar.set(name, value),
+    delete: (name: string) => void jar.delete(name),
+  }),
+}));
 
 const exchange = vi.fn();
 const signOut = vi.fn(async () => ({ error: null }));
@@ -164,10 +172,75 @@ describe('Google callback', () => {
 test('sends the person to Google and back to this site', async () => {
   const signInWithOAuth = vi.fn(async () => ({ error: null, data: { url: 'https://accounts.google.test/x' } }));
   vi.mocked(supabaseSession).mockResolvedValue({ auth: { signInWithOAuth } } as never);
-  await expect(signInWithGoogle()).rejects.toThrow('redirect https://accounts.google.test/x');
+  await expect(signInWithGoogle(new FormData())).rejects.toThrow('redirect https://accounts.google.test/x');
   expect(signInWithOAuth).toHaveBeenCalledWith({
     provider: 'google',
     options: { redirectTo: 'http://127.0.0.1:3000/auth/callback', queryParams: { prompt: 'select_account', hd: 'ntu.edu.vn' } },
+  });
+});
+
+const KLASS = '/meetings/0b6f6d0e-3c1a-4f5e-9a7b-2d8c1e4f5a6b';
+const asks = (next: string) => {
+  const form = new FormData();
+  form.set('next', next);
+  return form;
+};
+const googleIsReady = () => {
+  const signInWithOAuth = vi.fn(async () => ({ error: null, data: { url: 'https://accounts.google.test/x' } }));
+  vi.mocked(supabaseSession).mockResolvedValue({ auth: { signInWithOAuth } } as never);
+};
+
+describe('coming back to a shared class', () => {
+  beforeEach(() => {
+    jar.clear();
+    exchange.mockReset();
+    vi.mocked(supabaseSession).mockResolvedValue({ auth: { exchangeCodeForSession: exchange, signOut } } as never);
+  });
+
+  test('both sign-in buttons keep a class address for the return', async () => {
+    googleIsReady();
+    await expect(signInWithGoogle(asks(KLASS))).rejects.toThrow('redirect https://');
+    expect(jar.get('next')).toBe(KLASS);
+    jar.clear();
+    await expect(signInAsAlumni(asks(KLASS))).rejects.toThrow('redirect https://');
+    expect(jar.get('next')).toBe(KLASS);
+  });
+
+  test('anything but a class address is not kept', async () => {
+    googleIsReady();
+    for (const bad of ['//evil.com', 'https://evil.com', '/admin/users']) {
+      await expect(signInWithGoogle(asks(bad))).rejects.toThrow('redirect https://');
+      expect(jar.has('next')).toBe(false);
+    }
+  });
+
+  test('after Google the person lands on the class, once', async () => {
+    const user = await createUser();
+    google(user, { full_name: 'Lan Tran' });
+    jar.set('next', KLASS);
+    await expect(visit('code=abc')).rejects.toThrow(`redirect ${KLASS}`);
+    expect(jar.has('next')).toBe(false);
+    google(user, { full_name: 'Lan Tran' });
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+  });
+
+  test('a tampered cookie goes home', async () => {
+    const user = await createUser();
+    google(user, { full_name: 'Lan Tran' });
+    jar.set('next', '//evil.com');
+    await expect(visit('code=abc')).rejects.toThrow(/^redirect \/$/);
+  });
+
+  test('a cancelled sign-in clears it, so the next one is not sent to the class', async () => {
+    jar.set('next', KLASS);
+    await expect(visit('error=access_denied')).rejects.toThrow(to('Sign-in was cancelled'));
+    expect(jar.has('next')).toBe(false);
+  });
+
+  test('a signed-out visitor to a class is sent to sign in with that class to come back to', async () => {
+    vi.mocked(currentUserId).mockResolvedValue(null as never);
+    await expect(signedIn(KLASS)).rejects.toThrow(`redirect /login?next=${encodeURIComponent(KLASS)}`);
+    await expect(signedIn()).rejects.toThrow(/^redirect \/login$/);
   });
 });
 
@@ -193,7 +266,7 @@ test('the database takes one personal and one NTU Google account per person', as
 test('the alumni button does not narrow Google to NTU', async () => {
   const signInWithOAuth = vi.fn(async () => ({ error: null, data: { url: 'https://accounts.google.test/x' } }));
   vi.mocked(supabaseSession).mockResolvedValue({ auth: { signInWithOAuth } } as never);
-  await expect(signInAsAlumni()).rejects.toThrow('redirect https://accounts.google.test/x');
+  await expect(signInAsAlumni(new FormData())).rejects.toThrow('redirect https://accounts.google.test/x');
   expect(signInWithOAuth).toHaveBeenCalledWith({
     provider: 'google',
     options: { redirectTo: 'http://127.0.0.1:3000/auth/callback', queryParams: { prompt: 'select_account' } },

@@ -22,6 +22,7 @@ import { Logbook } from './logbook';
 import { Memo } from './memo';
 import { RoomDoor } from './room-door';
 import { Safety } from './safety';
+import { Share } from './share';
 
 const Blocked = ({ name }: { name: string }) => (
   <SuccessBanner>
@@ -30,8 +31,8 @@ const Blocked = ({ name }: { name: string }) => (
 );
 
 export default async function MeetingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; blocked?: string; booked?: string }> }) {
-  const user = await signedIn();
   const { id } = await params;
+  const user = await signedIn(`/meetings/${id}`);
   const { error, blocked, booked } = await searchParams;
   const meeting = await getMeeting(id);
   if (!meeting) notFound();
@@ -113,6 +114,8 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
               <SubmitButton look="quiet">Give up my seat</SubmitButton>
             </form>
           )}
+          {/* last in the row, so the panel it opens sits below all the buttons */}
+          {open && (hosting || mine?.status === 'joined') && <Share meetingId={id} topic={meeting.topic} />}
         </div>
       </Section>
 
