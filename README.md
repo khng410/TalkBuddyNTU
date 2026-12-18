@@ -9,6 +9,14 @@ Each class has one approved **tutor** and 3-7 students and lasts 30-60 minutes. 
 attendance from the video server, awards points and lets students spend them in a shop. It is live and free for
 learners.
 
+![Home page](docs/nop-bai/anh/1-trang-chu.png)
+
+*The home page, in Vietnamese. The language switch (EN / VI) is at the top left of the hero.*
+
+![Class list](docs/nop-bai/anh/2-danh-sach-lop.png)
+
+*The class list a signed-in student sees. Screenshots come from a local test copy: the people and classes are made up.*
+
 **Competition papers** (written in Vietnamese):
 
 - [Product description](docs/nop-bai/mo-ta-san-pham.md)
