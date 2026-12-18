@@ -379,6 +379,19 @@ main:has(.room-hand p) .room-hello { display: none; }
   overflow: hidden;
 }
 
+/* the parts of Gió's island that move (login-shore): each turns about its own foot, and the starfish curls when touched */
+.is-palm, .is-fronds, .is-canopy, .is-star, .is-crab-body, .is-chest, .is-pearl, .is-coconut { transform-box: fill-box; }
+.is-chest { transform-origin: 50% 100%; }
+/* the beach lets taps through to what is behind it, except where something on it can be touched */
+.is-palm, .is-chest, .is-star { pointer-events: auto; }
+/* the shore can be poked (the loop in login/shore-life.tsx sets data-play when it runs) */
+[data-play] :is(.is-chest, .is-palm, [data-shore=balloon] svg) { cursor: pointer; }
+.is-palm { transform-origin: 50% 100%; }
+.is-fronds { transform-origin: 50% 60%; }
+.is-canopy { transform-origin: 62% 100%; }
+.is-crab-body { transform-origin: 50% 100%; }
+.is-star { transform-origin: 50% 50%; transition: rotate 0.8s ease, scale 0.8s ease; }
+.is-star:hover { rotate: 28deg; scale: 0.9; }
 /* the sea's colours: day, then the other times of day (components/sea-clock.tsx). Put .sea-scene on anything that draws the sea. */
 .sea-scene { --sky-top: #8fd3f4; --sky-low: #e3f6fb; --sky-text: #0b2a42; --sun: #ffd166; --cloud: #ffffff; --gull: #33546b; --sea-top: #2bb3c0; --sea-deep: #0a4f6b; --sand: #f3d9a4; }
 [data-sea='dawn'] .sea-scene { --sky-top: #a9bdf0; --sky-low: #ffdccb; --sky-text: #0b2a42; --sun: #ffb37a; --cloud: #fff1ec; --gull: #3d4a70; --sea-top: #4aaebd; --sea-deep: #1a4a6e; --sand: #f2cfae; }
@@ -594,6 +607,13 @@ html:not(.dark) .sea-sun, .day-rays { right: 17%; }
   /* a streak of wind crosses the sky, drawn by `sea-wind.ts` */
   .wd-streak { animation: wd-streak 1.5s ease-in forwards; }
   .wd-ripple { animation: wd-ripple 1.6s ease-out forwards; }
+  /* the shore of the sign-in page: a ring where a fish lands, drops that fly up, and Gió's reactions to the buttons */
+  .sh-ring { animation: sh-ring 0.9s ease-out forwards; }
+  .sh-drop { animation: sh-drop 0.8s ease-out forwards; }
+  .sh-spark { animation: sh-spark 0.95s ease-out forwards; }
+  .sea-scene[data-eager='true'] .gio-at button > span > span.relative { animation: gio-wiggle 0.5s ease-in-out infinite; }
+  .sea-scene[data-leaving='true'] .gio-at button > span > span.relative { animation: gio-jump 0.9s ease-in-out infinite; }
+  .sea-scene[data-startle='true'] .gio-at button > span > span.relative { animation: gio-jump 0.9s ease-out 1; }
   .dp-snow { animation: dp-snow var(--d, 24s) linear infinite; }
   .ha-wag { transform-origin: 0% 50%; animation: ha-wag 1.6s ease-in-out infinite; }
   .ha-fin { transform-origin: 85% 10%; animation: ha-fin 3.2s ease-in-out infinite; }
@@ -609,6 +629,9 @@ html:not(.dark) .sea-sun, .day-rays { right: 17%; }
 }
 /* the visitor pressed Pause motion in the hero */
 .sea-scene[data-paused='true'] * { animation-play-state: paused !important; }
+@keyframes sh-ring { from { opacity: 0.95; transform: scale(0.3); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes sh-spark { 0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(90deg); } }
+@keyframes sh-drop { 0% { opacity: 1; transform: translate(0, 0); } 40% { opacity: 1; transform: translate(calc(var(--dx) * 0.6), -16px); } 100% { opacity: 0; transform: translate(var(--dx), 3px); } }
 @keyframes wd-ripple { 0% { opacity: 0; transform: translateX(0); } 25% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(var(--dx, 80px)); } }
 @keyframes wd-streak { 0% { opacity: 0; transform: translateX(0); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translateX(var(--dx, 90vw)); } }
 @keyframes dp-ray { from { opacity: 0.35; } to { opacity: 1; } }
