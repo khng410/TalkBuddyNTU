@@ -2,11 +2,11 @@ import Link from 'next/link';
 import { ErrorBanner } from '@/components/error-banner';
 import { DayGio } from '@/components/gio-place';
 import { Mark } from '@/components/logo';
-import { NightCamp } from '@/components/night-camp';
 import { StatIcon, type Stat } from '@/components/stat-icons';
 import { SubmitButton } from '@/components/submit';
 import { PointerVars } from '@/components/pointer-vars';
 import { signInAsAlumni, signInWithGoogle } from './actions';
+import { NightShore } from './night-shore';
 import { Shore } from './shore';
 
 const promises: [Stat, string][] = [['students', 'Small live classes'], ['stars', 'Approved tutors'], ['counted', 'Points for rewards']];
@@ -14,25 +14,26 @@ const promises: [Stat, string][] = [['students', 'Small live classes'], ['stars'
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
-    // Gió glides past the edge of her shore; the page must not scroll sideways for it
-    <div className="mx-auto my-4 max-w-4xl overflow-x-clip md:my-10">
-      <section className="bg-card grid grid-cols-1 rounded-3xl border text-center shadow-lg md:grid-cols-2">
-        {/* Gió's shore: her beach by day, her lighthouse by night. A banner on a phone, half the card on wider screens */}
-        <div className="sea-scene relative h-48 rounded-t-3xl bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] md:h-auto md:min-h-[28rem] md:rounded-l-3xl md:rounded-tr-none">
+    // Gió flies across the whole stage; the page must not scroll sideways for it
+    <div className="mx-auto my-4 max-w-5xl overflow-x-clip md:my-10">
+      <section className="bg-card relative rounded-3xl border text-center shadow-lg md:flex md:min-h-[36rem] md:items-center md:justify-end md:bg-transparent md:p-8 md:shadow-none">
+        {/* Gió's shore: her beach by day, her lighthouse by night. A banner on a phone; on wider screens the stage behind the whole card, which floats over the water */}
+        <div className="sea-scene relative h-48 rounded-t-3xl bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] md:absolute md:inset-0 md:h-auto md:rounded-3xl">
           <PointerVars />
-          <Shore />
-          <p className="bg-card absolute top-3 left-1/2 z-10 m-0 -translate-x-1/2 rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-sm">
+          <Shore error={Boolean(error)} />
+          <p className="bg-card absolute top-3 left-1/2 z-10 m-0 -translate-x-1/2 md:left-[27%] rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-sm">
             Chào bạn! Ready to speak?
           </p>
-          <div className="sea-day absolute inset-x-0 top-12 bottom-0">
-            <DayGio size="size-14 md:size-24" perch="right-[42%] bottom-[1rem] md:bottom-[1.5rem]" />
+          {/* on a wide screen her sky is the open part beside the card, so she never passes behind it */}
+          <div className="sea-day pointer-events-none absolute inset-x-0 top-12 bottom-0 md:right-[46%]">
+            <DayGio size="size-14 md:size-24" perch="right-[42%] bottom-[1rem] md:right-auto md:bottom-[1.5rem] md:left-[24%]" />
           </div>
-          <div className="sea-night absolute inset-x-0 top-12 bottom-0 overflow-hidden rounded-bl-3xl">
-            <NightCamp scene="w-56 md:w-full" />
+          <div className="sea-night absolute inset-0">
+            <NightShore />
           </div>
         </div>
 
-        <div className="grid content-center justify-items-center gap-3 p-6 md:p-8">
+        <div className="grid content-center justify-items-center gap-3 p-6 md:relative md:z-10 md:w-[26rem] md:rounded-3xl md:border md:bg-card md:p-8 md:shadow-xl">
           <Mark className="size-14" />
           <h1 className="m-0">Welcome</h1>
           <p className="text-muted-foreground m-0">Sign in and start speaking.</p>
