@@ -10,15 +10,6 @@ import { SubmitButton } from './submit';
 import { Button } from './ui/button';
 import { Boat } from './voyage';
 
-// where each greeting floats, in percent so one list serves a phone and a wide screen
-const bubbles = [
-  ['Hello!', 'left-0 top-[4%]', 'bg-primary text-primary-foreground'],
-  ['Xin chào!', 'right-0 top-0', 'bg-cta text-cta-foreground'],
-  ['こんにちは', 'left-[5%] top-[44%]', 'bg-card text-card-foreground dark:bg-foreground dark:text-background'],
-  ['你好', 'right-[9%] top-[40%]', 'bg-highlight text-foreground'],
-  ['Bonjour', 'left-[38%] top-[72%]', 'bg-secondary text-secondary-foreground dark:border-primary dark:bg-accent'],
-];
-
 type Words = { title: string[]; lead: string; signIn: string; go: string };
 
 export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi'; onLang: (l: 'en' | 'vi') => void; signedIn: boolean }) {
@@ -63,18 +54,9 @@ export function Hero({ t, lang, onLang, signedIn }: { t: Words; lang: 'en' | 'vi
           )}
         </div>
 
-        {/* a tap pops a greeting (.sea-hail); they are decoration, so they stay out of the tab order */}
+        {/* the greetings rise through the sky one at a time; they are decoration */}
         <div className="relative mx-auto mt-5 h-36 w-full max-w-sm text-lg font-bold md:mt-14 md:h-80 md:max-w-none xl:mt-0 md:text-2xl" aria-hidden="true">
           <SkyWords />
-          {bubbles.map(([word, place, colour], i) => (
-            <span key={word} className={`motion-safe:animate-in fade-in zoom-in-0 fill-mode-both absolute duration-500 ${place}`} style={{ animationDelay: `${300 + i * 200}ms` }}>
-              <span className="sea-float block" style={{ animationDelay: `${-i * 1.3}s`, animationDuration: `${4 + i * 0.4}s` }}>
-                <span tabIndex={-1} className={`sea-hail block cursor-pointer rounded-3xl rounded-bl-sm border px-4 py-2 whitespace-nowrap shadow-lg select-none md:px-5 md:py-3 ${colour}`}>
-                  {word}
-                </span>
-              </span>
-            </span>
-          ))}
         </div>
       </div>
 
