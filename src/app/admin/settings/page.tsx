@@ -2,6 +2,8 @@ import { ErrorBanner } from '@/components/error-banner';
 import { SubmitButton } from '@/components/submit';
 import { notFound } from 'next/navigation';
 import { requireOwner } from '@/lib/auth';
+import { RarityTag } from '@/components/shop-tile';
+import { WheelSettingsForm } from '@/components/wheel-settings-form';
 import { RARITIES, type Rarity } from '@/lib/rarity';
 import { getSettings, listItems, updateSettings } from '@/lib/shop';
 import { getWheelConfig, updateWheelConfig } from '@/lib/wheel';
@@ -31,7 +33,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   if ((await signedIn()).adminLevel !== 'owner') notFound();
   const { error } = await searchParams;
   const [s, wheel, items] = await Promise.all([getSettings(), getWheelConfig(), listItems()]);
-  const total = Math.round(RARITIES.reduce((sum, r) => sum + wheel.odds[r] * 100, 0)) / 100;
+  const gaps = missingRarities(items);
   return (
     <>
       <h1>Points</h1>
@@ -43,29 +45,19 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <SubmitButton>Save</SubmitButton>
       </form>
       <h1>Lucky wheel</h1>
-      <form action={saveWheel}>
-        <label><input type="checkbox" name="on" defaultChecked={wheel.on} /> The wheel is on</label>
-        <label>Points a spin costs <input type="number" name="cost" min={0} defaultValue={wheel.cost} required /></label>
-        <h2>Chance of each rarity, in percent (must add up to 100; now {total})</h2>
-        {RARITIES.map((r) => (
-          <label key={r}>{r} <input type="number" name={`odds_${r}`} min={0} max={100} step={0.01} defaultValue={wheel.odds[r]} required /></label>
-        ))}
-        <h2>Extra lucky points when the prize is a duplicate (every spin also gives 1)</h2>
-        {RARITIES.map((r) => (
-          <label key={r}>{r} <input type="number" name={`dup_${r}`} min={0} defaultValue={wheel.dup[r]} required /></label>
-        ))}
-        <SubmitButton>Save the wheel</SubmitButton>
-      </form>
-      {missingRarities(items).length > 0 && (
-        <>
-          <h2>Nothing on the wheel for</h2>
-          <p>A roll that lands here gives a lower rarity instead; if nothing is lower, the spin is refused. Add items on the Items page.</p>
-          <ul>
-            {missingRarities(items).map((m) => (
-              <li key={`${m.shop} ${m.rarity}`}>{m.shop} shop: {m.rarity}</li>
+      <WheelSettingsForm config={wheel} action={saveWheel} />
+      {gaps.length > 0 && (
+        <section aria-labelledby="wheel-gaps" className="bg-card text-card-foreground mt-4 rounded-2xl border p-4 shadow-md">
+          <h2 id="wheel-gaps" className="mt-0 mb-1 text-lg">Nothing on the wheel for</h2>
+          <p className="text-muted-foreground mt-0 mb-3 text-sm">A roll that lands here gives a lower rarity instead; if nothing is lower, the spin is refused. Add items on the Items page.</p>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {gaps.map((m) => (
+              <li key={`${m.shop} ${m.rarity}`} className="bg-secondary flex items-center gap-2 rounded-full py-1 pr-3 pl-1.5 text-sm font-medium">
+                <RarityTag rarity={m.rarity} /> {m.shop} shop
+              </li>
             ))}
           </ul>
-        </>
+        </section>
       )}
     </>
   );

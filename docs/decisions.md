@@ -273,6 +273,13 @@ Design: `superpowers/specs/2026-12-18-lucky-wheel-design.md`. Plan: `superpowers
 | 221 | The odds are shown on the wheel page; the picture of the wheel is for show | Claude | People should see the real chances; the slices are not sized by them |
 | 222 | The lucky shop does not need the wheel to be on, and an item can be in it without being on the wheel | Claude | Lucky points already earned stay usable |
 | 223 | The spin result is returned to the page by a server action, and the page refreshes the balances only after the wheel stops | Claude | A redirect would lose the result, and an early refresh would show the prize before the animation ends |
+| 224 | The wheel page extends the Ocean world instead of a new look: a ship's helm on the waterline, Gió above it, the shop's own rarity glow and item art (now one shared `item-art.tsx`) | Owner asked for a redesign; Claude chose | One world: the wheel should read as the same sea, the same Gió and the same rarity language as the shop |
+| 225 | The spin rules, cost and odds are untouched by the redesign, and the odds table stays always visible under the wheel | Claude | The animation never decides anything and the chances must stay one glance away (PRODUCT.md principles 1 and 4) |
+| 226 | Between spins Gió flies free in light mode with gusts of wind, and glides home when a spin starts; in dark mode she dozes on the wheel instead and a spin wakes her | Owner | Owner's idea for light mode; for dark mode the owner took Claude's pick (a sleeping Gió with glowing plankton) |
+| 227 | The sea answers the visitor: pressing the water makes bubbles and scares the fish; the better the prize, the bigger the visitor (fish, turtle, a leaping fish, a whale); epic and above also send shooting stars at night | Owner asked for more interaction; Claude chose | Rewards a win as an event without flashing coins, so it does not read as a slot machine |
+| 228 | Light mode gets a richer sky and sea (far shore, boat, birds, shoals, jellyfish, turtle, octopus); the dolphin and the far-reef silhouettes were dropped | Owner | The owner found the scene blank, then disliked the dolphin; the reef shapes read as grey blobs on a phone |
+| 229 | Everything moving on the wheel stops under reduced motion (Gió stays put, no gusts, no visitors); her speech and the result still show | Claude | Respect the reduce-motion setting; nothing may hide the spin button, the result, the balances or the odds |
+| 230 | The wheel scene is built from the site's existing drawings and CSS; no new dependency | Claude | Keeps the look consistent and the bundle small |
 
 ## Open
 

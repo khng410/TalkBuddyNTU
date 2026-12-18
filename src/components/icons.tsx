@@ -84,3 +84,11 @@ export const DawnIcon = (p: Props) => (
     <path d="M10 55q5-4 10 0M38 56q5-4 10 0" stroke="#7fd1d8" />
   </Icon>
 );
+
+/** A lucky point: a four-pointed sparkle, in the amber the legendary tag uses. */
+export const LuckyIcon = ({ className = 'size-9' }: Props) => (
+  <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+    <path d="M16 2.500l3.700 9.800L29.500 16l-9.800 3.700L16 29.500l-3.700-9.800L2.500 16l9.800-3.700z" fill="#fbbf24" stroke="#b45309" strokeWidth="1.600" strokeLinejoin="round" />
+    <path d="M16 8.500l1.600 5.900L23.500 16l-5.900 1.600L16 23.500l-1.600-5.900L8.500 16l5.900-1.600z" fill="#fff7d6" />
+  </svg>
+);

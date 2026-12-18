@@ -19,11 +19,17 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
   const state = await wheelState(user.id, isTutor, await activeItems());
   const mine = state.roles.find((r) => r.role === asked) ?? state.roles[0];
   const { config } = state;
+  const luckyItems = state.luckyItems.filter((i) => i.shop === mine.role);
+  const goal = luckyItems[0] ? { name: luckyItems[0].name, price: luckyItems[0].lucky_price! } : null;
 
   return (
     <>
       <h1>Lucky wheel</h1>
       <ErrorBanner error={error} />
+      <p className="mt-0">
+        A spin costs {config.cost} points and can win a {mine.role} shop item.
+        <span className="hidden sm:inline"> Every spin also gives a lucky point, and lucky points buy items directly.</span>
+      </p>
       {isTutor && (
         <nav aria-label="Which wheel" className="bg-card text-card-foreground mb-4 flex w-fit gap-1 rounded-full border p-1 shadow-md">
           {state.roles.map((r) => (
@@ -34,13 +40,10 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
           ))}
         </nav>
       )}
-      <p className="mt-0">
-        You have <strong>{mine.points}</strong> points. A spin costs {config.cost} and can win a {mine.role} shop item. A duplicate gives extra lucky points instead.
-      </p>
-      <Wheel key={mine.role} role={mine.role} points={mine.points} lucky={mine.lucky} closed={mine.closed} on={config.on} cost={config.cost} odds={config.odds} />
+      <Wheel key={mine.role} role={mine.role} points={mine.points} lucky={mine.lucky} closed={mine.closed} on={config.on} cost={config.cost} odds={config.odds} dup={config.dup} goal={goal} />
       <h2>Lucky shop</h2>
-      <p className="mt-0">Spend lucky points on these items directly. You have {mine.lucky}.</p>
-      <LuckyShop items={state.luckyItems.filter((i) => i.shop === mine.role)} lucky={mine.lucky} closed={mine.closed} buy={buyLucky.bind(null, mine.role)} />
+      <p className="mt-0">Spend lucky points on these items. No luck needed.</p>
+      <LuckyShop items={luckyItems} lucky={mine.lucky} closed={mine.closed} buy={buyLucky.bind(null, mine.role)} />
     </>
   );
 }

@@ -773,3 +773,53 @@ html:not(.dark) .sea-sun, .day-rays { right: 17%; }
 @keyframes card-sweep { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 @keyframes art-turn { to { transform: rotate(360deg); } }
 @keyframes art-twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.2); } }
+
+/* Lucky wheel: a flash over the sea when a high rarity lands, and the prize card rising out of it. */
+@keyframes wheel-flash { 0% { opacity: 0; } 16% { opacity: 0.9; } 100% { opacity: 0; } }
+@keyframes prize-rise { from { opacity: 0; transform: translateY(18px) scale(0.92); } to { opacity: 1; transform: none; } }
+.wheel-flash { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 42%, #fff 0, color-mix(in srgb, var(--flash, #fde68a) 75%, transparent) 28%, transparent 66%); }
+@media (prefers-reduced-motion: no-preference) {
+  .wheel-flash[data-on='true'] { animation: wheel-flash 1.8s ease-out; }
+  .prize-rise { animation: prize-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+
+/* Lucky wheel scenery (components/wheel-sea.tsx): bubbles from a press, fish that dart, visitors for a win, and a calmer sea at rest. */
+.ws-pop, .ws-cross, .ws-leap { opacity: 0; }
+@keyframes ws-pop { 0% { opacity: 0.95; transform: translate(0, 0) scale(0.5); } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--rise) * -1)) scale(1.2); } }
+@keyframes ws-dart { 0% { translate: 0 0; } 22% { translate: var(--dx) var(--dy); } 100% { translate: 0 0; } }
+@keyframes ws-cross { 0% { opacity: 1; left: -8rem; } 100% { opacity: 1; left: 100%; } }
+@keyframes ws-leap { 0% { opacity: 1; left: -5rem; translate: 0 2.4rem; rotate: -38deg; } 45% { translate: 0 -2.6rem; rotate: 0deg; } 100% { opacity: 1; left: 105%; translate: 0 2.4rem; rotate: 38deg; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ws-pop { animation: ws-pop 0.9s ease-out both; }
+  .ws-dart { animation: ws-dart 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+  .ws-cross { animation: ws-cross 4.2s linear both; }
+  .ws-leap { animation: ws-leap 2.6s cubic-bezier(0.37, 0, 0.63, 1) 0.3s both; }
+  .ws[data-phase='spin'] .sea-bubble { animation-duration: 2.8s; }
+  .ws[data-phase='spin'] .dp-ray { animation-duration: 1.2s; }
+}
+.ws-gust { opacity: 0; }
+@keyframes ws-gust { 0% { opacity: 0; left: -6rem; } 15% { opacity: 0.75; } 85% { opacity: 0.75; } 100% { opacity: 0; left: 100%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ws-gust { animation: ws-gust 2.8s ease-in-out both; }
+}
+
+/* Lucky wheel, more of the scene (components/wheel-scenery.tsx): light on the water, plankton and shooting stars at night. */
+.ws-star { position: absolute; width: 4.5rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff6c9, #0000); rotate: -25deg; opacity: 0; }
+@keyframes ws-star { 0% { opacity: 0; translate: 0 0; } 12% { opacity: 1; } 100% { opacity: 0; translate: -11rem 5rem; } }
+@keyframes ws-glint { 0%, 100% { opacity: 0.15; transform: scaleX(0.5); } 50% { opacity: 0.95; transform: scaleX(1); } }
+@keyframes ws-glow { 0%, 100% { opacity: 0.2; translate: 0 0; } 50% { opacity: 1; translate: 5px -7px; } }
+.ws-plankton { box-shadow: 0 0 8px 1px #8ff7ea99; opacity: 0.6; }
+html.dark .ws-jelly { filter: drop-shadow(0 0 7px #ff9ad5); }
+html.dark .ws-pop { border-color: #8ff7ea; background: #8ff7ea55; box-shadow: 0 0 8px #8ff7ea99; }
+@media (prefers-reduced-motion: no-preference) {
+  .ws-star { animation: ws-star 1.4s ease-out both; }
+  .ws-glint { animation: ws-glint 3.2s ease-in-out infinite; }
+  .ws-plankton { animation: ws-glow 4s ease-in-out infinite; }
+}
+/* a boat and a flock that cross the sky of the wheel's scene; each waits where it is put when motion is off */
+@keyframes ws-sail { from { left: var(--from); } to { left: var(--to); } }
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-sail { animation: ws-sail 60s linear infinite; }
+  }
+}
