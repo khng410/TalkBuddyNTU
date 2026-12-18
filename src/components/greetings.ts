@@ -1,4 +1,4 @@
-/** A greeting from about 100 languages, for the bubbles that rise in the home sky. The five always-there bubbles in hero.tsx are not repeated here. */
+/** A greeting from about 100 languages, for the bubbles that rise in the home sky. */
 export const greetings = [
   'Hola', 'Ciao', 'Hallo', 'Olá', 'Привет', '안녕하세요', 'नमस्ते', 'مرحبا', 'שלום', 'สวัสดี',
   'Merhaba', 'Γειά σου', 'Hej', 'Hei', 'Moi', 'Halló', 'Ahoj', 'Cześć', 'Szia', 'Bună',
@@ -9,5 +9,6 @@ export const greetings = [
   'Ndewo', 'Bawo', 'Sannu', 'ሰላም', 'Mbote', 'Bonjou', 'Aloha', 'Kia ora', 'Talofa', 'Bula',
   'Malo e lelei', 'Ia orana', 'Kaixo', 'Bon dia', 'Ola', 'Dia dhuit', 'Shwmae', 'Demat', 'Moien', 'Goddag',
   'Hoi', 'Ave', 'Saluton', 'Dobrý deň', 'Aluu', "Yá'át'ééh", 'Imaynalla', "Mba'éichapa", 'Niltze', 'Kamisaraki',
+  'Hello!', 'Xin chào!', 'こんにちは', '你好', 'Bonjour',
   'Kuzuzangpo', 'Bongu', 'ياخشىمۇسىز', 'Silav', 'Nyob zoo', 'Salama', 'Håfa adai', 'Sampurasun', 'Goeie dag', 'Halò',
 ];
