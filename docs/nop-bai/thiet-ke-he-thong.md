@@ -223,6 +223,7 @@ erDiagram
   meetings ||--o| tutor_notes : "có"
   meetings ||--o{ student_notes : "có"
   meetings ||--o{ ratings : "được đánh giá"
+  profiles ||--o| tutor_applications : "nộp đơn"
 
   profiles {
     uuid id PK
@@ -260,6 +261,15 @@ erDiagram
     timestamptz joined_at
     timestamptz left_at
   }
+  tutor_applications {
+    uuid user_id PK
+    text major
+    text year
+    jsonb languages
+    text photo
+    text decline_reason
+    timestamptz submitted_at
+  }
 ```
 
 | Bảng | Nội dung |
@@ -284,6 +294,7 @@ erDiagram
   items |o--o{ ledger : "được mua"
   profiles ||--o{ inventory : "sở hữu"
   items ||--o{ inventory : "thuộc"
+  profiles ||--o| profile_photos : "ảnh tự tải"
 
   ledger {
     bigint id PK
@@ -307,6 +318,18 @@ erDiagram
     uuid item_id PK
     bool equipped
   }
+  profile_photos {
+    uuid user_id PK
+    text image
+    bool in_use
+    timestamptz updated_at
+  }
+  settings {
+    bool id PK
+    int student_points
+    int tutor_points
+    int daily_cap
+  }
 ```
 
 | Bảng | Nội dung |
@@ -329,6 +352,19 @@ erDiagram
   profiles ||--o{ flags : "bị gắn"
   profiles ||--o{ warnings : "bị cảnh cáo"
   profiles ||--o{ emails : "nhận"
+  profiles ||--o{ audit : "thực hiện"
+  meetings |o--o{ audit : "liên quan"
+
+  audit {
+    bigint id PK
+    timestamptz at
+    uuid actor_id FK
+    text action
+    uuid subject_id FK
+    uuid meeting_id FK
+    jsonb old
+    jsonb new
+  }
 ```
 
 | Bảng | Nội dung |
