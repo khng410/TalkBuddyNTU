@@ -30,6 +30,7 @@ export async function Header({ user }: { user: Profile | null }) {
         { href: '/meetings', label: 'Classes' },
         { href: '/my-meetings', label: 'My classes' },
         { href: '/shop', label: 'Shop' },
+        { href: '/wheel', label: 'Wheel' },
         { href: '/profile', label: 'Profile' },
         { href: '/tutor/apply', label: user.tutorStatus === 'approved' ? 'Tutoring' : 'Become a tutor' },
         ...(state?.warnings ? [{ href: '/appeal', label: 'Warnings' }] : []),
