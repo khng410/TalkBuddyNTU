@@ -583,18 +583,45 @@ html:not(.dark) .sea-sun, .day-rays { right: 17%; }
   .sea-glow { box-shadow: 0 0 40px 10px color-mix(in srgb, var(--sun) 60%, transparent); animation: sea-bob 7s ease-in-out infinite; }
   .sea-float { animation: sea-bob 5s ease-in-out infinite; }
   .sea-rise { animation: sea-rise 7s linear forwards; }
+  /* the big animals' own moving parts: the shark's tail wags and fin beats, the manta flaps, the seahorse's fin flutters */
+  .ha-wag, .ha-fin, .ha-flap, .ha-flutter { transform-box: fill-box; }
+  .ha-bubble { animation: ha-bubble 2.4s ease-out forwards; }
+  /* depth: the pointer (--px, from -1 to 1) slides far layers a little and near ones more; light breathes; specks fall */
+  .dp-far { translate: calc(var(--px, 0) * -4px) 0; }
+  .dp-mid { translate: calc(var(--px, 0) * -9px) 0; }
+  .dp-near { translate: calc(var(--px, 0) * 16px) 0; }
+  .dp-ray { animation: dp-ray 7s ease-in-out infinite alternate; }
+  /* a streak of wind crosses the sky, drawn by `sea-wind.ts` */
+  .wd-streak { animation: wd-streak 1.5s ease-in forwards; }
+  .wd-ripple { animation: wd-ripple 1.6s ease-out forwards; }
+  .dp-snow { animation: dp-snow var(--d, 24s) linear infinite; }
+  .ha-wag { transform-origin: 0% 50%; animation: ha-wag 1.6s ease-in-out infinite; }
+  .ha-fin { transform-origin: 85% 10%; animation: ha-fin 3.2s ease-in-out infinite; }
+  .ha-flap { transform-origin: 50% 75%; animation: ha-flap 2.4s ease-in-out infinite; }
+  .ha-flutter { transform-origin: 100% 50%; animation: ha-flutter 0.35s ease-in-out infinite; }
+  .sea-jelly { animation: sea-jelly 7s ease-in-out infinite; }
+  .sea-scuttle { animation: sea-scuttle 8s ease-in-out infinite; }
   .sea-cheer { animation: sea-cheer 0.9s ease-in-out infinite; }
   .sea-hand { display: inline-block; transform-origin: 60% 90%; animation: sea-hand 1.2s ease-in-out infinite; }
   /* Gió in the strip; the plain transform is where she rests when motion is off */
   .sea-glide { transform: translateX(30%); animation: sea-glide 36s ease-in-out -9s infinite; }
   .sea-turn { animation: sea-turn 36s linear -9s infinite; }
-  /* a greeting swells while pressed and bounces once on release; :active drops the animation, so each tap plays it again */
-  .sea-hail { outline: none; }
-  .sea-hail:focus:not(:active) { animation: sea-pop 0.6s ease-out; }
-  .sea-hail:active { transform: scale(1.2); }
 }
-/* a greeting climbs from the bottom of the sky (--sky is its height, set where it is used) to above the top, fading in and out */
-@keyframes sea-rise { 0% { opacity: 0; transform: translateY(var(--sky)); } 15%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-3rem); } }
+/* the visitor pressed Pause motion in the hero */
+.sea-scene[data-paused='true'] * { animation-play-state: paused !important; }
+@keyframes wd-ripple { 0% { opacity: 0; transform: translateX(0); } 25% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(var(--dx, 80px)); } }
+@keyframes wd-streak { 0% { opacity: 0; transform: translateX(0); } 20% { opacity: 0.85; } 100% { opacity: 0; transform: translateX(var(--dx, 90vw)); } }
+@keyframes dp-ray { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes dp-snow { 0% { transform: translate(0, -1rem); opacity: 0; } 10%, 85% { opacity: 1; } 100% { transform: translate(1.6rem, var(--strip, 12rem)); opacity: 0; } }
+@keyframes ha-bubble { 0% { opacity: 0.9; transform: translateY(0) scale(0.7); } 100% { opacity: 0; transform: translateY(-3.2rem) scale(1.1); } }
+@keyframes ha-wag { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes ha-fin { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(7deg); } }
+@keyframes ha-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.84); } }
+@keyframes ha-flutter { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.55); } }
+@keyframes sea-jelly { 0%, 100% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(-0.6rem) scale(1.06, 0.94); } 50% { transform: translateY(-1.4rem) scale(0.95, 1.06); } 75% { transform: translateY(-0.6rem) scale(1.06, 0.94); } }
+@keyframes sea-scuttle { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3rem); } }
+/* a greeting fades in just inside the bottom of the sky (--sky is its height, set where it is used), climbs, and fades out before the top, so no edge ever cuts it */
+@keyframes sea-rise { 0% { opacity: 0; transform: translateY(calc(var(--sky) - 3rem)); } 15%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-0.5rem); } }
 @keyframes sea-pop { 0% { transform: scale(1.2); } 30% { transform: scale(0.85); } 55% { transform: translateY(-14px) scale(1.08); } 80% { transform: translateY(0) scale(0.96); } }
 @keyframes sea-glide { 0%, 100% { transform: translateX(4%); } 50% { transform: translateX(80%); } }
 @keyframes sea-turn { 0%, 49% { transform: scaleX(1); } 51%, 98% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }

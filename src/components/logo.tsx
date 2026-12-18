@@ -13,7 +13,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-1.5 text-base font-extrabold sm:gap-2 sm:text-lg tracking-tight">
       <Mark />
-      <span>
+      <span translate="no">
         TalkBuddy<span className="text-primary">NTU</span>
       </span>
     </span>
