@@ -39,6 +39,8 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
               <span>{item.look} {item.name} ({item.shop} shop, {item.type.replace('_', ' ')}) <RarityTag rarity={item.rarity} /> {item.price} points</span>
               <label>Rarity <select name="rarity" defaultValue={item.rarity}>{RARITIES.map((r) => <option key={r} value={r}>{r} ({rarityRange(r)})</option>)}</select></label>
               <label><input type="checkbox" name="active" defaultChecked={item.active} /> Available in shop</label>
+              <label><input type="checkbox" name="onWheel" defaultChecked={item.on_wheel} /> On the wheel</label>
+              <label>Lucky-shop price (empty: not sold) <input type="number" name="luckyPrice" min={1} step={1} defaultValue={item.lucky_price ?? ''} /></label>
               <SubmitButton>Save</SubmitButton>
             </form>
           </li>
