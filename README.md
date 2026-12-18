@@ -1,19 +1,101 @@
 # TalkBuddyNTU
 
-Website giúp sinh viên Trường Đại học Nha Trang luyện nói ngoại ngữ trong các lớp nhỏ trực tuyến: https://talkbuddyntu.com
+*Be brave. Start speaking.*
 
-Tài liệu dự thi:
+TalkBuddyNTU is a website where foreign-language students at Nha Trang University (NTU) practise speaking in small
+online classes: https://talkbuddyntu.com
 
-- [Mô tả sản phẩm](docs/nop-bai/mo-ta-san-pham.md)
-- [Thiết kế hệ thống](docs/nop-bai/thiet-ke-he-thong.md)
-- [Hướng dẫn cài đặt](docs/nop-bai/huong-dan-cai-dat.md)
+Each class has one approved **tutor** and 3-7 students and lasts 30-60 minutes. The site books the seats, takes
+attendance from the video server, awards points and lets students spend them in a shop. It is live and free for
+learners.
 
----
+**Competition papers** (written in Vietnamese):
 
-The rest of this page is the developer's and operator's notes, in English.
+- [Product description](docs/nop-bai/mo-ta-san-pham.md)
+- [System design](docs/nop-bai/thiet-ke-he-thong.md): user flows, architecture, database, data flow
+- [Installation guide](docs/nop-bai/huong-dan-cai-dat.md)
 
-A website where foreign-language students at Nha Trang University practise speaking in online meeting rooms.
-Design: `docs/superpowers/specs/`. Build plan: `docs/superpowers/plans/`.
+The rest of this page is for developers and operators.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Tech stack](#tech-stack)
+- [How it fits together](#how-it-fits-together)
+- [Project layout](#project-layout)
+- [Run it on your computer](#run-it-on-your-computer)
+- [Tests and checks](#tests-and-checks)
+- [Put it online](#put-it-online-free-plans-for-a-trial)
+- [Operating the site](#operating-the-site): email, first admin, points, logs, backups, secrets
+- [Documentation](#documentation)
+- [License](#license)
+
+## What it does
+
+| Area | Summary |
+|---|---|
+| Sign-in | Google only. The first account must be an `@ntu.edu.vn` address; a personal Google account can be linked so alumni keep access. No passwords. |
+| Classes | Tutors create classes (topic, language, level, time, length, seats). Students hold a seat and confirm within 10 minutes. The room opens 10 minutes before the start. Tutors and booked students get a reminder email about 10 minutes before. |
+| Room | Group video, chat, raise hand, screen share (if the tutor allows). Tutors can mute, remove, block and lock. **Nothing is recorded.** |
+| After class | Minutes, notes and chat form a record; students keep private notes and rate the class 1-5 (the tutor never sees who rated). |
+| Points and shop | A class counts when the tutor stays 30+ minutes and 3+ students stay 75% of the time. Attendance comes from signed video-server webhooks, not the browser. Points buy avatars, frames, badges, hats and booking priority in five rarity tiers. The point ledger cannot be edited. |
+| Safety | Flags for late or no-show tutors and students, reports with required evidence, cheating warnings with an appeal decided by a different admin, automatic locks after repeated warnings. |
+| Admin | Tutor applications, cases, flags, users, shop items, point settings, suspicious-activity list and a full log (CSV export for owners). |
+
+Roles: student, tutor, moderator, owner. One person can be both student and tutor, with two separate point balances.
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Web app | Next.js 16 (App Router), React 19, TypeScript |
+| UI | Tailwind CSS 4, shadcn/ui (Radix), Motion, next-themes |
+| Database, sign-in, files | Supabase (PostgreSQL 17, Auth, Storage, Vault, `pg_cron`) |
+| Video rooms | LiveKit (server SDK and React components) |
+| Email | Resend (the local mail catcher during development) |
+| Hosting | Vercel, Singapore region |
+| Tests | Vitest against a local Supabase database |
+
+This Next.js version has breaking changes from older ones. Before changing app code, read the matching guide in
+`node_modules/next/dist/docs/` (see `AGENTS.md`).
+
+## How it fits together
+
+```
+Browser ──► Next.js on Vercel ──► Supabase (Postgres, Auth, Storage)
+   │              │  ▲                   ▲
+   │              │  └── webhook ── LiveKit ◄── video and audio from browsers
+   │              └────────────────────────────► Resend (email)
+   └──► LiveKit room (token issued by the server)
+                  Supabase pg_cron, every minute ──► POST /api/cron/close-meetings
+```
+
+- Business rules live in the database as migrations (`supabase/migrations/`, 29 files, 22 tables) with row-level
+  security. The browser key can read only what the policies allow.
+- LiveKit posts join and leave events to `/api/livekit/webhook`; the server signs and verifies them and writes
+  attendance. Points are computed from that attendance when a class closes.
+- `pg_cron` calls `/api/cron/close-meetings` every minute (authenticated with `CRON_SECRET`) to open, close and
+  cancel classes and to queue reminders.
+- Every important action is written to a log kept for one year.
+
+## Project layout
+
+```
+src/app/            pages and routes: login, meetings (list, new, room), my-meetings, shop, profile,
+                    tutor/apply, appeal, report, admin/*, about, privacy, api/{cron,livekit,photo,tutor-photo}
+src/components/     shared UI; src/components/ui/ holds the shadcn primitives
+src/lib/            server and shared logic: meetings, attendance, points, shop, rarity, safety, flags,
+                    cancel, reminders, mail, livekit, auth, session, audit, paging, time
+supabase/migrations numbered SQL, the source of truth for the schema
+supabase/seed       local seed data
+tests/              44 Vitest files (run against the local database)
+docs/               competition papers (nop-bai), decisions.md, design specs and plans (superpowers)
+public/             static assets
+backups/            weekly dumps, ignored by git
+livekit.dev.yaml    config for the local LiveKit server
+```
+
+`docs/decisions.md` records every decision and the reason for it. Add to it when you make one.
 
 ## Run it on your computer
 
@@ -38,11 +120,21 @@ npm run dev
 | `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | `devkey` / `devsecret-devsecret-devsecret-devsecret` |
 | `CRON_SECRET` | any long random text |
 
+Optional: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_DEV_URL`, `SITE_URL` (see [Email](#email)).
+
 **Google sign-in.** In Google Cloud Console, create an OAuth client of type "Web application" (consent screen
 "External", scopes `openid`, `email`, `profile`, published) with the redirect URI
 `http://127.0.0.1:54321/auth/v1/callback`. Put its two values in `.env.local` as
 `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`, then restart Supabase
 (`npx supabase stop && npx supabase start`).
+
+## Tests and checks
+
+```sh
+npm test        # Vitest; ERASES the local database
+npm run lint    # ESLint
+npm run build   # production build
+```
 
 `npm test` **erases the local database**. Never point `.env.local` at the real one.
 
@@ -71,14 +163,38 @@ select vault.create_secret('https://YOUR-SITE', 'app_url');
 select vault.create_secret('THE-SAME-VALUE-AS-CRON_SECRET', 'cron_secret');
 ```
 
+## Operating the site
 
-## Email
+### Email
 
-Cancellations and warnings are emailed. Online, set `RESEND_API_KEY` and `MAIL_FROM` (an address on your verified
-domain). Locally, set `MAIL_DEV_URL=http://127.0.0.1:54324` and read them there.
+Cancellations, reminders and warnings are emailed. Online, set `RESEND_API_KEY` and `MAIL_FROM` (an address on your
+verified domain). Locally, set `MAIL_DEV_URL=http://127.0.0.1:54324` and read them there.
 Set `SITE_URL` to the site's address so that the links in emails work.
 
-## Backups
+### First admin
+
+Sign in once, then run this in the Supabase SQL editor:
+
+```sql
+update public.profiles set admin_level = 'owner' where email = 'you@ntu.edu.vn';
+```
+
+### Correcting points
+
+The ledger cannot be edited. To fix a mistake, add a new entry in the Supabase SQL editor:
+
+```sql
+insert into public.ledger (user_id, role, amount, kind)
+select id, 'student', -10, 'correction' from public.profiles where email = 'someone@ntu.edu.vn';
+```
+
+### Logs
+
+The site keeps one log for a year and then deletes it. Once a month an owner should download it
+(Admin → Log → Download as CSV), keep the file somewhere private (it names people), and delete
+copies older than a year.
+
+### Backups
 
 Once a week, from a computer you trust (`backups/` is ignored by git; keep the files private, they name people):
 
@@ -94,7 +210,7 @@ A second copy of these files can be kept off the computer as a password-locked d
 -encryption AES-256` on a Mac). Double-click it and enter the password to get the two files back. Keep the password
 somewhere other than the computer that made the backup.
 
-### Restoring
+#### Restoring
 
 Do **not** load the schema file into an empty database: the result lets the browser key reach the tables, accepts
 any email address and never closes classes. Build the database from this repository, then load only the data:
@@ -116,33 +232,16 @@ any email address and never closes classes. Build the database from this reposit
 `empty.sql` erases every table: never run it on the live project. Tried on a local database on 2026-12-14, not yet
 on a new online project.
 
-## Secrets
+### Secrets
 
-`npm install` turns on a check that refuses a commit containing a secret. Real values belong only in
-`.env.local` and in your host's settings, never in a file that git tracks.
+`npm install` turns on a check (`.githooks/pre-commit`) that refuses a commit containing a secret. Real values
+belong only in `.env.local` and in your host's settings, never in a file that git tracks.
 
-## First admin
+## Documentation
 
-Sign in once, then run this in the Supabase SQL editor:
-
-```sql
-update public.profiles set admin_level = 'owner' where email = 'you@ntu.edu.vn';
-```
-
-## Correcting points
-
-The ledger cannot be edited. To fix a mistake, add a new entry in the Supabase SQL editor:
-
-```sql
-insert into public.ledger (user_id, role, amount, kind)
-select id, 'student', -10, 'correction' from public.profiles where email = 'someone@ntu.edu.vn';
-```
-
-## Logs
-
-The site keeps one log for a year and then deletes it. Once a month an owner should download it
-(Admin → Log → Download as CSV), keep the file somewhere private (it names people), and delete
-copies older than a year.
+- `docs/nop-bai/`: the three competition papers (Vietnamese) and their figures (`hinh/`, `anh/`).
+- `docs/decisions.md`: every decision and why.
+- `docs/superpowers/specs/` and `docs/superpowers/plans/`: design specs and build plans.
 
 ## License
 
