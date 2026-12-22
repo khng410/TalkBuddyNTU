@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { Empty } from '@/components/empty';
 import { ErrorBanner, SuccessBanner } from '@/components/error-banner';
 import { Pager } from '@/components/pager';
@@ -29,7 +29,6 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   // the item as it was when its form opened: the form shows it, and a save is compared with it
   const [editing, setEditing] = useState<AdminItem | null>(null);
-  const message = useRef<HTMLDivElement>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [said, setSaid] = useState<{ error?: string; done?: string }>({});
   const [busy, start] = useTransition();
@@ -57,10 +56,9 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
   const run = (action: () => Answer, after: () => void) =>
     start(async () => {
       setSaid({});
-      const answer = await action();
+      // a lost connection must not take the ticks and typed text with it
+      const answer: Awaited<Answer> = await action().catch(() => ({ error: 'Could not reach the server. Check the list before trying again.' }));
       setSaid(answer);
-      // on a phone the message is at the top of the list, which may be out of sight
-      requestAnimationFrame(() => message.current?.scrollIntoView({ block: 'nearest' }));
       if (!answer.error) after();
     });
 
@@ -89,7 +87,8 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
       luckyPrice: price === '' ? null : Number(price),
     });
     if (Object.keys(patch).length === 0) return setEditing(null);
-    run(() => change([item.id], patch), () => setEditing(null));
+    // another form may have been opened while this one was saving
+    run(() => change([item.id], patch), () => setEditing((open) => (open?.id === item.id ? null : open)));
   };
 
   return (
@@ -124,9 +123,12 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
       </div>
 
       {/* stays in sight below the site header while scrolling; not on a phone, where it would cover much of the screen */}
-      <div ref={message} className="z-20 mb-3 scroll-mt-16 sm:sticky sm:top-16">
-        <ErrorBanner error={said.error} />
-        {said.done && <SuccessBanner>{said.done}</SuccessBanner>}
+      <div className="z-20 mb-3 sm:sticky sm:top-16">
+        {/* on a phone the answer floats at the bottom, so the list stays where it was; a tap puts it away */}
+        <div onClick={() => setSaid({})} className="max-sm:bg-card max-sm:fixed max-sm:right-20 max-sm:left-3 max-sm:bottom-20 max-sm:z-40 max-sm:rounded-lg max-sm:shadow-xl max-sm:empty:hidden max-sm:*:my-0">
+          <ErrorBanner error={said.error} />
+          {said.done && <SuccessBanner>{said.done}</SuccessBanner>}
+        </div>
       <div className={cn(card, 'flex flex-wrap items-center gap-2 text-sm')}>
         <label className="m-0 flex items-center gap-1.5 font-semibold">
           <input type="checkbox" checked={allTicked} disabled={view.matching.length === 0} onChange={(e) => tick(view.matching.map((i) => i.id), e.target.checked)} />

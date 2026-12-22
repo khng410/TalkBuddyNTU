@@ -55,13 +55,14 @@ export async function attempt(back: string, run: () => Promise<string | void>): 
 export async function answer(where: string, run: () => Promise<string>): Promise<{ error?: string; done?: string }> {
   try {
     await assertSessionLive();
-    const done = await run();
-    revalidatePath('/', 'layout');
-    return { done };
+    return { done: await run() };
   } catch (e) {
     if (!(e instanceof AppError)) throw e;
     await logRefusal(await currentUserId(), where, e.message);
     return { error: e.message };
+  } finally {
+    // after a refusal too: the list may be out of date, which can be why it was refused
+    revalidatePath('/', 'layout');
   }
 }
 

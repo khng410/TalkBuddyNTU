@@ -1,6 +1,6 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
-import { db, rpc } from './db';
+import { db, rpc, stillForSale } from './db';
 import { AppError } from './errors';
 import { shopClosed } from './flags';
 import { photoUrl } from './photo';
@@ -16,7 +16,7 @@ const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 1_000_000;
 
 export const balance = (userId: string, role: Role) => rpc<number>('balance', { p_user: userId, p_role: role });
 
-export const buy = (userId: string, itemId: string) => rpc<void>('buy_item', { p_user: userId, p_item: itemId });
+export const buy = (userId: string, itemId: string) => stillForSale(rpc<void>('buy_item', { p_user: userId, p_item: itemId }));
 
 export async function listItems() {
   const { data, error } = await db().from('items').select('*').order('price');
@@ -169,7 +169,9 @@ export async function changeItems(adminId: string, ids: string[], change: ItemPa
     const chosen = new Set(ids);
     for (const i of await adminItems()) if (chosen.has(i.id) && !inRange(rarity, i.price)) prices[i.id] = rarityPrice(rarity);
   }
-  return rpc<number>('edit_items', { p_actor: adminId, p_ids: ids, p_patch: patch, p_prices: prices });
+  const changed = await rpc<number>('edit_items', { p_actor: adminId, p_ids: ids, p_patch: patch, p_prices: prices });
+  if (!changed) throw new AppError('That item no longer exists');
+  return changed;
 }
 
 /** Deletes items nobody has; the rest are only taken out of the shop. */

@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import pg from 'pg';
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { namesOf } from '@/lib/audit';
 import { db } from '@/lib/db';
-import { adminItems, changeItems, createItem, deleteItems } from '@/lib/shop';
+import { adminItems, buy, changeItems, createItem, deleteItems } from '@/lib/shop';
+import { luckyBuy } from '@/lib/wheel';
 import { anon, createUser, resetDb, sql } from './helpers';
 
 type User = Awaited<ReturnType<typeof createUser>>;
@@ -90,6 +92,34 @@ describe('admin items', () => {
   test('the log can name people after a change to hundreds of items', async () => {
     const ids = Array.from({ length: 1100 }, () => randomUUID());
     expect(await namesOf([...ids, owner.id])).toEqual({ [owner.id]: owner.fullName });
+  });
+
+  test('saving an item that was deleted meanwhile is refused', async () => {
+    const id = await make();
+    await deleteItems(owner.id, [id]);
+    await expect(changeItems(owner.id, [id], { active: false })).rejects.toThrow('That item no longer exists');
+    await expect(changeItems(owner.id, [id], { rarity: 'rare' })).rejects.toThrow('That item no longer exists');
+  });
+
+  test('buying at the instant of a delete says so, and takes nothing', async () => {
+    const id = await make();
+    await sql('update items set price = 0, lucky_price = 1 where id = $1', [id]);
+    const user = await createUser();
+    await sql(`insert into lucky (user_id, role, points) values ($1, 'student', 5)`, [user.id]);
+    for (const purchase of [() => buy(user.id, id), () => luckyBuy(user.id, id)]) {
+      const deleting = new pg.Client({ connectionString: process.env.DATABASE_URL });
+      await deleting.connect();
+      await deleting.query('begin');
+      await deleting.query('delete from items where id = $1', [id]);
+      // the purchase still sees the item, then waits for the delete to finish
+      const bought = expect(purchase()).rejects.toThrow('This item is no longer for sale');
+      await new Promise((r) => setTimeout(r, 1000));
+      await deleting.query('commit');
+      await deleting.end();
+      await bought;
+      await sql(`insert into items (id, shop, type, name, price, lucky_price) values ($1, 'student', 'badge', 'Back', 0, 1)`, [id]);
+    }
+    expect(await sql('select points from lucky where user_id = $1', [user.id])).toEqual([{ points: 5 }]);
   });
 
   test('name and look, one item only', async () => {

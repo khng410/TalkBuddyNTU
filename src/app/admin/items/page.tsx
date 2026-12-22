@@ -1,8 +1,10 @@
 import { ErrorBanner } from '@/components/error-banner';
 import { SubmitButton } from '@/components/submit';
 import { updateTag } from 'next/cache';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { requireOwner } from '@/lib/auth';
+import { readItemChoices, writeItemChoices } from '@/lib/items-view';
 import { AdminItems } from '@/components/admin-items';
 import { RARITIES, rarityRange } from '@/lib/rarity';
 import { adminItems, changeItems, createItem, deleteItems, TYPES, type ItemPatch } from '@/lib/shop';
@@ -11,7 +13,10 @@ import { act, answer, signedIn } from '@/lib/web';
 async function add(form: FormData) {
   'use server';
   const text = (key: string) => String(form.get(key) ?? '');
-  await act('/admin/items', async () => {
+  // back to the list as it was filtered; only what the filters can parse is kept from the address
+  const from = (await headers()).get('referer');
+  const query = from ? writeItemChoices(readItemChoices(new URL(from).search)) : '';
+  await act(query ? `/admin/items?${query}` : '/admin/items', async () => {
     await createItem((await requireOwner()).id, { shop: text('shop'), type: text('type'), name: text('name'), rarity: text('rarity'), look: text('look') });
     updateTag('items'); // the shop's cached list
   });
