@@ -165,10 +165,9 @@ export async function changeItems(adminId: string, ids: string[], change: ItemPa
     if (!(RARITIES as readonly string[]).includes(change.rarity)) throw new AppError('Choose how rare it is');
     const rarity = change.rarity as Rarity;
     patch.rarity = rarity;
-    // ponytail: the ids travel in the address of this read; a few hundred fit, thousands would need it done in the database
-    const { data, error } = await db().from('items').select('id, price').in('id', ids);
-    if (error) throw error;
-    for (const i of data) if (!inRange(rarity, i.price)) prices[i.id] = rarityPrice(rarity);
+    // read them all and pick: naming hundreds of ids in the address of a read is too long for the server
+    const chosen = new Set(ids);
+    for (const i of await adminItems()) if (chosen.has(i.id) && !inRange(rarity, i.price)) prices[i.id] = rarityPrice(rarity);
   }
   return rpc<number>('edit_items', { p_actor: adminId, p_ids: ids, p_patch: patch, p_prices: prices });
 }

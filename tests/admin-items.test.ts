@@ -79,6 +79,13 @@ describe('admin items', () => {
     }
   });
 
+  test('a whole shop at once', async () => {
+    await sql(`insert into items (shop, type, name, price, look) select 'student', 'badge', 'B' || n, 1, '⭐' from generate_series(1, 1100) n`);
+    const ids = (await adminItems()).map((i) => i.id);
+    expect(await changeItems(owner.id, ids, { rarity: 'mythic' })).toBe(1100);
+    expect((await sql('select count(*)::int as n from items where price = 10000'))[0].n).toBe(1100);
+  });
+
   test('name and look, one item only', async () => {
     const [a, b] = [await make(), await make()];
     await changeItems(owner.id, [a], { name: ' New ', look: '🐙' });

@@ -48,6 +48,23 @@ export async function attempt(back: string, run: () => Promise<string | void>): 
   redirect(next);
 }
 
+/**
+ * For a list that acts without leaving the page: the answer comes back to the component, which keeps what was ticked.
+ * `run` answers with what to say when it worked.
+ */
+export async function answer(where: string, run: () => Promise<string>): Promise<{ error?: string; done?: string }> {
+  try {
+    await assertSessionLive();
+    const done = await run();
+    revalidatePath('/', 'layout');
+    return { done };
+  } catch (e) {
+    if (!(e instanceof AppError)) throw e;
+    await logRefusal(await currentUserId(), where, e.message);
+    return { error: e.message };
+  }
+}
+
 /** For server actions: run, then go to `next`; a user-facing error goes back to `back` instead. */
 export async function act(back: string, run: () => Promise<unknown>, next = back): Promise<never> {
   try {
