@@ -14,7 +14,7 @@ const stars = [
 export function SeaStrip() {
   return (
     <div className="sea-scene pointer-events-none relative isolate h-20 overflow-hidden bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] md:h-28">
-      <span className="sea-sun absolute top-2 right-[7%] size-7 rounded-full bg-[var(--sun)] shadow-[0_0_20px_4px_var(--sun)]/50 md:top-3 md:size-11" />
+      <span className="sea-sun absolute top-2 right-[7%] size-7 rounded-full bg-[var(--sun)] ring-2 ring-[#f7f1e1] md:top-3 md:size-11" />
       <div className="sea-night absolute inset-0">
         {stars.map(([left, top, size, start]) => (
           <svg key={left} viewBox="0 0 10 10" className="camp-star absolute drop-shadow-[0_0_3px_#fff6c9]" style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${start}s` }}>

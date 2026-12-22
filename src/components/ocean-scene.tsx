@@ -1,8 +1,10 @@
 /** The sea off Nha Trang: sky, clouds and seagulls above, coral reef and sand below, the content floating between. */
 
+/** A scroll-curled cloud with an ink line, as in woodblock prints. */
 export const Cloud = ({ className }: { className: string }) => (
-  <svg viewBox="0 0 120 50" className={`absolute fill-[var(--cloud)] ${className}`}>
-    <path d="M20 45a17 17 0 012-34 24 24 0 0143-3 19 19 0 0130 12 13 13 0 017 25z" />
+  <svg viewBox="0 0 160 70" className={`absolute fill-[var(--cloud)] ${className}`} strokeLinejoin="round" strokeLinecap="round">
+    <path d="M12 58Q0 56 4 46Q8 38 22 40Q22 24 40 22Q50 8 70 14Q84 2 102 14Q122 8 130 28Q150 28 150 44Q158 56 140 58Z" stroke="var(--sky-text)" strokeWidth="2.5" />
+    <path d="M34 50q6-10 14-4q4 6-4 8M70 44q8-12 18-4q4 8-6 10M108 48q6-8 14-3" fill="none" stroke="var(--sky-text)" strokeWidth="2" opacity="0.6" />
   </svg>
 );
 
@@ -15,11 +17,14 @@ const Seagull = ({ className, delay }: { className: string; delay: string }) => 
   </svg>
 );
 
+/** A wave covered in scales, with a line of foam along its crest. */
 export const Wave = ({ className, fill }: { className: string; fill: string }) => (
   <div className={`absolute left-0 h-12 w-[200%] ${className}`}>
     <svg viewBox="0 0 1200 48" preserveAspectRatio="none" className="size-full" style={{ fill }}>
       <path d="M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z" />
+      <path d="M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0" fill="none" stroke="#f7f1e1" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
+    <div className="seigaiha wave-cut absolute inset-0" />
   </div>
 );
 
@@ -42,10 +47,13 @@ export const Weed = ({ className, delay }: { className: string; delay: string })
   </svg>
 );
 
+/** A small koi facing left: one ink line and a pale patch. */
 export const Fish = ({ className, colour }: { className: string; colour: string }) => (
-  <svg viewBox="0 0 40 24" className={`absolute ${className}`} style={{ fill: colour }}>
-    <path d="M28 12q-10-14-24 0q14 14 24 0l10-9v18z" />
-    <circle cx="11" cy="10" r="2" fill="#0b2a42" />
+  <svg viewBox="0 0 40 24" className={`absolute overflow-visible ${className}`} strokeLinejoin="round">
+    <path d="M28 12q-10-14-24 0q14 14 24 0l10-9q-4 9 0 18z" style={{ fill: colour }} stroke="#10243d" strokeWidth="1.6" />
+    <path d="M17 6q8 0 9 5q-6 4-9-5z" fill="#f7f1e1" />
+    <path d="M14 5q-4 7 0 14" fill="none" stroke="#10243d" strokeWidth="1.2" />
+    <circle cx="10" cy="10" r="2" fill="#10243d" />
   </svg>
 );
 

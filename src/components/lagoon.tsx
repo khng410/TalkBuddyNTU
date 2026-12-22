@@ -68,16 +68,17 @@ export function Lagoon({ onFeed }: { onFeed: (x: number) => boolean }) {
         <Cloud className="top-4 left-[72%] w-10 fill-white! opacity-90" />
         <Island className="right-[4%] bottom-0 h-10 w-32 md:h-12" />
       </div>
-      <div aria-hidden="true" className="absolute inset-x-0 top-14 bottom-0 overflow-hidden bg-linear-to-b from-[#7fe3dc] via-[#3bbecb] to-[#1f86a8] md:top-16">
+      <div aria-hidden="true" className="absolute inset-x-0 top-14 bottom-0 overflow-hidden bg-linear-to-b from-[#5b9fc0] via-[#2f6f9e] to-[#173d63] md:top-16">
+        <div className="seigaiha absolute inset-0 opacity-60" />
         {beams.map(([left, width, start]) => (
           <span key={left} className="lagoon-beam absolute -top-2 h-full bg-linear-to-b from-white/55 to-transparent" style={{ left: `${left}%`, width: `${width}rem`, animationDelay: `${start}s` }} />
         ))}
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 md:h-24">
-        <svg viewBox="0 0 1200 90" preserveAspectRatio="none" className="absolute inset-x-0 bottom-3 size-full fill-[#2794ab] opacity-60">
+        <svg viewBox="0 0 1200 90" preserveAspectRatio="none" className="absolute inset-x-0 bottom-3 size-full fill-[#24618c] opacity-60">
           <path d="M0 90V52q20-30 48-8q6-34 40-20t30 36q60 4 92-6q10-40 46-30t34 40q90 8 150-2q12-52 50-34q26-18 40 20q4-24 32-10t28 40q80 6 140-4q14-36 46-22t44 26q70 6 110-4q18-46 52-28t34 32q34-8 58 10V90z" />
         </svg>
-        <svg viewBox="0 0 1200 90" preserveAspectRatio="none" className="absolute inset-x-0 bottom-1 h-3/5 w-full fill-[#1f7f9b] opacity-70">
+        <svg viewBox="0 0 1200 90" preserveAspectRatio="none" className="absolute inset-x-0 bottom-1 h-3/5 w-full fill-[#1a4a70] opacity-70">
           <path d="M0 90V60q40-20 70 6q20-40 56-14t40 26q110 6 180-4q24-46 58-18q30-10 36 20q130 10 230 0q20-34 52-18t40 22q120 8 200-6q22-44 60-20t40 20q70 0 138 6v10z" />
         </svg>
       </div>
