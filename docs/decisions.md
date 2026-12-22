@@ -293,7 +293,7 @@ Design: `superpowers/specs/2026-12-22-admin-items-design.md`. Plan: `superpowers
 | 234 | "Select all" ticks everything matching the filters on all pages; ticks stay when filters change, and the bar says how many the filters hide | Claude | An owner must know what a bulk action will touch |
 | 235 | Only the fields that were changed are saved | Claude | Saving one thing never re-prices or renames by accident |
 | 236 | Migration 0033 keeps `update_item` | Claude | The site already online keeps working between the migration and publishing |
-| 237 | A hidden priority booking perk keeps giving early booking to the people who own it; hiding only stops new sales. With no owners and not on sale, nobody is held back | Owner, from two options | People paid points for it |
+| 237 | A hidden priority booking perk keeps giving early booking to the people who own it; hiding only stops new sales. If it is not on sale and no owner can use it (none, deactivated, shop closed by flags, or only the class's own tutor), nobody is held back | Owner, from two options | People paid points for it |
 
 ## Open
 

@@ -65,7 +65,7 @@ end $$;
 revoke execute on function public.admin_items, public.edit_items, public.delete_items from public, anon, authenticated;
 grant execute on function public.admin_items, public.edit_items, public.delete_items to service_role;
 
--- Hiding the priority booking perk only stops new sales: it keeps working while somebody has it.
+-- Hiding the priority booking perk only stops new sales: it keeps working while somebody can use it.
 create or replace function public.book(p_user uuid, p_meeting uuid) returns timestamptz language plpgsql as $$
 declare
   m public.meetings;
@@ -87,7 +87,9 @@ begin
   -- priority holders go first: for 24 hours, but never more than half the time left until the start
   if now() < least(m.created_at + interval '24 hours', m.created_at + (m.starts_at - m.created_at) / 2)
      and exists (select 1 from public.items p where p.type = 'priority_booking'
-                 and (p.active or exists (select 1 from public.inventory v where v.item_id = p.id)))
+                 -- once hidden, only an owner who could book this class with it counts, or it would hold back everyone for nobody
+                 and (p.active or exists (select 1 from public.inventory v where v.item_id = p.id and v.user_id <> m.tutor_id
+                                          and public.usable(v.user_id) and public.has_priority(v.user_id))))
      and not public.has_priority(p_user) then
     raise exception 'Only students with priority booking can sign up for this meeting yet';
   end if;
