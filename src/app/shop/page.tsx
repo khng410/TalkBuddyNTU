@@ -1,5 +1,8 @@
+import { Disc3 } from 'lucide-react';
+import Link from 'next/link';
 import { ErrorBanner } from '@/components/error-banner';
 import { ShopBrowser } from '@/components/shop-browser';
+import { Button } from '@/components/ui/button';
 import { requireUser } from '@/lib/auth';
 import { activeItems, buy, equip, ownedWith, shopState, takeOff as takeOffItem, type Role } from '@/lib/shop';
 import { readChoices, writeChoices } from '@/lib/shop-view';
@@ -40,7 +43,12 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <h1>Shop</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1>Shop</h1>
+        <Button asChild variant="outline" className="h-11 rounded-full px-4 font-semibold">
+          <Link href="/wheel"><Disc3 aria-hidden="true" /> Lucky wheel</Link>
+        </Button>
+      </div>
       <ErrorBanner error={typeof error === 'string' ? error : undefined} />
       <ShopBrowser shops={shops} owned={state.owned.map((o) => ({ item_id: o.item_id, equipped: o.equipped }))} isTutor={isTutor} initial={initial} buy={purchase} wear={wear} takeOff={takeOff} />
     </>

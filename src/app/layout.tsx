@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import Link from 'next/link';
+import { CheckIn } from '@/components/check-in';
 import { Header } from '@/components/header';
 import { SeaClock } from '@/components/sea-clock';
 import { Reef } from '@/components/reef';
@@ -44,7 +45,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* signed in only: the home page has its own sea */}
           {user && <SeaStrip />}
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 scroll-mt-16 px-4 py-6 outline-none">{children}</main>
-          {user && <OnPlayPages><Reef /></OnPlayPages>}
+          {/* the browser skips drawing and animating it until it is scrolled near */}
+          {user && <OnPlayPages><div className="[contain-intrinsic-size:auto_12rem] [content-visibility:auto]"><Reef /></div></OnPlayPages>}
           <footer className="text-muted-foreground border-t text-sm">
             <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-3 px-4 py-5">
               <span>Every NTU student deserves a friendly place to practise speaking out loud.</span>
@@ -58,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </footer>
           <ToTop />
           {user && <TabBar />}
+          {user && <CheckIn />}
         </Theme>
       </body>
     </html>

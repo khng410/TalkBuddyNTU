@@ -24,7 +24,7 @@ export function Hero({ t, signedIn, coming }: { t: Words; signedIn: boolean; com
   useEffect(() => windOf(scene.current), []);
   useEffect(() => flightOf(scene.current), []);
   return (
-    <section ref={scene} data-paused={paused} className="sea-scene sea-hero relative isolate -mt-6 flex overflow-hidden min-h-[min(calc(100svh-3.6rem),54rem)] flex-col bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] text-[var(--sky-text)]">
+    <section ref={scene} data-paused={paused} className="sea-scene sea-hero relative isolate -mt-6 flex overflow-hidden min-h-[min(calc(100svh-3.6rem),36rem)] md:min-h-[min(calc(100svh-3.6rem),54rem)] flex-col bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] text-[var(--sky-text)]">
       {/* a woodblock outline for the scenery, so it sits in the same print as the animals */}
       <svg width="0" height="0" aria-hidden="true" className="absolute">
         <filter id="ink-outline" x="-8%" y="-8%" width="116%" height="116%">
@@ -54,7 +54,7 @@ export function Hero({ t, signedIn, coming }: { t: Words; signedIn: boolean; com
       </div>
 
       <div className="mx-auto grid w-full max-w-5xl flex-1 content-center items-center px-4 pt-3 pb-24 md:grid-cols-[1.15fr_1fr] md:gap-8 md:pt-6 md:pb-20">
-        <div className="relative -top-[50px] motion-safe:animate-in fade-in slide-in-from-left-6 duration-700">
+        <div className="relative md:-top-[50px] motion-safe:animate-in fade-in slide-in-from-left-6 duration-700">
           <h1 className="mt-3 mb-3 text-balance text-[26px] leading-tight min-[360px]:text-[31.6px] sm:text-[38px] lg:mt-6 lg:text-[50px]">
             {t.title[0]}
             <br />

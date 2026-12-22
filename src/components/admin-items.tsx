@@ -92,6 +92,7 @@ export function AdminItems({ items, initial, change, remove, upload }: { items: 
       active: form.get('active') === 'on',
       onWheel: form.get('onWheel') === 'on',
       luckyPrice: price === '' ? null : Number(price),
+      gift: form.get('gift') === 'on',
     });
     if (Object.keys(patch).length === 0) return setEditing(null);
     // another form may have been opened while this one was saving
@@ -189,7 +190,7 @@ export function AdminItems({ items, initial, change, remove, upload }: { items: 
                   <span>{item.shop} {item.type.replace('_', ' ')}</span>
                   <span>{count(item.price, 'point')}</span>
                   <span>{item.owners} {item.owners === 1 ? 'owns' : 'own'} it</span>
-                  {!item.active && <strong>Hidden</strong>}
+                  {!item.active && <strong>{item.gift ? '30-day gift' : 'Hidden'}</strong>}
                   {item.on_wheel && <span>on the wheel</span>}
                   {item.lucky_price !== null && <span>{item.lucky_price} lucky</span>}
                 </p>
@@ -208,6 +209,9 @@ export function AdminItems({ items, initial, change, remove, upload }: { items: 
                 <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="active" defaultChecked={editing.active} /> In the shop</label>
                 <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="onWheel" defaultChecked={editing.on_wheel} /> On the wheel</label>
                 <label className="m-0 grid gap-1 font-semibold">Lucky price <input type="number" name="luckyPrice" min={1} step={1} placeholder="not sold" defaultValue={editing.lucky_price ?? ''} className={cn(field, 'w-28')} /></label>
+                {editing.type !== 'priority_booking' && (
+                  <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="gift" defaultChecked={editing.gift} /> 30-day gift (leaves the shop)</label>
+                )}
                 <Button type="submit" size="sm" disabled={busy}>Save</Button>
               </form>
             )}

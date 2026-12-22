@@ -39,7 +39,7 @@ export function writeItemChoices(c: ItemChoices): string {
 
 /** What differs from the item as it was when its form was opened, so a save never undoes what changed in the meantime. */
 export function changedFields(opened: Item, form: Required<ItemPatch>): ItemPatch {
-  const was: Required<ItemPatch> = { name: opened.name, look: opened.look, rarity: opened.rarity, active: opened.active, onWheel: opened.on_wheel, luckyPrice: opened.lucky_price };
+  const was: Required<ItemPatch> = { name: opened.name, look: opened.look, rarity: opened.rarity, active: opened.active, onWheel: opened.on_wheel, luckyPrice: opened.lucky_price, gift: opened.gift };
   return Object.fromEntries(Object.entries(form).filter(([key, value]) => value !== was[key as keyof ItemPatch]));
 }
 

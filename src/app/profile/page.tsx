@@ -11,6 +11,7 @@ import { RARITIES, type Rarity } from '@/lib/rarity';
 import type { Item } from '@/lib/shop';
 import { LinkCard } from './link-card';
 import { ReminderCard } from './reminder-card';
+import { StreakCard } from './streak-card';
 import { ProfileView } from './view';
 
 /** The rarest thing someone wears: it lights up their card. */
@@ -88,6 +89,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
       photoOn={photoOn}
       photoOff={photoOff}
       deletePhoto={deletePhoto}
+      gift={<StreakCard days={user.streak} />}
       keep={
         <>
           <LinkCard personalEmail={user.personalEmail} link={link} unlink={unlink} />

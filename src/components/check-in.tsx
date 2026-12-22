@@ -1,0 +1,62 @@
+'use client';
+import { X } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { checkInAction } from '@/app/check-in';
+import { ShopArt } from '@/components/shop-art';
+import { frameStyle } from '@/lib/look';
+import { dayVN } from '@/lib/time';
+
+type Gift = { name: string; look: string; type: string };
+
+/**
+ * Tells the server the site is being looked at: on opening, on changing page and on coming back to the tab, at most once per
+ * Vietnam day. It lives in the layout, which is not rendered again between pages. On the day a gift arrives, says so.
+ */
+export function CheckIn() {
+  const path = usePathname();
+  const router = useRouter();
+  const sent = useRef('');
+  const [gift, setGift] = useState<Gift | null>(null);
+
+  useEffect(() => {
+    const visit = () => {
+      const today = dayVN(new Date());
+      if (document.visibilityState !== 'visible' || sent.current === today) return;
+      sent.current = today;
+      checkInAction().then(
+        (answer) => {
+          if (answer?.gift) setGift(answer.gift);
+          // so the count on the page is today's
+          if (answer?.counted) router.refresh();
+        },
+        // a lost connection: the next page or look at the tab tries again
+        () => { sent.current = ''; },
+      );
+    };
+    visit();
+    document.addEventListener('visibilitychange', visit);
+    return () => document.removeEventListener('visibilitychange', visit);
+  }, [path, router]);
+
+  // the live region is there before the message, or screen readers may not read it
+  return (
+    <div role="status" className="fixed right-3 bottom-20 left-3 z-50 sm:left-auto sm:w-96 lg:bottom-4">
+      {gift && (
+        <div className="bg-card text-card-foreground border-primary animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none flex items-center gap-3 rounded-2xl border-2 p-3 shadow-xl">
+          <span aria-hidden="true" className="bg-secondary grid size-14 shrink-0 place-items-center rounded-full">
+            {gift.type === 'frame' ? <span className="bg-card size-8 rounded-lg border-4" style={frameStyle(gift.look, 4)} /> : <ShopArt look={gift.look} className="size-10" emojiClass="text-3xl leading-none" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="m-0 font-bold wrap-anywhere">You got {gift.name}!</p>
+            <p className="m-0 text-sm">30 days in a row. <Link href="/profile" onClick={() => setGift(null)} className="inline-block py-1 font-semibold underline underline-offset-2">Wear it on your profile</Link></p>
+          </div>
+          <button type="button" aria-label="Close" onClick={() => setGift(null)} className="hover:bg-muted grid size-11 shrink-0 cursor-pointer place-items-center self-start rounded-full">
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

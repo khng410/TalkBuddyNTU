@@ -4,7 +4,7 @@ import type { Item } from '@/lib/shop';
 import { browse, readChoices, writeChoices } from '@/lib/shop-view';
 
 let n = 0;
-const item = (name: string, price: number, type = 'hat', rarity: Rarity = 'normal', shop: Item['shop'] = 'student'): Item => ({ id: `i${n++}`, shop, type, name, price, look: '', active: true, rarity, on_wheel: true, lucky_price: null });
+const item = (name: string, price: number, type = 'hat', rarity: Rarity = 'normal', shop: Item['shop'] = 'student'): Item => ({ id: `i${n++}`, shop, type, name, price, look: '', active: true, rarity, on_wheel: true, lucky_price: null, gift: false });
 const items = [item('Dragon', 450, 'hat', 'rare'), item('apple (red)', 5, 'badge'), item('Zebra', 950, 'frame', 'epic'), item('Cap', 50), item('Tutor hat', 10, 'hat', 'normal', 'tutor')];
 const names = (search: string, isTutor = false) => browse(items, readChoices(search, isTutor)).rows.map((i) => i.name);
 

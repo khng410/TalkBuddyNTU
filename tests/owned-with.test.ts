@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { ownedWith, type Item, type Owned } from '@/lib/shop';
 
-const item = (id: string, active = true): Item => ({ id, shop: 'student', type: 'hat', name: id, price: 10, look: '', active, rarity: 'normal', on_wheel: true, lucky_price: null });
+const item = (id: string, active = true): Item => ({ id, shop: 'student', type: 'hat', name: id, price: 10, look: '', active, rarity: 'normal', on_wheel: true, lucky_price: null, gift: false });
 const owns = (it: Item): Owned => ({ item_id: it.id, equipped: false, items: it });
 
 test('adds an owned item that is switched off, once', () => {

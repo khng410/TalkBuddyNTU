@@ -6,6 +6,9 @@ export const parseVN = (value: string) => new Date(`${value}:00+07:00`);
 
 export const toInputVN = (date: Date) => new Date(date.getTime() + 7 * 3600_000).toISOString().slice(0, 16);
 
+/** "2026-12-14", the day it is in Vietnam. */
+export const dayVN = (date: Date) => new Date(date.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+
 /** "2026-12-14 12:39:04", for files: spreadsheets sort and read it. */
 export const stampVN = (date: Date | string) => new Date(date).toLocaleString('sv-SE', { timeZone: zone });
 

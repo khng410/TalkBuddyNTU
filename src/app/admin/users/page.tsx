@@ -5,6 +5,8 @@ import { requireAdmin, type Profile } from '@/lib/auth';
 import { listUsers, setActive, setAdminLevel, setTutorStatus } from '@/lib/users';
 import { act, signedIn } from '@/lib/web';
 
+const TUTOR = { none: 'Not a tutor', pending: 'Waiting for approval', approved: 'Tutor' };
+
 async function tutorStatus(userId: string, status: Profile['tutorStatus']) {
   'use server';
   await act('/admin/users', async () => setTutorStatus((await requireAdmin()).id, userId, status));
@@ -36,7 +38,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
             <tr key={u.id}>
               <td>{u.full_name}{!u.is_active && ' (deactivated)'}</td>
               <td>{u.email}</td>
-              <td>{u.tutor_status}</td>
+              <td>{TUTOR[u.tutor_status as Profile['tutorStatus']]}</td>
               <td>
                 <div className="row min-w-max">
                 {u.tutor_status !== 'approved' && <form action={tutorStatus.bind(null, u.id, 'approved')}><SubmitButton>Approve tutor</SubmitButton></form>}
