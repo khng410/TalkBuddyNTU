@@ -12,14 +12,19 @@ import { animalFor, seatsLeft } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 
-export default async function Meetings({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function Meetings({ searchParams }: { searchParams: Promise<{ page?: string; language?: string; level?: string }> }) {
   const user = await signedIn();
-  const { page: asked } = await searchParams;
+  const { page: asked, language, level } = await searchParams;
   const [meetings, everyPast, booked] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id), bookedIds(user.id)]);
   const mine = meetings.filter((m) => booked.has(m.id) || m.tutor_id === user.id);
   const { rows: past, page, pages } = paged(everyPast, asked, 10);
+  const filters = [
+    { name: 'language', label: 'Language', chosen: language, all: [...new Set(meetings.map((m) => m.language as string))].sort() },
+    { name: 'level', label: 'Level', chosen: level, all: [...new Set(meetings.map((m) => m.level as string))].sort() },
+  ];
+  const shown = meetings.filter((m) => (!language || m.language === language) && (!level || m.level === level));
   // ponytail: one count per card (at most 100); one grouped query if the list gets slow
-  const taken = await Promise.all(meetings.map((m) => seatsTaken(m.id)));
+  const taken = await Promise.all(shown.map((m) => seatsTaken(m.id)));
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -34,7 +39,7 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
       </div>
       {mine.length > 0 && (
         <section aria-labelledby="next" className="bg-card border-primary my-4 rounded-2xl border-2 p-4">
-          <h2 id="next" className="m-0 text-lg">Your next classes</h2>
+          <h2 id="next" className="m-0 text-lg">{mine.length === 1 ? 'Your next class' : 'Your next classes'}</h2>
           <ul className="m-0 mt-2 grid list-none gap-1 p-0">
             {mine.map((m) => (
               <li key={m.id}>
@@ -45,11 +50,30 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
           </ul>
         </section>
       )}
+      {/* only once there is something to choose between; a plain GET form, so it works as a link too */}
+      {(language || level || filters.some((f) => f.all.length > 1)) && (
+        <form method="get" role="search" aria-label="Filter classes" className="my-4 flex flex-wrap items-end gap-3">
+          {filters.map((f) => (
+            <label key={f.name}>
+              {f.label}
+              {/* keyed by the choice, so "Show all" also resets the box */}
+              <select key={f.chosen ?? ''} name={f.name} defaultValue={f.chosen ?? ''}>
+                <option value="">All</option>
+                {f.all.map((value) => <option key={value}>{value}</option>)}
+              </select>
+            </label>
+          ))}
+          <Button type="submit" variant="outline" className="h-11 rounded-full px-4">Filter</Button>
+          {(language || level) && <Link href="/meetings" className="py-3 text-sm font-semibold">Show all</Link>}
+        </form>
+      )}
       {meetings.length === 0 ? (
         <Empty title="No classes are planned yet.">Check back soon.</Empty>
+      ) : shown.length === 0 ? (
+        <Empty title="No class matches."><Link href="/meetings" className="inline-block py-3">Show all classes</Link></Empty>
       ) : (
         <div className="my-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {meetings.map((m, i) => (
+          {shown.map((m, i) => (
             <Link
               key={m.id}
               href={`/meetings/${m.id}`}

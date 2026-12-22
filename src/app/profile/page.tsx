@@ -89,9 +89,9 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
       photoOn={photoOn}
       photoOff={photoOff}
       deletePhoto={deletePhoto}
+      gift={<StreakCard days={user.streak} />}
       keep={
         <>
-          <StreakCard days={user.streak} />
           <LinkCard personalEmail={user.personalEmail} link={link} unlink={unlink} />
           <ReminderCard on={user.remindByEmail} save={remind} />
         </>

@@ -11,7 +11,7 @@ import { notFound } from 'next/navigation';
 import { loadProfile } from '@/lib/auth';
 import { turnout } from '@/lib/cancel';
 import { getMeeting, listSignups, seatsTaken } from '@/lib/meetings';
-import { animalFor } from '@/lib/sea';
+import { animalFor, seatsLeft } from '@/lib/sea';
 import { listBlocked } from '@/lib/safety';
 import { looksFor } from '@/lib/shop';
 import { signedIn } from '@/lib/web';
@@ -87,7 +87,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           startsAt={meeting.starts_at}
           minutes={meeting.length_min}
           tutor={<Name name={(await loadProfile(meeting.tutor_id)).fullName} look={looks[meeting.tutor_id]} />}
-          seats={`${await seatsTaken(id)} of ${meeting.seats} seats taken`}
+          seats={seatsLeft(meeting.seats, await seatsTaken(id))}
         />
 
         {held && (
@@ -193,7 +193,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
       {open && !hosting && user.adminLevel !== 'none' && (
         <Section title="Admin" className="border-destructive/40">
           <form action={adminCancel.bind(null, id)}>
-            <label>Reason for cancelling <input name="reason" maxLength={500} required /></label>
+            <label className="max-sm:w-full">Reason for cancelling <input name="reason" maxLength={500} required /></label>
             <SubmitButton look="danger">Cancel this class</SubmitButton>
           </form>
         </Section>

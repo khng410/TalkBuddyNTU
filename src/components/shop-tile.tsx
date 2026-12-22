@@ -20,7 +20,7 @@ const tag: Record<Rarity, string> = {
 };
 
 export const RarityTag = ({ rarity, className }: { rarity: Rarity; className?: string }) => (
-  <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs leading-4 font-extrabold tracking-wider uppercase', tag[rarity], className)}>{rarity}</span>
+  <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs leading-4 font-extrabold tracking-wider whitespace-nowrap uppercase', tag[rarity], className)}>{rarity}</span>
 );
 
 const kinds: Record<string, string> = { avatar: 'Avatar', frame: 'Frame', badge: 'Badge', hat: 'Hat', priority_booking: 'Perk' };
@@ -34,7 +34,7 @@ export function ShopTile({ item, have, points, buy, wear, takeOff }: { item: Sho
       <ItemArt item={item} />
       <div className="w-full min-w-0">
         <h3 className="m-0 text-base leading-snug wrap-anywhere">{item.name}</h3>
-        <p className="text-muted-foreground m-0 flex items-center justify-center gap-1.5 text-xs">
+        <p className="text-muted-foreground m-0 flex flex-wrap items-center justify-center gap-1.5 text-xs">
           <RarityTag rarity={item.rarity} className={fancy(item.rarity) ? 'tag-sheen' : undefined} />
           <span>{kinds[item.type] ?? item.type}</span>
         </p>
@@ -42,7 +42,7 @@ export function ShopTile({ item, have, points, buy, wear, takeOff }: { item: Sho
       <div className="mt-auto grid w-full justify-items-center gap-1">
         {!have && (
           <form action={buy.bind(null, item.id)} className="m-0">
-            <SubmitButton look="cta" confirm={`Buy ${item.name} for ${count(item.price, 'point')}?`} disabled={short > 0} className={cn('gap-1 px-2', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
+            <SubmitButton look="cta" confirm={`Buy ${item.name} for ${count(item.price, 'point')}?`} disabled={short > 0} className={cn('gap-1 px-2 pointer-coarse:min-h-11', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
               <PearlIcon className="size-5" />
               {item.price}
               <span className="sr-only"> points</span>

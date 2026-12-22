@@ -17,7 +17,7 @@ type ShopData = { role: Role; items: Item[]; points: number; closed: boolean };
 
 const field = 'bg-card text-card-foreground rounded-md border px-2 py-1.5 text-sm';
 const pill = 'bg-card text-card-foreground mb-4 flex w-fit max-w-full flex-wrap gap-1 rounded-full border p-1 shadow-md';
-const choice = (on: boolean) => cn('rounded-full px-3 py-1 text-sm font-semibold', on ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary');
+const choice = (on: boolean) => cn('rounded-full px-3 py-1 text-sm font-semibold max-[26rem]:px-2', on ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary');
 
 /**
  * The shop for one person: every item they may see arrives once, and paging, filtering, sorting and switching shop happen here, in the

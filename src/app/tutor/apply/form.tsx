@@ -15,7 +15,7 @@ export function ApplyForm({ old, action }: { old: Application | null; action: Se
 
   return (
     // React empties a form once its action has run; what was typed stays, so that one mistake can be put right
-    <form action={send} onReset={(e) => e.preventDefault()} className="bg-card grid max-w-2xl gap-5 rounded-2xl border p-5 shadow-sm [&_label]:font-semibold">
+    <form action={send} onReset={(e) => e.preventDefault()} className="bg-card grid max-w-2xl gap-5 rounded-2xl border p-5 shadow-sm [&_label]:font-semibold max-sm:[&_input[name=certificate]]:w-full max-sm:[&_input[name=major]]:w-full">
       <label>
         Major or faculty
         <input name="major" defaultValue={old?.major} maxLength={120} required />

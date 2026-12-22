@@ -352,6 +352,17 @@ Owner step before publishing: back up, then run migration 0036 on the live datab
 | 261 | A gift is a hidden item with a "30-day gift" tick; random among ones not owned; tutor gifts only for approved tutors | Claude, in the design the owner approved | Buying, the wheel and the lucky shop already refuse hidden items |
 | 262 | With no gift ready on day 30 it waits, and missed days no longer reset it | Claude, in the design the owner approved | A finished streak is not lost because no item was ready |
 
+## Second design review fixes (2026-12-22)
+
+Review: 28/40, saved locally in `.impeccable/critique/`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 263 | Fix all 7 medium and 7 small findings before anything else | Owner | |
+| 264 | The wheel is reached on a phone by a link on the Shop page, not a fifth tab | Owner; Claude recommended it | The bottom bar keeps four tabs |
+| 265 | The reef at the foot of a page is skipped by the browser until scrolled near; the home sea is shorter on phones | Claude | Fewer things moving at once |
+| 266 | On touch phones the hidden header "Sign in" link stays hidden, and the header has less side space under 400px | Claude, found while checking | It pushed the menu button off the screen on the home page |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

@@ -39,7 +39,7 @@ export function WheelSettingsForm({ config, action }: { config: WheelConfig; act
             <div key={r} className={BAR[r]} style={{ width: `${Math.min(100, Math.max(0, hundredths(r) / 100))}%` }} />
           ))}
         </div>
-        <table className="w-full border-collapse text-sm">
+        <table className="w-full border-collapse text-sm max-sm:[&_td]:px-1.5 max-sm:[&_th]:px-1.5">
           <thead>
             <tr className="text-muted-foreground text-left text-xs">
               <th className="pb-1 font-semibold">Rarity</th>
@@ -52,10 +52,10 @@ export function WheelSettingsForm({ config, action }: { config: WheelConfig; act
               <tr key={r} className="border-t">
                 <td className="py-2"><RarityTag rarity={r} /></td>
                 <td className="py-2">
-                  <input aria-label={`${r} chance in percent`} type="number" name={`odds_${r}`} min={0} max={100} step={0.01} value={odds[r]} onChange={(e) => setOdds({ ...odds, [r]: e.target.value })} required className={`${field} w-24`} />
+                  <input aria-label={`${r} chance in percent`} type="number" name={`odds_${r}`} min={0} max={100} step={0.01} value={odds[r]} onChange={(e) => setOdds({ ...odds, [r]: e.target.value })} required className={`${field} w-20 sm:w-24`} />
                 </td>
                 <td className="py-2">
-                  <input aria-label={`${r} duplicate bonus`} type="number" name={`dup_${r}`} min={0} defaultValue={config.dup[r]} required className={`${field} w-24`} />
+                  <input aria-label={`${r} duplicate bonus`} type="number" name={`dup_${r}`} min={0} defaultValue={config.dup[r]} required className={`${field} w-20 sm:w-24`} />
                 </td>
               </tr>
             ))}

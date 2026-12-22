@@ -7,7 +7,7 @@ import { ErrorBanner } from '@/components/error-banner';
 import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
 import type { Meeting } from '@/lib/meetings';
-import { animalFor } from '@/lib/sea';
+import { animalFor, seatsLeft } from '@/lib/sea';
 import { parseVN, toInputVN } from '@/lib/time';
 import { LANGUAGES, LEVELS } from '@/lib/tutor-options';
 
@@ -82,7 +82,7 @@ export function ClassBuilder({ meeting, tutor, action, submit, cta }: Props) {
           </div>
           <h2 className={`mt-3 mb-2 text-2xl font-extrabold wrap-break-word ${topic ? '' : 'text-muted-foreground'}`}>{topic || 'Your topic'}</h2>
           <p className={`whitespace-pre-line wrap-break-word ${about ? '' : 'text-muted-foreground text-sm'}`}>{about || 'What you write under “About this class” appears here.'}</p>
-          <ClassFacts startsAt={Number.isNaN(start.getTime()) ? undefined : start.toISOString()} minutes={lengthMin} tutor={tutor} seats={`0 of ${seats} seats taken`} />
+          <ClassFacts startsAt={Number.isNaN(start.getTime()) ? undefined : start.toISOString()} minutes={lengthMin} tutor={tutor} seats={seatsLeft(seats, 0)} />
           {/* a picture of the button, not a button */}
           <span className="bg-cta text-cta-foreground mt-4 inline-block rounded-full px-6 py-2 text-sm font-bold">Book a seat</span>
         </div>
