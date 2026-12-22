@@ -376,6 +376,7 @@ Design: `superpowers/specs/2026-12-22-events-popup-design.md`.
 | 271 | Load the impeccable skill before any screen design, planning included | Owner | |
 | 272 | The gift pop-up is a Japanese sea stamp card: woodblock waves, a red sun (moon in dark mode), koi, jellyfish and a turtle, one red stamp a day; no Gió | Owner asked for Japanese and sea style; Claude drew it | |
 | 273 | All sea scenery takes the same print style (colours, scale waves, woodblock clouds, koi), keeping every object; the Events page gets the pop-up's sea as its banner | Owner asked for all banners; Claude chose to restyle the shared pieces | One look everywhere without redrawing each object |
+| 274 | No app change for the lag at phone width on the development Mac. Local Supabase runs without studio, logflare, vector, postgres-meta and edge-runtime, and its cached PostgREST version is set back to v16.7 | Claude proposed, owner approved | The Mac (8 GB) had over 10 GB in swap; the home page in a 390 px frame ran at 112 fps. The v17.1 image the CLI asked for is in no registry |
 
 ## Open
 
