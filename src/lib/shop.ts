@@ -8,7 +8,7 @@ import { photoUrl } from './photo';
 import { inRange, RARITIES, rarityPrice, type Rarity } from './rarity';
 
 export type Role = 'student' | 'tutor';
-export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean; rarity: Rarity; on_wheel: boolean; lucky_price: number | null };
+export type Item = { id: string; shop: Role; type: string; name: string; price: number; look: string; active: boolean; rarity: Rarity; on_wheel: boolean; lucky_price: number | null; gift: boolean };
 export type Look = { avatar?: string; frame?: string; badge?: string; hat?: string; photo?: string; alumni?: boolean };
 
 export const TYPES = ['avatar', 'frame', 'badge', 'hat', 'priority_booking'] as const;
@@ -143,7 +143,7 @@ export async function createItem(adminId: string, input: { shop: string; type: s
 }
 
 export type AdminItem = Item & { owners: number };
-export type ItemPatch = { name?: string; look?: string; rarity?: string; active?: boolean; onWheel?: boolean; luckyPrice?: number | null };
+export type ItemPatch = { name?: string; look?: string; rarity?: string; active?: boolean; onWheel?: boolean; luckyPrice?: number | null; gift?: boolean };
 
 export const adminItems = () => rpc<AdminItem[]>('admin_items', {});
 
@@ -161,6 +161,7 @@ export async function changeItems(adminId: string, ids: string[], change: ItemPa
   }
   if (change.active !== undefined) patch.active = change.active;
   if (change.onWheel !== undefined) patch.on_wheel = change.onWheel;
+  if (change.gift !== undefined) patch.gift = change.gift;
   if (change.luckyPrice !== undefined) {
     if (change.luckyPrice !== null && !(whole(change.luckyPrice) && change.luckyPrice > 0)) {
       throw new AppError('The lucky-shop price must be a whole number above 0, or empty to not sell it');

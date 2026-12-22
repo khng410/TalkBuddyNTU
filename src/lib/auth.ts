@@ -20,6 +20,8 @@ export type Profile = {
   alumni: boolean;
   /** Wants the email 10 minutes before a class . */
   remindByEmail: boolean;
+  /** Days in a row the site was opened, towards the 30-day gift. */
+  streak: number;
 };
 
 export const loadProfile = cache(async (id: string): Promise<Profile> => {
@@ -36,6 +38,7 @@ export const loadProfile = cache(async (id: string): Promise<Profile> => {
     personalEmail: data.personal_email,
     alumni: data.alumni,
     remindByEmail: data.remind_by_email,
+    streak: data.streak,
   };
 });
 
