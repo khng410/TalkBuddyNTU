@@ -308,6 +308,20 @@ Owner step before publishing: back up, then run migration 0034 on the live datab
 | 240 | A design with only an emoji, or one solid colour, is saved as the plain text used before | Claude | Old and simple looks stay exactly as they were |
 | 241 | A picture is uploaded as soon as it is chosen; an unused one stays in the table | Claude | The preview shows the real re-encoded picture; cleaning up is not worth it at this size |
 
+## Speaking cards (2026-12-22)
+
+Design: `superpowers/specs/2026-12-22-speaking-cards-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 242 | The class room gets speaking cards: a question with starter sentences, and a "Next speaker" button | Owner | Nothing in the room helped a shy student start speaking |
+| 243 | Cards are a ready English set by level, plus the tutor's own question in any language | Owner, from three options; Claude recommended it | Works with no preparation |
+| 244 | "Next speaker" picks among students in the room with the fewest turns, never the same one twice running if there is another | Claude | Everyone gets a turn |
+| 245 | `speaker_id` has no foreign key | Claude | A second link from classes to profiles can break embedded queries |
+| 246 | Cards are refused once the class is over, like other tutor controls, not only when its status is "live" | Claude | The status can lag behind people joining |
+| 247 | Publish the same day, 4 days before the demo | Owner | To have it in the demo |
+| 248 | AI feedback and solo practice skipped for now; next come a 30-day login gift (30 days in a row, special item), a weekly goal and class requests, one at a time | Owner | |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

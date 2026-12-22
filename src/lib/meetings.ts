@@ -1,4 +1,5 @@
 import 'server-only';
+import type { Card } from './cards';
 import { log } from './audit';
 import { loadProfile } from './auth';
 import { db, rpc } from './db';
@@ -17,6 +18,8 @@ export type Meeting = {
   length_min: number;
   seats: number;
   status: 'scheduled' | 'live' | 'ended' | 'cancelled';
+  card: Card | null;
+  speaker_id: string | null;
   locked: boolean;
   screen_share: boolean;
   mics_off: boolean;

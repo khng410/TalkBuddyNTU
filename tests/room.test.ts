@@ -4,7 +4,7 @@ import { loadProfile } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { hostAction, joinToken } from '@/lib/livekit';
 import { book, createMeeting } from '@/lib/meetings';
-import { lowerHand, raiseHand, roomState } from '@/lib/room';
+import { clearCard, newCard, nextSpeaker, raiseHand, lowerHand, roomState } from '@/lib/room';
 import { bookAndConfirm, createUser, inHours, meetingInput, resetDb, sql } from './helpers';
 
 const room = vi.hoisted(() => ({
@@ -184,7 +184,7 @@ describe('room controls', () => {
     const m = await setup();
     await raiseHand(m.student, m.id);
     expect(await roomState(m.host, m.id)).toMatchObject({ host: true, students: [{ id: m.student, micAllowed: true, camBlocked: false }] });
-    expect(await roomState(m.student, m.id)).toEqual({ host: false, handRaised: true, micAllowed: true, camBlocked: false });
+    expect(await roomState(m.student, m.id)).toEqual({ host: false, handRaised: true, micAllowed: true, camBlocked: false, card: null, speaker: null, yourTurn: false });
   });
 
   test('joining with an old token has the stored permissions applied again', async () => {
@@ -198,5 +198,69 @@ describe('room controls', () => {
     expect(room.updateParticipant).toHaveBeenCalledWith(m.id, m.student, {
       permission: expect.objectContaining({ canPublishSources: [1, 2] }),
     });
+  });
+});
+
+describe('speaking cards', () => {
+  beforeAll(resetDb);
+
+  test("a ready card or the tutor's own question reaches the students, and clearing removes it", async () => {
+    const m = await setup();
+    await newCard(m.host, m.id);
+    const drawn = await roomState(m.student, m.id);
+    expect(drawn.card?.question).toBeTruthy();
+    expect(drawn.card?.starters.length).toBeGreaterThanOrEqual(2);
+    await newCard(m.host, m.id);
+    expect((await roomState(m.student, m.id)).card?.question).not.toBe(drawn.card?.question);
+    await newCard(m.host, m.id, '  What did you eat today?  ');
+    expect((await roomState(m.student, m.id)).card).toEqual({ question: 'What did you eat today?', starters: [] });
+    await nextSpeaker(m.host, m.id, [m.student]);
+    await clearCard(m.host, m.id);
+    expect(await roomState(m.student, m.id)).toMatchObject({ card: null, speaker: null, yourTurn: false });
+  });
+
+  test('ready cards are English only, and a typed question has 1 to 200 characters', async () => {
+    const m = await setup();
+    await expect(newCard(m.host, m.id, '   ')).rejects.toThrow('1 to 200');
+    await expect(newCard(m.host, m.id, 'a'.repeat(201))).rejects.toThrow('1 to 200');
+    await sql(`update meetings set language = 'Japanese' where id = $1`, [m.id]);
+    await expect(newCard(m.host, m.id)).rejects.toThrow('English');
+  });
+
+  test('turns go round fairly, only to students who are in the room', async () => {
+    const m = await setup();
+    const second = (await createUser({ fullName: 'Yen' })).id;
+    const absent = (await createUser()).id;
+    await bookAndConfirm(second, m.id);
+    await bookAndConfirm(absent, m.id);
+    const here = [m.host, m.student, second];
+    const picked: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      await nextSpeaker(m.host, m.id, here);
+      const state = await roomState(m.host, m.id);
+      picked.push((state.host && state.speakerId) || '');
+    }
+    expect(new Set(picked.slice(0, 2))).toEqual(new Set([m.student, second]));
+    expect(new Set(picked.slice(2))).toEqual(new Set([m.student, second]));
+    expect(picked[1]).not.toBe(picked[2]);
+    const mine = await roomState(picked[3], m.id);
+    expect(mine).toMatchObject({ yourTurn: true });
+    expect(mine.speaker).toBeTruthy();
+
+    await hostAction(m.host, m.id, { type: 'remove', userId: second });
+    for (let i = 0; i < 2; i++) {
+      await nextSpeaker(m.host, m.id, here);
+      expect(await roomState(m.student, m.id)).toMatchObject({ yourTurn: true });
+    }
+    await expect(nextSpeaker(m.host, m.id, [m.host, second])).rejects.toThrow('No student');
+  });
+
+  test('only the tutor deals cards, and not after the class', async () => {
+    const m = await setup();
+    await expect(newCard(m.student, m.id)).rejects.toThrow('your meeting');
+    await expect(nextSpeaker(m.student, m.id, [m.student])).rejects.toThrow('your meeting');
+    await expect(clearCard(m.student, m.id)).rejects.toThrow('your meeting');
+    await sql(`update meetings set status = 'ended' where id = $1`, [m.id]);
+    await expect(newCard(m.host, m.id)).rejects.toThrow('over');
   });
 });

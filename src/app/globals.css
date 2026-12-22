@@ -285,14 +285,17 @@ main:has(.sea-ocean) ~ .sea-shore { display: none; }
 /* the video room: the height leaves room for the header, title and buttons row, so the control bar stays on screen */
 main:has(.room-grid) { max-width: 80rem; }
 /* two classes, to outweigh the video service's own height: 100% */
-.room-stage > .room-video { height: calc(100svh - 19rem); min-height: 16rem; }
+.room-stage > .room-video { height: calc(100svh - 19rem - var(--room-card-space, 0px)); min-height: 16rem; }
+/* a speaking card takes its room from the video, so the control bar stays on screen */
+main:has(.room-card) { --room-card-space: 7.25rem; }
+@media (max-width: 639px) { main:has(.room-card) { --room-card-space: 9rem; } }
 /* one row over the video: the class's name, then what concerns the whole class */
 .room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .room-title { display: flex; flex: 1; align-items: center; gap: 0.75rem; min-width: 18rem; }
 .room-title h1 { min-width: 0; margin: 0; }
 /* her gap holds the beach or the lighthouse; the video gives up that much */
 .room-sky { position: relative; flex: 1; min-width: 8rem; height: 5rem; }
-.room-stage > .room-video { height: calc(100svh - 21.5rem); }
+.room-stage > .room-video { height: calc(100svh - 21.5rem - var(--room-card-space, 0px)); }
 /* Gió glides past the edges of her gap; the page must not scroll sideways for it */
 main:has(.room-bar) { overflow-x: clip; }
 /* the notes that the tutor turned a student's mic or camera off sit beside Raise hand, so they push nothing down */
@@ -343,13 +346,15 @@ main:has(.room-hand p) .room-hello { display: none; }
 /* wide screens: chat and tutor controls beside the video, exactly as tall, scrolling inside.
    From 1100px: a narrower video column would cut off the tutor's control bar ("Stop screen share") */
 @media (min-width: 1100px) {
-  .room-stage > .room-video { height: calc(100svh - 13.5rem); min-height: 20rem; }
+  .room-stage > .room-video { height: calc(100svh - 13.5rem - var(--room-card-space, 0px)); min-height: 20rem; }
   /* a long title is cut short before it squeezes her place */
   .room-sky { min-width: 14rem; }
   .room-grid:has(.room-video) { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1rem; }
   .room-grid:has(.room-video) > .room-side { display: flex; flex-direction: column; gap: 1rem; contain: size; overflow-y: auto; }
   /* one card fills the column: the student's chat, or the tutor's tabs */
   .room-side > section { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
+  /* the card buttons take their own height only */
+  .room-side > section.room-dealer { flex: none; }
   .room-side > section > .chat, .room-pane > .chat { flex: 1; min-height: 4rem; max-height: none; }
   .room-pane { flex: 1; }
   /* pop-up notices go to the top, away from Send and the tutor's buttons */

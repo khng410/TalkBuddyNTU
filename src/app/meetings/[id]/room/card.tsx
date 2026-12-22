@@ -1,0 +1,57 @@
+'use client';
+import { Button } from '@/components/ui/button';
+import type { RoomState } from '@/lib/room';
+import { useState } from 'react';
+import type { Deal } from './actions';
+import { usePresence } from './presence';
+
+/** The question on show and whose turn it is. */
+export function SpeakingCard({ state, className = '' }: { state: RoomState; className?: string }) {
+  const { card, speaker } = state;
+  const mine = !state.host && state.yourTurn;
+  // the live region stays on the page while empty, so that a new card is read out
+  return (
+    <div aria-live="polite" className={className}>
+      {(card || speaker) && (
+        <section aria-label="Speaking card" className={`room-card bg-card mb-3 rounded-2xl border p-3 shadow-sm ${mine ? 'border-cta ring-cta ring-2' : ''}`}>
+          {speaker && <p className="bg-cta text-cta-foreground m-0 mb-1.5 inline-block rounded-full px-3 py-0.5 text-sm font-bold">{mine ? 'Your turn!' : `${speaker}’s turn`}</p>}
+          {card && <p className="m-0 text-lg font-bold wrap-anywhere">{card.question}</p>}
+          {!!card?.starters.length && (
+            <ul className="text-muted-foreground m-0 mt-1 flex list-none flex-wrap gap-x-4 p-0 text-sm">
+              {card.starters.map((s) => (
+                <li key={s}>“{s}”</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** The tutor's buttons for the card and the turns. */
+export function CardControls({ state, busy, deal }: { state: RoomState; busy: boolean; deal: (d: Deal) => void }) {
+  const present = usePresence();
+  const [question, setQuestion] = useState('');
+  return (
+    <section className="room-dealer bg-card mb-3 rounded-2xl border p-3 shadow-sm">
+      <h2 className="text-muted-foreground m-0 mb-1.5 text-xs font-bold uppercase">Speaking card</h2>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" disabled={busy} onClick={() => deal({ type: 'new' })}>New card</Button>
+        <Button className="bg-cta text-cta-foreground hover:bg-cta/85 font-bold" disabled={busy} onClick={() => deal({ type: 'next', present })}>Next speaker</Button>
+        {(state.card || state.speaker) && <Button variant="ghost" disabled={busy} onClick={() => deal({ type: 'clear' })}>Clear</Button>}
+      </div>
+      <form
+        className="m-0 mt-2 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          deal({ type: 'own', question });
+          setQuestion('');
+        }}
+      >
+        <input className="min-w-0 flex-1" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={200} required aria-label="Your own question" placeholder="Or type your own question" />
+        <Button type="submit" variant="outline" disabled={busy}>Show</Button>
+      </form>
+    </section>
+  );
+}
