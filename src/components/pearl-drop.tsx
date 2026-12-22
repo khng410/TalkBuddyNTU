@@ -5,7 +5,7 @@ type Props = { points: number; waiting?: boolean; once?: string };
 
 /**
  * What a class gave you, shown for three seconds: a pearl a point dropping into a jar, a word that they are on
- * their way, or a good-luck note when there are none. With `once`, it plays one time per tab for that name.
+ * their way. With `once`, it plays one time per tab for that name.
  */
 export function PearlDrop({ points, waiting, once }: Props) {
   const [shown, setShown] = useState(false);
@@ -32,7 +32,7 @@ export function PearlDrop({ points, waiting, once }: Props) {
   if (!shown) return null;
   // one pearl a point, up to what the jar holds; five to a row, from the bottom
   const pearls = Math.min(Math.max(points, 0), 25);
-  const says = points > 0 ? `+${points} points` : waiting ? 'Your pearls are on the way!' : 'No pearls this time. Good luck next time!';
+  const says = points > 0 ? `+${points} points` : 'Your pearls are on the way!';
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">
@@ -47,16 +47,6 @@ export function PearlDrop({ points, waiting, once }: Props) {
               <circle cx={21 + (i % 5) * 18} cy={119 - Math.floor(i / 5) * 17} r="2.5" fill="#cdeef5" />
             </g>
           ))}
-          {points <= 0 && !waiting && (
-            // a little rolled note
-            <g className="pearl" style={{ animationDelay: '0.4s', animationDuration: '1.4s' }}>
-              <g transform="rotate(-8 60 100)" stroke="#8a5a3b" strokeWidth="1.5">
-                <rect x="28" y="82" width="64" height="40" rx="3" fill="#fff4d6" />
-                <text x="60" y="99" textAnchor="middle" fontSize="11" fontWeight="700" fill="#24455c" stroke="none">Good luck</text>
-                <text x="60" y="113" textAnchor="middle" fontSize="11" fontWeight="700" fill="#24455c" stroke="none">next time!</text>
-              </g>
-            </g>
-          )}
         </svg>
         <span role="status" className="max-w-52 text-lg font-extrabold">{says}</span>
       </button>

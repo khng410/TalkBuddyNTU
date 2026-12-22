@@ -83,7 +83,7 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
             ) : (
               <form action={photoOn} className="m-0"><SubmitButton>Use it as my avatar</SubmitButton></form>
             )}
-            <form action={deletePhoto} className="m-0"><SubmitButton look="danger">Delete photo</SubmitButton></form>
+            <form action={deletePhoto} className="m-0"><SubmitButton look="danger" confirm="Delete your photo? This cannot be undone.">Delete photo</SubmitButton></form>
           </div>
         )}
         <p className="text-muted-foreground mt-3 mb-0 text-xs">JPG, PNG or WebP. It is cut to a small square. Keep it suitable for a class: reports about photos are handled like any other report.</p>

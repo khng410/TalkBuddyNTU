@@ -155,6 +155,13 @@ export async function listSignups(meetingId: string) {
   return data as unknown as { user_id: string; status: 'held' | 'joined' | 'removed'; hold_expires_at: string | null; hand_raised_at: string | null; mic_allowed: boolean; cam_blocked: boolean; spoke: boolean; profiles: { full_name: string } }[];
 }
 
+/** The ids of the classes this person has a confirmed seat in. */
+export async function bookedIds(userId: string) {
+  const { data, error } = await db().from('signups').select('meeting_id').eq('user_id', userId).eq('status', 'joined');
+  if (error) throw error;
+  return new Set(data.map((s) => s.meeting_id as string));
+}
+
 /** Meetings that are still open, soonest first. */
 export async function listOpenMeetings() {
   const { data, error } = await db()

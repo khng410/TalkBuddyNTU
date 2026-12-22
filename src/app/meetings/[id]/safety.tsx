@@ -17,7 +17,7 @@ export async function Safety({ meeting, user }: { meeting: Meeting; user: Profil
           {signups.map((s) => (
             <div key={s.user_id} className="row justify-between border-b py-2 last:border-0">
               <span>{s.profiles.full_name}</span>
-              <form action={blockStudent.bind(null, meeting.id, s.user_id)}><SubmitButton look="danger">Block</SubmitButton></form>
+              <form action={blockStudent.bind(null, meeting.id, s.user_id)}><SubmitButton look="danger" confirm={`Block ${s.profiles.full_name} from all your classes?`}>Block</SubmitButton></form>
             </div>
           ))}
         </Section>

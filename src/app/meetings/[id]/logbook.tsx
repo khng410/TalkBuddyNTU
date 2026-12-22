@@ -8,6 +8,7 @@ import { memo, tutorNotes } from '@/lib/memo';
 import { listSignups, type Meeting } from '@/lib/meetings';
 import { attendanceOf, earnedPoints, pointsFrom } from '@/lib/points';
 import { islandLine, tierFor } from '@/lib/island';
+import { RULES } from '@/lib/settle';
 import { ranMinutes } from '@/lib/time';
 import { attendanceReport, ratingsFor } from '@/lib/safety';
 import { looksFor } from '@/lib/shop';
@@ -37,10 +38,19 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
   const looks = await looksFor([meeting.tutor_id]);
   const earned = await earnedPoints(user.id);
   // only someone with a part in the class is shown pearls; a student who never came has none on the way
-  const pearls =
-    hosting || mine?.status === 'joined'
-      ? { points: await pointsFrom(user.id, id), waiting: meeting.counted && !meeting.paid_at && (hosting || !!attended), once: `pearls:${id}` }
-      : undefined;
+  const hasPart = hosting || mine?.status === 'joined';
+  const points = hasPart ? await pointsFrom(user.id, id) : 0;
+  const waiting = meeting.counted && !meeting.paid_at && (hosting || !!attended);
+  const pearls = hasPart && (points > 0 || waiting) ? { points, waiting, once: `pearls:${id}` } : undefined;
+  // why there is nothing, said plainly: points come from attendance, not luck
+  const noPoints =
+    hasPart && !pearls
+      ? !meeting.counted
+        ? `This class did not count for points. It needs at least ${RULES.minMinutes} minutes and ${RULES.minStudents} students who stay for three quarters of it.`
+        : !hosting && !attended
+          ? 'No points: you did not join this class.'
+          : 'No points from this class. You need to stay for three quarters of it, and there is a daily limit.'
+      : null;
 
   const ran = ranMinutes(meeting.starts_at, meeting.ended_at ?? meeting.starts_at);
   const stats: [Stat, string][] = [['time', page && !hosting ? `${page.minutes} minutes for you` : `${ran} ${ran === 1 ? 'minute' : 'minutes'}`]];
@@ -58,7 +68,7 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
           detail: there ? `${there.minutes} minutes` : 'Did not come',
           action: (
             <form action={blockStudent.bind(null, id, s.user_id)} className="m-0">
-              <SubmitButton look="danger">Block</SubmitButton>
+              <SubmitButton look="danger" confirm={`Block ${s.profiles.full_name} from all your classes?`}>Block</SubmitButton>
             </form>
           ),
         };
@@ -102,6 +112,11 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
         pearls={pearls}
         myNote={page && <MyNote note={page.myNote} action={saveNote.bind(null, id)} />}
       />
+      {noPoints && (
+        <p>
+          {noPoints} <Link href="/meetings">Find your next class</Link>
+        </p>
+      )}
       {(hosting || (mine && mine.status !== 'held')) && (
         <p><Link href={`/report?meeting=${id}`}>Report a problem with this class</Link></p>
       )}

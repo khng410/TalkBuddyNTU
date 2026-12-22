@@ -1,12 +1,13 @@
 'use client';
 import { Empty } from '@/components/empty';
 import { Gull } from '@/components/gull';
-import { LiveKitRoom, PreJoin, useParticipants, useRoomContext, VideoConference } from '@livekit/components-react';
+import { LiveKitRoom, PreJoin, useLocalParticipant, useParticipants, useRoomContext, VideoConference } from '@livekit/components-react';
 import '@livekit/components-styles';
 import { DisconnectReason, RoomEvent, VideoPreset, VideoPresets, type RemoteParticipant } from 'livekit-client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { setMic } from './mic';
 import { notify } from './notices';
 import { useSetPresence } from './presence';
 import { Waiting } from './waiting';
@@ -29,6 +30,16 @@ const options = {
     screenShareSimulcastLayers: [],
   },
 };
+
+/** Hands the microphone's state to the speaking card. */
+function MicState() {
+  const { localParticipant, isMicrophoneEnabled } = useLocalParticipant();
+  useEffect(() => {
+    setMic({ on: isMicrophoneEnabled, turnOn: () => void localParticipant.setMicrophoneEnabled(true) });
+    return () => setMic(null);
+  }, [localParticipant, isMicrophoneEnabled]);
+  return null;
+}
 
 /** Tells the tutor who comes and goes. */
 function Arrivals() {
@@ -94,6 +105,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
           <VideoConference />
           {!preview && <Arrivals />}
           {!preview && <Presence />}
+          <MicState />
           {preview && <Waiting tutorId={tutorId} startsAt={startsAt} />}
         </LiveKitRoom>
       ) : (

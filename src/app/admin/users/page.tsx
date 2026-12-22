@@ -40,7 +40,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <td>
                 <div className="row min-w-max">
                 {u.tutor_status !== 'approved' && <form action={tutorStatus.bind(null, u.id, 'approved')}><SubmitButton>Approve tutor</SubmitButton></form>}
-                {u.tutor_status === 'approved' && <form action={tutorStatus.bind(null, u.id, 'none')}><SubmitButton look="quiet">Remove tutor</SubmitButton></form>}
+                {u.tutor_status === 'approved' && <form action={tutorStatus.bind(null, u.id, 'none')}><SubmitButton look="quiet" confirm={`Remove ${u.full_name} as a tutor?`}>Remove tutor</SubmitButton></form>}
                 {me.adminLevel === 'owner' && (
                   <form action={adminLevel.bind(null, u.id)} className="row">
                     <select name="level" defaultValue={u.admin_level} aria-label={`Admin level of ${u.full_name}`}>
@@ -48,10 +48,10 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                       <option value="moderator">Moderator</option>
                       <option value="owner">Owner</option>
                     </select>
-                    <SubmitButton look="quiet">Set</SubmitButton>
+                    <SubmitButton look="quiet" confirm={`Change the admin level of ${u.full_name}?`}>Set</SubmitButton>
                   </form>
                 )}
-                <form action={active.bind(null, u.id, !u.is_active)}><SubmitButton look={u.is_active ? 'danger' : 'quiet'}>{u.is_active ? 'Deactivate' : 'Reactivate'}</SubmitButton></form>
+                <form action={active.bind(null, u.id, !u.is_active)}><SubmitButton look={u.is_active ? 'danger' : 'quiet'} confirm={u.is_active ? `Deactivate ${u.full_name}? They cannot use the site until reactivated.` : undefined}>{u.is_active ? 'Deactivate' : 'Reactivate'}</SubmitButton></form>
                 </div>
               </td>
             </tr>

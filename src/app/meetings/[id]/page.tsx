@@ -111,7 +111,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           )}
           {!hosting && open && mine?.status === 'joined' && (
             <form action={leave.bind(null, id)}>
-              <SubmitButton look="quiet">Give up my seat</SubmitButton>
+              <SubmitButton look="quiet" confirm="Give up your seat? Someone else can then take it.">Give up my seat</SubmitButton>
             </form>
           )}
           {/* last in the row, so the panel it opens sits below all the buttons */}
@@ -139,7 +139,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
               {joined.map((s) => (
                 <li key={s.user_id} className="row justify-between">
                   <Name name={s.profiles.full_name} look={looks[s.user_id]} />
-                  {open && <form action={remove.bind(null, id, s.user_id)}><SubmitButton look="danger">Remove</SubmitButton></form>}
+                  {open && <form action={remove.bind(null, id, s.user_id)}><SubmitButton look="danger" confirm={`Remove ${s.profiles.full_name} from this class?`}>Remove</SubmitButton></form>}
                 </li>
               ))}
             </ul>

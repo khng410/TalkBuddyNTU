@@ -1,7 +1,10 @@
 'use client';
 import { LoaderCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { cn } from '@/lib/utils';
+import { done } from './done';
+import { ConfirmDialog } from './ui/alert-dialog';
 import { Button } from './ui/button';
 
 const styles = {
@@ -20,15 +23,29 @@ export function SubmitButton({
   disabled,
   name,
   value,
+  confirm,
   ...props
-}: Omit<React.ComponentProps<'button'>, 'type'> & { look?: keyof typeof styles }) {
+}: Omit<React.ComponentProps<'button'>, 'type'> & {
+  look?: keyof typeof styles;
+  /** asked before sending, for what cannot easily be undone */
+  confirm?: string;
+}) {
   const { pending, data } = useFormStatus();
   // with several buttons in one form, only the one that was pressed spins
   const mine = pending && (!name || data?.get(name) === value);
+  // runs when the sending ends, also when the button leaves the page with it
+  useEffect(() => {
+    if (mine) return done;
+  }, [mine]);
+  const [asking, setAsking] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   return (
+    <>
     <Button
       {...props}
-      type="submit"
+      ref={button}
+      type={confirm ? 'button' : 'submit'}
+      onClick={confirm ? () => button.current?.form?.reportValidity() && setAsking(true) : props.onClick}
       name={name}
       value={value}
       variant={variants[look]}
@@ -38,5 +55,7 @@ export function SubmitButton({
       {mine && <LoaderCircle className="animate-spin" aria-hidden="true" />}
       {children}
     </Button>
+    {confirm && <ConfirmDialog open={asking} onOpenChange={setAsking} title={confirm} confirmLabel={typeof children === 'string' ? children : 'Yes'} onConfirm={() => button.current?.form?.requestSubmit()} />}
+    </>
   );
 }

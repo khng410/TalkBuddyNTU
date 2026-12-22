@@ -1,7 +1,7 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import { roomOpensAt } from '@/lib/room-clock';
-import { clockVN } from '@/lib/time';
+import { formatVN } from '@/lib/time';
 import { Video } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -19,9 +19,9 @@ export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string
   const opens = roomOpensAt(startsAt);
   if (now < opens) {
     return (
-      <Button disabled className="h-10 rounded-full px-6 font-bold">
-        <Video /> Room opens at {clockVN(new Date(opens))}
-      </Button>
+      <p className="m-0 flex items-center gap-2 font-bold">
+        <Video aria-hidden="true" className="text-primary" /> Room opens {formatVN(new Date(opens))}
+      </p>
     );
   }
   return (

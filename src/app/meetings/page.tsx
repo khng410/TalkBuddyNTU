@@ -7,7 +7,7 @@ import { Pager } from '@/components/pager';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { paged } from '@/lib/paging';
-import { listOpenMeetings, listPastMeetings, seatsTaken } from '@/lib/meetings';
+import { bookedIds, listOpenMeetings, listPastMeetings, seatsTaken } from '@/lib/meetings';
 import { animalFor, seatsLeft } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
@@ -15,7 +15,8 @@ import { signedIn } from '@/lib/web';
 export default async function Meetings({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const user = await signedIn();
   const { page: asked } = await searchParams;
-  const [meetings, everyPast] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id)]);
+  const [meetings, everyPast, booked] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id), bookedIds(user.id)]);
+  const mine = meetings.filter((m) => booked.has(m.id) || m.tutor_id === user.id);
   const { rows: past, page, pages } = paged(everyPast, asked, 10);
   // ponytail: one count per card (at most 100); one grouped query if the list gets slow
   const taken = await Promise.all(meetings.map((m) => seatsTaken(m.id)));
@@ -36,6 +37,19 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
           <Link href="/profile">Graduating one day? Link a personal account to keep your points and items.</Link>
         </p>
       )}
+      {mine.length > 0 && (
+        <section aria-labelledby="next" className="bg-card border-primary my-4 rounded-2xl border-2 p-4">
+          <h2 id="next" className="m-0 text-lg">Your next classes</h2>
+          <ul className="m-0 mt-2 grid list-none gap-1 p-0">
+            {mine.map((m) => (
+              <li key={m.id}>
+                <Link href={`/meetings/${m.id}`} className="font-bold">{m.topic}</Link>, {formatVN(m.starts_at)}
+                {m.tutor_id === user.id && ' (you host)'}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {meetings.length === 0 ? (
         <Empty title="No classes are planned yet.">Check back soon.</Empty>
       ) : (
@@ -50,6 +64,7 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary">{m.language}</Badge>
                 <Badge variant="outline">{m.level}</Badge>
+                {booked.has(m.id) && <Badge>Booked ✓</Badge>}
                 {m.status === 'live' && <Badge className="bg-cta text-cta-foreground animate-pulse">Live now</Badge>}
               </div>
               <h2 className="mt-3 mb-2 text-lg wrap-break-word">{m.topic}</h2>

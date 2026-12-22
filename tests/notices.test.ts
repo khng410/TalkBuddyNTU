@@ -14,6 +14,7 @@ test('a student is told when the tutor changes their mic or camera', () => {
     'You can use your microphone again.',
     'You can use your camera again.',
   ]);
+  expect(noticesFor(seat, { ...seat, yourTurn: true })).toEqual(['Your turn to speak!']);
   // their own hand is not news to them
   expect(noticesFor(seat, { ...seat, handRaised: true })).toEqual([]);
 });
