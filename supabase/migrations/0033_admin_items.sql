@@ -64,3 +64,39 @@ end $$;
 
 revoke execute on function public.admin_items, public.edit_items, public.delete_items from public, anon, authenticated;
 grant execute on function public.admin_items, public.edit_items, public.delete_items to service_role;
+
+-- Hiding the priority booking perk only stops new sales: it keeps working while somebody has it.
+create or replace function public.book(p_user uuid, p_meeting uuid) returns timestamptz language plpgsql as $$
+declare
+  m public.meetings;
+  mine public.signups;
+  until timestamptz := now() + interval '10 minutes';
+begin
+  select * into m from public.meetings where id = p_meeting for update;
+  if not found or m.status not in ('scheduled', 'live') or m.starts_at + make_interval(mins => m.length_min) < now() then
+    raise exception 'This meeting is closed';
+  end if;
+  if m.tutor_id = p_user then raise exception 'This is your own meeting'; end if;
+  if exists (select 1 from public.blocks where tutor_id = m.tutor_id and student_id = p_user) then
+    raise exception 'You cannot join this tutor''s meetings';
+  end if;
+  delete from public.signups where user_id = p_user and status = 'held' and hold_expires_at <= now();
+  select * into mine from public.signups where meeting_id = p_meeting and user_id = p_user;
+  if mine.status = 'removed' then raise exception 'You were removed from this meeting'; end if;
+  if mine.status is not null then return mine.hold_expires_at; end if;
+  -- priority holders go first: for 24 hours, but never more than half the time left until the start
+  if now() < least(m.created_at + interval '24 hours', m.created_at + (m.starts_at - m.created_at) / 2)
+     and exists (select 1 from public.items p where p.type = 'priority_booking'
+                 and (p.active or exists (select 1 from public.inventory v where v.item_id = p.id)))
+     and not public.has_priority(p_user) then
+    raise exception 'Only students with priority booking can sign up for this meeting yet';
+  end if;
+  if public.seats_taken(p_meeting) >= m.seats then raise exception 'This meeting is full'; end if;
+  begin
+    insert into public.signups (meeting_id, user_id, status, hold_expires_at) values (p_meeting, p_user, 'held', until);
+  exception when unique_violation then
+    raise exception 'You are already holding a seat in another class. Confirm or release it first.';
+  end;
+  perform public.log_event(p_user, 'booking.hold', p_user, p_meeting);
+  return until;
+end $$;

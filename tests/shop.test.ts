@@ -130,6 +130,19 @@ describe('priority booking', () => {
     await expect(bookAndConfirm(other.id, id)).resolves.toBeUndefined();
   });
 
+  test('a hidden perk still works for the people who bought it', async () => {
+    await sql(`update items set active = false where type = 'priority_booking'`);
+    const [holder] = await sql(`select v.user_id from inventory v join items i on i.id = v.item_id where i.type = 'priority_booking'`);
+    const id = await meeting(200);
+    await expect(bookAndConfirm((await createUser()).id, id)).rejects.toThrow('priority');
+    await expect(bookAndConfirm(holder.user_id, id)).resolves.toBeUndefined();
+  });
+
+  test('a hidden perk that nobody bought holds no one back', async () => {
+    await sql(`delete from inventory using items where items.id = inventory.item_id and items.type = 'priority_booking'`);
+    await expect(bookAndConfirm((await createUser()).id, await meeting(200))).resolves.toBeUndefined();
+  });
+
   test('a meeting announced at short notice opens to everyone halfway to its start', async () => {
     const id = await meeting(10);
     await sql(`update meetings set created_at = now() - interval '11 hours' where id = $1`, [id]);
