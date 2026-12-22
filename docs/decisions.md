@@ -295,6 +295,19 @@ Design: `superpowers/specs/2026-12-22-admin-items-design.md`. Plan: `superpowers
 | 236 | Migration 0033 keeps `update_item` | Claude | The site already online keeps working between the migration and publishing |
 | 237 | A hidden priority booking perk keeps giving early booking to the people who own it; hiding only stops new sales. If it is not on sale and no owner can use it (none, deactivated, shop closed by flags, or only the class's own tutor), nobody is held back | Owner, from two options | People paid points for it |
 
+## Item looks (2026-12-22)
+
+Design: `superpowers/specs/2026-12-22-item-looks-design.md`.
+
+Owner step before publishing: back up, then run migration 0034 on the live database **before** the code goes out.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 238 | An owner can upload a picture for an item's look or design it (emoji, background, glow, motion, frame style), for every kind, when adding and editing | Owner | A typed emoji or colour name was too little to customise with |
+| 239 | A design is saved inside the item's `look` text; uploaded pictures are in `item_pictures` | Owner, from three options; Claude recommended it | Fewest changes to the shop, wheel and database functions before the demo; old looks unchanged |
+| 240 | A design with only an emoji, or one solid colour, is saved as the plain text used before | Claude | Old and simple looks stay exactly as they were |
+| 241 | A picture is uploaded as soon as it is chosen; an unused one stays in the table | Claude | The preview shows the real re-encoded picture; cleaning up is not worth it at this size |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

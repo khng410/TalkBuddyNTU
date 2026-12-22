@@ -1,3 +1,4 @@
+import { frameColour, frameStyle } from '@/lib/look';
 import { Gull } from '@/components/gull';
 import { ShopArt, splitHat } from '@/components/shop-art';
 import { RarityTag } from '@/components/shop-tile';
@@ -40,7 +41,7 @@ export function ProfileCard({ name, look, tutor, rarity = 'normal' }: { name: st
           )}
           <div
             className="bg-secondary relative grid size-32 place-items-center overflow-hidden rounded-full border-4 shadow-lg sm:size-36"
-            style={frame ? { borderColor: frame, boxShadow: `0 0 0 4px color-mix(in srgb, ${frame} 30%, transparent), 0 8px 24px -8px ${frame}` } : { borderColor: 'var(--card)' }}
+            style={frame ? { ...frameStyle(frame, 4, 'var(--secondary)'), boxShadow: `0 0 0 4px color-mix(in srgb, ${frameColour(frame)} 30%, transparent), 0 8px 24px -8px ${frameColour(frame)}` } : { borderColor: 'var(--card)' }}
           >
             {look?.photo ? (
               // eslint-disable-next-line @next/next/no-img-element -- our own 160 px picture

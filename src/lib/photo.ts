@@ -22,6 +22,21 @@ export const shrink = (bytes: Buffer) => reencode(bytes, { width: 160, height: 1
 /** Whole and still readable, for a certificate. */
 export const readable = (bytes: Buffer) => reencode(bytes, { width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true });
 
+/** Saves a picture uploaded for a shop item and gives back its id. */
+export async function savePicture(bytes: Buffer) {
+  const image = (await reencode(bytes, { width: 256, height: 256, fit: 'inside', withoutEnlargement: true })).toString('base64');
+  // ponytail: a picture that is replaced or never used stays in the table; clear those out if it ever grows big
+  const { data, error } = await db().from('item_pictures').insert({ image }).select('id').single();
+  if (error) throw error;
+  return data.id as string;
+}
+
+export async function pictureOf(id: string) {
+  const { data, error } = await db().from('item_pictures').select('image').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data?.image as string | undefined;
+}
+
 /** Saves a new photo and starts using it as the avatar. Any shop avatar comes off. */
 export async function savePhoto(userId: string, bytes: Buffer) {
   const image = (await shrink(bytes)).toString('base64');

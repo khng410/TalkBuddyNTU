@@ -1,3 +1,4 @@
+import { graphemes, parseLook, writeLook, type Design } from '@/lib/look';
 import { drawnLook, type Drawn } from '@/lib/sea';
 import { Cheek, Eye, Line, SeaAnimal } from './animals';
 import { cn } from '@/lib/utils';
@@ -107,16 +108,41 @@ const headwear = ['👑', '🎩', '🎓', '👒', '🧢', '🤠', '🎅', '⛑�
 
 /** A hat made of two emoji, as worn: the hat goes on the head and the other one becomes a glow behind the person. */
 export function splitHat(look: string) {
-  const parts = [...new Intl.Segmenter().segment(look)].map((g) => g.segment);
+  const design = parseLook(look);
+  const parts = graphemes(design ? (design.e ?? '') : look);
   if (parts.length !== 2) return { hat: look, aura: undefined };
   const hat = parts.find((p) => headwear.includes(p)) ?? parts[0];
-  return { hat, aura: parts.find((p) => p !== hat) };
+  return { hat: design ? writeLook({ ...design, e: hat }) : hat, aura: parts.find((p) => p !== hat) };
+}
+
+/** A designed look: an uploaded picture or emoji, with its own background, glow and motion. It fills whatever size it is given. */
+function Designed({ design: { e = '', pic, bg, glow, move }, className }: { design: Design; className: string }) {
+  const one = graphemes(e).length === 1;
+  return (
+    <span aria-hidden="true" className={cn('@container relative grid shrink-0 place-items-center rounded-full', className)} style={{ background: bg }}>
+      {/* the glow is on the outer layer so that it follows the picture's outline and the motion does not fight it */}
+      <span className="grid size-full place-items-center" style={{ filter: glow && `drop-shadow(0 0 4px ${glow}) drop-shadow(0 0 9px ${glow})` }}>
+        <span className={cn('grid place-items-center leading-none', bg ? 'size-[80%]' : 'size-full', move && `combo-${move}`)}>
+          {pic ? (
+            // eslint-disable-next-line @next/next/no-img-element -- our own 256 px picture
+            <img src={`/api/item-picture/${pic}`} alt="" className="size-full object-contain" />
+          ) : one && !drawnLook(e) ? (
+            <span style={{ fontSize: bg ? '60cqw' : '80cqw' }}>{e}</span>
+          ) : (
+            <ShopArt look={e} className="size-full" />
+          )}
+        </span>
+      </span>
+    </span>
+  );
 }
 
 /** What a shop item looks like: our drawing when we have one, else the emoji the admin typed (two make one combined picture). */
 export function ShopArt({ look, className = 'size-16', emojiClass }: { look: string; className?: string; emojiClass?: string }) {
+  const design = parseLook(look);
+  if (design) return <Designed design={design} className={className} />;
   const kind = drawnLook(look);
-  const parts = [...new Intl.Segmenter().segment(look)].length;
+  const parts = graphemes(look).length;
   if (!kind && parts === 2) return <Combo look={look} className={className} />;
   if (!kind) return look ? <span aria-hidden="true" className={emojiClass ?? 'max-w-full text-center text-5xl leading-none wrap-anywhere sm:text-6xl'}>{look}</span> : <PearlIcon className={className} />;
   if (!isThing(kind)) return <SeaAnimal kind={kind} className={className} />;
