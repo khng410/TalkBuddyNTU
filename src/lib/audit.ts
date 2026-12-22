@@ -105,7 +105,12 @@ export async function logRefusal(actorId: string | null, where: string, message:
 
 export async function namesOf(ids: (string | null)[]) {
   const wanted = [...new Set(ids.filter((id): id is string => !!id))];
-  const { data, error } = await db().from('profiles').select('id, full_name').in('id', wanted);
-  if (error) throw error;
-  return Object.fromEntries(data.map((p) => [p.id, p.full_name as string]));
+  const names: Record<string, string> = {};
+  // a few at a time: hundreds of ids in the address of one read are too long for the server (a bulk item change logs that many)
+  for (let at = 0; at < wanted.length; at += 100) {
+    const { data, error } = await db().from('profiles').select('id, full_name').in('id', wanted.slice(at, at + 100));
+    if (error) throw error;
+    for (const p of data) names[p.id] = p.full_name as string;
+  }
+  return names;
 }

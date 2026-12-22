@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { namesOf } from '@/lib/audit';
 import { db } from '@/lib/db';
 import { adminItems, changeItems, createItem, deleteItems } from '@/lib/shop';
 import { anon, createUser, resetDb, sql } from './helpers';
@@ -84,6 +85,11 @@ describe('admin items', () => {
     const ids = (await adminItems()).map((i) => i.id);
     expect(await changeItems(owner.id, ids, { rarity: 'mythic' })).toBe(1100);
     expect((await sql('select count(*)::int as n from items where price = 10000'))[0].n).toBe(1100);
+  });
+
+  test('the log can name people after a change to hundreds of items', async () => {
+    const ids = Array.from({ length: 1100 }, () => randomUUID());
+    expect(await namesOf([...ids, owner.id])).toEqual({ [owner.id]: owner.fullName });
   });
 
   test('name and look, one item only', async () => {

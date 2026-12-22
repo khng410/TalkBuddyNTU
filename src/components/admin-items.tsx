@@ -1,5 +1,5 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { Empty } from '@/components/empty';
 import { ErrorBanner, SuccessBanner } from '@/components/error-banner';
 import { Pager } from '@/components/pager';
@@ -7,7 +7,7 @@ import { ShopArt } from '@/components/shop-art';
 import { RarityTag } from '@/components/shop-tile';
 import { ConfirmDialog } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { browseItems, ITEM_KINDS, readItemChoices, writeItemChoices, type ItemChoices } from '@/lib/items-view';
+import { browseItems, changedFields, ITEM_KINDS, readItemChoices, writeItemChoices, type ItemChoices } from '@/lib/items-view';
 import { RARITIES, rarityRange } from '@/lib/rarity';
 import type { AdminItem, ItemPatch } from '@/lib/shop';
 import { SORTS, type Sort } from '@/lib/shop-view';
@@ -27,7 +27,9 @@ const items_ = (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`;
 export function AdminItems({ items, initial, change, remove }: { items: AdminItem[]; initial: string; change: (ids: string[], patch: ItemPatch) => Answer; remove: (ids: string[]) => Answer }) {
   const [c, setC] = useState(() => readItemChoices(initial));
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [editing, setEditing] = useState<string | null>(null);
+  // the item as it was when its form opened: the form shows it, and a save is compared with it
+  const [editing, setEditing] = useState<AdminItem | null>(null);
+  const message = useRef<HTMLDivElement>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [said, setSaid] = useState<{ error?: string; done?: string }>({});
   const [busy, start] = useTransition();
@@ -57,30 +59,35 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
       setSaid({});
       const answer = await action();
       setSaid(answer);
+      // on a phone the message is at the top of the list, which may be out of sight
+      requestAnimationFrame(() => message.current?.scrollIntoView({ block: 'nearest' }));
       if (!answer.error) after();
     });
 
-  const bulk = (verb: string, patch: ItemPatch) => setAsk({ title: `${verb} ${items_(ids.length)}?`, label: 'Change', run: () => change(ids, patch), clear: true });
+  /** Says in the confirm box how many of the items are not in the list right now. */
+  const outOfSight = (which: AdminItem[]) => {
+    const n = which.filter((i) => !view.matching.some((m) => m.id === i.id)).length;
+    return n ? ` ${n} of them ${n === 1 ? 'is' : 'are'} not shown by the filters.` : '';
+  };
+  const bulk = (verb: string, patch: ItemPatch) => setAsk({ title: `${verb} ${items_(ids.length)}?${outOfSight(ticked)}`, label: 'Change', run: () => change(ids, patch), clear: true });
   /** `clear` empties the ticks afterwards: for the bulk button, not for one row's button. */
   const askDelete = (which: AdminItem[], clear: boolean) => {
     const owned = which.filter((i) => i.owners > 0).length;
-    const warning = owned ? ` ${owned} ${owned === 1 ? 'is' : 'are'} owned by people and will be hidden instead.` : ' This cannot be undone.';
-    setAsk({ title: `Delete ${which.length === 1 ? `“${which[0].name}”` : items_(which.length)}?${warning}`, label: 'Delete', run: () => remove(which.map((i) => i.id)), clear });
+    const kept = owned ? ` ${owned} ${owned === 1 ? 'is' : 'are'} owned by people and will be hidden instead.` : '';
+    const gone = owned < which.length ? ' Deleting cannot be undone.' : '';
+    setAsk({ title: `Delete ${which.length === 1 ? `“${which[0].name}”` : items_(which.length)}?${outOfSight(which)}${kept}${gone}`, label: 'Delete', run: () => remove(which.map((i) => i.id)), clear });
   };
 
   const save = (item: AdminItem, form: FormData) => {
     const price = String(form.get('luckyPrice') ?? '').trim();
-    const now = {
+    const patch = changedFields(item, {
       name: String(form.get('name')),
       look: String(form.get('look')),
       rarity: String(form.get('rarity')),
       active: form.get('active') === 'on',
       onWheel: form.get('onWheel') === 'on',
       luckyPrice: price === '' ? null : Number(price),
-    };
-    const was = { name: item.name, look: item.look, rarity: item.rarity, active: item.active, onWheel: item.on_wheel, luckyPrice: item.lucky_price };
-    // only what was changed is sent, so saving one thing never re-prices or renames by accident
-    const patch: ItemPatch = Object.fromEntries(Object.entries(now).filter(([key, value]) => value !== was[key as keyof typeof was]));
+    });
     if (Object.keys(patch).length === 0) return setEditing(null);
     run(() => change([item.id], patch), () => setEditing(null));
   };
@@ -116,11 +123,11 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
         <input type="search" aria-label="Search by name" placeholder="Search by name" value={c.q} onChange={(e) => go({ q: e.target.value })} className={cn(field, 'm-0 min-w-0 flex-1')} />
       </div>
 
-      <ErrorBanner error={said.error} />
-      {said.done && <SuccessBanner>{said.done}</SuccessBanner>}
-
-      {/* stays in sight while scrolling the page of items */}
-      <div className={cn(card, 'sticky top-2 z-20 mb-3 flex flex-wrap items-center gap-2 text-sm')}>
+      {/* stays in sight below the site header while scrolling; not on a phone, where it would cover much of the screen */}
+      <div ref={message} className="z-20 mb-3 scroll-mt-16 sm:sticky sm:top-16">
+        <ErrorBanner error={said.error} />
+        {said.done && <SuccessBanner>{said.done}</SuccessBanner>}
+      <div className={cn(card, 'flex flex-wrap items-center gap-2 text-sm')}>
         <label className="m-0 flex items-center gap-1.5 font-semibold">
           <input type="checkbox" checked={allTicked} disabled={view.matching.length === 0} onChange={(e) => tick(view.matching.map((i) => i.id), e.target.checked)} />
           Select all {view.matching.length}
@@ -149,6 +156,7 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
           </>
         )}
       </div>
+      </div>
 
       {view.rows.length === 0 && <Empty title="No item matches." />}
       <ul className="m-0 p-0">
@@ -176,19 +184,19 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
                 </p>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" aria-expanded={editing === item.id} onClick={() => setEditing(editing === item.id ? null : item.id)}>Edit</Button>
+                <Button size="sm" variant="outline" aria-expanded={editing?.id === item.id} onClick={() => setEditing(editing?.id === item.id ? null : item)}>Edit</Button>
                 <Button size="sm" variant="destructive" disabled={busy} onClick={() => askDelete([item], false)}>Delete</Button>
               </div>
             </div>
-            {editing === item.id && (
+            {editing?.id === item.id && (
               // onSubmit, not action: the form keeps what was typed when the server refuses it
-              <form onSubmit={(e) => { e.preventDefault(); save(item, new FormData(e.currentTarget)); }} className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2 border-t pt-3 text-sm">
-                <label className="m-0 grid gap-1 font-semibold">Name <input name="name" defaultValue={item.name} maxLength={60} required className={field} /></label>
-                <label className="m-0 grid gap-1 font-semibold">Look <input name="look" defaultValue={item.look} maxLength={20} className={cn(field, 'w-24')} /></label>
-                <label className="m-0 grid gap-1 font-semibold">Rarity <select name="rarity" defaultValue={item.rarity} className={field}>{RARITIES.map((r) => <option key={r} value={r}>{r} ({rarityRange(r)})</option>)}</select></label>
-                <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="active" defaultChecked={item.active} /> In the shop</label>
-                <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="onWheel" defaultChecked={item.on_wheel} /> On the wheel</label>
-                <label className="m-0 grid gap-1 font-semibold">Lucky price <input type="number" name="luckyPrice" min={1} step={1} placeholder="not sold" defaultValue={item.lucky_price ?? ''} className={cn(field, 'w-28')} /></label>
+              <form onSubmit={(e) => { e.preventDefault(); save(editing, new FormData(e.currentTarget)); }} className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2 border-t pt-3 text-sm">
+                <label className="m-0 grid gap-1 font-semibold">Name <input name="name" defaultValue={editing.name} maxLength={60} required className={field} /></label>
+                <label className="m-0 grid gap-1 font-semibold">Look <input name="look" defaultValue={editing.look} maxLength={20} className={cn(field, 'w-24')} /></label>
+                <label className="m-0 grid gap-1 font-semibold">Rarity <select name="rarity" defaultValue={editing.rarity} className={field}>{RARITIES.map((r) => <option key={r} value={r}>{r} ({rarityRange(r)})</option>)}</select></label>
+                <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="active" defaultChecked={editing.active} /> In the shop</label>
+                <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="onWheel" defaultChecked={editing.on_wheel} /> On the wheel</label>
+                <label className="m-0 grid gap-1 font-semibold">Lucky price <input type="number" name="luckyPrice" min={1} step={1} placeholder="not sold" defaultValue={editing.lucky_price ?? ''} className={cn(field, 'w-28')} /></label>
                 <Button type="submit" size="sm" disabled={busy}>Save</Button>
               </form>
             )}

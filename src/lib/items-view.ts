@@ -1,5 +1,5 @@
 import { RARITIES, type Rarity } from './rarity';
-import type { Item, Role } from './shop';
+import type { Item, ItemPatch, Role } from './shop';
 import { SORTS, type Sort } from './shop-view';
 
 /** What the owner has chosen on the admin items list. Runs in the browser, so it imports nothing that is server-only. */
@@ -35,6 +35,12 @@ export function writeItemChoices(c: ItemChoices): string {
   put('sort', c.sort === 'price-asc' ? '' : c.sort);
   put('page', c.page > 1 ? String(c.page) : '');
   return p.toString();
+}
+
+/** What differs from the item as it was when its form was opened, so a save never undoes what changed in the meantime. */
+export function changedFields(opened: Item, form: Required<ItemPatch>): ItemPatch {
+  const was: Required<ItemPatch> = { name: opened.name, look: opened.look, rarity: opened.rarity, active: opened.active, onWheel: opened.on_wheel, luckyPrice: opened.lucky_price };
+  return Object.fromEntries(Object.entries(form).filter(([key, value]) => value !== was[key as keyof ItemPatch]));
 }
 
 /** Everything that matches, in order, and the page of it to show. The rarity counts follow every filter but the rarity one. */

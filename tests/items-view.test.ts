@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { browseItems, readItemChoices, writeItemChoices } from '@/lib/items-view';
+import { browseItems, changedFields, readItemChoices, writeItemChoices } from '@/lib/items-view';
 import type { Item } from '@/lib/shop';
 
 let n = 0;
@@ -48,5 +48,12 @@ describe('admin items list', () => {
     expect(writeItemChoices(none)).toBe('');
     const c = { rarity: 'rare', shop: 'tutor', kind: 'priority_booking', shown: 'hidden', q: 'fox', sort: 'name-desc', page: 3 } as const;
     expect(readItemChoices(writeItemChoices(c))).toEqual(c);
+  });
+
+  test('saving sends only what was typed since the form opened', () => {
+    const opened = item({ name: 'Fox', rarity: 'normal', active: true, on_wheel: true });
+    const form = { name: 'Red fox', look: opened.look, rarity: 'normal', active: true, onWheel: true, luckyPrice: null };
+    expect(changedFields(opened, form)).toEqual({ name: 'Red fox' });
+    expect(changedFields(opened, { ...form, name: 'Fox' })).toEqual({});
   });
 });
