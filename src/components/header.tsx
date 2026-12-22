@@ -54,18 +54,18 @@ export async function Header({ user }: { user: Profile | null }) {
 
   return (
     <header className="bg-card/85 sticky top-0 z-30 border-b backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center gap-2 px-2 py-2.5 min-[400px]:px-4 sm:gap-3">
+      <div className="mx-auto flex max-w-5xl items-center gap-2 px-2 xl:max-w-6xl py-2.5 min-[400px]:px-4 sm:gap-3">
         <Link href="/">
           <Logo />
         </Link>
         <DesktopNav links={links} admin={admin} />
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
           <LangToggle />
           <ThemeToggle />
           {user ? (
-            <div className="hidden items-center gap-3 text-sm font-semibold whitespace-nowrap lg:flex">
+            <div className="hidden min-w-0 items-center gap-3 text-sm font-semibold whitespace-nowrap lg:flex">
               {/* a long name would squeeze the links, so it waits for a wide screen */}
-              <span className="hidden max-w-40 truncate xl:block">
+              <span className="hidden max-w-40 min-w-0 truncate xl:block">
                 <Name name={user.fullName} look={look && { ...look, alumni: false }} />
               </span>
               {/* outside the truncated name, so it is never cut */}

@@ -2,7 +2,6 @@
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import { Dialog } from 'radix-ui';
-import { useRef } from 'react';
 import { Gull } from './gull';
 import { StreakDots } from './streak-card';
 import { Button } from './ui/button';
@@ -11,16 +10,11 @@ const key = 'gift-popup-until';
 /** Whether "Do not appear again for 24 hours" was ticked less than a day ago, on this device. */
 export const popupHidden = () => Number(localStorage.getItem(key)) > Date.now();
 
-/** How far the 30 days are, shown on opening the site. However it is closed, the tick is honoured. */
+/** How far the 30 days are, shown on opening the site. The tick is saved at once, so it holds however the page is left. */
 export function GiftPopup({ days, onClose }: { days: number; onClose: () => void }) {
-  const hide = useRef(false);
   const done = Math.min(days, 30);
-  const close = () => {
-    if (hide.current) localStorage.setItem(key, String(Date.now() + 86_400_000));
-    onClose();
-  };
   return (
-    <Dialog.Root open onOpenChange={(open) => !open && close()}>
+    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
         <Dialog.Content className="bg-card text-card-foreground animate-in fade-in motion-reduce:animate-none fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid max-h-[calc(100svh-1.5rem)] gap-3 overflow-y-auto rounded-2xl border p-5 shadow-xl sm:inset-x-0 sm:top-1/2 sm:bottom-auto sm:mx-auto sm:w-96 sm:-translate-y-1/2">
@@ -44,7 +38,7 @@ export function GiftPopup({ days, onClose }: { days: number; onClose: () => void
             </Button>
           </Dialog.Close>
           <label className="flex min-h-11 cursor-pointer items-center gap-2">
-            <input type="checkbox" onChange={(e) => (hide.current = e.target.checked)} />
+            <input type="checkbox" onChange={(e) => (e.target.checked ? localStorage.setItem(key, String(Date.now() + 86_400_000)) : localStorage.removeItem(key))} />
             Do not appear again for 24 hours
           </label>
         </Dialog.Content>

@@ -18,18 +18,18 @@ const tag = (href: string) => (href.includes('#') ? 'a' : Link) as typeof Link;
 export function DesktopNav({ links, admin }: { links: NavLink[]; admin: NavLink[] }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="hidden items-center whitespace-nowrap lg:flex xl:gap-1">
+    <nav aria-label="Main" className="hidden items-center whitespace-nowrap lg:flex">
       {links.map((l) => {
         const To = tag(l.href);
         return (
-          <To key={l.href} href={l.href} aria-current={here(path, l.href) ? 'page' : undefined} className={cn(pill, 'lg:px-2 xl:px-3', here(path, l.href) && 'bg-secondary text-primary')}>
+          <To key={l.href} href={l.href} aria-current={here(path, l.href) ? 'page' : undefined} className={cn(pill, 'lg:px-2', here(path, l.href) && 'bg-secondary text-primary')}>
             {l.label}
           </To>
         );
       })}
       {admin.length > 0 && (
         <DropdownMenu>
-          <DropdownMenuTrigger className={cn(pill, 'flex cursor-pointer items-center gap-1 lg:px-2 xl:px-3', path.startsWith('/admin') && 'bg-secondary text-primary')}>
+          <DropdownMenuTrigger className={cn(pill, 'flex cursor-pointer items-center gap-1 lg:px-2', path.startsWith('/admin') && 'bg-secondary text-primary')}>
             Admin <ChevronDown className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent>

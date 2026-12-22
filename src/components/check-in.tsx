@@ -32,10 +32,11 @@ export function CheckIn() {
       checkInAction().then(
         (answer) => {
           if (answer?.gift) setGift(answer.gift);
-          // only the first answer: not over a live class, not over the page that already shows it
+          // only the first answer: not over a live class or the page that already shows it, nor on /about, whose links reload the site.
+          // Days are 0 only for the rest of a gift day.
           if (answer && !opened.current) {
             opened.current = true;
-            if (!answer.gift && !/\/room$|^\/events$/.test(location.pathname) && !popupHidden()) setDays(answer.days);
+            if (answer.days > 0 && !answer.gift && !/\/room$|^\/(events|about)$/.test(location.pathname) && !popupHidden()) setDays(answer.days);
           }
           // so the count on the page is today's
           if (answer?.counted) router.refresh();
