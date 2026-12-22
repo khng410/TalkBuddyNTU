@@ -1,6 +1,7 @@
 import { SeaAnimal } from '@/components/animals';
 import { Booked } from '@/components/booked';
 import { ClassFacts } from '@/components/class-facts';
+import { Fold } from '@/components/fold';
 import { ErrorBanner, SuccessBanner } from '@/components/error-banner';
 import { Section } from '@/components/section';
 import { SubmitButton } from '@/components/submit';
@@ -16,7 +17,7 @@ import { looksFor } from '@/lib/shop';
 import { signedIn } from '@/lib/web';
 import { Name } from '../../name';
 import { ClassBuilder } from '../class-builder';
-import { adminCancel, cancel, cancelTurnout, confirm, join, leave, remove, restore, save } from './actions';
+import { adminCancel, blockStudent, cancel, cancelTurnout, confirm, join, leave, remove, restore, save } from './actions';
 import { Countdown } from './countdown';
 import { Logbook } from './logbook';
 import { Memo } from './memo';
@@ -59,6 +60,11 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   const looks = await looksFor([meeting.tutor_id, ...joined.map((s) => s.user_id)]);
 
   const isOpenToMe = open && (hosting || mine?.status === 'joined');
+  const block = (studentId: string, name: string) => (
+    <form action={blockStudent.bind(null, id, studentId)}>
+      <SubmitButton look="danger" confirm={`Block ${name} from all your classes?`}>Block</SubmitButton>
+    </form>
+  );
 
   return (
     <>
@@ -72,7 +78,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
         <div className="flex flex-wrap gap-2">
           <Badge variant="secondary">{meeting.language}</Badge>
           <Badge variant="outline">{meeting.level}</Badge>
-          <Badge className={meeting.status === 'live' ? 'bg-cta text-cta-foreground animate-pulse' : ''}>{meeting.status}</Badge>
+          {meeting.status === 'live' && <Badge className="bg-cta text-cta-foreground animate-pulse">Live now</Badge>}
         </div>
         <h1 className="mt-3">{meeting.topic}</h1>
         {meeting.about && <p className="whitespace-pre-line wrap-break-word">{meeting.about}</p>}
@@ -139,18 +145,24 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
               {joined.map((s) => (
                 <li key={s.user_id} className="row justify-between">
                   <Name name={s.profiles.full_name} look={looks[s.user_id]} />
-                  {open && <form action={remove.bind(null, id, s.user_id)}><SubmitButton look="danger" confirm={`Remove ${s.profiles.full_name} from this class?`}>Remove</SubmitButton></form>}
+                  <div className="row">
+                    {open && <form action={remove.bind(null, id, s.user_id)}><SubmitButton look="quiet" confirm={`Remove ${s.profiles.full_name} from this class?`}>Remove</SubmitButton></form>}
+                    {block(s.user_id, s.profiles.full_name)}
+                  </div>
                 </li>
               ))}
             </ul>
-            {open && removed.length > 0 && (
+            {removed.length > 0 && (
               <>
                 <h3>Removed</h3>
                 <ul>
                   {removed.map((s) => (
                     <li key={s.user_id} className="row justify-between">
                       <span>{s.profiles.full_name}</span>
-                      <form action={restore.bind(null, id, s.user_id)}><SubmitButton look="quiet">Let back in</SubmitButton></form>
+                      <div className="row">
+                        {open && <form action={restore.bind(null, id, s.user_id)}><SubmitButton look="quiet">Let back in</SubmitButton></form>}
+                        {block(s.user_id, s.profiles.full_name)}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -158,10 +170,10 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
             )}
           </Section>
           {meeting.status === 'scheduled' && (
-            <Section title="Edit">
+            <Fold title="Edit this class">
               {/* a new key after a save, so the form starts again from what was saved */}
               <ClassBuilder key={JSON.stringify(meeting)} meeting={meeting} tutor={user.fullName} action={save.bind(null, id)} submit="Save" />
-            </Section>
+            </Fold>
           )}
         </>
       )}
@@ -170,13 +182,13 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
       <Safety meeting={meeting} user={user} />
 
       {hosting && meeting.status === 'scheduled' && (
-        <Section title="Cancel this class" className="border-destructive/40">
+        <Fold title="Cancel this class" className="border-destructive/40">
           <form action={cancel.bind(null, id)}>
             <p>Less than 12 hours before the start, cancelling gives you a flag.</p>
             <label>Reason <textarea name="reason" maxLength={500} required /></label>
             <SubmitButton look="danger">Cancel this class</SubmitButton>
           </form>
-        </Section>
+        </Fold>
       )}
       {open && !hosting && user.adminLevel !== 'none' && (
         <Section title="Admin" className="border-destructive/40">

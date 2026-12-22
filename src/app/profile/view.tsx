@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Empty } from '@/components/empty';
 import { ErrorBanner } from '@/components/error-banner';
 import { KindTabs } from '@/components/kind-tabs';
@@ -95,7 +96,9 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
         <h2>Your items</h2>
         <KindTabs base="/profile" current={kind} />
         {shown.length === 0 ? (
-          <Empty title={hasItems ? 'Nothing of this kind yet.' : 'You have no items yet.'} />
+          <Empty title={hasItems ? 'Nothing of this kind yet.' : 'You have no items yet.'}>
+            <Link href="/shop">Visit the shop</Link>
+          </Empty>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {shown.map((item) => (

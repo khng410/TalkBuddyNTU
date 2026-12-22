@@ -76,7 +76,7 @@ export async function newCard(tutorId: string, meetingId: string, question?: str
     if (meeting.language !== 'English') throw new AppError('Ready cards are in English only. Type your own question.');
     card = pick((CARDS[meeting.level] ?? CARDS.B1).filter((c) => c.question !== meeting.card?.question));
   }
-  await setCard(meetingId, { card, speaker_id: null });
+  await setCard(meetingId, { card, speaker_id: meeting.speaker_id });
 }
 
 export async function clearCard(tutorId: string, meetingId: string) {

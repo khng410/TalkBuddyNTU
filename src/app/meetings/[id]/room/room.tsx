@@ -72,12 +72,25 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
   const [choice, setChoice] = useState(preview ? null : { mic: true, camera: true });
   const [problem, setProblem] = useState('');
   const [removed, setRemoved] = useState(false);
+  const [lost, setLost] = useState(false);
+  const explain = (e: Error) =>
+    setProblem(e.name === 'NotAllowedError' ? 'Allow the camera and microphone for this site in your browser settings.' : 'Something went wrong with the video connection.');
   if (removed) {
     return (
       <div role="alert" className="room-removed">
         <Empty title="You were removed from this class.">
           If that was a mistake, the tutor can let you back in; then reload this page.{' '}
           <Link href={`/meetings/${meetingId}`}>Back to the class page</Link>
+        </Empty>
+      </div>
+    );
+  }
+  if (lost) {
+    return (
+      <div role="alert" className="room-removed">
+        <Empty title="Connection lost.">
+          <button type="button" className="text-primary cursor-pointer font-bold underline" onClick={() => location.reload()}>Rejoin the class</button>{' '}
+          or <Link href={`/meetings/${meetingId}`}>go back to the class page</Link>
         </Empty>
       </div>
     );
@@ -94,11 +107,13 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
           audio={choice.mic}
           video={choice.camera}
           onDisconnected={(reason) => {
-            if (reason !== DisconnectReason.PARTICIPANT_REMOVED) return router.push(`/meetings/${meetingId}`);
+            // leaving on purpose or the class ending goes back to its page; anything else was not meant
+            if (reason === DisconnectReason.CLIENT_INITIATED || reason === DisconnectReason.ROOM_DELETED) return router.push(`/meetings/${meetingId}`);
+            if (reason !== DisconnectReason.PARTICIPANT_REMOVED) return setLost(true);
             setRemoved(true);
             notify('You were removed from this class.');
           }}
-          onError={(e) => setProblem(e.message)}
+          onError={explain}
           data-lk-theme="default"
           className="room-video relative"
         >
@@ -122,7 +137,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
               onValidate={() => true}
               joinLabel="Join class"
               onSubmit={(v) => setChoice({ mic: v.audioEnabled, camera: v.videoEnabled && !camBlocked })}
-              onError={(e) => setProblem(e.message)}
+              onError={explain}
             />
           </div>
         </>

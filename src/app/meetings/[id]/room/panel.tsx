@@ -10,7 +10,7 @@ import { PresenceProvider } from './presence';
 import { TutorView } from './panel-view';
 import { useRoomState } from './use-room-state';
 
-type Props = { title: string; tier: number; meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean; stage: React.ReactNode; startsAt: string };
+type Props = { title: string; tier: number; meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean; stage: React.ReactNode; startsAt: string; ready: boolean };
 
 export function TutorRoom({ meetingId, first, ...props }: Props) {
   const router = useRouter();

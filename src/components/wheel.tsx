@@ -248,7 +248,7 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal }
             <tr className="text-muted-foreground text-left text-xs">
               <th className="pb-1 font-semibold">Rarity</th>
               <th className="pb-1 font-semibold">Chance</th>
-              <th className="pb-1 text-right font-semibold">Lucky points if you own it</th>
+              <th className="pb-1 text-right font-semibold">Extra lucky points if you already have it</th>
             </tr>
           </thead>
           <tbody>

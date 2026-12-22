@@ -32,11 +32,6 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
           </Button>
         )}
       </div>
-      {!user.personalEmail && (
-        <p className="text-muted-foreground text-sm">
-          <Link href="/profile">Graduating one day? Link a personal account to keep your points and items.</Link>
-        </p>
-      )}
       {mine.length > 0 && (
         <section aria-labelledby="next" className="bg-card border-primary my-4 rounded-2xl border-2 p-4">
           <h2 id="next" className="m-0 text-lg">Your next classes</h2>
@@ -76,6 +71,11 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
             </Link>
           ))}
         </div>
+      )}
+      {!user.personalEmail && (
+        <p className="text-muted-foreground text-sm">
+          <Link href="/profile">Graduating one day? Link a personal account to keep your points and items.</Link>
+        </p>
       )}
       {past.length > 0 && (
         <>

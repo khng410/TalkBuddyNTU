@@ -29,7 +29,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       <h1>People</h1>
       <ErrorBanner error={error} />
       <div className="table-box">
-      <table>
+      <table className="people">
         <thead><tr><th>Name</th><th>Email</th><th>Tutor</th><th>Actions</th></tr></thead>
         <tbody>
           {(await listUsers(me.id)).map((u) => (

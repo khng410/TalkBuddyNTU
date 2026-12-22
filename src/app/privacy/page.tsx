@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: 'Privacy - TalkBuddyNTU' };
 
 export default function Privacy() {
   return (
-    <>
+    <div className="max-w-prose">
       <h1>Privacy</h1>
       <p>TalkBuddyNTU is a site where students of Nha Trang University practise speaking with tutors. Last updated 16 December 2026.</p>
 
@@ -46,6 +46,6 @@ export default function Privacy() {
         You can ask for a copy of your information, a correction or deletion. Some records, such as points history, may have to be kept. Write to{' '}
         <a href={`mailto:${contact}`}>{contact}</a>.
       </p>
-    </>
+    </div>
   );
 }

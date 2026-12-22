@@ -210,8 +210,11 @@ describe('speaking cards', () => {
     const drawn = await roomState(m.student, m.id);
     expect(drawn.card?.question).toBeTruthy();
     expect(drawn.card?.starters.length).toBeGreaterThanOrEqual(2);
+    await nextSpeaker(m.host, m.id, [m.student]);
     await newCard(m.host, m.id);
-    expect((await roomState(m.student, m.id)).card?.question).not.toBe(drawn.card?.question);
+    const redrawn = await roomState(m.student, m.id);
+    expect(redrawn.card?.question).not.toBe(drawn.card?.question);
+    expect(redrawn).toMatchObject({ yourTurn: true });
     await newCard(m.host, m.id, '  What did you eat today?  ');
     expect((await roomState(m.student, m.id)).card).toEqual({ question: 'What did you eat today?', starters: [] });
     await nextSpeaker(m.host, m.id, [m.student]);

@@ -35,5 +35,5 @@ export function PhotoInput({ required = true, max = 1024, label = 'Choose a phot
       input.reportValidity();
     }
   }
-  return <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required={required} aria-label={label} onChange={shrinkChosen} className="max-w-full text-sm" />;
+  return <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required={required} aria-label={label} onChange={shrinkChosen} className="w-full min-w-0 text-sm" />;
 }

@@ -55,7 +55,7 @@ export function SubmitButton({
       {mine && <LoaderCircle className="animate-spin" aria-hidden="true" />}
       {children}
     </Button>
-    {confirm && <ConfirmDialog open={asking} onOpenChange={setAsking} title={confirm} confirmLabel={typeof children === 'string' ? children : 'Yes'} onConfirm={() => button.current?.form?.requestSubmit()} />}
+    {confirm && <ConfirmDialog open={asking} onOpenChange={setAsking} title={confirm} variant={look === 'danger' ? 'destructive' : 'default'} confirmLabel={typeof children === 'string' ? children : 'Buy'} onConfirm={() => button.current?.form?.requestSubmit()} />}
     </>
   );
 }

@@ -44,14 +44,14 @@ export function SpeakingCard({ state, className = '' }: { state: RoomState; clas
 }
 
 /** The tutor's buttons for the card and the turns. */
-export function CardControls({ state, busy, deal }: { state: RoomState; busy: boolean; deal: (d: Deal) => void }) {
+export function CardControls({ state, busy, deal, ready }: { state: RoomState; busy: boolean; deal: (d: Deal) => void; ready: boolean }) {
   const present = usePresence();
   const [question, setQuestion] = useState('');
   return (
     <section className="room-dealer bg-card mb-3 rounded-2xl border p-3 shadow-sm">
       <h2 className="text-muted-foreground m-0 mb-1.5 text-xs font-bold uppercase">Speaking card</h2>
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" disabled={busy} onClick={() => deal({ type: 'new' })}>New card</Button>
+        {ready && <Button variant="outline" disabled={busy} onClick={() => deal({ type: 'new' })}>New card</Button>}
         <Button className="bg-cta text-cta-foreground hover:bg-cta/85 font-bold" disabled={busy} onClick={() => deal({ type: 'next', present })}>Next speaker</Button>
         {(state.card || state.speaker) && <Button variant="ghost" disabled={busy} onClick={() => deal({ type: 'clear' })}>Clear</Button>}
       </div>
@@ -63,7 +63,7 @@ export function CardControls({ state, busy, deal }: { state: RoomState; busy: bo
           setQuestion('');
         }}
       >
-        <input className="min-w-0 flex-1" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={200} required aria-label="Your own question" placeholder="Or type your own question" />
+        <input className="min-w-0 flex-1" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={200} required aria-label="Your own question" placeholder={ready ? 'Or type your own question' : 'Type your question'} />
         <Button type="submit" variant="outline" disabled={busy}>Show</Button>
       </form>
     </section>

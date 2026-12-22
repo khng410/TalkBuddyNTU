@@ -23,6 +23,8 @@ type Props = {
   error: string;
   act: (action: HostAction) => void;
   deal: (d: Deal) => void;
+  /** there are ready cards for this class's language */
+  ready?: boolean;
   /** the sounds button and the pop-up notices */
   tools: React.ReactNode;
   stage: React.ReactNode;
@@ -35,7 +37,7 @@ type Props = {
 const off = 'border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive dark:border-destructive/50 dark:bg-destructive/20';
 
 /** The tutor's room: what concerns the class in the top bar, what concerns people beside the video. */
-export function TutorView({ title, tier, state, locked, screenShare, micsOff, camerasOff, busy, error, act, deal, tools, stage, startsAt, chat, messages }: Props) {
+export function TutorView({ title, tier, state, locked, screenShare, micsOff, camerasOff, busy, error, act, deal, ready = true, tools, stage, startsAt, chat, messages }: Props) {
   const [tab, setTab] = useState<'chat' | 'people'>('chat');
   const [asking, setAsking] = useState<{ title: string; label: string; action: HostAction } | null>(null);
   // how many messages there were when the chat was last in sight
@@ -108,7 +110,7 @@ export function TutorView({ title, tier, state, locked, screenShare, micsOff, ca
       <div className="room-grid">
         <div className="room-stage">{stage}</div>
         <div className="room-side">
-          <CardControls state={state} busy={busy} deal={deal} />
+          <CardControls state={state} busy={busy} deal={deal} ready={ready} />
           <section className="bg-card rounded-2xl border p-3 shadow-sm">
             <div className="bg-muted mb-3 flex gap-1 rounded-xl p-1">
               {tabButton('chat', (

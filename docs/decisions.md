@@ -322,6 +322,18 @@ Design: `superpowers/specs/2026-12-22-speaking-cards-design.md`.
 | 247 | Publish the same day, 4 days before the demo | Owner | To have it in the demo |
 | 248 | AI feedback and solo practice skipped for now; next come a 30-day login gift (30 days in a row, special item), a weekly goal and class requests, one at a time | Owner | |
 
+## Fixes after the design review (2026-12-22)
+
+Review: 25/40, saved locally in `.impeccable/critique/`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 249 | Fix all P1, then P2 and P3 review findings on the speaking-cards branch | Owner | Before the 26/12 demo |
+| 250 | A "Done" flash of 0.1 second after actions that save something (not after opening pages or switching theme) | Owner asked; Claude chose which actions | |
+| 251 | Block, Remove, Give up my seat, Deactivate, Remove tutor, admin level, Delete photo and buying now ask first | Claude | One tap could not be taken back |
+| 252 | Phones get a bottom bar (Classes, My classes, Shop, Profile); forms and admin pages drop the bottom reef; every page has "Pause motion" | Claude, from the review | Reach and calm |
+| 253 | F16 (dark checkboxes) not fixed: it came from how the screenshots switched theme | Claude | Not a real fault |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

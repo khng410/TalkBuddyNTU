@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { AlertDialog as Primitive } from 'radix-ui';
 
 /** The app's own "are you sure?" box. Escape, a click outside and Cancel close it without acting. */
-export function ConfirmDialog({ open, onOpenChange, title, confirmLabel, onConfirm }: { open: boolean; onOpenChange: (open: boolean) => void; title: string; confirmLabel: string; onConfirm: () => void }) {
+export function ConfirmDialog({ open, onOpenChange, title, confirmLabel, onConfirm, variant = 'destructive' }: { open: boolean; onOpenChange: (open: boolean) => void; title: string; confirmLabel: string; onConfirm: () => void; variant?: 'destructive' | 'default' }) {
   return (
     <Primitive.Root open={open} onOpenChange={onOpenChange}>
       <Primitive.Portal>
@@ -16,7 +16,7 @@ export function ConfirmDialog({ open, onOpenChange, title, confirmLabel, onConfi
               <Button variant="outline">Cancel</Button>
             </Primitive.Cancel>
             <Primitive.Action asChild>
-              <Button variant="destructive" onClick={onConfirm}>{confirmLabel}</Button>
+              <Button variant={variant} onClick={onConfirm}>{confirmLabel}</Button>
             </Primitive.Action>
           </div>
         </Primitive.Content>

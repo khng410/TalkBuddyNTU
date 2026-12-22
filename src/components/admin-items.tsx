@@ -1,4 +1,5 @@
 'use client';
+import { done } from '@/components/done';
 import { useState, useTransition } from 'react';
 import { Empty } from '@/components/empty';
 import { LookEditor, type Upload } from '@/components/look-editor';
@@ -61,7 +62,10 @@ export function AdminItems({ items, initial, change, remove, upload }: { items: 
       // a lost connection must not take the ticks and typed text with it
       const answer: Awaited<Answer> = await action().catch(() => ({ error: 'Could not reach the server. Check the list before trying again.' }));
       setSaid(answer);
-      if (!answer.error) after();
+      if (!answer.error) {
+        after();
+        done();
+      }
     });
 
   /** Says in the confirm box how many of the items are not in the list right now. */

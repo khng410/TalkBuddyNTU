@@ -1,4 +1,5 @@
 'use client';
+import { done } from '@/components/done';
 import { Gull } from '@/components/gull';
 import { Button } from '@/components/ui/button';
 import { clockVN } from '@/lib/time';
@@ -41,9 +42,13 @@ export function Chat({ meetingId, onCount }: { meetingId: string; onCount?: (cou
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [error, setError] = useState('');
   const [busy, start] = useTransition();
+  const [draft, setDraft] = useState('');
 
   useEffect(() => {
-    const load = async () => setMessages((await chat(meetingId)).messages ?? []);
+    const load = async () => {
+      const next = (await chat(meetingId)).messages;
+      setMessages((old) => next ?? old);
+    };
     load();
     const timer = setInterval(load, 3000);
     return () => clearInterval(timer);
@@ -57,6 +62,10 @@ export function Chat({ meetingId, onCount }: { meetingId: string; onCount?: (cou
       const result = await say(meetingId, String(form.get('text') ?? ''));
       setError(result.error ?? '');
       if (result.messages) setMessages(result.messages);
+      if (!result.error) {
+        setDraft('');
+        done();
+      }
     });
 
   return (
@@ -73,7 +82,7 @@ export function Chat({ meetingId, onCount }: { meetingId: string; onCount?: (cou
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <form action={send} className="row flex-nowrap">
-        <input name="text" className="min-w-0 flex-1 rounded-full! px-4" aria-label="Message" placeholder="Message" maxLength={500} required autoComplete="off" />
+        <input name="text" value={draft} onChange={(e) => setDraft(e.target.value)} className="min-w-0 flex-1 rounded-full! px-4" aria-label="Message" placeholder="Message" maxLength={500} required autoComplete="off" />
         <Button type="submit" disabled={busy} className="size-10 shrink-0 rounded-full p-0" aria-label="Send">
           <SendHorizontal />
         </Button>

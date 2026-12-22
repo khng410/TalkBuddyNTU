@@ -7,6 +7,9 @@ import { Reef } from '@/components/reef';
 import { SeaStrip } from '@/components/sea-strip';
 import { Theme } from '@/components/theme';
 import { ToTop } from '@/components/to-top';
+import { OnPlayPages } from '@/components/on-play-pages';
+import { StillButton } from '@/components/still';
+import { TabBar } from '@/components/tab-bar';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
 import { seaPhase } from '@/lib/sea';
@@ -41,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* signed in only: the home page has its own sea */}
           {user && <SeaStrip />}
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 scroll-mt-16 px-4 py-6 outline-none">{children}</main>
-          {user && <Reef />}
+          {user && <OnPlayPages><Reef /></OnPlayPages>}
           <footer className="text-muted-foreground border-t text-sm">
             <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-3 px-4 py-5">
               <span>Every NTU student deserves a friendly place to practise speaking out loud.</span>
@@ -49,10 +52,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/about">About</Link>
                 <a href="/about#contact">Contact</a>
                 <Link href="/privacy">Privacy</Link>
+                <StillButton />
               </span>
             </div>
           </footer>
           <ToTop />
+          {user && <TabBar />}
         </Theme>
       </body>
     </html>

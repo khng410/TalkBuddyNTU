@@ -87,7 +87,7 @@ export function PriceSlider({ min, max, onChange }: { min: string; max: string; 
         <input type="range" data-slot="slider" min={0} max={100} value={highAt} aria-label="Highest price" aria-valuetext={`${high} points`} onChange={(e) => setHighSafe(pointsAt(Number(e.target.value)))} className={grab} />
       </div>
       {/* where each rarity starts, so the curve explains itself */}
-      <div className="text-muted-foreground relative h-9 text-[10px] leading-tight font-semibold" aria-hidden="true">
+      <div className="text-muted-foreground relative h-10 text-xs leading-tight font-semibold" aria-hidden="true">
         {MARKS.map(([name, points]) => (
           <span key={name}>
             <span className="bg-border absolute top-0 h-2 w-px" style={{ left: at(positionOf(points)) }} />
