@@ -374,6 +374,7 @@ Design: `superpowers/specs/2026-12-22-events-popup-design.md`.
 | 269 | Events is a fifth bottom tab on phones | Owner; Claude recommended it | One tap away |
 | 270 | The gift card moved from the profile to Events; only owners manage events; the 24-hour choice is kept in the browser | Claude, in the design the owner approved | One place for the gift; no extra database work |
 | 271 | Load the impeccable skill before any screen design, planning included | Owner | |
+| 272 | The gift pop-up is a Japanese sea stamp card: woodblock waves, a red sun (moon in dark mode), one red stamp a day | Owner asked for Japanese and sea style; Claude drew it | |
 
 ## Open
 
