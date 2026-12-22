@@ -159,7 +159,7 @@ describe('room controls', () => {
     const other = await createUser();
     await expect(raiseHand(other.id, m.id)).rejects.toThrow('not in this class');
     await expect(roomState(other.id, m.id)).rejects.toThrow('not in this class');
-    await expect(hostAction(m.student, m.id, { type: 'allowMic', userId: m.student })).rejects.toThrow('your meeting');
+    await expect(hostAction(m.student, m.id, { type: 'allowMic', userId: m.student })).rejects.toThrow('your class');
     await expect(hostAction(m.host, m.id, { type: 'allowMic', userId: other.id })).rejects.toThrow('not in this class');
     await raiseHand(m.student, m.id);
     await lowerHand(m.student, m.id);
@@ -260,9 +260,9 @@ describe('speaking cards', () => {
 
   test('only the tutor deals cards, and not after the class', async () => {
     const m = await setup();
-    await expect(newCard(m.student, m.id)).rejects.toThrow('your meeting');
-    await expect(nextSpeaker(m.student, m.id, [m.student])).rejects.toThrow('your meeting');
-    await expect(clearCard(m.student, m.id)).rejects.toThrow('your meeting');
+    await expect(newCard(m.student, m.id)).rejects.toThrow('your class');
+    await expect(nextSpeaker(m.student, m.id, [m.student])).rejects.toThrow('your class');
+    await expect(clearCard(m.student, m.id)).rejects.toThrow('your class');
     await sql(`update meetings set status = 'ended' where id = $1`, [m.id]);
     await expect(newCard(m.host, m.id)).rejects.toThrow('over');
   });

@@ -10,7 +10,7 @@ import { minutesPresent } from './settle';
 
 export async function rate(studentId: string, meetingId: string, stars: number, comment = '') {
   const meeting = await getMeeting(meetingId);
-  if (meeting?.status !== 'ended') throw new AppError('You can rate after the meeting has ended');
+  if (meeting?.status !== 'ended') throw new AppError('You can rate after the class has ended');
   const signup = (await listSignups(meetingId)).find((s) => s.user_id === studentId);
   // someone the tutor removed does not get to rate them
   if (signup?.status !== 'joined' || !(await attendanceOf(meetingId))[studentId]) {
@@ -20,7 +20,7 @@ export async function rate(studentId: string, meetingId: string, stars: number, 
   const { error } = await db()
     .from('ratings')
     .insert({ meeting_id: meetingId, student_id: studentId, stars, comment: comment.trim().slice(0, 500) });
-  if (error) throw error.code === '23505' ? new AppError('You already rated this meeting') : error;
+  if (error) throw error.code === '23505' ? new AppError('You already rated this class') : error;
 }
 
 export async function ratingsFor(viewerId: string, meetingId: string) {
@@ -50,7 +50,7 @@ export async function block(tutorId: string, studentId: string) {
     .eq('user_id', studentId)
     .eq('meetings.tutor_id', tutorId);
   if (error) throw error;
-  if (!theirs.length) throw new AppError('You can only block students from your meetings');
+  if (!theirs.length) throw new AppError('You can only block students from your classes');
   const added = await db().from('blocks').upsert({ tutor_id: tutorId, student_id: studentId });
   if (added.error) throw added.error;
   await log({ actorId: tutorId, action: 'tutor.block', subjectId: studentId });

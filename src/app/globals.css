@@ -850,7 +850,15 @@ html[data-still] .sea-scene * { animation-play-state: paused !important; }
 
 /* fingers need 44px: chips, pagers, menu buttons and footer links on touch screens */
 @media (pointer: coarse) {
-  [data-slot='tab'], [data-slot='clear'], header [data-slot='button'] { min-height: 2.75rem; min-width: 2.75rem; }
+  [data-slot='tab'], [data-slot='clear'], [data-slot='page-link'], header button, main button:not(.sea-scene *), main nav a, nav[aria-label='Pages'] a, footer a { min-height: 2.75rem; min-width: 2.75rem; }
+  header a, main nav a { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; }
+  header nav a { justify-content: flex-start; }
+  main summary, main label:has(> input[type='checkbox']), main label:has(> input[type='radio']):not(.stars label) { min-height: 2.75rem; min-width: 2.75rem; }
+  /* a link that is a line of its own; links inside a sentence stay as they are */
+  main p > a:only-child, main li > a:only-child { display: inline-block; padding-block: 0.75rem; }
+  nav[aria-label='Pages'] a { display: inline-flex; align-items: center; justify-content: center; }
+  main input:not([type='checkbox'], [type='radio'], [type='range']), main select { min-height: 2.75rem; }
+  .sea-scene [data-slot='button']::after { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100%, 2.75rem); height: max(100%, 2.75rem); }
   input[type='checkbox'], input[type='radio']:not(.sr-only) { width: 1.25rem; height: 1.25rem; }
   footer a, footer button { display: inline-block; padding-block: 0.75rem; }
 }

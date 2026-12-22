@@ -55,7 +55,7 @@ describe('chat, notes and memo', () => {
     const m = await held();
     await sendChat(m.students[0].id, m.id, 'How much is this?');
     await saveTutorNotes(m.tutor.id, m.id, { words: 'bargain', mistakes: 'much/many', practise: 'prices' });
-    await expect(saveTutorNotes(m.students[0].id, m.id, { words: 'x', mistakes: '', practise: '' })).rejects.toThrow('your meeting');
+    await expect(saveTutorNotes(m.students[0].id, m.id, { words: 'x', mistakes: '', practise: '' })).rejects.toThrow('your class');
     await m.end();
     const page = await memo(m.students[0].id, m.id);
     expect(page).toMatchObject({

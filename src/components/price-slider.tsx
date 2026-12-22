@@ -1,4 +1,5 @@
 'use client';
+import { count } from '@/lib/count';
 import { useState } from 'react';
 import { pointsAt, positionOf, TOP } from '@/lib/price-scale';
 
@@ -83,8 +84,8 @@ export function PriceSlider({ min, max, onChange }: { min: string; max: string; 
         <Bubble position={lowAt} points={low} />
         <Bubble position={highAt} points={high} />
         {/* when both handles sit at the right end the low one must be on top, or it could never be pulled back */}
-        <input type="range" data-slot="slider" min={0} max={100} value={lowAt} aria-label="Lowest price" aria-valuetext={`${low} points`} onChange={(e) => setLowSafe(pointsAt(Number(e.target.value)))} className={grab} style={{ zIndex: lowAt > 90 ? 2 : 1 }} />
-        <input type="range" data-slot="slider" min={0} max={100} value={highAt} aria-label="Highest price" aria-valuetext={`${high} points`} onChange={(e) => setHighSafe(pointsAt(Number(e.target.value)))} className={grab} />
+        <input type="range" data-slot="slider" min={0} max={100} value={lowAt} aria-label="Lowest price" aria-valuetext={count(low, 'point')} onChange={(e) => setLowSafe(pointsAt(Number(e.target.value)))} className={grab} style={{ zIndex: lowAt > 90 ? 2 : 1 }} />
+        <input type="range" data-slot="slider" min={0} max={100} value={highAt} aria-label="Highest price" aria-valuetext={count(high, 'point')} onChange={(e) => setHighSafe(pointsAt(Number(e.target.value)))} className={grab} />
       </div>
       {/* where each rarity starts, so the curve explains itself */}
       <div className="text-muted-foreground relative h-10 text-xs leading-tight font-semibold" aria-hidden="true">

@@ -61,7 +61,7 @@ describe('ratings', () => {
   test('the tutor sees who attended and for how long', async () => {
     const m = await setup();
     expect(await attendanceReport(m.tutor.id, m.id)).toEqual([{ id: m.student.id, name: 'Hoa Pham', minutes: 40 }]);
-    await expect(attendanceReport(m.student.id, m.id)).rejects.toThrow('your meeting');
+    await expect(attendanceReport(m.student.id, m.id)).rejects.toThrow('your class');
   });
 
   test('a tutor whose approval was removed still sees the attendance of the classes they taught', async () => {
@@ -95,6 +95,6 @@ describe('reports and blocks', () => {
 
   test('a tutor can only block someone who signed up for one of their meetings', async () => {
     const m = await setup();
-    await expect(block(m.tutor.id, (await createUser()).id)).rejects.toThrow('your meetings');
+    await expect(block(m.tutor.id, (await createUser()).id)).rejects.toThrow('your classes');
   });
 });

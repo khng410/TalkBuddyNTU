@@ -1,5 +1,5 @@
 /** How long "Done" stays up, as the owner asked. */
-export const DONE_MS = 100;
+export const DONE_MS = 1000;
 
 /** A flash of "Done" after something the person did; nothing when the action came back with an error. */
 export function done() {

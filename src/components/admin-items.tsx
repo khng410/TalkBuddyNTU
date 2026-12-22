@@ -1,4 +1,5 @@
 'use client';
+import { count } from '@/lib/count';
 import { done } from '@/components/done';
 import { useState, useTransition } from 'react';
 import { Empty } from '@/components/empty';
@@ -171,7 +172,9 @@ export function AdminItems({ items, initial, change, remove, upload }: { items: 
         {view.rows.map((item) => (
           <li key={item.id} className={cn(card, 'mb-2 list-none')}>
             <div className="flex flex-wrap items-center gap-3">
-              <input type="checkbox" aria-label={`Select ${item.name}`} checked={selected.has(item.id)} onChange={(e) => tick([item.id], e.target.checked)} />
+              <label className="m-0 grid size-11 shrink-0 cursor-pointer place-items-center">
+                <input type="checkbox" aria-label={`Select ${item.name}`} checked={selected.has(item.id)} onChange={(e) => tick([item.id], e.target.checked)} />
+              </label>
               <span aria-hidden="true" className={cn('grid size-12 shrink-0 place-items-center rounded-full', item.active ? 'bg-secondary' : 'bg-muted opacity-60')}>
                 {item.type === 'frame' ? (
                   <span className="bg-card block size-7 rounded-md border-4" style={frameStyle(item.look, 4)} />
@@ -184,8 +187,8 @@ export function AdminItems({ items, initial, change, remove, upload }: { items: 
                 <p className="text-muted-foreground m-0 flex flex-wrap items-center gap-x-2 text-xs">
                   <RarityTag rarity={item.rarity} />
                   <span>{item.shop} {item.type.replace('_', ' ')}</span>
-                  <span>{item.price} points</span>
-                  <span>{item.owners} own it</span>
+                  <span>{count(item.price, 'point')}</span>
+                  <span>{item.owners} {item.owners === 1 ? 'owns' : 'own'} it</span>
                   {!item.active && <strong>Hidden</strong>}
                   {item.on_wheel && <span>on the wheel</span>}
                   {item.lucky_price !== null && <span>{item.lucky_price} lucky</span>}

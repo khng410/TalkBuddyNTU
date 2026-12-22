@@ -98,10 +98,10 @@ export function TutorView({ title, tier, state, locked, screenShare, micsOff, ca
           className="ml-2 h-10 rounded-full px-4 font-bold sm:ml-6"
           disabled={busy}
           onClick={() => {
-            setAsking({ title: 'End the meeting for everyone? This cannot be undone.', label: 'End meeting', action: { type: 'end' } });
+            setAsking({ title: 'End the class for everyone? This cannot be undone.', label: 'End class', action: { type: 'end' } });
           }}
         >
-          End meeting
+          End class
         </Button>
       </div>
       <ConfirmDialog open={!!asking} onOpenChange={(open) => !open && setAsking(null)} title={asking?.title ?? ''} confirmLabel={asking?.label ?? ''} onConfirm={() => asking && act(asking.action)} />

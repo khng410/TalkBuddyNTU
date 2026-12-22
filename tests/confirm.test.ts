@@ -44,7 +44,7 @@ describe('ticks and payment', () => {
   test('ticked and present students are paid, and the tutor; unticked and absent ones are not', async () => {
     const m = await held('2026-10-02T10:00:00+07:00', [40, 40, 40, 5]);
     await endMeeting(m.id, m.end);
-    await expect(confirmParticipants(m.students[0], m.id, [m.students[0]])).rejects.toThrow('your meeting');
+    await expect(confirmParticipants(m.students[0], m.id, [m.students[0]])).rejects.toThrow('your class');
     await confirmParticipants(m.tutor, m.id, [m.students[0], m.students[1], m.students[3]]);
     expect(await earned(m.tutor)).toEqual([20]);
     expect(await earned(m.students[0])).toEqual([10]);

@@ -73,8 +73,8 @@ export function ShopBrowser({ shops, owned, isTutor, initial, buy, wear, takeOff
         <p className="bg-card text-card-foreground mt-0 mb-4 flex w-fit items-center gap-2 rounded-full py-1.5 pr-5 pl-3 shadow-md">
           <PearlIcon className="size-9" />
           <span>
-            <strong className="text-2xl font-extrabold">{shop.points}</strong> points{' '}
-            <a href="/about#faq" className="text-sm font-semibold">How to earn</a>
+            <strong className="text-2xl font-extrabold">{shop.points}</strong> {shop.points === 1 ? 'point' : 'points'}{' '}
+            <a href="/about#faq" className="inline-block py-3 text-sm font-semibold">How to earn</a>
           </span>
         </p>
 
@@ -95,7 +95,7 @@ export function ShopBrowser({ shops, owned, isTutor, initial, buy, wear, takeOff
           ))}
         </nav>
 
-        <button type="button" aria-expanded={filters} onClick={() => setFilters((o) => !o)} className="bg-card text-card-foreground mb-4 rounded-full border px-4 py-2 text-sm font-semibold shadow-md sm:hidden">
+        <button type="button" aria-expanded={filters} onClick={() => setFilters((o) => !o)} className="bg-card text-card-foreground mb-4 min-h-11 rounded-full border px-4 py-2 text-sm font-semibold shadow-md sm:hidden">
           {filters ? 'Hide filters' : 'Search and filter'}
           {!filters && filtering && ' •'}
         </button>

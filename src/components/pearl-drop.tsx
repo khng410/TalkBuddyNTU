@@ -1,4 +1,5 @@
 'use client';
+import { count } from '@/lib/count';
 import { useEffect, useState } from 'react';
 
 type Props = { points: number; waiting?: boolean; once?: string };
@@ -32,7 +33,7 @@ export function PearlDrop({ points, waiting, once }: Props) {
   if (!shown) return null;
   // one pearl a point, up to what the jar holds; five to a row, from the bottom
   const pearls = Math.min(Math.max(points, 0), 25);
-  const says = points > 0 ? `+${points} points` : 'Your pearls are on the way!';
+  const says = points > 0 ? `+${count(points, 'point')}` : 'Your pearls are on the way!';
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">

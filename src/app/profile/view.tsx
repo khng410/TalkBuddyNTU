@@ -97,7 +97,7 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
         <KindTabs base="/profile" current={kind} />
         {shown.length === 0 ? (
           <Empty title={hasItems ? 'Nothing of this kind yet.' : 'You have no items yet.'}>
-            <Link href="/shop">Visit the shop</Link>
+            <Link href="/shop" className="inline-block py-3">Visit the shop</Link>
           </Empty>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

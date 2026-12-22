@@ -51,9 +51,9 @@ describe('meetings', () => {
     const [owner, other, student] = [await tutor(), await tutor(), await createUser()];
     const id = await createMeeting(owner.id, meetingInput());
     await bookAndConfirm(student.id, id);
-    await expect(updateMeeting(other.id, id, meetingInput())).rejects.toThrow('your meeting');
-    await expect(cancelByTutor(other.id, id, 'Sick')).rejects.toThrow('your meeting');
-    await expect(removeStudent(other.id, id, student.id)).rejects.toThrow('your meeting');
+    await expect(updateMeeting(other.id, id, meetingInput())).rejects.toThrow('your class');
+    await expect(cancelByTutor(other.id, id, 'Sick')).rejects.toThrow('your class');
+    await expect(removeStudent(other.id, id, student.id)).rejects.toThrow('your class');
     await updateMeeting(owner.id, id, meetingInput({ topic: 'Food' }));
     await cancelByTutor(owner.id, id, 'Sick');
     const { data } = await db().from('meetings').select('topic, status').eq('id', id).single();
@@ -86,7 +86,7 @@ describe('meetings', () => {
     await expect(bookAndConfirm(removed.id, id)).rejects.toThrow('removed');
     await db().from('blocks').insert({ tutor_id: t.id, student_id: blocked.id });
     await expect(bookAndConfirm(blocked.id, id)).rejects.toThrow('cannot join');
-    await expect(bookAndConfirm(t.id, id)).rejects.toThrow('own meeting');
+    await expect(bookAndConfirm(t.id, id)).rejects.toThrow('own class');
   });
 
   test('open meetings are listed with the tutor name', async () => {

@@ -333,6 +333,9 @@ Review: 25/40, saved locally in `.impeccable/critique/`.
 | 251 | Block, Remove, Give up my seat, Deactivate, Remove tutor, admin level, Delete photo and buying now ask first | Claude | One tap could not be taken back |
 | 252 | Phones get a bottom bar (Classes, My classes, Shop, Profile); forms and admin pages drop the bottom reef; every page has "Pause motion" | Claude, from the review | Reach and calm |
 | 253 | F16 (dark checkboxes) not fixed: it came from how the screenshots switched theme | Claude | Not a real fault |
+| 254 | "Done" stays 1 second (replaces the 0.1 of row 250) | Owner | 0.1 was too short to read |
+| 255 | People read "class" everywhere, never "meeting"; code, routes and database keep "meeting", and database messages are reworded where the app receives them | Owner asked; Claude chose how | No new migration needed |
+| 256 | Every tap target measured is at least 44px on touch screens; small scenery gets a larger catch area, not a larger drawing | Owner | |
 
 ## Open
 

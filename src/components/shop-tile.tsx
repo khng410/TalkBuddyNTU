@@ -1,3 +1,4 @@
+import { count } from '@/lib/count';
 import { PearlIcon } from '@/components/icons';
 import { fancy, glow, ItemArt } from '@/components/item-art';
 import { SubmitButton } from '@/components/submit';
@@ -41,7 +42,7 @@ export function ShopTile({ item, have, points, buy, wear, takeOff }: { item: Sho
       <div className="mt-auto grid w-full justify-items-center gap-1">
         {!have && (
           <form action={buy.bind(null, item.id)} className="m-0">
-            <SubmitButton look="cta" confirm={`Buy ${item.name} for ${item.price} points?`} disabled={short > 0} className={cn('gap-1 px-2', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
+            <SubmitButton look="cta" confirm={`Buy ${item.name} for ${count(item.price, 'point')}?`} disabled={short > 0} className={cn('gap-1 px-2', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
               <PearlIcon className="size-5" />
               {item.price}
               <span className="sr-only"> points</span>

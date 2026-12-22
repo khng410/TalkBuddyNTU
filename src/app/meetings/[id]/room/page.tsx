@@ -30,7 +30,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     return (
       <>
         <ErrorBanner error={e.message} />
-        <Link href={`/meetings/${id}`}>Back to the meeting</Link>
+        <Link href={`/meetings/${id}`}>Back to the class</Link>
       </>
     );
   }

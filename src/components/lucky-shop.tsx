@@ -1,3 +1,4 @@
+import { count } from '@/lib/count';
 import { Empty } from '@/components/empty';
 import { LuckyIcon } from '@/components/icons';
 import { fancy, glow, ItemArt } from '@/components/item-art';
@@ -28,7 +29,7 @@ export function LuckyShop({ items, lucky, closed, buy }: { items: Item[]; lucky:
                 <div className="h-full rounded-full bg-amber-400" style={{ width: `${Math.min(100, (lucky / price) * 100)}%` }} />
               </div>
               <form action={buy.bind(null, item.id)} className="m-0">
-                <SubmitButton look="cta" confirm={`Buy ${item.name} for ${price} lucky points?`} disabled={short > 0 || closed} className={cn('gap-1 px-2', (short > 0 || closed) && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
+                <SubmitButton look="cta" confirm={`Buy ${item.name} for ${count(price, 'lucky point')}?`} disabled={short > 0 || closed} className={cn('gap-1 px-2', (short > 0 || closed) && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
                   <LuckyIcon className="size-5" />
                   {price}
                   <span className="sr-only"> lucky points</span>

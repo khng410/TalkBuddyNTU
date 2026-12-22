@@ -43,7 +43,7 @@ function toRow(input: MeetingInput) {
   }
   if (!(input.startsAt.getTime() > Date.now())) throw new AppError('Choose a start time in the future');
   const whole = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
-  if (!whole(input.lengthMin, 30, 60)) throw new AppError('A meeting lasts 30 to 60 minutes');
+  if (!whole(input.lengthMin, 30, 60)) throw new AppError('A class lasts 30 to 60 minutes');
   if (!whole(input.seats, 3, 7)) throw new AppError('Offer 3 to 7 seats');
   return { topic, about, language, level, starts_at: input.startsAt.toISOString(), length_min: input.lengthMin, seats: input.seats };
 }
@@ -58,7 +58,7 @@ export async function getMeeting(id: string): Promise<Meeting | null> {
 /** A class you taught, for reading: it stays yours after your tutor approval is removed. */
 export async function taughtMeeting(tutorId: string, id: string) {
   const meeting = await getMeeting(id);
-  if (!meeting || meeting.tutor_id !== tutorId) throw new AppError('This is not your meeting');
+  if (!meeting || meeting.tutor_id !== tutorId) throw new AppError('This is not your class');
   return meeting;
 }
 
@@ -71,12 +71,12 @@ export async function ownMeeting(tutorId: string, id: string) {
 
 /** Once a meeting is over nobody can be removed, or a tutor could use it to stop ratings. */
 export function assertNotOver(meeting: Meeting) {
-  if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is over');
+  if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This class is over');
 }
 
 async function scheduledOwnMeeting(tutorId: string, id: string) {
   const meeting = await ownMeeting(tutorId, id);
-  if (meeting.status !== 'scheduled') throw new AppError('This meeting has already started or is closed');
+  if (meeting.status !== 'scheduled') throw new AppError('This class has already started or is closed');
   return meeting;
 }
 
