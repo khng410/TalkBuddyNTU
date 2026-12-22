@@ -12,6 +12,12 @@ export function db() {
   return client;
 }
 
+/** For a purchase: an item deleted in the same instant fails on the database's link to it (23503). Nothing has been taken. */
+export const stillForSale = <T>(bought: Promise<T>) =>
+  bought.catch((e) => {
+    throw e?.code === '23503' ? new AppError('This item is no longer for sale') : e;
+  });
+
 /** Calls a database function; errors it raises on purpose become user-facing. */
 export async function rpc<T = unknown>(name: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await db().rpc(name, args);

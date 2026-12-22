@@ -1,5 +1,5 @@
 import 'server-only';
-import { db, rpc } from './db';
+import { db, rpc, stillForSale } from './db';
 import { AppError } from './errors';
 import { checkWheel, type WheelConfig } from './wheel-rules';
 import { shopState, type Item, type Role } from './shop';
@@ -7,11 +7,11 @@ import type { Rarity } from './rarity';
 
 export type SpinResult = { rarity: Rarity; duplicate: boolean; item: Item; lucky_gained: number; lucky: number; points: number };
 
-export const spin = (userId: string, role: Role) => rpc<SpinResult>('spin', { p_user: userId, p_role: role });
+export const spin = (userId: string, role: Role) => stillForSale(rpc<SpinResult>('spin', { p_user: userId, p_role: role }));
 
 export const luckyBalance = (userId: string, role: Role) => rpc<number>('lucky_balance', { p_user: userId, p_role: role });
 
-export const luckyBuy = (userId: string, itemId: string) => rpc<void>('lucky_buy', { p_user: userId, p_item: itemId });
+export const luckyBuy = (userId: string, itemId: string) => stillForSale(rpc<void>('lucky_buy', { p_user: userId, p_item: itemId }));
 
 const KEYS = ['normal', 'rare', 'epic', 'legendary', 'mythic'] as const;
 

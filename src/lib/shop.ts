@@ -1,6 +1,6 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
-import { db, rpc } from './db';
+import { db, rpc, stillForSale } from './db';
 import { AppError } from './errors';
 import { shopClosed } from './flags';
 import { photoUrl } from './photo';
@@ -16,7 +16,7 @@ const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 1_000_000;
 
 export const balance = (userId: string, role: Role) => rpc<number>('balance', { p_user: userId, p_role: role });
 
-export const buy = (userId: string, itemId: string) => rpc<void>('buy_item', { p_user: userId, p_item: itemId });
+export const buy = (userId: string, itemId: string) => stillForSale(rpc<void>('buy_item', { p_user: userId, p_item: itemId }));
 
 export async function listItems() {
   const { data, error } = await db().from('items').select('*').order('price');
@@ -135,20 +135,54 @@ export async function createItem(adminId: string, input: { shop: string; type: s
   });
 }
 
-/** Changing the rarity gives a new random price from its range, unless the price already fits it. */
-export async function updateItem(adminId: string, itemId: string, change: { rarity: string; active: boolean; onWheel: boolean; luckyPrice: number | null }) {
-  if (!(RARITIES as readonly string[]).includes(change.rarity)) throw new AppError('Choose how rare it is');
-  const rarity = change.rarity as Rarity;
-  const { data, error } = await db().from('items').select('price').eq('id', itemId).single();
-  if (error) throw error;
-  const price = inRange(rarity, data.price) ? data.price : rarityPrice(rarity);
-  if (change.luckyPrice !== null && !(Number.isInteger(change.luckyPrice) && change.luckyPrice > 0 && change.luckyPrice <= 1_000_000)) {
-    throw new AppError('The lucky-shop price must be a whole number above 0, or empty to not sell it');
+export type AdminItem = Item & { owners: number };
+export type ItemPatch = { name?: string; look?: string; rarity?: string; active?: boolean; onWheel?: boolean; luckyPrice?: number | null };
+
+export const adminItems = () => rpc<AdminItem[]>('admin_items', {});
+
+/** Changes only what is named, on every item listed. A new rarity gives each item its own random price from that range, unless its price already fits. */
+export async function changeItems(adminId: string, ids: string[], change: ItemPatch) {
+  if (!ids.length) throw new AppError('Choose at least one item');
+  const patch: Record<string, unknown> = {};
+  if (change.name !== undefined || change.look !== undefined) {
+    if (ids.length > 1) throw new AppError('Rename one item at a time');
+    if (change.name !== undefined) {
+      patch.name = change.name.trim();
+      if (!patch.name || (patch.name as string).length > 60) throw new AppError('Enter a name (up to 60 characters)');
+    }
+    if (change.look !== undefined) patch.look = change.look.trim().slice(0, 20);
   }
-  await rpc('update_item', {
-    p_actor: adminId, p_item: itemId, p_price: price, p_active: change.active, p_rarity: rarity,
-    p_on_wheel: change.onWheel, p_lucky_price: change.luckyPrice,
-  });
+  if (change.active !== undefined) patch.active = change.active;
+  if (change.onWheel !== undefined) patch.on_wheel = change.onWheel;
+  if (change.luckyPrice !== undefined) {
+    if (change.luckyPrice !== null && !(whole(change.luckyPrice) && change.luckyPrice > 0)) {
+      throw new AppError('The lucky-shop price must be a whole number above 0, or empty to not sell it');
+    }
+    patch.lucky_price = change.luckyPrice;
+  }
+  const prices: Record<string, number> = {};
+  if (change.rarity !== undefined) {
+    if (!(RARITIES as readonly string[]).includes(change.rarity)) throw new AppError('Choose how rare it is');
+    const rarity = change.rarity as Rarity;
+    patch.rarity = rarity;
+    // read them all and pick: naming hundreds of ids in the address of a read is too long for the server
+    const chosen = new Set(ids);
+    for (const i of await adminItems()) if (chosen.has(i.id) && !inRange(rarity, i.price)) prices[i.id] = rarityPrice(rarity);
+  }
+  const changed = await rpc<number>('edit_items', { p_actor: adminId, p_ids: ids, p_patch: patch, p_prices: prices });
+  if (!changed) throw new AppError('That item no longer exists');
+  return changed;
+}
+
+/** Deletes items nobody has; the rest are only taken out of the shop. */
+export async function deleteItems(adminId: string, ids: string[]) {
+  if (!ids.length) throw new AppError('Choose at least one item');
+  return rpc<{ deleted: number; hidden: number }>('delete_items', { p_actor: adminId, p_ids: ids });
+}
+
+/** One item's settings from the admin form. */
+export async function updateItem(adminId: string, itemId: string, change: { rarity: string; active: boolean; onWheel: boolean; luckyPrice: number | null }) {
+  await changeItems(adminId, [itemId], change);
 }
 
 export async function getSettings() {

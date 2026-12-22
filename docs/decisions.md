@@ -281,6 +281,20 @@ Design: `superpowers/specs/2026-12-18-lucky-wheel-design.md`. Plan: `superpowers
 | 229 | Everything moving on the wheel stops under reduced motion (Gió stays put, no gusts, no visitors); her speech and the result still show | Claude | Respect the reduce-motion setting; nothing may hide the spin button, the result, the balances or the odds |
 | 230 | The wheel scene is built from the site's existing drawings and CSS; no new dependency | Claude | Keeps the look consistent and the bundle small |
 
+## Admin items page (2026-12-22)
+
+Design: `superpowers/specs/2026-12-22-admin-items-design.md`. Plan: `superpowers/plans/2026-12-22-admin-items.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 231 | The admin items page finds items (rarity tabs with counts, shop, kind, shown or hidden, name, sort, 20 a page), edits them (name and look too), shows how many people own each, and changes or deletes many at once | Owner | About 319 items were too slow to manage one at a time |
+| 232 | Deleting an item that someone owns, or ever paid for, only hides it; an item nobody has is deleted for good | Owner, from three options | Nobody loses an item or their points history |
+| 233 | Every item is sent to the browser once, and filtering, paging and ticking happen there | Owner, from three options | Instant, and ticks stay; fine for hundreds of items, not many thousands |
+| 234 | "Select all" ticks everything matching the filters on all pages; ticks stay when filters change, and the bar says how many the filters hide | Claude | An owner must know what a bulk action will touch |
+| 235 | Only the fields that were changed are saved | Claude | Saving one thing never re-prices or renames by accident |
+| 236 | Migration 0033 keeps `update_item` | Claude | The site already online keeps working between the migration and publishing |
+| 237 | A hidden priority booking perk keeps giving early booking to the people who own it; hiding only stops new sales. If it is not on sale and no owner can use it (none, deactivated, shop closed by flags, or only the class's own tutor), nobody is held back | Owner, from two options | People paid points for it |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
