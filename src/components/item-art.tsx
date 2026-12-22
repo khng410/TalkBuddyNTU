@@ -1,5 +1,6 @@
 import { Gull } from '@/components/gull';
 import { ShopArt } from '@/components/shop-art';
+import { frameStyle } from '@/lib/look';
 import type { Rarity } from '@/lib/rarity';
 import { cn } from '@/lib/utils';
 
@@ -32,7 +33,7 @@ export function ItemArt({ item }: { item: Art }) {
       )}
       <div className={cn('art-disc relative grid size-24 place-items-center rounded-full', fancy(item.rarity) ? 'art-disc-fancy art-float' : 'bg-secondary')}>
         {item.type === 'frame' ? (
-          <span className="bg-card grid place-items-center rounded-lg border-4 p-0.5" style={{ borderColor: item.look }}>
+          <span className="bg-card grid place-items-center rounded-lg border-4 p-0.5" style={frameStyle(item.look, 4)}>
             <Gull pose="wait" className="size-12" />
           </span>
         ) : (

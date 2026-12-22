@@ -6,6 +6,7 @@ import { ProfileCard } from '@/components/profile-card';
 import { ShopArt } from '@/components/shop-art';
 import { ShopTile } from '@/components/shop-tile';
 import { SubmitButton } from '@/components/submit';
+import { frameStyle } from '@/lib/look';
 import type { Rarity } from '@/lib/rarity';
 import type { Item, Look } from '@/lib/shop';
 
@@ -43,7 +44,7 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
                     // eslint-disable-next-line @next/next/no-img-element -- our own 160 px picture
                     <img src={`data:image/webp;base64,${photo.image}`} alt="Your photo" className="size-full object-cover" />
                   ) : item ? (
-                    type === 'frame' ? <span className="size-10 rounded-lg border-4" style={{ borderColor: item.look }} /> : <ShopArt look={item.look} className="size-10" />
+                    type === 'frame' ? <span className="size-10 rounded-lg border-4" style={frameStyle(item.look, 4)} /> : <ShopArt look={item.look} className="size-10" />
                   ) : (
                     <span className="text-muted-foreground text-xs">none</span>
                   )}

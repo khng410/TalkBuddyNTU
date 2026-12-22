@@ -1,12 +1,12 @@
 import { ErrorBanner } from '@/components/error-banner';
-import { SubmitButton } from '@/components/submit';
+import { AddItem } from '@/components/look-editor';
 import { updateTag } from 'next/cache';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { requireOwner } from '@/lib/auth';
 import { readItemChoices, writeItemChoices } from '@/lib/items-view';
 import { AdminItems } from '@/components/admin-items';
-import { RARITIES, rarityRange } from '@/lib/rarity';
+import { savePicture } from '@/lib/photo';
 import { adminItems, changeItems, createItem, deleteItems, TYPES, type ItemPatch } from '@/lib/shop';
 import { act, answer, signedIn } from '@/lib/web';
 
@@ -38,6 +38,15 @@ async function remove(ids: string[]) {
   });
 }
 
+async function upload(form: FormData) {
+  'use server';
+  return answer('/admin/items', async () => {
+    await requireOwner();
+    const file = form.get('photo');
+    return savePicture(file instanceof File ? Buffer.from(await file.arrayBuffer()) : Buffer.alloc(0));
+  });
+}
+
 export default async function Items({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if ((await signedIn()).adminLevel !== 'owner') notFound();
   const { error, ...rest } = await searchParams;
@@ -46,16 +55,9 @@ export default async function Items({ searchParams }: { searchParams: Promise<Re
     <>
       <h1>Shop items</h1>
       <ErrorBanner error={typeof error === 'string' ? error : undefined} />
-      <AdminItems items={await adminItems()} initial={initial} change={change} remove={remove} />
+      <AdminItems items={await adminItems()} initial={initial} change={change} remove={remove} upload={upload} />
       <h2>Add an item</h2>
-      <form action={add}>
-        <label>Shop <select name="shop"><option value="student">Student</option><option value="tutor">Tutor</option></select></label>
-        <label>Kind <select name="type">{TYPES.map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select></label>
-        <label>Name <input name="name" maxLength={60} required /></label>
-        <label>Rarity (picks the price) <select name="rarity">{RARITIES.map((r) => <option key={r} value={r}>{r} ({rarityRange(r)})</option>)}</select></label>
-        <label>Look (an emoji for avatar, hat or badge, a colour such as gold for a frame) <input name="look" maxLength={20} /></label>
-        <SubmitButton>Add</SubmitButton>
-      </form>
+      <AddItem add={add} upload={upload} types={TYPES} />
     </>
   );
 }

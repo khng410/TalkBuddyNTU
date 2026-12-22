@@ -1,6 +1,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { Empty } from '@/components/empty';
+import { LookEditor, type Upload } from '@/components/look-editor';
 import { ErrorBanner, SuccessBanner } from '@/components/error-banner';
 import { Pager } from '@/components/pager';
 import { ShopArt } from '@/components/shop-art';
@@ -8,6 +9,7 @@ import { RarityTag } from '@/components/shop-tile';
 import { ConfirmDialog } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { browseItems, changedFields, ITEM_KINDS, readItemChoices, writeItemChoices, type ItemChoices } from '@/lib/items-view';
+import { frameStyle } from '@/lib/look';
 import { RARITIES, rarityRange } from '@/lib/rarity';
 import type { AdminItem, ItemPatch } from '@/lib/shop';
 import { SORTS, type Sort } from '@/lib/shop-view';
@@ -24,7 +26,7 @@ const items_ = (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`;
  * The owner's list of shop items. Every item arrives once; filtering, sorting, paging and ticking happen in the browser, so ticks stay
  * while moving around. Changing and deleting are server actions, and the list comes back fresh with their answer.
  */
-export function AdminItems({ items, initial, change, remove }: { items: AdminItem[]; initial: string; change: (ids: string[], patch: ItemPatch) => Answer; remove: (ids: string[]) => Answer }) {
+export function AdminItems({ items, initial, change, remove, upload }: { items: AdminItem[]; initial: string; upload: Upload; change: (ids: string[], patch: ItemPatch) => Answer; remove: (ids: string[]) => Answer }) {
   const [c, setC] = useState(() => readItemChoices(initial));
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   // the item as it was when its form opened: the form shows it, and a save is compared with it
@@ -168,7 +170,7 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
               <input type="checkbox" aria-label={`Select ${item.name}`} checked={selected.has(item.id)} onChange={(e) => tick([item.id], e.target.checked)} />
               <span aria-hidden="true" className={cn('grid size-12 shrink-0 place-items-center rounded-full', item.active ? 'bg-secondary' : 'bg-muted opacity-60')}>
                 {item.type === 'frame' ? (
-                  <span className="bg-card block size-7 rounded-md border-4" style={{ borderColor: item.look }} />
+                  <span className="bg-card block size-7 rounded-md border-4" style={frameStyle(item.look, 4)} />
                 ) : (
                   <ShopArt look={item.look} className="size-8" emojiClass="text-2xl leading-none" />
                 )}
@@ -194,7 +196,7 @@ export function AdminItems({ items, initial, change, remove }: { items: AdminIte
               // onSubmit, not action: the form keeps what was typed when the server refuses it
               <form onSubmit={(e) => { e.preventDefault(); save(editing, new FormData(e.currentTarget)); }} className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2 border-t pt-3 text-sm">
                 <label className="m-0 grid gap-1 font-semibold">Name <input name="name" defaultValue={editing.name} maxLength={60} required className={field} /></label>
-                <label className="m-0 grid gap-1 font-semibold">Look <input name="look" defaultValue={editing.look} maxLength={20} className={cn(field, 'w-24')} /></label>
+                <LookEditor type={editing.type} initial={editing.look} upload={upload} />
                 <label className="m-0 grid gap-1 font-semibold">Rarity <select name="rarity" defaultValue={editing.rarity} className={field}>{RARITIES.map((r) => <option key={r} value={r}>{r} ({rarityRange(r)})</option>)}</select></label>
                 <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="active" defaultChecked={editing.active} /> In the shop</label>
                 <label className="m-0 flex items-center gap-1.5 pb-1.5"><input type="checkbox" name="onWheel" defaultChecked={editing.on_wheel} /> On the wheel</label>

@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
-import { MAX_PHOTO_BYTES, photoOf, removePhoto, savePhoto, usePhoto } from '@/lib/photo';
+import { MAX_PHOTO_BYTES, photoOf, pictureOf, removePhoto, savePhoto, savePicture, usePhoto } from '@/lib/photo';
 import { buy, createItem, equip, looksFor } from '@/lib/shop';
 import { createUser, resetDb, sql } from './helpers';
 
@@ -32,6 +32,14 @@ describe('profile photo', () => {
     await expect(savePhoto(user.id, Buffer.alloc(0))).rejects.toThrow('Choose');
     await expect(savePhoto(user.id, Buffer.alloc(MAX_PHOTO_BYTES + 1))).rejects.toThrow('too big');
     expect(await photoOf(user.id)).toBeNull();
+  });
+
+  test('an item picture is kept small and see-through; anything else is refused', async () => {
+    const clear = await sharp({ create: { width: 600, height: 300, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer();
+    const id = await savePicture(clear);
+    const meta = await sharp(Buffer.from((await pictureOf(id))!, 'base64')).metadata();
+    expect([meta.format, meta.width, meta.height, meta.hasAlpha]).toEqual(['webp', 256, 128, true]);
+    await expect(savePicture(Buffer.from('<svg/onload=alert(1)>'))).rejects.toThrow('not a photo');
   });
 
   test('a shop avatar and the photo take turns', async () => {

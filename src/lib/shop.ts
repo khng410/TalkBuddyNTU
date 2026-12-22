@@ -3,6 +3,7 @@ import { unstable_cache } from 'next/cache';
 import { db, rpc, stillForSale } from './db';
 import { AppError } from './errors';
 import { shopClosed } from './flags';
+import { cleanLook } from './look';
 import { photoUrl } from './photo';
 import { inRange, RARITIES, rarityPrice, type Rarity } from './rarity';
 
@@ -13,6 +14,12 @@ export type Look = { avatar?: string; frame?: string; badge?: string; hat?: stri
 export const TYPES = ['avatar', 'frame', 'badge', 'hat', 'priority_booking'] as const;
 
 const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 1_000_000;
+
+function soundLook(look: string) {
+  const clean = cleanLook(look);
+  if (clean === null) throw new AppError('That look design cannot be saved');
+  return clean;
+}
 
 export const balance = (userId: string, role: Role) => rpc<number>('balance', { p_user: userId, p_role: role });
 
@@ -130,7 +137,7 @@ export async function createItem(adminId: string, input: { shop: string; type: s
     p_type: input.type,
     p_name: name,
     p_price: rarityPrice(input.rarity as Rarity),
-    p_look: input.look.trim().slice(0, 20),
+    p_look: soundLook(input.look),
     p_rarity: input.rarity,
   });
 }
@@ -150,7 +157,7 @@ export async function changeItems(adminId: string, ids: string[], change: ItemPa
       patch.name = change.name.trim();
       if (!patch.name || (patch.name as string).length > 60) throw new AppError('Enter a name (up to 60 characters)');
     }
-    if (change.look !== undefined) patch.look = change.look.trim().slice(0, 20);
+    if (change.look !== undefined) patch.look = soundLook(change.look);
   }
   if (change.active !== undefined) patch.active = change.active;
   if (change.onWheel !== undefined) patch.on_wheel = change.onWheel;
