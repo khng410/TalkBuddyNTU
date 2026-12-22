@@ -363,6 +363,18 @@ Review: 28/40, saved locally in `.impeccable/critique/`.
 | 265 | The reef at the foot of a page is skipped by the browser until scrolled near; the home sea is shorter on phones | Claude | Fewer things moving at once |
 | 266 | On touch phones the hidden header "Sign in" link stays hidden, and the header has less side space under 400px | Claude, found while checking | It pushed the menu button off the screen on the home page |
 
+## Events and the gift pop-up (2026-12-22)
+
+Design: `superpowers/specs/2026-12-22-events-popup-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 267 | Owners write events (title, text, first and last day); ended ones are hidden | Owner chose owner-made events | No code change for a new event |
+| 268 | The 30-day pop-up shows on each opening of the site, with a close button and "Do not appear again for 24 hours" | Owner | People stay signed in, so a pop-up at sign-in would rarely show |
+| 269 | Events is a fifth bottom tab on phones | Owner; Claude recommended it | One tap away |
+| 270 | The gift card moved from the profile to Events; only owners manage events; the 24-hour choice is kept in the browser | Claude, in the design the owner approved | One place for the gift; no extra database work |
+| 271 | Load the impeccable skill before any screen design, planning included | Owner | |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

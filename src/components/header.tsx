@@ -21,6 +21,7 @@ const adminPages: NavLink[] = [
 const ownerPages: NavLink[] = [
   { href: '/admin/items', label: 'Items' },
   { href: '/admin/settings', label: 'Points' },
+  { href: '/admin/events', label: 'Manage events' },
 ];
 
 export async function Header({ user }: { user: Profile | null }) {
@@ -31,6 +32,7 @@ export async function Header({ user }: { user: Profile | null }) {
         { href: '/my-meetings', label: 'My classes' },
         { href: '/shop', label: 'Shop' },
         { href: '/wheel', label: 'Wheel' },
+        { href: '/events', label: 'Events' },
         { href: '/profile', label: 'Profile' },
         { href: '/tutor/apply', label: user.tutorStatus === 'approved' ? 'Tutoring' : 'Become a tutor' },
         ...(state?.warnings ? [{ href: '/appeal', label: 'Warnings' }] : []),
