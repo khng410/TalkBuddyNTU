@@ -398,12 +398,12 @@ main:has(.room-hand p) .room-hello { display: none; }
 .is-star { transform-origin: 50% 50%; transition: rotate 0.8s ease, scale 0.8s ease; }
 .is-star:hover { rotate: 28deg; scale: 0.9; }
 /* the sea's colours: day, then the other times of day (components/sea-clock.tsx). Put .sea-scene on anything that draws the sea. */
-.sea-scene { --sky-top: #8fd3f4; --sky-low: #e3f6fb; --sky-text: #0b2a42; --sun: #ffd166; --cloud: #ffffff; --gull: #33546b; --sea-top: #2bb3c0; --sea-deep: #0a4f6b; --sand: #f3d9a4; }
-[data-sea='dawn'] .sea-scene { --sky-top: #a9bdf0; --sky-low: #ffdccb; --sky-text: #0b2a42; --sun: #ffb37a; --cloud: #fff1ec; --gull: #3d4a70; --sea-top: #4aaebd; --sea-deep: #1a4a6e; --sand: #f2cfae; }
-[data-sea='sunset'] .sea-scene { --sky-top: #c493c9; --sky-low: #ffc07a; --sky-text: #0b2a42; --sun: #ff6f47; --cloud: #ffd9c9; --gull: #2f2f55; --sea-top: #5a83a8; --sea-deep: #222c5c; --sand: #e6b27e; --sea-back: #a0608c; }
+.sea-scene { --sky-top: #a9cfe0; --sky-low: #f7f1e1; --sky-text: #14213d; --sun: #d9442f; --cloud: #fffdf6; --gull: #2c4663; --sea-top: #2f6f9e; --sea-deep: #12345a; --sand: #ead7a8; }
+[data-sea='dawn'] .sea-scene { --sky-top: #b9bfe0; --sky-low: #fbe3d2; --sky-text: #14213d; --sun: #e8684a; --cloud: #fff6ec; --gull: #2c4663; --sea-top: #4a82a8; --sea-deep: #1d3f68; --sand: #efd2a8; }
+[data-sea='sunset'] .sea-scene { --sky-top: #b58ab8; --sky-low: #f7bd86; --sky-text: #14213d; --sun: #c23a26; --cloud: #fbe0cc; --gull: #2c2c50; --sea-top: #41628f; --sea-deep: #1e2456; --sand: #e3b47e; --sea-back: #9a5578; }
 /* the dark theme is always night; html.dark outweighs the daytime rules above */
 /* night is the dark theme, never the hour: after 19:00 light mode keeps its day */
-html.dark .sea-scene { --sky-top: #040d1a; --sky-low: #12324a; --sky-text: #e8f4f7; --sun: #e8f4f7; --cloud: #2b4f69; --gull: #cfe3ea; --sea-top: #0e6570; --sea-deep: #04202f; --sand: #8a7650; --hull: #cfe3ea; --sea-back: var(--sea-top); }
+html.dark .sea-scene { --sky-top: #0a1630; --sky-low: #1c3557; --sky-text: #f3ead2; --sun: #f3ead2; --cloud: #2c486b; --gull: #cfe3ea; --sea-top: #1d4e79; --sea-deep: #081b33; --sand: #8a7650; --hull: #cfe3ea; --sea-back: var(--sea-top); }
 /* the shore and the home page's sand lie against the page itself, so on a light page at night they stay pale */
 /* night only: Gió asleep and the leaping fish; by day, the boat and Gió on the wing (components/night.tsx) */
 .sea-night { display: none; }
@@ -877,3 +877,7 @@ html[data-still] .sea-scene * { animation-play-state: paused !important; }
 }
 /* room notices sit at the top on every screen: at the bottom they cover the mic and leave buttons */
 main:has(.room-grid) .notices { bottom: auto; top: 5rem; }
+
+/* the fish-scale waves (seigaiha) of Japanese prints: over open water, or cut to the shape of a wave */
+.seigaiha { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' fill='none' stroke='%23f7f1e1' stroke-opacity='.34' stroke-width='1.4'><circle cx='0' cy='7' r='13'/><circle cx='0' cy='7' r='9'/><circle cx='0' cy='7' r='5'/><circle cx='28' cy='7' r='13'/><circle cx='28' cy='7' r='9'/><circle cx='28' cy='7' r='5'/><circle cx='14' cy='14' r='13'/><circle cx='14' cy='14' r='9'/><circle cx='14' cy='14' r='5'/></svg>") 0 0 / 28px 14px; }
+.wave-cut { -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'><path d='M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z'/></svg>") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'><path d='M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z'/></svg>") 0 0 / 100% 100% no-repeat; }

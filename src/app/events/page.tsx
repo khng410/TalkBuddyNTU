@@ -1,4 +1,5 @@
 import { Empty } from '@/components/empty';
+import { SeaBanner } from '@/components/sea-banner';
 import { StreakCard } from '@/components/streak-card';
 import { Badge } from '@/components/ui/badge';
 import { comingEvents } from '@/lib/events';
@@ -11,6 +12,9 @@ export default async function Events() {
   const today = dayVN(new Date());
   return (
     <>
+      <div className="relative mb-4 h-36 overflow-hidden rounded-2xl border bg-[#f7f1e1] sm:h-44 dark:bg-[#102a45]">
+        <SeaBanner />
+      </div>
       <h1>Events</h1>
       <StreakCard days={user.streak} />
       {events.length === 0 ? (

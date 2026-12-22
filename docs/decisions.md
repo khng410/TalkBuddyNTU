@@ -375,6 +375,7 @@ Design: `superpowers/specs/2026-12-22-events-popup-design.md`.
 | 270 | The gift card moved from the profile to Events; only owners manage events; the 24-hour choice is kept in the browser | Claude, in the design the owner approved | One place for the gift; no extra database work |
 | 271 | Load the impeccable skill before any screen design, planning included | Owner | |
 | 272 | The gift pop-up is a Japanese sea stamp card: woodblock waves, a red sun (moon in dark mode), koi, jellyfish and a turtle, one red stamp a day; no Gió | Owner asked for Japanese and sea style; Claude drew it | |
+| 273 | All sea scenery takes the same print style (colours, scale waves, woodblock clouds, koi), keeping every object; the Events page gets the pop-up's sea as its banner | Owner asked for all banners; Claude chose to restyle the shared pieces | One look everywhere without redrawing each object |
 
 ## Open
 
