@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import { noticesFor } from '@/lib/notices';
 
-const seat = { host: false as const, handRaised: false, micAllowed: true, camBlocked: false };
+const seat = { host: false as const, handRaised: false, micAllowed: true, camBlocked: false, card: null, speaker: null, yourTurn: false };
 const student = (id: string, handRaisedAt: string | null) => ({ id, name: id, handRaisedAt, micAllowed: true, camBlocked: false });
-const room = (...students: ReturnType<typeof student>[]) => ({ host: true as const, students, removed: [] });
+const room = (...students: ReturnType<typeof student>[]) => ({ host: true as const, students, removed: [], card: null, speaker: null, speakerId: null });
 
 test('a student is told when the tutor changes their mic or camera', () => {
   expect(noticesFor(seat, { ...seat, micAllowed: false, camBlocked: true })).toEqual([
@@ -14,6 +14,7 @@ test('a student is told when the tutor changes their mic or camera', () => {
     'You can use your microphone again.',
     'You can use your camera again.',
   ]);
+  expect(noticesFor(seat, { ...seat, yourTurn: true })).toEqual(['Your turn to speak!']);
   // their own hand is not news to them
   expect(noticesFor(seat, { ...seat, handRaised: true })).toEqual([]);
 });

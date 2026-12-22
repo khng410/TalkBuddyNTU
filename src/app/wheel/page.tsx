@@ -1,3 +1,4 @@
+import { count } from '@/lib/count';
 import Link from 'next/link';
 import { ErrorBanner } from '@/components/error-banner';
 import { LuckyShop } from '@/components/lucky-shop';
@@ -27,8 +28,8 @@ export default async function WheelPage({ searchParams }: { searchParams: Promis
       <h1>Lucky wheel</h1>
       <ErrorBanner error={error} />
       <p className="mt-0">
-        A spin costs {config.cost} points and can win a {mine.role} shop item.
-        <span className="hidden sm:inline"> Every spin also gives a lucky point, and lucky points buy items directly.</span>
+        A spin costs {count(config.cost, 'point')} and can win a {mine.role} shop item.
+        {' '}Every spin also gives a lucky point, and lucky points buy items directly. <Link href="/about#faq">How to earn points</Link>
       </p>
       {isTutor && (
         <nav aria-label="Which wheel" className="bg-card text-card-foreground mb-4 flex w-fit gap-1 rounded-full border p-1 shadow-md">

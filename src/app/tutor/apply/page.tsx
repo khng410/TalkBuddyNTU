@@ -1,3 +1,4 @@
+import { count } from '@/lib/count';
 import { ErrorBanner } from '@/components/error-banner';
 import { SubmitButton } from '@/components/submit';
 import { getSettings } from '@/lib/shop';
@@ -45,7 +46,7 @@ export default async function Apply({ searchParams }: { searchParams: Promise<{ 
       {user.tutorStatus === 'approved' && <p>You are an approved tutor.</p>}
       {user.tutorStatus !== 'approved' && (
         <p>
-          Tutors host small online speaking classes. You earn {settings.tutor_points} points for each class that counts, to spend in the tutor shop.
+          Tutors host small online speaking classes. You earn {count(settings.tutor_points, 'point')} for each class that counts, to spend in the tutor shop.
           Tutors are students or lecturers in a foreign-language major, and an admin approves each one.
         </p>
       )}

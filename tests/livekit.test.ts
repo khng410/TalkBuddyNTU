@@ -106,7 +106,7 @@ describe('host actions', () => {
 
   test('non-owner host action rejected', async () => {
     const { student, id } = await openMeeting();
-    await expect(hostAction(student.id, id, { type: 'end' })).rejects.toThrow('your meeting');
+    await expect(hostAction(student.id, id, { type: 'end' })).rejects.toThrow('your class');
     expect(room.deleteRoom).not.toHaveBeenCalled();
   });
 

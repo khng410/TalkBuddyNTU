@@ -72,7 +72,7 @@ export function RateForm({ action }: { action?: Action }) {
         <div className="stars">
           {[5, 4, 3, 2, 1].map((n) => (
             <label key={n}>
-              <input type="radio" name="stars" value={n} defaultChecked={n === 5} aria-label={`${n} stars`} className="sr-only" />
+              <input type="radio" name="stars" value={n} required aria-label={`${n} stars`} className="sr-only" />
               <span aria-hidden="true">★</span>
             </label>
           ))}

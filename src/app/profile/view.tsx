@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Empty } from '@/components/empty';
 import { ErrorBanner } from '@/components/error-banner';
 import { KindTabs } from '@/components/kind-tabs';
@@ -83,7 +84,7 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
             ) : (
               <form action={photoOn} className="m-0"><SubmitButton>Use it as my avatar</SubmitButton></form>
             )}
-            <form action={deletePhoto} className="m-0"><SubmitButton look="danger">Delete photo</SubmitButton></form>
+            <form action={deletePhoto} className="m-0"><SubmitButton look="danger" confirm="Delete your photo? This cannot be undone.">Delete photo</SubmitButton></form>
           </div>
         )}
         <p className="text-muted-foreground mt-3 mb-0 text-xs">JPG, PNG or WebP. It is cut to a small square. Keep it suitable for a class: reports about photos are handled like any other report.</p>
@@ -95,7 +96,9 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
         <h2>Your items</h2>
         <KindTabs base="/profile" current={kind} />
         {shown.length === 0 ? (
-          <Empty title={hasItems ? 'Nothing of this kind yet.' : 'You have no items yet.'} />
+          <Empty title={hasItems ? 'Nothing of this kind yet.' : 'You have no items yet.'}>
+            <Link href="/shop" className="inline-block py-3">Visit the shop</Link>
+          </Empty>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {shown.map((item) => (

@@ -4,7 +4,7 @@ import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
 import { listChat, sendChat } from '@/lib/memo';
 import { hostAction, type HostAction } from '@/lib/livekit';
-import { lowerHand, raiseHand, roomState, type RoomState } from '@/lib/room';
+import { clearCard, lowerHand, newCard, nextSpeaker, raiseHand, roomState, type RoomState } from '@/lib/room';
 import { currentUserId } from '@/lib/session';
 
 type Result = { state?: RoomState; error?: string };
@@ -31,6 +31,15 @@ export async function host(meetingId: string, action: HostAction) {
 }
 export async function hand(meetingId: string, raised: boolean) {
   return then(meetingId, (id) => (raised ? raiseHand : lowerHand)(id, meetingId));
+}
+export type Deal = { type: 'new' } | { type: 'own'; question: string } | { type: 'next'; present: string[] } | { type: 'clear' };
+
+export async function card(meetingId: string, deal: Deal) {
+  return then(meetingId, (id) => {
+    if (deal.type === 'next') return nextSpeaker(id, meetingId, deal.present);
+    if (deal.type === 'clear') return clearCard(id, meetingId);
+    return newCard(id, meetingId, deal.type === 'own' ? String(deal.question) : undefined);
+  });
 }
 export async function state(meetingId: string) {
   return then(meetingId, async () => {});

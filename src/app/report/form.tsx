@@ -1,5 +1,6 @@
 'use client';
 import { LoaderCircle } from 'lucide-react';
+import { done } from '@/components/done';
 import { SuccessBanner } from '@/components/error-banner';
 import { Button } from '@/components/ui/button';
 import { useState, useTransition } from 'react';
@@ -32,13 +33,16 @@ export function ReportForm({ meetingId, people, messages }: Props) {
         chatIds: form.getAll('chat').map(Number),
       });
       if (result.error) setError(result.error);
-      else setSent(true);
+      else {
+        setSent(true);
+        done();
+      }
     });
 
   if (sent) return <SuccessBanner>Your report was sent. An admin will look at it.</SuccessBanner>;
   return (
     <form action={submit}>
-      <label>Who <select name="who" required>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label>Who <select name="who" required defaultValue=""><option value="" disabled>Choose a person</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       <label>What happened <textarea name="reason" maxLength={500} required /></label>
       <label>Evidence: up to 3 images or PDFs, 5 MB each <input type="file" name="files" accept="image/png,image/jpeg,image/webp,application/pdf" multiple /></label>
       {messages.length > 0 && (

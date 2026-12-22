@@ -1,4 +1,5 @@
 'use client';
+import { done } from '@/components/done';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { noticesFor } from '@/lib/notices';
 import type { RoomState } from '@/lib/room';
@@ -32,7 +33,7 @@ export function useRoomState(meetingId: string, first: RoomState) {
         const result = await change();
         setError(result.error ?? '');
         if (result.state) setState(result.state);
-        if (!result.error) notify('Done', false);
+        if (!result.error) done();
         after?.();
       }),
     [],

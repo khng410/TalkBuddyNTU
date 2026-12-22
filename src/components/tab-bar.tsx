@@ -1,0 +1,30 @@
+'use client';
+import { BookOpen, CalendarDays, ShoppingBag, User } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+
+const tabs = [
+  ['/meetings', 'Classes', CalendarDays],
+  ['/my-meetings', 'My classes', BookOpen],
+  ['/shop', 'Shop', ShoppingBag],
+  ['/profile', 'Profile', User],
+] as const;
+
+/** The four places a student goes most, within thumb's reach on a phone. */
+export function TabBar() {
+  const path = usePathname();
+  return (
+    <nav aria-label="Quick links" className="tab-bar bg-card fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {tabs.map(([href, label, Icon]) => {
+        const on = path === href || path.startsWith(`${href}/`);
+        return (
+          <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={cn('flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold', on ? 'text-primary' : 'text-muted-foreground')}>
+            <Icon aria-hidden="true" className="size-5" />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

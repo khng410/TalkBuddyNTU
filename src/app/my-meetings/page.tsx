@@ -26,7 +26,12 @@ export default async function MyMeetings({ searchParams }: { searchParams: Promi
             <Link href="/my-meetings">Show all</Link>
           </Empty>
         ) : (
-          <BottleSea />
+          <>
+            <BottleSea />
+            <p className="text-center">
+              <Link href="/meetings" className="font-bold">Find a class</Link>
+            </p>
+          </>
         )
       ) : (
         <ul>

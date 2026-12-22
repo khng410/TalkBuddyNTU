@@ -8,6 +8,7 @@ export function noticesFor(before: RoomState, after: RoomState): string[] {
   }
   if (before.host || after.host) return [];
   const notices: string[] = [];
+  if (after.yourTurn && !before.yourTurn) notices.push('Your turn to speak!');
   if (before.micAllowed !== after.micAllowed) {
     notices.push(after.micAllowed ? 'You can use your microphone again.' : 'The tutor turned your microphone off.');
   }

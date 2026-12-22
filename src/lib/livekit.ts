@@ -100,10 +100,10 @@ async function setEveryone(meeting: Meeting, change: Record<string, unknown>, of
 
 async function mayJoin(user: Profile, meeting: Meeting) {
   if (!user.isActive) throw new AppError('Your account is deactivated');
-  if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This meeting is closed');
+  if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This class is closed');
   const start = Date.parse(meeting.starts_at);
   if (Date.now() < roomOpensAt(meeting.starts_at)) throw new AppError('The room opens 10 minutes before the start');
-  if (Date.now() >= start + RULES.maxMinutes * 60_000) throw new AppError('This meeting is closed');
+  if (Date.now() >= start + RULES.maxMinutes * 60_000) throw new AppError('This class is closed');
 
   const { data: attended, error } = await db().from('attendance').select('user_id').eq('meeting_id', meeting.id);
   if (error) throw error;
@@ -118,14 +118,14 @@ async function mayJoin(user: Profile, meeting: Meeting) {
   ]);
   if (signup.error) throw signup.error;
   if (block.error) throw block.error;
-  if (block.data) throw new AppError("You cannot join this tutor's meetings");
-  if (signup.data?.status !== 'joined') throw new AppError('You are not signed up for this meeting');
+  if (block.data) throw new AppError("You cannot join this tutor's classes");
+  if (signup.data?.status !== 'joined') throw new AppError('You are not signed up for this class');
   if (meeting.locked && !attended.some((a) => a.user_id === user.id)) throw new AppError('The tutor has locked this room');
 }
 
 export async function joinToken(user: Profile, meetingId: string): Promise<string> {
   const meeting = await getMeeting(meetingId);
-  if (!meeting) throw new AppError('This meeting does not exist');
+  if (!meeting) throw new AppError('This class does not exist');
   await mayJoin(user, meeting);
   // departureTimeout: a short network drop must not finish the room
   await rooms().createRoom({ name: meeting.id, maxParticipants: 8, emptyTimeout: 600, departureTimeout: 300 });

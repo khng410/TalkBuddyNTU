@@ -152,7 +152,7 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal }
           <p className={pill}>
             <PearlIcon className="size-7 shrink-0 sm:size-9" />
             <span className="min-w-0 text-sm sm:text-base">
-              <strong className="text-xl font-extrabold sm:text-2xl">{points}</strong> points
+              <strong className="text-xl font-extrabold sm:text-2xl">{points}</strong> {points === 1 ? 'point' : 'points'}
             </span>
           </p>
           <div className="grid gap-1.5 sm:justify-items-end">
@@ -248,7 +248,7 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal }
             <tr className="text-muted-foreground text-left text-xs">
               <th className="pb-1 font-semibold">Rarity</th>
               <th className="pb-1 font-semibold">Chance</th>
-              <th className="pb-1 text-right font-semibold">Lucky points if you own it</th>
+              <th className="pb-1 text-right font-semibold">Extra lucky points if you already have it</th>
             </tr>
           </thead>
           <tbody>

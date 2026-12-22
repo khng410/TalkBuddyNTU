@@ -3,14 +3,14 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { HostAction } from '@/lib/livekit';
 import type { RoomState } from '@/lib/room';
-import { host } from './actions';
+import { card, host } from './actions';
 import { Chat } from './chat';
 import { Notices } from './notices';
 import { PresenceProvider } from './presence';
 import { TutorView } from './panel-view';
 import { useRoomState } from './use-room-state';
 
-type Props = { title: string; tier: number; meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean; stage: React.ReactNode; startsAt: string };
+type Props = { title: string; tier: number; meetingId: string; first: RoomState; locked: boolean; screenShare: boolean; micsOff: boolean; camerasOff: boolean; stage: React.ReactNode; startsAt: string; ready: boolean };
 
 export function TutorRoom({ meetingId, first, ...props }: Props) {
   const router = useRouter();
@@ -25,6 +25,7 @@ export function TutorRoom({ meetingId, first, ...props }: Props) {
       busy={busy}
       error={error}
       act={(action: HostAction) => run(() => host(meetingId, action), () => router.refresh())}
+      deal={(d) => run(() => card(meetingId, d))}
       tools={<Notices />}
       chat={<Chat meetingId={meetingId} onCount={setMessages} />}
       messages={messages}

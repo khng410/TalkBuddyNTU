@@ -64,7 +64,7 @@ describe('cancelling', () => {
   test('a reason is required and only the tutor or an admin cancels', async () => {
     const m = await setup();
     await expect(cancelByTutor(m.host, m.id, '  ')).rejects.toThrow('reason');
-    await expect(cancelByTutor(m.students[0], m.id, 'x')).rejects.toThrow('your meeting');
+    await expect(cancelByTutor(m.students[0], m.id, 'x')).rejects.toThrow('your class');
     await expect(cancelByAdmin(m.students[0], m.id, 'x')).rejects.toThrow('admin');
     await cancelByAdmin((await createUser({ adminLevel: 'moderator' })).id, m.id, 'Room rules');
     expect((await status(m.id)).status).toBe('cancelled');

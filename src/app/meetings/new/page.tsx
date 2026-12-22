@@ -19,7 +19,7 @@ export default async function NewMeeting({ searchParams }: { searchParams: Promi
     <>
       <h1>Host a class</h1>
       <ErrorBanner error={error} />
-      <ClassBuilder tutor={user.fullName} action={create} submit="Set sail ⛵" cta />
+      <ClassBuilder tutor={user.fullName} action={create} submit="Publish class" cta />
     </>
   );
 }

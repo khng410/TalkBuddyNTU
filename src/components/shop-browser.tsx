@@ -26,6 +26,7 @@ const choice = (on: boolean) => cn('rounded-full px-3 py-1 text-sm font-semibold
  */
 export function ShopBrowser({ shops, owned, isTutor, initial, buy, wear, takeOff }: { shops: ShopData[]; owned: { item_id: string; equipped: boolean }[]; isTutor: boolean; initial: string; buy: Act; wear: Act; takeOff: Act }) {
   const [c, setC] = useState(() => readChoices(initial, isTutor));
+  const [filters, setFilters] = useState(false); // phones only
   const [restart, setRestart] = useState(0); // a new slider when the price was changed by something other than the slider
   const shop = shops.find((s) => s.role === c.shop) ?? shops[0];
   const here = writeChoices(c, isTutor);
@@ -72,7 +73,8 @@ export function ShopBrowser({ shops, owned, isTutor, initial, buy, wear, takeOff
         <p className="bg-card text-card-foreground mt-0 mb-4 flex w-fit items-center gap-2 rounded-full py-1.5 pr-5 pl-3 shadow-md">
           <PearlIcon className="size-9" />
           <span>
-            <strong className="text-2xl font-extrabold">{shop.points}</strong> points
+            <strong className="text-2xl font-extrabold">{shop.points}</strong> {shop.points === 1 ? 'point' : 'points'}{' '}
+            <a href="/about#faq" className="inline-block py-3 text-sm font-semibold">How to earn</a>
           </span>
         </p>
 
@@ -93,7 +95,11 @@ export function ShopBrowser({ shops, owned, isTutor, initial, buy, wear, takeOff
           ))}
         </nav>
 
-        <div role="search" className="bg-card text-card-foreground mb-4 flex flex-wrap items-end gap-3 rounded-2xl border p-3 shadow-md">
+        <button type="button" aria-expanded={filters} onClick={() => setFilters((o) => !o)} className="bg-card text-card-foreground mb-4 min-h-11 rounded-full border px-4 py-2 text-sm font-semibold shadow-md sm:hidden">
+          {filters ? 'Hide filters' : 'Search and filter'}
+          {!filters && filtering && ' •'}
+        </button>
+        <div role="search" data-open={filters} className="bg-card text-card-foreground mb-4 flex flex-wrap max-sm:data-[open=false]:hidden items-end gap-3 rounded-2xl border p-3 shadow-md">
           <label className="grid gap-1 text-sm font-semibold">
             Name
             <input type="search" value={c.q} onChange={(e) => filter({ q: e.target.value }, 'replaceState')} placeholder="Search items" className={`${field} w-44`} />

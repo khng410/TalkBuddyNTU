@@ -285,14 +285,17 @@ main:has(.sea-ocean) ~ .sea-shore { display: none; }
 /* the video room: the height leaves room for the header, title and buttons row, so the control bar stays on screen */
 main:has(.room-grid) { max-width: 80rem; }
 /* two classes, to outweigh the video service's own height: 100% */
-.room-stage > .room-video { height: calc(100svh - 19rem); min-height: 16rem; }
+.room-stage > .room-video { height: calc(100svh - 19rem - var(--room-card-space, 0px)); min-height: 16rem; }
+/* a speaking card takes its room from the video, so the control bar stays on screen */
+main:has(.room-card) { --room-card-space: 7.25rem; }
+@media (max-width: 639px) { main:has(.room-card) { --room-card-space: 9rem; } }
 /* one row over the video: the class's name, then what concerns the whole class */
 .room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .room-title { display: flex; flex: 1; align-items: center; gap: 0.75rem; min-width: 18rem; }
 .room-title h1 { min-width: 0; margin: 0; }
 /* her gap holds the beach or the lighthouse; the video gives up that much */
 .room-sky { position: relative; flex: 1; min-width: 8rem; height: 5rem; }
-.room-stage > .room-video { height: calc(100svh - 21.5rem); }
+.room-stage > .room-video { height: calc(100svh - 21.5rem - var(--room-card-space, 0px)); }
 /* Gió glides past the edges of her gap; the page must not scroll sideways for it */
 main:has(.room-bar) { overflow-x: clip; }
 /* the notes that the tutor turned a student's mic or camera off sit beside Raise hand, so they push nothing down */
@@ -343,13 +346,15 @@ main:has(.room-hand p) .room-hello { display: none; }
 /* wide screens: chat and tutor controls beside the video, exactly as tall, scrolling inside.
    From 1100px: a narrower video column would cut off the tutor's control bar ("Stop screen share") */
 @media (min-width: 1100px) {
-  .room-stage > .room-video { height: calc(100svh - 13.5rem); min-height: 20rem; }
+  .room-stage > .room-video { height: calc(100svh - 13.5rem - var(--room-card-space, 0px)); min-height: 20rem; }
   /* a long title is cut short before it squeezes her place */
   .room-sky { min-width: 14rem; }
   .room-grid:has(.room-video) { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1rem; }
   .room-grid:has(.room-video) > .room-side { display: flex; flex-direction: column; gap: 1rem; contain: size; overflow-y: auto; }
   /* one card fills the column: the student's chat, or the tutor's tabs */
   .room-side > section { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
+  /* the card buttons take their own height only */
+  .room-side > section.room-dealer { flex: none; }
   .room-side > section > .chat, .room-pane > .chat { flex: 1; min-height: 4rem; max-height: none; }
   .room-pane { flex: 1; }
   /* pop-up notices go to the top, away from Send and the tutor's buttons */
@@ -823,3 +828,52 @@ html.dark .ws-pop { border-color: #8ff7ea; background: #8ff7ea55; box-shadow: 0 
     .ws-sail { animation: ws-sail 60s linear infinite; }
   }
 }
+
+/* "Done", for a blink after an action; bottom middle, where it covers no control for long */
+.done-flash { position: fixed; z-index: 60; left: 50%; bottom: 1.5rem; translate: -50%; padding: 0.375rem 1rem; border-radius: 999px; background: var(--foreground); color: var(--background); font-weight: 700; pointer-events: none; }
+
+/* on a phone the room's three buttons say what they are */
+@media (max-width: 639px) {
+  .room-video .lk-control-bar .lk-button[data-lk-source='microphone']::after { content: 'Mic'; font-size: 0.75rem; }
+  .room-video .lk-control-bar .lk-button[data-lk-source='camera']::after { content: 'Camera'; font-size: 0.75rem; }
+  .room-video .lk-control-bar .lk-disconnect-button::after { content: 'Leave'; font-size: 0.75rem; }
+}
+/* the visitor pressed Pause motion at the foot of the page */
+html[data-still] .sea-scene * { animation-play-state: paused !important; }
+/* the phone's bottom bar takes its own room, and stays out of the video room */
+@media (max-width: 1023px) {
+  body:has(.tab-bar) { padding-bottom: 3.5rem; }
+  body:has(.room-grid) { padding-bottom: 0; }
+  body:has(.room-grid) .tab-bar { display: none; }
+  body:has(.tab-bar) .done-flash { bottom: 4.5rem; }
+}
+
+/* fingers need 44px: chips, pagers, menu buttons and footer links on touch screens */
+@media (pointer: coarse) {
+  [data-slot='tab'], [data-slot='clear'], [data-slot='page-link'], header button, main button:not(.sea-scene *), main nav a, nav[aria-label='Pages'] a, footer a { min-height: 2.75rem; min-width: 2.75rem; }
+  header a, main nav a { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; }
+  header nav a { justify-content: flex-start; }
+  main summary, main label:has(> input[type='checkbox']), main label:has(> input[type='radio']):not(.stars label) { min-height: 2.75rem; min-width: 2.75rem; }
+  /* a link that is a line of its own; links inside a sentence stay as they are */
+  main p > a:only-child, main li > a:only-child { display: inline-block; padding-block: 0.75rem; }
+  nav[aria-label='Pages'] a { display: inline-flex; align-items: center; justify-content: center; }
+  main input:not([type='checkbox'], [type='radio'], [type='range']), main select { min-height: 2.75rem; }
+  .sea-scene [data-slot='button']::after { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100%, 2.75rem); height: max(100%, 2.75rem); }
+  input[type='checkbox'], input[type='radio']:not(.sr-only) { width: 1.25rem; height: 1.25rem; }
+  footer a, footer button { display: inline-block; padding-block: 0.75rem; }
+}
+/* People: on a phone each person is a block, so the actions are not off to the side */
+@media (max-width: 639px) {
+  .people thead { display: none; }
+  .people tr, .people td { display: block; }
+  .people td { border: 0; padding-block: 0.125rem; }
+  .people tr { border-bottom: 1px solid var(--border); padding-block: 0.5rem; }
+  .people .row { min-width: 0; flex-wrap: wrap; }
+}
+/* the captions need the room that wide padding took */
+@media (max-width: 639px) {
+  .room-video .lk-control-bar { gap: 0.25rem; padding-inline: 0.25rem; }
+  .room-video .lk-control-bar .lk-button { padding-inline: 0.5rem; }
+}
+/* room notices sit at the top on every screen: at the bottom they cover the mic and leave buttons */
+main:has(.room-grid) .notices { bottom: auto; top: 5rem; }

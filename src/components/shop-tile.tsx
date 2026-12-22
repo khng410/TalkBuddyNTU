@@ -1,3 +1,4 @@
+import { count } from '@/lib/count';
 import { PearlIcon } from '@/components/icons';
 import { fancy, glow, ItemArt } from '@/components/item-art';
 import { SubmitButton } from '@/components/submit';
@@ -12,14 +13,14 @@ type Act = (itemId: string) => void | Promise<void>;
 
 const tag: Record<Rarity, string> = {
   normal: 'bg-slate-200 text-slate-700',
-  rare: 'bg-sky-500 text-white',
+  rare: 'bg-sky-700 text-white',
   epic: 'bg-purple-600 text-white',
   legendary: 'bg-amber-400 text-amber-950',
   mythic: 'bg-linear-to-r from-rose-500 via-fuchsia-500 to-indigo-500 text-white',
 };
 
 export const RarityTag = ({ rarity, className }: { rarity: Rarity; className?: string }) => (
-  <span className={cn('inline-block rounded-full px-2 py-0.5 text-[0.65rem] leading-4 font-extrabold tracking-wider uppercase', tag[rarity], className)}>{rarity}</span>
+  <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs leading-4 font-extrabold tracking-wider uppercase', tag[rarity], className)}>{rarity}</span>
 );
 
 const kinds: Record<string, string> = { avatar: 'Avatar', frame: 'Frame', badge: 'Badge', hat: 'Hat', priority_booking: 'Perk' };
@@ -41,7 +42,7 @@ export function ShopTile({ item, have, points, buy, wear, takeOff }: { item: Sho
       <div className="mt-auto grid w-full justify-items-center gap-1">
         {!have && (
           <form action={buy.bind(null, item.id)} className="m-0">
-            <SubmitButton look="cta" disabled={short > 0} className={cn('gap-1 px-2', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
+            <SubmitButton look="cta" confirm={`Buy ${item.name} for ${count(item.price, 'point')}?`} disabled={short > 0} className={cn('gap-1 px-2', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
               <PearlIcon className="size-5" />
               {item.price}
               <span className="sr-only"> points</span>
