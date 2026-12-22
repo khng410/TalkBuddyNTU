@@ -7,7 +7,7 @@ export default function Privacy() {
   return (
     <div className="max-w-prose">
       <h1>Privacy</h1>
-      <p>TalkBuddyNTU is a site where students of Nha Trang University practise speaking with tutors. Last updated 16 December 2026.</p>
+      <p>TalkBuddyNTU is a site where students of Nha Trang University practise speaking with tutors. Last updated 22 December 2026.</p>
 
       <h2>What we store</h2>
       <ul>
@@ -18,6 +18,7 @@ export default function Privacy() {
         <li>What you write or send: class chat, notes, ratings, reports, appeals and files you attach as evidence.</li>
         <li>A photo of your own, if you upload one as your avatar. We keep only a small square copy, until you delete it on your profile page.</li>
         <li>Your points, shop items, warnings and flags, and a log of actions taken on the site.</li>
+        <li>The last day you opened the site while signed in, and how many days in a row, for the 30-day gift.</li>
       </ul>
       <p>Video and audio are sent live and are not recorded. We use cookies only to keep you signed in. We show no ads and sell no data.</p>
 

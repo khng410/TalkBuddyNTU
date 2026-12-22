@@ -4,7 +4,7 @@ import type { Item } from '@/lib/shop';
 
 let n = 0;
 const item = (over: Partial<Item> = {}): Item => ({
-  id: String(++n), shop: 'student', type: 'badge', name: `Item ${n}`, price: n, look: '⭐', active: true, rarity: 'normal', on_wheel: true, lucky_price: null, ...over,
+  id: String(++n), shop: 'student', type: 'badge', name: `Item ${n}`, price: n, look: '⭐', active: true, rarity: 'normal', on_wheel: true, lucky_price: null, gift: false, ...over,
 });
 const none = readItemChoices('');
 
@@ -52,7 +52,7 @@ describe('admin items list', () => {
 
   test('saving sends only what was typed since the form opened', () => {
     const opened = item({ name: 'Fox', rarity: 'normal', active: true, on_wheel: true });
-    const form = { name: 'Red fox', look: opened.look, rarity: 'normal', active: true, onWheel: true, luckyPrice: null };
+    const form = { name: 'Red fox', look: opened.look, rarity: 'normal', active: true, onWheel: true, luckyPrice: null, gift: false };
     expect(changedFields(opened, form)).toEqual({ name: 'Red fox' });
     expect(changedFields(opened, { ...form, name: 'Fox' })).toEqual({});
   });

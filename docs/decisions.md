@@ -336,6 +336,21 @@ Review: 25/40, saved locally in `.impeccable/critique/`.
 | 254 | "Done" stays 1 second (replaces the 0.1 of row 250) | Owner | 0.1 was too short to read |
 | 255 | People read "class" everywhere, never "meeting"; code, routes and database keep "meeting", and database messages are reworded where the app receives them | Owner asked; Claude chose how | No new migration needed |
 | 256 | Every tap target measured is at least 44px on touch screens; small scenery gets a larger catch area, not a larger drawing | Owner | |
+| 257 | The final demo of 26/12 is delayed by 3 months, to about 26/03/2027 (exact day not yet given) | Told by the owner 2026-12-22 | Plans and deadlines that pointed at 26/12 move with it |
+
+## 30-day login gift (2026-12-22)
+
+Design: `superpowers/specs/2026-12-22-streak-gift-design.md`.
+
+Owner step before publishing: back up, then run migration 0036 on the live database **before** the code goes out. Then tick "30-day gift" on at least one item, or people reaching 30 days wait.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 258 | A day is a Vietnam-time day on which a signed-in person opens or looks at the site; a missed day starts again | Claude, shown to the owner, who went on | People stay signed in, so pressing the sign-in button would count almost nobody |
+| 259 | Gift items are picked by owners; after a gift the count starts again | Owner | |
+| 260 | The browser checks in, rather than counting while pages are built or on every request | Owner, from three options; Claude recommended it | A tab left open still counts, with no database call per request |
+| 261 | A gift is a hidden item with a "30-day gift" tick; random among ones not owned; tutor gifts only for approved tutors | Claude, in the design the owner approved | Buying, the wheel and the lucky shop already refuse hidden items |
+| 262 | With no gift ready on day 30 it waits, and missed days no longer reset it | Claude, in the design the owner approved | A finished streak is not lost because no item was ready |
 
 ## Open
 

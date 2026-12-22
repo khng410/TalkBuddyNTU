@@ -28,13 +28,13 @@
 
 **Produces:** `checkIn(userId): Promise<{ counted: boolean; gift: Item | null }>`, `Item.gift: boolean`, `ItemPatch.gift?: boolean`, `Profile.streak: number`.
 
-- [ ] Write `tests/streak.test.ts` (the cases in the spec's Verification plus Review Focus lines 1, 2, 3, 5); run `npx vitest run tests/streak.test.ts`, expect failure.
-- [ ] Write the migration (`profiles.streak`, `profiles.streak_day`, `items.gift`, check `not (gift and active)`, `check_in`, `edit_items`), apply it to the local database, write the library code.
-- [ ] Run the test again, expect pass. Commit.
+- [x] Write `tests/streak.test.ts` (the cases in the spec's Verification plus Review Focus lines 1, 2, 3, 5); run `npx vitest run tests/streak.test.ts`, expect failure.
+- [x] Write the migration (`profiles.streak`, `profiles.streak_day`, `items.gift`, check `not (gift and active)`, `check_in`, `edit_items`), apply it to the local database, write the library code.
+- [x] Run the test again, expect pass. Commit.
 
 ### Task 2: What people see
 **Files:** create `src/app/check-in.ts` (server action `checkInAction(): Promise<{ counted: boolean; gift: { name: string } | null } | null>`), `src/components/check-in.tsx`; modify `src/lib/time.ts` (`dayVN(date): string`, `YYYY-MM-DD`), `src/app/layout.tsx`, `src/app/profile/view.tsx`, `src/app/profile/page.tsx`, `src/components/admin-items.tsx`, `src/lib/items-view.ts`, `src/app/privacy/page.tsx`, `docs/decisions.md`.
 
-- [ ] Load `impeccable`, then build the profile card, the gift message and the Items page tick and tag.
-- [ ] `npm test`, `npm run lint`, `npm run build`, re-seed the local database.
-- [ ] Check in the browser (streak 29, yesterday), phone width and dark mode. Commit.
+- [x] Load `impeccable`, then build the profile card, the gift message and the Items page tick and tag.
+- [x] `npm test`, `npm run lint`, `npm run build`, re-seed the local database.
+- [x] Check in the browser (streak 29, yesterday), phone width and dark mode. Commit.

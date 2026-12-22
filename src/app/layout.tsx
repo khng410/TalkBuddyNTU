@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import Link from 'next/link';
+import { CheckIn } from '@/components/check-in';
 import { Header } from '@/components/header';
 import { SeaClock } from '@/components/sea-clock';
 import { Reef } from '@/components/reef';
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </footer>
           <ToTop />
           {user && <TabBar />}
+          {user && <CheckIn />}
         </Theme>
       </body>
     </html>
