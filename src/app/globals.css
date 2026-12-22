@@ -126,7 +126,7 @@
   label:has(textarea) { @apply w-full max-w-xl; }
   label:has(> input[type='checkbox'], > input[type='radio']) { @apply flex items-center gap-2; }
   fieldset { @apply grid gap-2 rounded-lg border p-3; }
-  input:not([data-slot], [type='checkbox'], [type='radio']), select, textarea:not([data-slot]) {
+  input:not([data-slot], [type='checkbox'], [type='radio'], [type='range']), select, textarea:not([data-slot]) {
     @apply bg-card border-input focus-visible:ring-ring/40 min-h-10 max-w-full rounded-lg border px-3 py-2 text-base font-normal outline-none focus-visible:ring-3;
   }
   textarea:not([data-slot]) { @apply min-h-24 w-full max-w-xl; }

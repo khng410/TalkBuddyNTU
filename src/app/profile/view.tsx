@@ -18,11 +18,10 @@ export type Photo = { image: string; in_use: boolean; updated_at: string } | nul
 const SLOTS = [['hat', 'Hat'], ['avatar', 'Avatar'], ['frame', 'Frame'], ['badge', 'Badge']] as const;
 
 /** The profile page itself, given everything it shows and what its buttons do. */
-export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn, shown, hasItems, have, kind, error, wear, takeOff, buy, upload, photoOn, photoOff, deletePhoto, gift, keep }: {
+export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn, shown, hasItems, have, kind, error, wear, takeOff, buy, upload, photoOn, photoOff, deletePhoto, keep }: {
   fullName: string; email: string; tutor?: boolean; rarity?: Rarity; look?: Look; photo: Photo; worn: Record<string, Item | undefined>; shown: Item[]; hasItems: boolean;
   have: Record<string, { equipped: boolean }>; kind: string; error?: string; wear: Act; takeOff: Act; buy: Act;
   upload: (form: FormData) => void | Promise<void>; photoOn: Go; photoOff: Go; deletePhoto: Go;
-  gift?: React.ReactNode;
   keep?: React.ReactNode;
 }) {
   return (
@@ -31,8 +30,6 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
       <ErrorBanner error={error} />
       <p className="text-muted-foreground mt-0 mb-2 text-sm">This is how others see you{email ? ` (signed in as ${email})` : ''}</p>
       <ProfileCard name={fullName} look={look} tutor={tutor} rarity={rarity} />
-
-      {gift}
 
       <section className="my-6">
         <h2>Wearing now</h2>

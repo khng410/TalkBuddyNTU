@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { checkInAction } from '@/app/check-in';
+import { GiftPopup, popupHidden } from '@/components/gift-popup';
 import { ShopArt } from '@/components/shop-art';
 import { frameStyle } from '@/lib/look';
 import { dayVN } from '@/lib/time';
@@ -12,13 +13,16 @@ type Gift = { name: string; look: string; type: string };
 
 /**
  * Tells the server the site is being looked at: on opening, on changing page and on coming back to the tab, at most once per
- * Vietnam day. It lives in the layout, which is not rendered again between pages. On the day a gift arrives, says so.
+ * Vietnam day. It lives in the layout, which is not rendered again between pages. Once per opening it shows how far the 30 days
+ * are; on the day a gift arrives, says that instead.
  */
 export function CheckIn() {
   const path = usePathname();
   const router = useRouter();
   const sent = useRef('');
   const [gift, setGift] = useState<Gift | null>(null);
+  const [days, setDays] = useState<number | null>(null);
+  const opened = useRef(false);
 
   useEffect(() => {
     const visit = () => {
@@ -28,6 +32,12 @@ export function CheckIn() {
       checkInAction().then(
         (answer) => {
           if (answer?.gift) setGift(answer.gift);
+          // only the first answer: not over a live class or the page that already shows it, nor on /about, whose links reload the site.
+          // Days are 0 only for the rest of a gift day.
+          if (answer && !opened.current) {
+            opened.current = true;
+            if (answer.days > 0 && !answer.gift && !/\/room$|^\/(events|about)$/.test(location.pathname) && !popupHidden()) setDays(answer.days);
+          }
           // so the count on the page is today's
           if (answer?.counted) router.refresh();
         },
@@ -42,6 +52,8 @@ export function CheckIn() {
 
   // the live region is there before the message, or screen readers may not read it
   return (
+    <>
+    {days !== null && <GiftPopup days={days} onClose={() => setDays(null)} />}
     <div role="status" className="fixed right-3 bottom-20 left-3 z-50 sm:left-auto sm:w-96 lg:bottom-4">
       {gift && (
         <div className="bg-card text-card-foreground border-primary animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none flex items-center gap-3 rounded-2xl border-2 p-3 shadow-xl">
@@ -58,5 +70,6 @@ export function CheckIn() {
         </div>
       )}
     </div>
+    </>
   );
 }

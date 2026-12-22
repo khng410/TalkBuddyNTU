@@ -9,6 +9,9 @@ export const toInputVN = (date: Date) => new Date(date.getTime() + 7 * 3600_000)
 /** "2026-12-14", the day it is in Vietnam. */
 export const dayVN = (date: Date) => new Date(date.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
 
+/** "26 Mar 2027", for a day written 2027-03-26. */
+export const formatDay = (day: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', dateStyle: 'medium' }).format(new Date(day));
+
 /** "2026-12-14 12:39:04", for files: spreadsheets sort and read it. */
 export const stampVN = (date: Date | string) => new Date(date).toLocaleString('sv-SE', { timeZone: zone });
 

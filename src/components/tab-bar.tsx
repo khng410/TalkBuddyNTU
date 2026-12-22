@@ -1,5 +1,5 @@
 'use client';
-import { BookOpen, CalendarDays, ShoppingBag, User } from 'lucide-react';
+import { BookOpen, CalendarDays, Gift, ShoppingBag, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -8,14 +8,15 @@ const tabs = [
   ['/meetings', 'Classes', CalendarDays],
   ['/my-meetings', 'My classes', BookOpen],
   ['/shop', 'Shop', ShoppingBag],
+  ['/events', 'Events', Gift],
   ['/profile', 'Profile', User],
 ] as const;
 
-/** The four places a student goes most, within thumb's reach on a phone. */
+/** The five places a student goes most, within thumb's reach on a phone. */
 export function TabBar() {
   const path = usePathname();
   return (
-    <nav aria-label="Quick links" className="tab-bar bg-card fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Quick links" className="tab-bar bg-card fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] lg:hidden">
       {tabs.map(([href, label, Icon]) => {
         const on = path === href || path.startsWith(`${href}/`);
         return (
