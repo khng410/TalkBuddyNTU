@@ -481,7 +481,7 @@ flowchart TD
 2. Đóng lớp đã đến phút 60.
 3. Đóng phòng video của lớp đã huỷ.
 4. Trả điểm cho lớp quá 24 giờ chưa được xác nhận.
-5. Xếp email nhắc lớp (hàm `queue_reminders()`) cho lớp sắp bắt đầu trong khoảng 10 phút: đánh dấu lớp và xếp email trong cùng một câu lệnh nên không gửi trùng; người dùng có thể tắt nhắc ở trang Hồ sơ.
+5. Xếp email nhắc lớp (hàm `queue_reminders()`) cho lớp sắp bắt đầu, 10, 30 hoặc 60 phút trước giờ học tuỳ mỗi người chọn: đánh dấu từng người và xếp email trong cùng một câu lệnh nên không gửi trùng; người dùng đổi giờ nhắc hoặc tắt nhắc ở trang Cài đặt (Settings).
 6. Gửi email trong hàng đợi qua Resend; gửi lỗi thì thử lại sau một giờ.
 7. Mỗi ngày: xoá nhật ký và bằng chứng quá một năm, tệp tải lên không dùng quá một ngày.
 

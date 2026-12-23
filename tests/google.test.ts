@@ -27,7 +27,7 @@ vi.mock('next/headers', () => ({
 const exchange = vi.fn();
 const signOut = vi.fn(async () => ({ error: null }));
 const visit = (query: string) => GET(new Request(`http://127.0.0.1:3000/auth/callback?${query}`));
-const WRONG = 'Use your @ntu.edu.vn Google account, or the personal one you linked on your profile';
+const WRONG = 'Use your @ntu.edu.vn Google account, or the personal one you linked in your settings';
 const to = (message: string) => `redirect /login?error=${encodeURIComponent(message)}`;
 type Who = { id: string; email: string };
 const identity = (data: Record<string, string>, created_at: string, updated_at: string) => ({ provider: 'google', identity_data: data, created_at, updated_at });
@@ -278,7 +278,7 @@ describe('linking a personal account', () => {
   const linkIdentity = vi.fn(async () => ({ error: null, data: { url: 'https://accounts.google.test/link' } }));
   const getUser = vi.fn();
   const back = (query: string) => linked(new Request(`http://127.0.0.1:3000/auth/linked?${query}`));
-  const toProfile = (message: string) => `redirect /profile?error=${encodeURIComponent(message)}`;
+  const toSettings = (message: string) => `redirect /settings?error=${encodeURIComponent(message)}`;
   const has = (user: Who, ...emails: string[]) =>
     getUser.mockResolvedValue({
       data: { user: { id: user.id, email: user.email, identities: [user.email, ...emails].map((email) => identity({ email }, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')) } },
@@ -305,7 +305,7 @@ describe('linking a personal account', () => {
     const user = await createUser();
     vi.mocked(currentUserId).mockResolvedValue(user.id);
     both(user, 'personal');
-    await expect(back('code=abc')).rejects.toThrow(/^redirect \/profile$/);
+    await expect(back('code=abc')).rejects.toThrow(/^redirect \/settings$/);
     expect(await profileOf(user.id)).toMatchObject({ personal_email: 'lan@gmail.com', alumni: false });
     expect(await links()).toEqual([{ action: 'account.link', actor_id: user.id }]);
   });
@@ -314,8 +314,8 @@ describe('linking a personal account', () => {
     ['error=server_error&error_description=%3Dsecret', 'That account could not be linked'],
     ['error=access_denied', 'Linking was cancelled'],
     ['error=server_error&error_code=identity_already_exists', 'Could not be linked because this Google account is already linked to another NTU account'],
-  ])('a failed or cancelled link returns to the profile: %s', async (query, message) => {
-    await expect(back(query)).rejects.toThrow(toProfile(message));
+  ])('a failed or cancelled link returns to the settings: %s', async (query, message) => {
+    await expect(back(query)).rejects.toThrow(toSettings(message));
     expect(signOut).not.toHaveBeenCalled();
     expect(await links()).toEqual([]);
   });
@@ -325,14 +325,14 @@ describe('linking a personal account', () => {
     vi.mocked(currentUserId).mockResolvedValue(user.id);
     has(user);
     exchange.mockResolvedValueOnce({ error: { message: 'used' }, data: { user: null } });
-    await expect(back('code=abc')).rejects.toThrow(toProfile('That account could not be linked'));
+    await expect(back('code=abc')).rejects.toThrow(toSettings('That account could not be linked'));
     expect(signOut).not.toHaveBeenCalled();
   });
 
   test('a link whose address was never saved is saved on the next press', async () => {
     const user = await createUser();
     has(user, 'Lan@Gmail.com');
-    expect(await linkPersonal('http://127.0.0.1:3000')).toBe('/profile');
+    expect(await linkPersonal('http://127.0.0.1:3000')).toBe('/settings');
     expect(linkIdentity).not.toHaveBeenCalled();
     expect(await profileOf(user.id)).toMatchObject({ personal_email: 'lan@gmail.com', alumni: false });
     expect(await links()).toEqual([{ action: 'account.link', actor_id: user.id }]);
@@ -343,7 +343,7 @@ describe('linking a personal account', () => {
     vi.mocked(currentUserId).mockResolvedValue(user.id);
     has(user, 'lan@gmail.com');
     exchange.mockResolvedValueOnce({ error: { message: 'no verifier' }, data: { user: null } });
-    await expect(back('code=abc')).rejects.toThrow(/^redirect \/profile$/);
+    await expect(back('code=abc')).rejects.toThrow(/^redirect \/settings$/);
     expect(await profileOf(user.id)).toMatchObject({ personal_email: 'lan@gmail.com' });
   });
 

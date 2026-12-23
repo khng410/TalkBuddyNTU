@@ -98,7 +98,7 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
       )}
       {!user.personalEmail && (
         <p className="text-muted-foreground text-sm">
-          <Link href="/profile">Graduating one day? Link a personal account to keep your points and items.</Link>
+          <Link href="/settings">Graduating one day? Link a personal account to keep your points and items.</Link>
         </p>
       )}
       {past.length > 0 && (

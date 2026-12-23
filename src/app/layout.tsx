@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {user && <SeaStrip />}
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 scroll-mt-16 px-4 py-6 outline-none">{children}</main>
           {/* the browser skips drawing and animating it until it is scrolled near */}
-          {user && <OnPlayPages><div className="[contain-intrinsic-size:auto_12rem] [content-visibility:auto]"><Reef /></div></OnPlayPages>}
+          {user && <OnPlayPages><div className="reef-wrap [contain-intrinsic-size:auto_12rem] [content-visibility:auto]"><Reef /></div></OnPlayPages>}
           <footer className="text-muted-foreground border-t text-sm">
             <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-3 px-4 py-5">
               <span>Every NTU student deserves a friendly place to practise speaking out loud.</span>

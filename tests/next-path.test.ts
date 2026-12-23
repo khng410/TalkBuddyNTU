@@ -7,11 +7,14 @@ describe('where a sign-in may send someone back to', () => {
   test('a class page is allowed', () => {
     expect(classPath(`/meetings/${id}`)).toBe(`/meetings/${id}`);
   });
+  test('the settings page, which reminder emails link to, is allowed', () => {
+    expect(classPath('/settings')).toBe('/settings');
+  });
   test('an upper-case id is lower-cased', () => {
     expect(classPath(`/meetings/${id.toUpperCase()}`)).toBe(`/meetings/${id}`);
   });
   test.each([
-    '//evil.com', 'https://evil.com', '/\\evil', '/meetings/not-a-uuid', `/meetings/${id}/room`, `/meetings/${id}?x=1`, `/meetings/${id}\n`, '',
+    '//evil.com', '/settings/x', '/settings?error=x', '//settings', 'https://evil.com', '/\\evil', '/meetings/not-a-uuid', `/meetings/${id}/room`, `/meetings/${id}?x=1`, `/meetings/${id}\n`, '',
   ])('%j is refused', (value) => {
     expect(classPath(value)).toBeNull();
   });

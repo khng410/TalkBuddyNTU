@@ -392,6 +392,20 @@ Design: `superpowers/specs/2026-12-23-weekly-goal-challenge-design.md`.
 | 280 | Speaking is taken on trust | Claude, in the plan the owner approved | Checking it needs an upload or AI, both left out |
 | 281 | Fix all 13 findings of the design check of the challenge before publishing | Owner | Score 25/40, saved in `.impeccable/critique/` |
 | 282 | A dot on the Events link shows today's challenge is undone; running events sit above the 30-day gift; the chosen speaking level is kept in the browser | Claude, among those fixes | |
+| 283 | The Events tab gets a new look of its own: today's challenge first, weekly goal, gift and announcements as one unrolling row each | Owner | The stacked cards looked plain, long and unexciting |
+| 284 | A karaoke-lyric layout drawn as an old Japanese sea print, with a sea that follows the voice and answers taps | Owner, after three sketches and a clickable prototype | |
+| 285 | The header sea and the reef are hidden on Events only | Claude | The page is its own scene, and it saves room on a phone |
+| 286 | "Reduce motion" is a tick box on Profile as well as the footer link (formerly "Pause motion"), and now also stops CSS animations outside the sea | Owner asked for the box; Claude widened and renamed it | The name should match what it does |
+| 287 | Settings get their own page, `/settings`: reduce motion, the class reminder and the personal account link move out of Profile. A gear button on Profile and a line in the phone menu lead there | Owner; Claude proposed the way in | Profile is about how others see you; the bars were full |
+| 288 | New settings: class sounds, light / dark / system, and the reminder 10, 30 or 60 minutes before. Other emails get no switch | Owner, from options | More say for each person; cancellations and warnings must arrive |
+| 289 | A reminder is marked as sent per person (`signups.reminded_at`; `meetings.reminded_at` is the tutor's), migration `0039_reminder_time.sql`. Rejected: three rounds per class, scheduling at booking | Owner; Claude recommended it | No double or missed mail when a choice or a class changes |
+| 290 | Someone who books after their chosen time has passed is reminded 10 minutes before instead | Claude, in the plan the owner approved | A 60-minute choice should not mean no reminder |
+| 291 | "Reduce motion" now also stops what scripts move (wind, Gió, home animals, the wheel) and ends animations instead of pausing them, in the sea too | Owner asked for the first; Claude changed the second | The name should match what it does; a paused entrance could hide the wheel's prize |
+| 292 | Music next, as its own release: about 20 songs by Kevin MacLeod (incompetech.com, CC BY 4.0, credit shown). Not NCS | Owner chose the source; Claude checked the terms | NCS terms do not allow use on a website without written agreement |
+| 293 | `DESIGN.md` records the look as it is: colours, type, spacing, components, the sea and the Events print | Owner asked; Claude wrote it from the code and named the parts | New pages, such as the music player, should match |
+| 294 | An agent reviewed the branch before merging; its nine findings are fixed, among them the points card hidden by "Reduce motion", home slides that ignored it, a reminder sent for a class being moved at that moment, and a microphone that could open behind the quiz | Owner asked for the review | |
+| 295 | Signing in may now also lead back to `/settings`, besides a class page | Claude | Reminder emails link there |
+
 
 ## Open
 

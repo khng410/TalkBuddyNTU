@@ -5,6 +5,7 @@ import { LagoonLife } from './lagoon-life';
 import { Tap } from './tap';
 import { Branch, Fan, Fish, Weed } from './ocean-scene';
 import { Shell, Starfish } from './sea-strip';
+import { isStill } from './still';
 import { Treasure, treasures } from './treasure';
 
 // bubbles: left in per cent, size in pixels, when it starts
@@ -275,7 +276,7 @@ export function Reef() {
     const school = swim.current;
     const body = school?.firstElementChild;
     if (!school || !body || feeding.current) return false;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    if (isStill()) return true;
     feeding.current = true;
     school.style.animationPlayState = 'paused';
     const from = school.offsetLeft;

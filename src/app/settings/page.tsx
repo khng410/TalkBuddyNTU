@@ -1,0 +1,52 @@
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { ErrorBanner } from '@/components/error-banner';
+import { linkPersonal, unlinkPersonal } from '@/lib/accounts';
+import { requireUser } from '@/lib/auth';
+import { setReminder } from '@/lib/reminders';
+import { act, signedIn } from '@/lib/web';
+import { DeviceSettings } from './device';
+import { PersonalAccount } from './link';
+import { Reminder } from './reminder';
+
+const run = (change: (userId: string) => Promise<unknown>) => act('/settings', async () => change((await requireUser()).id));
+async function link() {
+  'use server';
+  const origin = (await headers()).get('origin')!;
+  await run(async () => redirect(await linkPersonal(origin)));
+}
+async function unlink() {
+  'use server';
+  await run(unlinkPersonal);
+}
+async function remind(form: FormData) {
+  'use server';
+  const minutes = form.get('minutes');
+  await run((id) => setReminder(id, minutes === 'off' ? null : Number(minutes)));
+}
+
+export default async function Settings({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const user = await signedIn('/settings');
+  const { error } = await searchParams;
+  return (
+    <div className="mx-auto max-w-3xl">
+      <h1>Settings</h1>
+      <ErrorBanner error={error} />
+      <Group title="On this device" hint="Saved in this browser as soon as you choose."><DeviceSettings /></Group>
+      <Group title="Emails" hint={`Sent to ${user.email}${user.personalEmail ? ` and ${user.personalEmail}` : ''}. Cancellations and warnings always arrive.`}>
+        <Reminder minutes={user.remindMinutes} save={remind} />
+      </Group>
+      <Group title="Account"><PersonalAccount personalEmail={user.personalEmail} link={link} unlink={unlink} /></Group>
+    </div>
+  );
+}
+
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="my-8">
+      <h2 className={hint ? 'mt-0 mb-1' : 'mt-0 mb-3'}>{title}</h2>
+      {hint && <p className="text-muted-foreground mt-0 mb-3 text-sm wrap-anywhere">{hint}</p>}
+      <div className="bg-card text-card-foreground divide-y rounded-2xl border px-5 shadow-xs *:py-5!">{children}</div>
+    </section>
+  );
+}

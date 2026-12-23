@@ -7,6 +7,7 @@ import { Hero } from './hero';
 import { useLang } from './lang';
 import { DawnIcon, LighthouseIcon, SilentIcon } from './icons';
 import { OceanScene } from './ocean-scene';
+import { useStill } from './still';
 import { SubmitButton } from './submit';
 import { Voyage } from './voyage';
 
@@ -104,11 +105,13 @@ export type Coming = { language: string; level: string; startsAt: string; minute
 export function Home({ signedIn = false, classes = [] }: { signedIn?: boolean; classes?: Coming[] }) {
   const [lang] = useLang();
   const t = text[lang];
+  const still = useStill();
   // always Vietnam time, in the visitor's language, so the server and the browser print the same text
   const when = (iso: string) => new Intl.DateTimeFormat(t.locale, { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
   return (
-    <MotionConfig reducedMotion="user">
+    // a new key when the choice changes: Motion reads it only when it first draws each part
+    <MotionConfig key={String(still)} reducedMotion={still ? 'always' : 'user'}>
       <div lang={lang}>
         <Hero t={t} signedIn={signedIn} coming={classes.length > 0} />
 

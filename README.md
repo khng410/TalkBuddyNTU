@@ -43,7 +43,7 @@ The rest of this page is for developers and operators.
 | Area | Summary |
 |---|---|
 | Sign-in | Google only. The first account must be an `@ntu.edu.vn` address; a personal Google account can be linked so alumni keep access. No passwords. |
-| Classes | Tutors create classes (topic, language, level, time, length, seats). Students hold a seat and confirm within 10 minutes. The room opens 10 minutes before the start. Tutors and booked students get a reminder email about 10 minutes before. |
+| Classes | Tutors create classes (topic, language, level, time, length, seats). Students hold a seat and confirm within 10 minutes. The room opens 10 minutes before the start. Tutors and booked students get a reminder email 10, 30 or 60 minutes before, as each person chooses in Settings. |
 | Room | Group video, chat, raise hand, screen share (if the tutor allows). Tutors can mute, remove, block and lock. **Nothing is recorded.** |
 | After class | Minutes, notes and chat form a record; students keep private notes and rate the class 1-5 (the tutor never sees who rated). |
 | Points and shop | A class counts when the tutor stays 30+ minutes and 3+ students stay 75% of the time. Attendance comes from signed video-server webhooks, not the browser. Points buy avatars, frames, badges, hats and booking priority in five rarity tiers. The point ledger cannot be edited. |
@@ -89,7 +89,7 @@ Browser ──► Next.js on Vercel ──► Supabase (Postgres, Auth, Storage)
 ## Project layout
 
 ```
-src/app/            pages and routes: login, meetings (list, new, room), my-meetings, shop, profile,
+src/app/            pages and routes: login, meetings (list, new, room), my-meetings, shop, profile, settings,
                     tutor/apply, appeal, report, admin/*, about, privacy, api/{cron,livekit,photo,tutor-photo}
 src/components/     shared UI; src/components/ui/ holds the shadcn primitives
 src/lib/            server and shared logic: meetings, attendance, points, shop, rarity, safety, flags,

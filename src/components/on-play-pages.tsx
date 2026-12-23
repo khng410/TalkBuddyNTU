@@ -4,5 +4,5 @@ import { usePathname } from 'next/navigation';
 /** The big reef is for the play pages; forms and admin tables do without it. */
 export function OnPlayPages({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  return /^\/(admin|report|appeal|tutor|meetings\/new)/.test(path) ? null : children;
+  return /^\/(admin|report|appeal|tutor|settings|meetings\/new)/.test(path) ? null : children;
 }

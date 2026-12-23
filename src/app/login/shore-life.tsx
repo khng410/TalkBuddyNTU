@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { useStill } from '@/components/still';
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
@@ -19,7 +20,8 @@ const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
  */
 export function ShoreLife({ error }: { error: boolean }) {
   const mark = useRef<HTMLSpanElement>(null);
-  useEffect(() => liveShore(mark.current, error), [error]);
+  const still = useStill();
+  useEffect(() => (still ? undefined : liveShore(mark.current, error)), [error, still]);
   return <span ref={mark} hidden />;
 }
 
@@ -27,7 +29,7 @@ function liveShore(mark: HTMLElement | null, error: boolean) {
   const day = mark?.closest<HTMLElement>('.sea-day');
   const scene = mark?.closest<HTMLElement>('.sea-scene');
   const section = mark?.closest('section');
-  if (!day || !scene || !section || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!day || !scene || !section) return;
 
   const one = <T extends Element>(selector: string) => day.querySelector<T>(selector);
   const palm = one<SVGElement>('.is-palm');

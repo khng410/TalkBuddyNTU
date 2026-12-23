@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { planFlight } from '@/lib/flight';
 import { Gull, type Mood } from './gull';
+import { useStill } from './still';
 
 // what each tap brings, in turn: her face, how she moves and what she says
 const reactions: { mood: Mood; move: string; says: string; bits?: string }[] = [
@@ -29,14 +30,16 @@ export function TapGull({ className, perch, idle = 'cheer', idleMove = '', shade
   const [taps, setTaps] = useState(0);
   const [awake, setAwake] = useState(false);
   const now = awake ? reactions[(taps - 1) % reactions.length] : null;
-  const [flying, setFlying] = useState(false);
+  const [away, setFlying] = useState(false);
+  const still = useStill();
+  const flying = away && !still;
   const box = useRef<HTMLButtonElement>(null);
   const body = useRef<HTMLSpanElement>(null);
   const trips = useRef<Animation[]>([]);
 
   // on her perch she now and then takes off, at a random moment, for a trip that keeps clear of the sun
   useEffect(() => {
-    if (!perch || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!perch || still) return;
     let timer: ReturnType<typeof setTimeout>;
     const later = () => {
       timer = setTimeout(go, 6000 + Math.random() * 12000);
@@ -84,8 +87,9 @@ export function TapGull({ className, perch, idle = 'cheer', idleMove = '', shade
     return () => {
       clearTimeout(timer);
       trips.current.forEach((a) => a.cancel());
+      setFlying(false);
     };
-  }, [perch]);
+  }, [perch, still]);
 
   useEffect(() => {
     if (!awake) return;

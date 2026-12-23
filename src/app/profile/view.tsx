@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Empty } from '@/components/empty';
 import { ErrorBanner } from '@/components/error-banner';
@@ -7,6 +8,7 @@ import { ProfileCard } from '@/components/profile-card';
 import { ShopArt } from '@/components/shop-art';
 import { ShopTile } from '@/components/shop-tile';
 import { SubmitButton } from '@/components/submit';
+import { Button } from '@/components/ui/button';
 import { frameStyle } from '@/lib/look';
 import type { Rarity } from '@/lib/rarity';
 import type { Item, Look } from '@/lib/shop';
@@ -18,15 +20,19 @@ export type Photo = { image: string; in_use: boolean; updated_at: string } | nul
 const SLOTS = [['hat', 'Hat'], ['avatar', 'Avatar'], ['frame', 'Frame'], ['badge', 'Badge']] as const;
 
 /** The profile page itself, given everything it shows and what its buttons do. */
-export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn, shown, hasItems, have, kind, error, wear, takeOff, buy, upload, photoOn, photoOff, deletePhoto, keep }: {
+export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn, shown, hasItems, have, kind, error, wear, takeOff, buy, upload, photoOn, photoOff, deletePhoto }: {
   fullName: string; email: string; tutor?: boolean; rarity?: Rarity; look?: Look; photo: Photo; worn: Record<string, Item | undefined>; shown: Item[]; hasItems: boolean;
   have: Record<string, { equipped: boolean }>; kind: string; error?: string; wear: Act; takeOff: Act; buy: Act;
   upload: (form: FormData) => void | Promise<void>; photoOn: Go; photoOff: Go; deletePhoto: Go;
-  keep?: React.ReactNode;
 }) {
   return (
     <>
-      <h1>Your profile</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1>Your profile</h1>
+        <Button asChild variant="outline" className="h-11 px-4">
+          <Link href="/settings"><Settings aria-hidden="true" /> Settings</Link>
+        </Button>
+      </div>
       <ErrorBanner error={error} />
       <p className="text-muted-foreground mt-0 mb-2 text-sm">This is how others see you{email ? ` (signed in as ${email})` : ''}</p>
       <ProfileCard name={fullName} look={look} tutor={tutor} rarity={rarity} />
@@ -93,8 +99,6 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
         )}
         <p className="text-muted-foreground mt-3 mb-0 text-xs">JPG, PNG or WebP. It is cut to a small square. Keep it suitable for a class: reports about photos are handled like any other report.</p>
       </section>
-
-      {keep}
 
       <section className="my-6">
         <h2>Your items</h2>

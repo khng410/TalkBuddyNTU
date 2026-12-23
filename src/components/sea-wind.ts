@@ -3,13 +3,13 @@
  * away. Gió's flight (`sea-gio.ts`) reads the wind and she tips her nose with it, the clouds and mist hurry or slow, the greetings lean, the waves quicken, the boat heels over, and
  * thin streaks of wind cross the sky and curls of ripple slide over the water, which also leans the plants and
  * stirs the jellyfish, the seahorse and the otter (they read `--wind`, set on the hero). It sets only the `translate` and `rotate` properties and the playback rate of
- * animations, so it sits beside the transforms they use. It stops while the hero is off-screen or paused, and it
- * never starts with reduced motion. Decoration.
+ * animations, so it sits beside the transforms they use. It stops while the hero is off-screen or paused, and the hero
+ * never starts it with reduced motion. Decoration.
  */
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 export function windOf(section: HTMLElement | null) {
-  if (!section || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!section) return;
   const at = (name: string) => section.querySelector<HTMLElement>(`[data-wind=${name}]`);
   const sky = at('sky');
   const words = at('words');
@@ -109,6 +109,8 @@ export function windOf(section: HTMLElement | null) {
     sky?.querySelectorAll('.wd-streak').forEach((e) => e.remove());
     surface?.querySelectorAll('.wd-ripple').forEach((e) => e.remove());
     section.style.removeProperty('--wind');
+    rate(clouds(), 1);
+    rate(waves(), 1);
     [gio, words, boat].forEach((e) => e && (e.style.translate = e.style.rotate = ''));
   };
 }

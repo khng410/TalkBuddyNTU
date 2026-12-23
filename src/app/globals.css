@@ -838,8 +838,19 @@ html.dark .ws-pop { border-color: #8ff7ea; background: #8ff7ea55; box-shadow: 0 
   .room-video .lk-control-bar .lk-button[data-lk-source='camera']::after { content: 'Camera'; font-size: 0.75rem; }
   .room-video .lk-control-bar .lk-disconnect-button::after { content: 'Leave'; font-size: 0.75rem; }
 }
-/* the visitor pressed Pause motion at the foot of the page */
-html[data-still] .sea-scene * { animation-play-state: paused !important; }
+/* "Reduce motion" (components/still.tsx) does what the device's own setting does: every animation ends at once, so nothing stays
+   half drawn. Pausing would freeze an entrance while it is still unseen, such as the wheel's prize. */
+html[data-still] *, html[data-still] *::before, html[data-still] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-still] .sea-hop-first { opacity: 1; }
+/* its animation ends unseen, and it takes itself off the page: without motion it is simply there */
+html[data-still] .pearl-card { animation: none !important; }
+/* the stamp stays readable; see its reduced-motion rule */
+html[data-still] .ink .ink-hanko { animation: ink-show 2.4s steps(1, end) forwards !important; animation-duration: 2.4s !important; }
 /* the phone's bottom bar takes its own room, and stays out of the video room */
 @media (max-width: 1023px) {
   body:has(.tab-bar) { padding-bottom: 3.5rem; }
@@ -881,3 +892,49 @@ main:has(.room-grid) .notices { bottom: auto; top: 5rem; }
 /* the fish-scale waves (seigaiha) of Japanese prints: over open water, or cut to the shape of a wave */
 .seigaiha { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' fill='none' stroke='%23f7f1e1' stroke-opacity='.34' stroke-width='1.4'><circle cx='0' cy='7' r='13'/><circle cx='0' cy='7' r='9'/><circle cx='0' cy='7' r='5'/><circle cx='28' cy='7' r='13'/><circle cx='28' cy='7' r='9'/><circle cx='28' cy='7' r='5'/><circle cx='14' cy='14' r='13'/><circle cx='14' cy='14' r='9'/><circle cx='14' cy='14' r='5'/></svg>") 0 0 / 28px 14px; }
 .wave-cut { -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'><path d='M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z'/></svg>") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'><path d='M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z'/></svg>") 0 0 / 100% 100% no-repeat; }
+
+/* Events page: an old Japanese sea print. Washi and indigo by day, a night print under .dark. */
+.ink {
+  --paper: #e9dcc0; --ink: #1d1a17; --wet: #173a63; --dry: #6f6350; --muted: #5d5240; --red: #a8321b; --deep: #173a63; --on-deep: #f4ead3; --wrong: #962a16;
+  --sea-sun: #b8371f; --sea-far: #7fa3b0; --sea-mid: #2f6690; --sea-near: #173a63; --sea-foam: #f4ead3; --sea-red: #c0412a; --sea-gold: #e08a2e; --sea-ink: #1d1a17;
+}
+.dark .ink {
+  --paper: #15263f; --ink: #f1e6cc; --wet: #a6d6ea; --dry: #a89c80; --muted: #bcae8e; --red: #b23a22; --deep: #0b1a2e; --on-deep: #f1e6cc; --wrong: #ffa590;
+  --sea-sun: #f1e6cc; --sea-far: #31536f; --sea-mid: #21425f; --sea-near: #0b1a2e; --sea-foam: #cfc4a8;
+}
+.ink-paper { background: var(--paper); color: var(--ink); }
+.ink-deep { background: var(--deep); color: var(--on-deep); }
+.ink-muted { color: var(--muted); }
+.ink-wrong { color: var(--wrong); }
+.ink-slip { writing-mode: vertical-rl; background: var(--red); color: #f4ead3; padding: 0.5rem 0.3rem; border-radius: 3px; letter-spacing: 0.1em; font-weight: 700; }
+.ink-seal { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; border: 1.5px dashed var(--muted); font-size: 0.875rem; }
+.ink-seal-last { border: 2px solid var(--red); font-weight: 800; }
+.ink-seal-on { border: 0; background: var(--red); color: #f4ead3; rotate: -8deg; }
+.ink-line { font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.16; font-weight: 800; text-wrap: balance; color: var(--dry); }
+.ink-line span { transition: color 0.4s ease-out; }
+.ink-line .ink-wet, .ink-wet { color: var(--wet); }
+.ink-chip { min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1.5px solid var(--wet); border-radius: 999px; cursor: pointer; }
+.ink-chip[aria-pressed='true'] { background: var(--wet); color: var(--paper); }
+.ink-big { display: grid; place-content: center; width: 8rem; height: 8rem; border-radius: 999px; background: var(--red); color: #f4ead3; text-align: center; font-size: 1.4rem; font-weight: 800; line-height: 1.2; cursor: pointer; box-shadow: 0 0 0 5px #f4ead3, 0 10px 22px rgb(0 0 0 / 0.3); transition: scale 0.15s ease-out; }
+.ink-big small { font-size: 0.8rem; font-weight: 500; }
+.ink-big:active { scale: 0.94; }
+.ink-btn { min-height: 2.75rem; padding: 0.4rem 1.25rem; border-radius: 999px; background: var(--red); color: #f4ead3; font-weight: 700; cursor: pointer; }
+.ink-big:disabled, .ink-btn:disabled { opacity: 0.6; }
+.ink :focus-visible { outline: 3px solid var(--wet); outline-offset: 3px; }
+.ink .ink-deep :focus-visible { outline-color: var(--on-deep); }
+/* clear of the button's cream ring */
+.ink .ink-big:focus-visible { outline: 3px solid var(--on-deep); outline-offset: 7px; box-shadow: 0 0 0 5px #f4ead3, 0 0 0 13px var(--sea-ink); }
+.ink-paper a:not([data-slot]) { color: var(--wet); }
+.ink-chevron { transition: rotate 0.2s ease-out; }
+.ink-row[open] .ink-chevron { rotate: 180deg; }
+.ink-row summary { display: flex; min-height: 3.75rem; cursor: pointer; align-items: center; justify-content: space-between; gap: 0.75rem; list-style: none; font-size: 1.1rem; }
+.ink-row summary::-webkit-details-marker { display: none; }
+.ink-row { border-top: 1px solid rgb(244 234 211 / 0.3); }
+.ink-hanko { position: absolute; z-index: 5; top: 40%; left: 50%; translate: -50% -50%; rotate: -9deg; display: grid; place-content: center; width: 13rem; height: 13rem; border: 8px double var(--red); border-radius: 999px; background: color-mix(in srgb, var(--paper) 93%, transparent); color: var(--red); text-align: center; font-size: 2rem; font-weight: 800; line-height: 1.3; pointer-events: none; animation: ink-press 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.dark .ink-hanko { color: #ff9b85; border-color: #ff9b85; }
+@keyframes ink-press { 0% { opacity: 0; scale: 2.2; } 15%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes ink-show { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* no pressing motion, but the stamp stays as long: the rule that cuts every animation to 1ms would hide it */
+@media (prefers-reduced-motion: reduce) { .ink-hanko { animation: ink-show 2.4s steps(1, end) forwards !important; animation-duration: 2.4s !important; } .ink-line span, .ink-big { transition: none; } }
+/* this page is its own scene, so the header band and the reef stay out of it */
+body:has(.ink) > .sea-scene, body:has(.ink) .reef-wrap { display: none; }

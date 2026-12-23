@@ -12,6 +12,7 @@ import { SeaFar, SeaNear } from './sea-depth';
 import { flightOf } from './sea-gio';
 import { windOf } from './sea-wind';
 import { SkyWords } from './sky-words';
+import { useStill } from './still';
 import { SubmitButton } from './submit';
 import { Button } from './ui/button';
 import { Boat } from './voyage';
@@ -21,8 +22,9 @@ type Words = { title: string[]; lead: string; signIn: string; go: string; pause:
 export function Hero({ t, signedIn, coming }: { t: Words; signedIn: boolean; coming: boolean }) {
   const [paused, setPaused] = useState(false);
   const scene = useRef<HTMLElement>(null);
-  useEffect(() => windOf(scene.current), []);
-  useEffect(() => flightOf(scene.current), []);
+  const still = useStill();
+  useEffect(() => (still ? undefined : windOf(scene.current)), [still]);
+  useEffect(() => (still ? undefined : flightOf(scene.current)), [still]);
   return (
     <section ref={scene} data-paused={paused} className="sea-scene sea-hero relative isolate -mt-6 flex overflow-hidden min-h-[min(calc(100svh-3.6rem),36rem)] md:min-h-[min(calc(100svh-3.6rem),54rem)] flex-col bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)] text-[var(--sky-text)]">
       {/* a woodblock outline for the scenery, so it sits in the same print as the animals */}

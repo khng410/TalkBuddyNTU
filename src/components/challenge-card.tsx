@@ -1,45 +1,57 @@
 'use client';
-import { Gift, Mic, Square } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { challengeAction, type Outcome } from '@/app/events/actions';
 import { CARDS } from '@/lib/cards';
 import type { Question, Task } from '@/lib/challenge';
-import { done as flash } from './done';
-import { Button } from './ui/button';
+import { InkSea } from './ink-sea';
 
 /** How long one has to speak for the tick. */
 const SPEAK_SECONDS = 30;
-const button = 'h-11 px-4';
 const LEVEL_KEY = 'speak-level';
 /** The level chosen last time, on this device; the server, which cannot know it, draws B1. */
 const useSavedLevel = () => useSyncExternalStore(() => () => {}, () => localStorage.getItem(LEVEL_KEY) ?? 'B1', () => 'B1');
 const NONE: number[] = [];
 
-/** One dot a tick and the gift as the seventh. The words beside them say the same. */
-function Ticks({ ticks }: { ticks: number }) {
+/** Seven seals: a wave pressed for each tick, the treasure last. The words above say the same. */
+function Seals({ ticks }: { ticks: number }) {
   return (
-    <p className="m-0 flex items-center gap-2 font-semibold tabular-nums">
-      {ticks} of 7 ticks
-      <span aria-hidden="true" className="flex items-center gap-1">
-        {Array.from({ length: 6 }, (_, i) => (
-          <span key={i} className={`size-3 rounded-full border ${i < ticks ? 'bg-primary border-primary' : 'border-muted-foreground'}`} />
-        ))}
-        <Gift className={`size-4 ${ticks >= 7 ? 'text-primary' : 'text-muted-foreground'}`} />
-      </span>
-    </p>
+    <ol aria-hidden="true" className="m-0 mt-2 flex list-none gap-1.5 p-0">
+      {Array.from({ length: 7 }, (_, i) => (
+        <li key={i} className={`ink-seal ${i < ticks ? 'ink-seal-on' : ''} ${i === 6 ? 'ink-seal-last' : ''}`} lang="ja">
+          {i < ticks ? '波' : i === 6 ? '宝' : i + 1}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** The page's one scene: what to do above, the sea with its big button, and what follows under it. */
+function Scene({ top, action, under, analyser }: { top?: React.ReactNode; action?: React.ReactNode; under?: React.ReactNode; analyser?: React.RefObject<AnalyserNode | null> }) {
+  return (
+    <>
+      {top && <div className="grid justify-items-start gap-3 px-5 pt-4">{top}</div>}
+      <div className={`relative ${action ? 'h-64' : 'h-40'}`}>
+        <InkSea analyser={analyser} />
+        {action && <div className="absolute bottom-6 left-1/2 -translate-x-1/2">{action}</div>}
+      </div>
+      {under && <div className="ink-deep grid justify-items-center gap-2 px-5 pt-3 pb-1 text-center">{under}</div>}
+    </>
   );
 }
 
 /** Records in the browser, plays back, and only then offers the tick. Nothing is uploaded. */
-function Speak({ day, onDone, onRefused, onRecording, busy }: { day: number; onDone: () => void; onRefused: () => void; onRecording: (on: boolean) => void; busy: boolean }) {
+function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: number; onDone: () => void; onRefused: () => void; onRecording: (on: boolean) => void; busy: boolean; micOff: boolean }) {
   const saved = useSavedLevel();
   const [chosen, setLevel] = useState('');
   const level = chosen || (saved in CARDS ? saved : 'B1');
   const [seconds, setSeconds] = useState(0);
   const [recording, setRecording] = useState(false);
   const [sound, setSound] = useState('');
+  const [used, setUsed] = useState<string[]>([]);
   const recorder = useRef<MediaRecorder | null>(null);
+  const listener = useRef<AudioContext | null>(null);
+  const analyser = useRef<AnalyserNode | null>(null);
   const card = CARDS[level][day % CARDS[level].length];
 
   useEffect(() => {
@@ -49,31 +61,61 @@ function Speak({ day, onDone, onRefused, onRecording, busy }: { day: number; onD
     return () => clearInterval(clock);
   }, [recording]);
   // leaving the page gives the microphone back
-  useEffect(() => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()), []);
+  // asking for the microphone can take a while: a second tap, or leaving the page, must not leave one open
+  const asking = useRef(false);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+      recorder.current?.stream.getTracks().forEach((t) => t.stop());
+      listener.current?.close();
+    };
+  }, []);
   useEffect(() => () => URL.revokeObjectURL(sound), [sound]);
 
   async function start() {
+    if (asking.current) return;
+    asking.current = true;
+    onRecording(true); // from the question on: the quiz must not hide a microphone about to open
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const made = new MediaRecorder(stream);
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = mic;
+      if (!here.current) return mic.getTracks().forEach((t) => t.stop());
+      const made = new MediaRecorder(mic);
       const parts: Blob[] = [];
       made.ondataavailable = (e) => parts.push(e.data);
       made.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
+        mic.getTracks().forEach((t) => t.stop());
         setSound(URL.createObjectURL(new Blob(parts, { type: made.mimeType })));
       };
       recorder.current = made;
       made.start();
+      // only so the sea can move with the voice; without it the recording works just the same
+      try {
+        listener.current = new AudioContext();
+        // Safari starts it asleep when it is made after waiting for the microphone
+        void listener.current.resume();
+        analyser.current = listener.current.createAnalyser();
+        listener.current.createMediaStreamSource(mic).connect(analyser.current);
+      } catch {}
       setSeconds(0);
       setSound('');
       setRecording(true);
-      onRecording(true);
     } catch {
+      stream?.getTracks().forEach((t) => t.stop());
+      onRecording(false);
       onRefused();
+    } finally {
+      asking.current = false;
     }
   }
   const stop = () => {
     recorder.current?.stop();
+    analyser.current = null;
+    listener.current?.close();
+    listener.current = null;
     setRecording(false);
     onRecording(false);
   };
@@ -82,38 +124,58 @@ function Speak({ day, onDone, onRefused, onRecording, busy }: { day: number; onD
     localStorage.setItem(LEVEL_KEY, next);
     setLevel(next);
     setSound('');
+    setUsed([]);
   };
+  const words = card.question.split(' ');
+  // the question inks in over the 30 seconds, so it shows how far there is to go
+  const inked = recording || sound ? Math.ceil(Math.min(1, seconds / SPEAK_SECONDS) * words.length) : 0;
   const short = sound !== '' && seconds < SPEAK_SECONDS;
   const tooShort = `That was ${seconds} seconds. Speak for at least ${SPEAK_SECONDS}.`;
 
   return (
-    <div className="grid justify-items-start gap-3">
-      <label>
-        Level{' '}
-        <select value={level} disabled={recording} onChange={(e) => choose(e.target.value)}>
-          {Object.keys(CARDS).map((l) => <option key={l}>{l}</option>)}
-        </select>
-      </label>
-      <div>
-        <p className="m-0 text-lg font-bold">{card.question}</p>
-        <p className="text-muted-foreground m-0">{card.starters.join(' · ')}</p>
-      </div>
-      {recording ? (
-        <Button type="button" className={button} onClick={stop}>
-          <Square aria-hidden="true" /> Stop <span className="tabular-nums">({seconds} of {SPEAK_SECONDS} s)</span>
-        </Button>
-      ) : (
-        <Button type="button" variant={sound ? 'outline' : 'default'} className={button} onClick={start}>
-          <Mic aria-hidden="true" /> {sound ? 'Record again' : 'Start recording'}
-        </Button>
-      )}
-      {sound && <audio controls src={sound} className="w-full max-w-sm" />}
-      {sound && !short && <Button type="button" className={button} disabled={busy} onClick={onDone}>Get my tick</Button>}
-      {/* always here, or a screen reader may not read what is put in it */}
-      <p role="status" className={short ? 'm-0' : 'sr-only'}>
-        {short ? tooShort : recording ? 'Recording.' : sound ? 'Recording ready. You can get your tick.' : ''}
-      </p>
-    </div>
+    <Scene
+      analyser={analyser}
+      top={
+        <>
+          <p className="ink-line m-0">
+            {words.map((w, i) => <span key={i} className={i < inked ? 'ink-wet' : undefined}>{w} </span>)}
+          </p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Ways to start your answer">
+            {card.starters.map((t) => (
+              <button key={t} data-slot="button" type="button" className="ink-chip" aria-pressed={used.includes(t)}
+                onClick={() => setUsed((was) => (was.includes(t) ? was.filter((u) => u !== t) : [...was, t]))}>
+                {t}
+              </button>
+            ))}
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            Level
+            <select value={level} disabled={recording} onChange={(e) => choose(e.target.value)}>
+              {Object.keys(CARDS).map((l) => <option key={l}>{l}</option>)}
+            </select>
+          </label>
+        </>
+      }
+      action={
+        <button data-slot="button" type="button" className="ink-big" onClick={recording ? stop : start}>
+          {recording ? (
+            <span>Stop<small className="block tabular-nums">{Math.min(seconds, SPEAK_SECONDS)} of {SPEAK_SECONDS} s</small></span>
+          ) : sound ? 'Again' : 'Speak'}
+        </button>
+      }
+      under={
+        <>
+          {sound && <audio controls src={sound} className="w-full max-w-sm" />}
+          {sound && !short && <button data-slot="button" type="button" className="ink-btn" disabled={busy} onClick={onDone}>Get my tick</button>}
+          {/* always here, or a screen reader may not read what is put in it */}
+          <p role="status" className={short ? 'm-0' : 'sr-only'}>
+            {short ? tooShort : recording ? 'Recording.' : sound ? 'Recording ready. You can get your tick.' : ''}
+          </p>
+          {micOff ? <p role="alert" className="m-0">Your microphone is blocked. Allow it in the browser, or do the quiz instead.</p>
+            : !recording && !sound && <p className="m-0 text-sm">Tap the water. Tap Speak and talk for 30 seconds.</p>}
+        </>
+      }
+    />
   );
 }
 
@@ -143,13 +205,13 @@ function Quiz({ questions, wrong, onDone, busy }: { questions: Question[]; wrong
               <input type="radio" name={`q${i}`} value={o} required className="scroll-my-24" /> {o}
             </label>
           ))}
-          {marked.includes(i) && <p id={`q${i}-wrong`} className="text-destructive m-0 text-sm font-semibold">Not this one. Try again.</p>}
+          {marked.includes(i) && <p id={`q${i}-wrong`} className="ink-wrong m-0 text-sm font-semibold">Not this one. Try again.</p>}
         </fieldset>
       ))}
-      <p role="alert" className={marked.length ? 'text-destructive m-0 font-semibold' : 'sr-only'}>
+      <p role="alert" className={marked.length ? 'ink-wrong m-0 font-semibold' : 'sr-only'}>
         {marked.length > 0 && `${marked.length} of 3 answers ${marked.length === 1 ? 'is' : 'are'} not right yet.`}
       </p>
-      <Button type="submit" className={button} disabled={busy}>Check my answers</Button>
+      <button data-slot="button" type="submit" className="ink-btn" disabled={busy}>Check my answers</button>
     </form>
   );
 }
@@ -166,62 +228,69 @@ export function ChallengeCard({ task, day, ticks, done, booked, questions }: { t
   const send = (attempt: Parameters<typeof challengeAction>[0]) =>
     start(async () => {
       try {
-        const answer = await challengeAction(attempt);
-        setOutcome(answer);
-        if ('gift' in answer) flash();
+        setOutcome(await challengeAction(attempt));
       } catch {
         setOutcome({ error: 'That did not reach us. Check your connection and try again.' });
       }
     });
-  const gift = outcome && 'gift' in outcome ? outcome.gift : null;
+  const stamped = outcome && 'gift' in outcome ? outcome : null;
 
   return (
-    <section id="challenge" className="bg-card text-card-foreground grid scroll-mt-24 content-start gap-3 rounded-2xl border p-5 shadow-md">
-      <h2 className="m-0">Today’s challenge</h2>
-      <div>
-        <Ticks ticks={ticks} />
-        <p className="text-muted-foreground m-0 text-sm">
-          {ticks >= 7
-            ? 'All 7 ticks are in, but there is no new legendary item for you yet. It comes with your next challenge after one is added.'
-            : '7 ticks give you a random legendary item. One a day; missing a day costs nothing.'}
-        </p>
-      </div>
-      <div role="status" className={gift || (outcome && 'error' in outcome) ? undefined : 'sr-only'}>
-        {gift && (
+    <section id="challenge" className="ink-paper relative scroll-mt-24">
+      <header className="flex items-start justify-between gap-3 px-5 pt-5">
+        <div>
+          <h2 className="m-0 text-lg font-bold tabular-nums">Today’s challenge · {ticks} of 7</h2>
+          <Seals ticks={ticks} />
+          <p className="ink-muted m-0 mt-2 text-sm">
+            {ticks >= 7
+              ? 'All 7 ticks are in, but there is no new legendary item for you yet. It comes with your next challenge after one is added.'
+              : '7 ticks give you a random legendary item. One a day; missing a day costs nothing.'}
+          </p>
+        </div>
+        {/* "a line a day", on a red slip */}
+        <span lang="ja" aria-hidden="true" className="ink-slip">毎日の一句</span>
+      </header>
+      <div role="status" className={stamped || (outcome && 'error' in outcome) ? 'px-5 pt-3' : 'sr-only'}>
+        {stamped && !stamped.gift && 'Stamped. Your tick is in.'}
+        {stamped?.gift && (
           <p className="m-0 font-bold">
-            You got {gift}! <Link href="/profile" className="inline-block py-2 underline underline-offset-2">Wear it on your profile</Link>
+            You got {stamped.gift}! <Link href="/profile" className="inline-block py-2 underline underline-offset-2">Wear it on your profile</Link>
           </p>
         )}
-        {outcome && 'error' in outcome && <p className="text-destructive m-0 font-semibold">{outcome.error}</p>}
+        {outcome && 'error' in outcome && <p className="ink-wrong m-0 font-semibold">{outcome.error}</p>}
       </div>
+      {stamped && (
+        <div aria-hidden="true" className="ink-hanko">
+          <span lang="ja">{stamped.gift ? '宝' : '合格'}</span>
+          <span>{stamped.gift ? 'Yours!' : `${ticks} of 7`}</span>
+        </div>
+      )}
       {done ? (
-        <p className="m-0">Done for today. Come back tomorrow for the next one.</p>
+        <Scene top={<p className="ink-line ink-wet m-0">Done for today. Come back tomorrow.</p>} />
       ) : (
         <>
-          <h3 className="m-0 text-base">{titles[showing]}</h3>
+          <h3 className="m-0 px-5 pt-3 text-base">{titles[showing]}</h3>
           {/* hidden, not removed, so a recording is still there on the way back */}
           {task === 'speak' && (
             <div hidden={instead}>
-              <Speak day={day} busy={busy} onDone={() => send({ task: 'speak' })} onRefused={() => setMicOff(true)} onRecording={setRecording} />
+              <Speak day={day} busy={busy} micOff={micOff} onDone={() => send({ task: 'speak' })} onRefused={() => setMicOff(true)} onRecording={setRecording} />
             </div>
           )}
-          {showing === 'speak' && micOff && <p role="alert" className="m-0">Your microphone is blocked. Allow it in the browser, or do the quiz instead.</p>}
-          {showing === 'quiz' && <Quiz questions={questions} busy={busy} wrong={outcome && 'wrong' in outcome ? outcome.wrong : NONE} onDone={(answers) => send({ task: 'quiz', answers })} />}
-          {showing === 'book' && (booked ? (
-            <div className="grid justify-items-start gap-2">
-              <p className="m-0">You booked a class today.</p>
-              <Button type="button" className={button} disabled={busy} onClick={() => send({ task: 'book' })}>Get my tick</Button>
-            </div>
-          ) : (
-            <div className="grid justify-items-start gap-2">
-              <p className="m-0">Book a seat, then come back here for your tick.</p>
-              <Button asChild className={button}><Link href="/meetings">Find a class</Link></Button>
-            </div>
-          ))}
+          {showing === 'quiz' && <Scene top={<Quiz questions={questions} busy={busy} wrong={outcome && 'wrong' in outcome ? outcome.wrong : NONE} onDone={(answers) => send({ task: 'quiz', answers })} />} />}
+          {showing === 'book' && (
+            <Scene
+              top={<p className="ink-line ink-wet m-0">{booked ? 'You booked a class today.' : 'Book a seat, then come back for your tick.'}</p>}
+              action={booked
+                ? <button data-slot="button" type="button" className="ink-big" disabled={busy} onClick={() => send({ task: 'book' })}>Get my tick</button>
+                : <Link href="/meetings" data-slot="button" className="ink-big">Find a class</Link>}
+            />
+          )}
           {task !== 'quiz' && (
-            <Button type="button" variant="link" className="h-11 justify-self-start px-0" disabled={recording} onClick={() => { setInstead(!instead); setOutcome(undefined); }}>
-              {instead ? `Back to “${titles[task]}”` : 'Do the quiz instead'}
-            </Button>
+            <div className="ink-deep grid justify-items-center px-5">
+              <button data-slot="button" type="button" className="min-h-11 cursor-pointer underline underline-offset-4 disabled:opacity-50" disabled={recording} onClick={() => { setInstead(!instead); setOutcome(undefined); }}>
+                {instead ? `Back to “${titles[task]}”` : 'Do the quiz instead'}
+              </button>
+            </div>
           )}
         </>
       )}
