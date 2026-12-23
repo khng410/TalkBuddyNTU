@@ -37,3 +37,22 @@ test.each([
     expect((light + 0.05) / (dark + 0.05), `sky-text on ${sky}`).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test.each(['.ink', '.dark .ink'])('the print is readable in %s', (selector) => {
+  const read = (from: string) => {
+    const block = css.split(`\n${from} {`)[1].split('\n}')[0];
+    return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]));
+  };
+  const ink = read(selector);
+  const theme = read(`${selector}-theme`);
+  const pairs = [
+    ...['ink', 'wet', 'soft', 'wrong'].map((k) => [k, ink.paper, ink[k]]),
+    ['on-deep', ink.deep, ink['on-deep']], ['button', ink.red, '#f4ead3'], ['button that waits', '#6b4a3f', '#f4ead3'],
+    ...Object.keys(theme).filter((k) => k.endsWith('-foreground')).map((k) => [k, theme[k.slice(0, -'-foreground'.length)], theme[k]]),
+    ...['foreground', 'primary', 'muted-foreground', 'destructive'].flatMap((k) => [[`${k} on paper`, ink.paper, theme[k]], [`${k} on card`, theme.card, theme[k]]]),
+  ];
+  for (const [name, back, front] of pairs) {
+    const [light, dark] = [luminance(back), luminance(front)].sort((a, b) => b - a);
+    expect((light + 0.05) / (dark + 0.05), name).toBeGreaterThanOrEqual(4.5);
+  }
+});

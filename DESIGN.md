@@ -138,7 +138,7 @@ components:
 
 Every screen stands on the same shore in Nha Trang. The sea, its weather and Gió the seagull give a nervous learner somewhere kind to be, and the work itself (book a seat, join a class, spend points) sits on calm white cards in front of it. The scene is lively; the task is plain.
 
-The scenery is drawn like a woodblock print: flat colour, one ink outline, fish-scale waves. It follows the hour in Nha Trang (dawn, day, sunset, night), and dark mode is the same shore at night, not an inverted page. The Events page is the one room with its own look: an old Japanese sea print in washi, indigo and vermilion.
+The scenery is drawn like a woodblock print: flat colour, one ink outline, fish-scale waves. It follows the hour in Nha Trang (dawn, day, sunset, night), and dark mode is the same shore at night, not an inverted page. Events and the Lucky wheel are the two rooms with their own look: an old Japanese sea print in washi, indigo and vermilion.
 
 The site must read as a student project with its own character, never as an official university product.
 
@@ -160,7 +160,7 @@ Clear seawater with one warm accent: teal and aqua carry the interface, coral is
 - **Coral** (#ff7a59; at night #ff8f73), `--cta`: the main invitation on a page, such as signing in, buying or spinning. Its text is always Deep Navy (#0b2a42), never white.
 
 ### Tertiary
-- **Print set**, scoped to `.ink` on Events: Washi (#e9dcc0) paper, Sumi Ink (#1d1a17) text, Indigo (#173a63) for what has been spoken, Vermilion (#a8321b) for seals and buttons. At night the paper turns indigo and the ink turns cream.
+- **Print set**, scoped to `.ink` on Events and the Lucky wheel: Washi (#e9dcc0) paper, Sumi Ink (#1d1a17) text, Indigo (#173a63) for what has been spoken, Vermilion (#a8321b) for seals and buttons. At night the paper turns indigo and the ink turns cream.
 - **Rarity set**, for shop items and the wheel: normal slate, rare sky blue, epic purple, legendary amber, mythic rose to indigo. Defined in `src/components/shop-tile.tsx`.
 
 ### Neutral
@@ -181,7 +181,7 @@ Clear seawater with one warm accent: teal and aqua carry the interface, coral is
 ## Typography
 
 **Display and Body Font:** Be Vietnam Pro (400 to 800), with system-ui. Round, friendly and drawn for Vietnamese accents.
-**Print Font:** Shippori Mincho B1 (500, 700, 800), on the Events page only.
+**Print Font:** Shippori Mincho B1 (500, 700, 800), on Events and the Lucky wheel only.
 
 ### Hierarchy
 - **Display** (800, 26px on a small phone to 50px on a laptop, tight line-height): the home headline only.
@@ -262,8 +262,10 @@ Friendly and clear about what happens. Use `SubmitButton` in forms (`main`, `cta
 ### Gió and the sea (signature)
 Gió the seagull guides, waits in empty lists and answers a tap. The sea strip sits under the header on signed-in pages, the reef at the foot of play pages. Both are decoration: hidden from screen readers unless they can be tapped, and never the only way to learn something.
 
-### The print (signature, Events only)
-Everything sits inside `.ink`: washi paper, a vertical title slip, round day seals, one large vermilion Speak button and a canvas sea that answers the voice. The header sea and the reef are hidden there.
+### The print (signature, Events and the Lucky wheel)
+Everything sits inside `.ink`: washi paper, one large round vermilion button and a canvas sea (`InkSea`). The header sea and the reef are hidden there. Events adds a vertical title slip and round day seals, and its sea answers the voice.
+
+The Lucky wheel adds `.ink-theme`, which maps the site's own colour variables to the inks, so shared cards and buttons fit without changes. Its wheel is a paper umbrella with a crest for each rarity; a jade dragon rests behind it and flies up into the sky on each spin, through a rainstorm in dark mode. The dragon is for the wheel only. A new epic, legendary or mythic item opens a full-screen celebration (`celebration.tsx`) with fireworks and all the animals.
 
 ## Do's and Don'ts
 
@@ -278,6 +280,6 @@ Everything sits inside `.ink`: washi paper, a vertical title slip, round day sea
 - **Don't** make it look like an official university site; the university has not approved it.
 - **Don't** let movement delay or hide a task, a result, a price or the odds.
 - **Don't** pause an entrance animation to stop movement; it can freeze while still invisible. End it instead.
-- **Don't** use the print colours or Shippori Mincho B1 outside Events.
+- **Don't** use the print colours or Shippori Mincho B1 outside Events and the Lucky wheel.
 - **Don't** put white text on coral, or a glow on an ordinary control.
 - **Don't** add a new font, icon set or animation library.

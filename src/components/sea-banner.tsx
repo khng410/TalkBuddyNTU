@@ -6,7 +6,7 @@ const cream = '#f7f1e1';
 const red = '#d9442f';
 
 /** A koi, facing right with its middle at 0,0: flat colours and one ink line, as in a woodblock print. */
-const Koi = ({ at, fill, patch }: { at: string; fill: string; patch: string }) => (
+export const Koi = ({ at, fill, patch }: { at: string; fill: string; patch: string }) => (
   <g transform={at} stroke={ink} strokeWidth="1.3" strokeLinejoin="round">
     <path d="M-12 0q-6-9-12-8q3 8 0 16q6 1 12-8z" fill={fill} />
     <path d="M-13 0C-6-11 10-10 17 0C10 10-6 11-13 0z" fill={fill} />
@@ -25,7 +25,7 @@ const Jelly = ({ at }: { at: string }) => (
 );
 
 /** Swimming left; the shell is marked with the hexagons of a kikko pattern. */
-const Turtle = ({ at }: { at: string }) => (
+export const Turtle = ({ at }: { at: string }) => (
   <g transform={at} stroke={ink} strokeWidth="1.3" strokeLinejoin="round">
     <path d="M-10-9q-13-13-25-9q8 10 19 15zM-9 9q-11 14-22 13q6-11 15-17zM14-8q10-8 17-4q-5 8-12 10zM14 8q10 8 16 5q-5-8-12-10zM21 0l9 0z" fill="#8fbf8a" />
     <path d="M-20-3q-12-6-17 2q4 9 17 4z" fill="#8fbf8a" />

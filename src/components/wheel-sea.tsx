@@ -1,153 +1,75 @@
-'use client';
-import { useState } from 'react';
-import { SeaAnimal } from '@/components/animals';
-import { Branch, Cloud, Fan, Fish, Wave, Weed } from '@/components/ocean-scene';
-import { DeepDetail, FloorDetail, SkyDetail } from '@/components/wheel-scenery';
-import type { Rarity } from '@/lib/rarity';
+import { Jellyfish, Manta, Otter, Pufferfish, Seahorse, Shark, Shrimp } from '@/components/hero-animals';
+import { InkSea } from '@/components/ink-sea';
+import { Turtle } from '@/components/sea-banner';
+import { RARITIES, type Rarity } from '@/lib/rarity';
 
-/** What the wheel is doing, which the sea answers: waiting, turning, or showing what was won. */
-export type Phase = 'idle' | 'spin' | 'win';
+/** Swims across the whole scene, over and over. The animals are drawn facing left; `right` turns them round. */
+const Drift = ({ seconds, start, right, className, children }: { seconds: number; start: number; right?: boolean; className: string; children: React.ReactNode }) => (
+  <div className={`sea-drift absolute inset-x-0 ${className}`} style={{ animationDuration: `${seconds}s`, animationDelay: `${-start}s`, animationDirection: right ? 'normal' : 'reverse' }}>
+    <div className={right ? '-scale-x-100' : ''}>{children}</div>
+  </div>
+);
+export const Swimmer = ({ className }: { className: string }) => (
+  <svg viewBox="-42 -24 74 48" className={`absolute overflow-visible ${className}`}><Turtle at="" /></svg>
+);
 
-/** Pressing the water lets a handful of bubbles go from that spot. Decoration, so no keyboard route. */
-function usePops() {
-  const [pops, setPops] = useState<{ id: number; x: number; y: number }[]>([]);
-  const [scare, setScare] = useState(0);
-  const press = (e: React.PointerEvent<HTMLElement>) => {
-    if ((e.target as HTMLElement).closest('button, a')) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    const id = Date.now() + Math.random();
-    setPops((p) => [...p.slice(-3), { id, x: e.clientX - box.left, y: e.clientY - box.top }]);
-    setScare((n) => n + 1);
-    setTimeout(() => setPops((p) => p.filter((q) => q.id !== id)), 1100);
-  };
-  const bubbles = pops.map((p) => (
-    <span key={p.id} aria-hidden="true" className="pointer-events-none absolute z-20" style={{ left: p.x, top: p.y }}>
-      {[-22, -9, 4, 16, 26].map((dx, i) => (
-        <span key={dx} className="ws-pop absolute block rounded-full border border-white/80 bg-white/25" style={{ '--dx': `${dx}px`, '--rise': `${34 + i * 9}px`, width: 6 + (i % 3) * 3, height: 6 + (i % 3) * 3, animationDelay: `${i * 40}ms` } as React.CSSProperties} />
-      ))}
-    </span>
-  ));
-  return { press, bubbles, scare };
-}
+/** A great whale in the same print style, facing right, with a carved spout. */
+export const Whale = ({ className }: { className: string }) => (
+  <svg viewBox="0 -34 240 134" className={`overflow-visible ${className}`} stroke="#14213d" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M176 14C172 0 176-10 170-20C162-30 148-28 148-18C152-24 160-22 162-14M178 14C180-2 176-12 184-22C192-32 208-28 206-18C202-24 194-22 192-14" fill="none" stroke="#f4e9cf" strokeWidth="5" />
+    <path d="M44 52C30 44 16 28 2 26C6 40 12 48 20 54C10 58 4 70 4 84C20 82 34 72 46 62z" fill="#1d3560" />
+    <path d="M40 52C70 24 120 10 170 14C210 18 236 38 234 58C232 82 196 94 150 92C104 90 66 76 40 62z" fill="#2b4a7a" />
+    <path d="M232 62C228 84 194 94 150 92C118 90 88 82 64 72C110 78 176 78 232 62z" fill="#f4e9cf" />
+    <path d="M112 78C130 82 160 84 196 78M126 85C146 88 168 88 188 85" fill="none" strokeWidth="1.500" />
+    <path d="M150 74C146 90 132 100 116 100C124 92 124 84 126 74z" fill="#1d3560" />
+    <path d="M80 34C100 24 126 20 148 20M92 42C108 34 126 30 142 30" fill="none" stroke="#7fa3b0" strokeWidth="3" />
+    <circle cx="200" cy="50" r="5" fill="#f4e9cf" />
+    <circle cx="201.500" cy="50" r="2.600" fill="#14213d" />
+  </svg>
+);
 
-/** A fish that darts off when the water is pressed. Its own drift keeps going underneath. */
-function Shy({ scare, className, colour, dir }: { scare: number; className: string; colour: string; dir: 1 | -1 }) {
-  return (
-    <span key={scare} className={`ws-dart absolute ${className}`} style={{ '--dx': `${dir * 2.6}rem`, '--dy': '-0.9rem' } as React.CSSProperties}>
-      <Fish className="inset-0 size-full" colour={colour} />
-    </span>
-  );
-}
-
-/** Who visits the water for a win: the better the prize, the bigger the visitor. Keyed by the win so each one comes anew. */
+/** Who swims by for a win: the better the prize, the bigger the visitor. Keyed by the win, so each one comes anew. */
 function Guests({ rarity }: { rarity: Rarity }) {
-  const rank = ['normal', 'rare', 'epic', 'legendary', 'mythic'].indexOf(rarity);
+  const rank = RARITIES.indexOf(rarity);
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[var(--line)] bottom-0 z-10 overflow-hidden">
-      {rank >= 1 &&
-        [0, 1, 2, 3].map((i) => (
-          <span key={i} className="ws-cross absolute block aspect-[40/24] w-7" style={{ top: `${22 + (i % 2) * 16}%`, animationDelay: `${i * 0.25}s` }}>
-            <Fish className="inset-0 size-full -scale-x-100" colour={i % 2 ? '#ffb627' : '#ff8f73'} />
-          </span>
-        ))}
-      {rank >= 2 && <SeaAnimal kind="turtle" className="ws-cross absolute top-[52%] w-14 text-[#24455c] [animation-duration:5.5s]" />}
-      {rank >= 3 && (
-        <span className="ws-leap absolute top-[-3.2rem] block aspect-[40/24] w-16">
-          <Fish className="inset-0 size-full -scale-x-100" colour="#ffb627" />
+    <div className="absolute inset-0 z-[5]">
+      {rank >= 1 && [0, 1, 2].map((i) => (
+        <span key={i} className="ws-cross absolute block h-10 w-12" style={{ top: `${77 + (i % 2) * 6}%`, animationDelay: `${i * 0.35}s` }}>
+          <Pufferfish name="guest" className="w-10 -scale-x-100" />
         </span>
-      )}
-      {rank >= 4 && <SeaAnimal kind="whale" className="ws-cross absolute top-[34%] w-36 text-[#24455c] [animation-duration:8s]" />}
+      ))}
+      {rank >= 2 && <span className="ws-cross absolute top-[56%] block h-16 w-36 [animation-delay:0.5s]"><Manta name="guest" className="w-32 -scale-x-100" /></span>}
+      {rank >= 3 && <span className="ws-cross absolute top-[80%] block h-24 w-52 [animation-delay:0.9s]"><Shark name="guest" className="w-48 -scale-x-100" /></span>}
+      {rank >= 4 && <span className="ws-cross absolute top-[50%] block w-56 [animation-delay:1.4s]"><Whale className="w-56" /></span>}
     </div>
   );
 }
 
 /**
- * The top of the stage: sky with the sun and clouds, the sea below it, and the wheel (the children) standing in the
- * waterline. Pressing the water makes bubbles and scares the fish; spinning stirs the bubbles and the light; a win
- * brings a visitor from the deep (see Guests).
+ * The sea under the lucky wheel: the print sea of the Events page, rough while the wheel turns, and the woodblock animals
+ * of the home page living in it. Decoration only.
  */
-export function SeaField({ phase, rarity, win, gust, children }: { phase: Phase; rarity: Rarity | null; win: number; gust: number; children: React.ReactNode }) {
-  const { press, bubbles, scare } = usePops();
+export function WheelSea({ rough, rarity, win }: { rough: boolean; rarity: Rarity | null; win: number }) {
   return (
-    <div data-phase={phase} onPointerDown={press} className="ws relative h-[calc(var(--room)+var(--w)+1.25rem)] touch-manipulation overflow-hidden [--line:calc(var(--room)+var(--w)*0.42)] [--room:8rem] [--w:min(72vw,22rem)]">
-      {/* sky */}
-      <div aria-hidden="true" data-sky className="absolute inset-x-0 top-0 h-[var(--line)] overflow-hidden bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)]">
-        <SkyDetail />
-        <span className="sea-sun sea-glow dp-far absolute top-5 right-[8%] size-10 rounded-full bg-[var(--sun)] sm:size-14" />
-        <div className="sea-drift absolute inset-0 [animation-duration:60s]">
-          <Cloud className="dp-mid top-8 left-[10%] w-24 opacity-90" />
+    <>
+      <InkSea rough={rough} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 [&_svg]:pointer-events-none">
+        {/* behind the wheel */}
+        <div className="absolute inset-0 z-[1]">
+          <Drift seconds={46} start={16} right className="top-[62%] h-20"><Shark name="shark" className="left-[30%] w-40 sm:w-56" /></Drift>
+          <Drift seconds={58} start={40} className="top-[54%] h-16"><Manta name="manta" className="left-[20%] w-24 sm:w-36" /></Drift>
+          <Otter name="otter" className="sea-float top-[43%] left-[1%] w-16 sm:left-[8%] sm:w-28" />
+          <Swimmer className="sea-float top-[57%] right-[2%] w-16 [animation-delay:-2s] sm:right-[8%] sm:w-28" />
         </div>
-        <div className="sea-drift absolute inset-0 [animation-delay:-35s] [animation-duration:85s]">
-          <Cloud className="dp-far top-16 left-[60%] w-16 opacity-70" />
+        {/* in the near water, either side of the button */}
+        <div className="absolute inset-0 z-[5]">
+          <Jellyfish name="jelly" className="sea-jelly bottom-14 left-[5%] w-9 sm:left-[14%] sm:w-12" />
+          <Seahorse name="seahorse" className="sea-float right-[6%] bottom-16 w-7 sm:right-[16%] sm:w-9" />
+          <Drift seconds={34} start={8} className="bottom-14 h-10"><Pufferfish name="puffer" className="left-[40%] w-11" /></Drift>
+          <Shrimp name="shrimp" className="sea-scuttle bottom-1 left-[17%] w-14 sm:left-[26%] sm:w-20" />
         </div>
-        {/* a gust: three streaks of wind cross the sky, one after the other */}
-        {gust > 0 && (
-          <div key={gust} className="pointer-events-none absolute inset-0">
-            {[0, 1, 2].map((i) => (
-              <svg key={i} viewBox="0 0 80 14" className="ws-gust absolute w-24 fill-none" stroke="#4f9fc0" strokeWidth="2.5" strokeLinecap="round" style={{ top: `${18 + i * 17}%`, animationDelay: `${i * 0.2}s` }}>
-                <path d="M2 9h56q18 0 18-5q0-3-4-3" />
-              </svg>
-            ))}
-          </div>
-        )}
+        {win > 0 && rarity && <Guests key={win} rarity={rarity} />}
       </div>
-      {/* the sea, its light and what swims in it */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-[var(--line)] bottom-0 overflow-hidden bg-linear-to-b from-[var(--sea-top)] to-[color-mix(in_srgb,var(--sea-top)_45%,var(--sea-deep))]">
-        <DeepDetail />
-        {[12, 38, 66, 86].map((left, i) => (
-          <span key={left} className="dp-ray absolute -top-4 h-full w-10 -skew-x-12 bg-linear-to-b from-white/20 to-transparent" style={{ left: `${left}%`, animationDelay: `${-i * 1.7}s` }} />
-        ))}
-        {[6, 24, 78, 93].map((left, i) => (
-          <span key={left} className="sea-bubble absolute bottom-2 rounded-full border border-white/60" style={{ left: `${left}%`, width: 6 + (i % 3) * 4, height: 6 + (i % 3) * 4, animationDelay: `${-i * 2.3}s` }} />
-        ))}
-        <div className="sea-drift absolute inset-0 [animation-duration:34s]">
-          <Shy scare={scare} className="top-[22%] left-[58%] w-9 -scale-x-100" colour="#ffb627" dir={1} />
-          <Shy scare={scare} className="top-[58%] left-[16%] w-7 -scale-x-100" colour="#ff8f73" dir={-1} />
-        </div>
-        <div className="sea-drift absolute inset-0 [animation-delay:-8s] [animation-duration:46s]">
-          <Shy scare={scare} className="top-[40%] left-[40%] w-6 -scale-x-100" colour="#ffd166" dir={-1} />
-        </div>
-      </div>
-      <Wave className="sea-wave top-[calc(var(--line)-1.45rem)] z-[5]" fill="var(--sea-top)" />
-      {win > 0 && rarity && <Guests key={win} rarity={rarity} />}
-      {win > 0 && rarity && ['epic', 'legendary', 'mythic'].includes(rarity) && (
-        <div key={`star-${win}`} aria-hidden="true" className="sea-night pointer-events-none absolute inset-x-0 top-0 h-[var(--line)] overflow-hidden">
-          {Array.from({ length: ['epic', 'legendary', 'mythic'].indexOf(rarity) + 1 }, (_, i) => (
-            <span key={i} className="ws-star" style={{ left: `${62 + i * 14}%`, top: `${8 + i * 12}%`, animationDelay: `${i * 0.35}s` }} />
-          ))}
-        </div>
-      )}
-
-      {children}
-
-      {/* in front of the wheel: the water over its lower half */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[var(--line)] bottom-0 z-20 bg-[var(--sea-top)]/12" />
-      {bubbles}
-    </div>
-  );
-}
-
-/** The foot of the stage: deeper water, sand with weed and a crab that scuttles about. Pressing it blows bubbles too. */
-export function SeaFloor({ phase, children }: { phase: Phase; children: React.ReactNode }) {
-  const { press, bubbles } = usePops();
-  const [hop, setHop] = useState(0);
-  return (
-    <div data-phase={phase} onPointerDown={(e) => { press(e); if ((e.target as HTMLElement).closest('[data-crab]')) setHop((n) => n + 1); }} className="ws relative isolate overflow-hidden bg-linear-to-b from-[color-mix(in_srgb,var(--sea-top)_45%,var(--sea-deep))] to-[var(--sea-deep)] px-3 pt-4 pb-20 sm:px-6">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-20">
-        <div className="absolute inset-x-[-10%] bottom-[-2rem] h-14 rounded-[50%] bg-[var(--sand)]" />
-        <Weed className="bottom-4 left-[3%] h-16 w-auto" delay="0s" />
-        <Weed className="right-[4%] bottom-4 h-20 w-auto" delay="-2s" />
-        <Fan className="bottom-3 left-[12%] w-10" colour="#ff7a8a" delay="-1s" />
-        <Branch className="right-[14%] bottom-3 w-9" colour="#ff9b6a" delay="-3s" />
-        <FloorDetail />
-        <div className="sea-scuttle absolute bottom-1 left-[34%]" data-crab>
-          <span key={hop} className={`pointer-events-auto block ${hop ? 'gio-hop' : ''}`}>
-            <SeaAnimal kind="crab" className="w-10 text-[#24455c]" />
-          </span>
-        </div>
-      </div>
-      {children}
-      {bubbles}
-    </div>
+    </>
   );
 }
