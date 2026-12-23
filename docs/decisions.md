@@ -474,6 +474,8 @@ Design: `superpowers/specs/2026-12-23-class-requests-design.md`.
 | 336 | Only the named tutor is emailed about a new request | Claude, in the plan | Resend's free plan sends 100 a day |
 | 337 | A no-show is flagged only when the class ran at least 15 minutes and the person was never in the room | Claude, in the plan | A class that broke off early proves nothing |
 | 338 | "Open classes" and "Requests" are a switch at the top of Classes, not a sixth tab | Owner, on Claude's advice | The phone's bottom bar is full |
+| 339 | No automatic flag when the room was locked as the student came, or when the video server cannot be asked; a late-release flag is taken back if the class is cancelled | Review agent's findings | A student must not be blamed for what the tutor or the system did |
+| 340 | One person can name a tutor 3 times in 24 hours | Review agent's finding; the number is Claude's | Asking and leaving again could flood a tutor and use up the day's emails |
 
 
 ## Open

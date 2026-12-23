@@ -1,10 +1,19 @@
-import { beforeAll, describe, expect, test } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cancelByTutor } from '@/lib/cancel';
-import { book, createMeeting, getMeeting, removeStudent, updateMeeting, withdraw } from '@/lib/meetings';
+import { joinToken } from '@/lib/livekit';
+import { book, confirmBooking, createMeeting, getMeeting, removeStudent, updateMeeting, withdraw } from '@/lib/meetings';
 import { endMeeting } from '@/lib/points';
 import { shoalWords } from '@/lib/request-rules';
 import { askableTutors, askClass, getRequest, hostRequest, joinRequest, leaveRequest, listRequests, missedRequests, removeRequest } from '@/lib/requests';
 import { bookAndConfirm, createUser, inHours, meetingInput, resetDb, sql } from './helpers';
+
+const room = vi.hoisted(() => ({ listParticipants: vi.fn(async (): Promise<unknown[]> => []), deleteRoom: vi.fn(async () => {}) }));
+vi.mock('livekit-server-sdk', async (original) => ({
+  ...(await original<typeof import('livekit-server-sdk')>()),
+  RoomServiceClient: vi.fn(function () {
+    return room;
+  }),
+}));
 
 const tutor = () => createUser({ tutorStatus: 'approved' });
 const wish = (over: Record<string, unknown> = {}) => ({ topic: 'Ordering food', language: 'English', level: 'B1', startsAt: inHours(48), tutorId: null, ...over });
@@ -62,6 +71,14 @@ describe('asking', () => {
     await sql('insert into blocks values ($1, $2)', [blocker.id, me.id]);
     for (const tutorId of [plain.id, blocker.id, me.id]) await expect(askClass(me.id, wish({ tutorId }))).rejects.toThrow('cannot ask for this tutor');
     expect((await askableTutors(me.id)).map((t) => t.id)).not.toContain(blocker.id);
+  });
+
+  test('a tutor is emailed at most 3 times a day by one person, also when they leave each time', async () => {
+    const [me, wanted] = [await createUser(), await tutor()];
+    for (let i = 0; i < 3; i++) await leaveRequest(me.id, await askClass(me.id, wish({ tutorId: wanted.id })));
+    await expect(askClass(me.id, wish({ tutorId: wanted.id }))).rejects.toThrow('3 times a day');
+    await askClass(me.id, wish());
+    expect(await mails(wanted.id)).toHaveLength(3);
   });
 
   test('a blocked account cannot ask or join', async () => {
@@ -163,6 +180,24 @@ describe('hosting', () => {
     expect(await sql('select count(*)::int as n from meetings where id = (select meeting_id from class_requests where id = $1)', [id])).toEqual([{ n: 1 }]);
   });
 
+  test('one tutor, two requests at the same time: one class', async () => {
+    const ids = [await askClass((await createUser()).id, wish()), await askClass((await createUser()).id, wish())];
+    const me = await tutor();
+    const tries = await Promise.allSettled(ids.map((id) => hostRequest(me.id, id, details)));
+    expect(tries.map((t) => t.status).sort()).toEqual(['fulfilled', 'rejected']);
+  });
+
+  test('a seat held elsewhere cannot be confirmed beside a requested class', async () => {
+    const me = await createUser();
+    const id = await askClass(me.id, wish());
+    const other = await createMeeting((await tutor()).id, meetingInput());
+    await book(me.id, other);
+    const meeting = await hostRequest((await tutor()).id, id, details);
+    await expect(confirmBooking(me.id, other)).rejects.toThrow('same time');
+    await withdraw(me.id, meeting);
+    await confirmBooking(me.id, other);
+  });
+
   test('only a tutor, with a seat for everyone', async () => {
     const id = await askClass((await createUser()).id, wish());
     for (let i = 0; i < 3; i++) await joinRequest((await createUser()).id, id);
@@ -196,6 +231,38 @@ describe('hosting', () => {
 
 describe('flags on requested seats', () => {
   beforeAll(resetDb);
+  beforeEach(() => void room.listParticipants.mockReset().mockResolvedValue([]));
+
+  test('no flag for someone the video server sees, or when it cannot be asked', async () => {
+    const lost = await hosted();
+    await moveClass(lost.meeting, -0.5);
+    room.listParticipants.mockResolvedValue([{ sid: 'PA_lost', identity: lost.students[0].id, joinedAt: BigInt(Math.floor(Date.now() / 1000) - 60) }]);
+    await endMeeting(lost.meeting, Date.now());
+    const silent = await hosted();
+    await moveClass(silent.meeting, -0.5);
+    room.listParticipants.mockRejectedValue(new Error('unreachable'));
+    await endMeeting(silent.meeting, Date.now());
+    for (const c of [lost, silent]) expect(await flags(c.students[0].id)).toEqual([]);
+  });
+
+  test('no flag for someone who came to a locked room', async () => {
+    const { students: [came, absent], meeting } = await hosted(2);
+    await moveClass(meeting, -0.5);
+    await sql('update meetings set locked = true where id = $1', [meeting]);
+    await expect(joinToken(came, meeting)).rejects.toThrow('locked');
+    await endMeeting(meeting, Date.now());
+    expect(await flags(came.id)).toEqual([]);
+    expect(await flags(absent.id)).toEqual(['student_no_show']);
+  });
+
+  test('a late-release flag goes when the class is cancelled after all', async () => {
+    const { host, students: [me], meeting } = await hosted();
+    await moveClass(meeting, 5);
+    await withdraw(me.id, meeting);
+    await cancelByTutor(host.id, meeting, 'Ill');
+    expect(await sql('select removed_at is not null as gone from flags where user_id = $1', [me.id])).toEqual([{ gone: true }]);
+    expect((await mails(me.id)).at(-1)).toBe('Your flag is removed: Ordering food');
+  });
 
   test('giving up the seat is free until 6 hours before', async () => {
     const { students: [early, late], meeting } = await hosted(2);

@@ -73,6 +73,11 @@ begin
   if (select count(*) from public.class_requests r where r.asked_by = p_user and public.request_open(r)) >= 2 then
     raise exception 'You already have 2 open requests. Leave one to ask for another.';
   end if;
+  -- counted in the log, which outlives a request that is left again: each of these is an email
+  if p_tutor is not null and (select count(*) from public.audit where actor_id = p_user and action = 'request.add'
+                               and at > now() - interval '24 hours' and new ->> 'tutor' is not null) >= 3 then
+    raise exception 'You can ask for a tutor by name 3 times a day. Choose “Any tutor” for now.';
+  end if;
   if p_tutor is not null and (p_tutor = p_user or not public.usable(p_tutor)
      or not exists (select 1 from public.profiles where id = p_tutor and tutor_status = 'approved')
      or exists (select 1 from public.blocks where tutor_id = p_tutor and student_id = p_user)) then
@@ -147,6 +152,9 @@ begin
     raise exception 'Only an approved tutor can do this';
   end if;
   if not public.request_open(r) then raise exception 'It is too late to host this request: the class starts in less than 12 hours'; end if;
+  -- one at a time for everyone involved, always in the same order: no second class or confirmed seat can slip in beside this one
+  perform pg_advisory_xact_lock(hashtext('requests:' || u)) from
+    (select user_id as u from public.request_people where request_id = p_request union select p_tutor order by 1) everyone;
   -- everyone in it is about to be booked, so not beside another class of the tutor's own
   if public.class_clash(p_tutor, r.starts_at) then raise exception 'You already have a class at that time'; end if;
   if (select count(*) from public.request_people where request_id = p_request and user_id <> p_tutor) > p_seats then
@@ -204,21 +212,62 @@ begin
 end $$;
 
 -- Ends the class. Points wait for the tutor's ticks. A requested seat nobody came for is flagged, once the class ran 15 minutes.
-create or replace function public.close_meeting(p_meeting uuid, p_counts boolean, p_ended_at timestamptz) returns void language plpgsql as $$
+-- p_flag_absent: the video server was asked who is here, so nobody is blamed for a message that got lost.
+drop function public.close_meeting(uuid, boolean, timestamptz);
+create function public.close_meeting(p_meeting uuid, p_counts boolean, p_ended_at timestamptz, p_flag_absent boolean default false) returns void language plpgsql as $$
 declare
   m public.meetings;
   absent uuid;
 begin
   update public.meetings set status = 'ended', counted = p_counts, ended_at = p_ended_at
     where id = p_meeting and status not in ('ended', 'cancelled') returning * into m;
-  if m.id is null or p_ended_at < m.starts_at + interval '15 minutes' then return; end if;
+  if m.id is null or not p_flag_absent or p_ended_at < m.starts_at + interval '15 minutes' then return; end if;
   for absent in
     select s.user_id from public.signups s
      where s.meeting_id = p_meeting and s.status = 'joined' and s.from_request
        and not exists (select 1 from public.attendance a where a.meeting_id = p_meeting and a.user_id = s.user_id)
+       -- came, but the tutor had locked the room
+       and not exists (select 1 from public.audit l where l.action = 'room.shut_out' and l.meeting_id = p_meeting and l.subject_id = s.user_id)
   loop
     perform public.flag_requested_seat(absent, p_meeting, 'student_no_show');
   end loop;
+end $$;
+
+/** A class that is cancelled proves nothing about those who gave up their seat: their late-release flags go, and they are told. */
+create function public.drop_late_flags() returns trigger language plpgsql as $$
+begin
+  with gone as (
+    update public.flags set removed_at = now() where meeting_id = new.id and reason = 'late_release' and removed_at is null returning user_id
+  )
+  insert into public.emails (to_user, subject, body)
+    select user_id, 'Your flag is removed: ' || new.topic,
+      'The class you gave up your seat in was cancelled, so your flag for it is removed.' from gone;
+  return null;
+end $$;
+create trigger drop_late_flags after update of status on public.meetings
+  for each row when (new.status = 'cancelled' and old.status <> 'cancelled' and new.requested) execute function public.drop_late_flags();
+
+-- As in 0010, and: not beside a class that came from a request, where not coming brings a flag.
+create or replace function public.confirm_booking(p_user uuid, p_meeting uuid) returns void language plpgsql as $$
+declare
+  m public.meetings;
+  mine public.signups;
+begin
+  select * into m from public.meetings where id = p_meeting for update;
+  perform pg_advisory_xact_lock(hashtext('requests:' || p_user));
+  select * into mine from public.signups where meeting_id = p_meeting and user_id = p_user;
+  if mine.status = 'joined' then return; end if;
+  if mine.status is distinct from 'held' then raise exception 'You have no seat held for this class'; end if;
+  if m.status not in ('scheduled', 'live') then raise exception 'This meeting is closed'; end if;
+  if mine.hold_expires_at <= now() then raise exception 'Your 10 minutes ran out. Book again.'; end if;
+  if exists (select 1 from public.signups s join public.meetings o on o.id = s.meeting_id
+              where s.user_id = p_user and s.status = 'joined' and s.from_request and o.status in ('scheduled', 'live')
+                and o.starts_at < m.starts_at + make_interval(mins => m.length_min)
+                and o.starts_at + make_interval(mins => o.length_min) > m.starts_at) then
+    raise exception 'A class you asked for is at the same time, and you have a seat in it. Give up that seat first.';
+  end if;
+  update public.signups set status = 'joined', hold_expires_at = null, confirmed_at = now() where meeting_id = p_meeting and user_id = p_user;
+  perform public.log_event(p_user, 'booking.confirm', p_user, p_meeting);
 end $$;
 
 create or replace function public.release_account(p_user uuid) returns void language plpgsql as $$
@@ -241,7 +290,8 @@ do $$
 declare f text;
 begin
   foreach f in array array['vn_time', 'request_open', 'class_clash', 'require_free', 'ask_class', 'lock_request', 'join_request', 'leave_request',
-    'remove_request', 'host_request', 'flag_requested_seat', 'withdraw_booking', 'close_meeting', 'release_account']
+    'remove_request', 'host_request', 'flag_requested_seat', 'withdraw_booking', 'close_meeting', 'release_account',
+    'drop_late_flags', 'confirm_booking']
   loop
     execute format('revoke execute on function public.%I from public, anon, authenticated', f);
     execute format('grant execute on function public.%I to service_role', f);

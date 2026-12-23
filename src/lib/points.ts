@@ -1,6 +1,7 @@
 import 'server-only';
 import { db, rpc } from './db';
 import { AppError } from './errors';
+import { recordPresent } from './livekit';
 import { getMeeting, listSignups, ownMeeting, type Meeting } from './meetings';
 import { settle, type Interval } from './settle';
 
@@ -45,8 +46,10 @@ async function presence(meeting: Meeting, endedAt: number) {
 export async function endMeeting(meetingId: string, endedAt: number): Promise<void> {
   const meeting = await getMeeting(meetingId);
   if (!meeting || meeting.status === 'ended' || meeting.status === 'cancelled') return;
+  // before anything is judged, and only where not coming brings a flag
+  const checked = meeting.requested && (await recordPresent(meeting.id, meeting.tutor_id));
   const { counts } = await presence(meeting, endedAt);
-  await rpc('close_meeting', { p_meeting: meetingId, p_counts: counts, p_ended_at: new Date(endedAt).toISOString() });
+  await rpc('close_meeting', { p_flag_absent: checked, p_meeting: meetingId, p_counts: counts, p_ended_at: new Date(endedAt).toISOString() });
 }
 
 /** Pays those present long enough; with a list, only the ones on it. */
