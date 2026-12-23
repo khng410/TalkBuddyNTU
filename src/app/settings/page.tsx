@@ -8,9 +8,11 @@ import { linkPersonal, unlinkPersonal } from '@/lib/accounts';
 import { requireUser } from '@/lib/auth';
 import { setReminder } from '@/lib/reminders';
 import { act, signedIn } from '@/lib/web';
+import { sharesOf } from '@/lib/shares';
 import { DeviceSettings } from './device';
 import { PersonalAccount } from './link';
 import { Reminder } from './reminder';
+import { SharedWin } from './shared';
 
 const run = (change: (userId: string) => Promise<unknown>) => act('/settings', async () => change((await requireUser()).id));
 async function link() {
@@ -30,7 +32,7 @@ async function remind(form: FormData) {
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await signedIn('/settings');
-  const { error } = await searchParams;
+  const [{ error }, shares] = await Promise.all([searchParams, sharesOf(user.id)]);
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -44,6 +46,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       <Group title="Emails" hint={`Sent to ${user.email}${user.personalEmail ? ` and ${user.personalEmail}` : ''}. Cancellations and warnings always arrive.`}>
         <Reminder minutes={user.remindMinutes} save={remind} />
       </Group>
+      {shares.length > 0 && (
+        <Group title="Shared wins" hint="Anyone with the link can see these. A change shows within 5 minutes; Facebook, X and others may keep an old preview.">
+          {shares.map(({ item, ...share }) => <SharedWin key={share.id} share={share} item={item} />)}
+        </Group>
+      )}
       <Group title="Account"><PersonalAccount personalEmail={user.personalEmail} link={link} unlink={unlink} /></Group>
     </div>
   );

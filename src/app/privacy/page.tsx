@@ -19,6 +19,7 @@ export default function Privacy() {
         <li>A photo of your own, if you upload one as your avatar. We keep only a small square copy, until you delete it on your profile page.</li>
         <li>When you want the class reminder email, or that you turned it off. The theme, motion and sound choices in Settings stay in your browser.</li>
         <li>Your points, shop items, warnings and flags, and a log of actions taken on the site.</li>
+        <li>If you share a win: a link to a page for it, and whether it shows your name and avatar, until you delete it in Settings.</li>
         <li>The last day you opened the site while signed in, and how many days in a row, for the 30-day gift.</li>
         <li>Your daily challenge ticks and the day of the last one. A speaking challenge is recorded on your device only and is never sent to us.</li>
       </ul>
@@ -28,6 +29,10 @@ export default function Privacy() {
       <ul>
         <li>People in your class see your name, video and chat. After the class, those who took part can read the chat, the tutor&apos;s notes and who attended.</li>
         <li>If you use your own photo as your avatar, it shows next to your name, and signed-in people can see it.</li>
+        <li>
+          Anyone with the link can see a win you share. Your name and avatar (your own photo, if you use one) are on it only if you switch them on.
+          You can hide them or delete the link in Settings, but Facebook, X and other apps may keep a copy, and so may anyone who saved the picture.
+        </li>
         <li>A tutor sees the ratings for their class without the names of who gave them.</li>
         <li>The people who run the site can see accounts, activity, ratings, reports and evidence, to run it and to deal with complaints.</li>
       </ul>

@@ -5,11 +5,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { checkInAction } from '@/app/check-in';
 import { GiftPopup, popupHidden } from '@/components/gift-popup';
+import { ShareWin } from '@/components/share-win';
 import { ShopArt } from '@/components/shop-art';
 import { frameStyle } from '@/lib/look';
 import { dayVN } from '@/lib/time';
 
-type Gift = { name: string; look: string; type: string };
+type Gift = { id: string; name: string; look: string; type: string };
 
 /**
  * Tells the server the site is being looked at: on opening, on changing page and on coming back to the tab, at most once per
@@ -63,6 +64,7 @@ export function CheckIn() {
           <div className="min-w-0 flex-1">
             <p className="m-0 font-bold wrap-anywhere">You got {gift.name}!</p>
             <p className="m-0 text-sm">30 days in a row. <Link href="/profile" onClick={() => setGift(null)} className="inline-block py-1 font-semibold underline underline-offset-2">Wear it on your profile</Link></p>
+            <ShareWin itemId={gift.id} name={gift.name} win="streak" className="mt-1" />
           </div>
           <button type="button" aria-label="Close" onClick={() => setGift(null)} className="hover:bg-muted grid size-11 shrink-0 cursor-pointer place-items-center self-start rounded-full">
             <X aria-hidden="true" className="size-5" />

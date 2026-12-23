@@ -5,7 +5,7 @@ import { finishChallenge, type Attempt } from '@/lib/challenge';
 import { AppError } from '@/lib/errors';
 import { assertSessionLive } from '@/lib/web';
 
-export type Outcome = { error: string } | { wrong: number[] } | { gift: string | null };
+export type Outcome = { error: string } | { wrong: number[] } | { gift: { id: string; name: string } | null };
 
 /** Today's challenge, done: checked on the server, then ticked. */
 export async function challengeAction(attempt: Attempt): Promise<Outcome> {
@@ -15,7 +15,7 @@ export async function challengeAction(attempt: Attempt): Promise<Outcome> {
     const result = await finishChallenge(id, attempt);
     if ('wrong' in result) return result;
     revalidatePath('/', 'layout');
-    return { gift: result.gift?.name ?? null };
+    return { gift: result.gift && { id: result.gift.id, name: result.gift.name } };
   } catch (e) {
     if (e instanceof AppError) return { error: e.message };
     throw e;

@@ -12,7 +12,7 @@ export async function checkInAction() {
     const { id } = await requireUser();
     const { counted, gift } = await checkIn(id);
     const [days, { ticks }] = await Promise.all([streakOf(id), challengeState(id)]);
-    return { counted, days, ticks, gift: gift && { name: gift.name, look: gift.look, type: gift.type } };
+    return { counted, days, ticks, gift: gift && { id: gift.id, name: gift.name, look: gift.look, type: gift.type } };
   } catch (e) {
     if (e instanceof AppError) return null;
     throw e;
