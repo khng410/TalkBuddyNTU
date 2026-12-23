@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
-/** First, previous, next and last links for a paged list; `base` is the address with its other filters, e.g. /shop?kind=hat. `param` names the page in the address. With `onGo` the controls are buttons that call it (the page changes in the browser, no request); otherwise they are links. */
-export function Pager({ base, page, pages, param = 'page', onGo }: { base: string; page: number; pages: number; param?: string; onGo?: (page: number) => void }) {
+/** First, previous, next and last links for a paged list; `base` is the address with its other filters, e.g. /shop?kind=hat. `param` names the page in the address. With `onGo` the controls are buttons that call it (the page changes in the browser, no request); otherwise they are links. `scroll={false}` keeps the links from jumping to the top, for a list further down its page. */
+export function Pager({ base, page, pages, param = 'page', scroll, onGo }: { base: string; page: number; pages: number; param?: string; scroll?: boolean; onGo?: (page: number) => void }) {
   if (pages <= 1) return null;
   const to = (p: number) => `${base}${base.includes('?') ? '&' : '?'}${param}=${p}`;
   // a link where there is somewhere to go, plain greyed text where there is not
@@ -11,7 +11,7 @@ export function Pager({ base, page, pages, param = 'page', onGo }: { base: strin
         {label}
       </button>
     ) : enabled ? (
-      <Link href={to(target)}>{label}</Link>
+      <Link href={to(target)} scroll={scroll}>{label}</Link>
     ) : (
       <span className="text-muted-foreground">{label}</span>
     );

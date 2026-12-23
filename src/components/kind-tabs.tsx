@@ -17,6 +17,7 @@ export function KindTabs({ base, current }: { base: string; current: string }) {
         <Link
           key={kind}
           href={kind === 'all' ? base : `${base}${base.includes('?') ? '&' : '?'}kind=${kind}`}
+          scroll={false}
           aria-current={kind === current ? 'page' : undefined}
           className={cn('rounded-full px-3 py-1 text-sm font-semibold no-underline max-[26rem]:px-2', kind === current ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary')}
         >

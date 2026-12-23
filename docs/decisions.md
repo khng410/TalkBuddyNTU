@@ -452,6 +452,12 @@ Design: `superpowers/specs/2026-12-23-music-design.md`. It changes row 292: 32 s
 | 326 | Entering a class room, recording a speaking challenge or playing it back pauses the music, and it does not start again by itself | Claude, in the plan the owner approved | Never over a voice |
 | 327 | Songs are shrunk to 96 kbps and evened in volume; the credit says so | Claude | Less traffic and no sudden loud song; the licence asks to name changes |
 
+## Items on the profile (2026-12-23)
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 328 | "Your items" on the profile shows 12 a page with the same page links as the other lists. Wear and Take off come back to the same page and kind, and the page links and kind tabs no longer jump to the top | Owner asked for paging; the rest is Claude's | Someone with many items had one very long page; 12 fills whole rows at 2, 3 and 4 columns |
+
 
 ## Open
 

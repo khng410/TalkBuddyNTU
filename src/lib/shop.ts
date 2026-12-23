@@ -26,7 +26,7 @@ export const balance = (userId: string, role: Role) => rpc<number>('balance', { 
 export const buy = (userId: string, itemId: string) => stillForSale(rpc<void>('buy_item', { p_user: userId, p_item: itemId }));
 
 export async function listItems() {
-  const { data, error } = await db().from('items').select('*').order('price');
+  const { data, error } = await db().from('items').select('*').order('price').order('id');
   if (error) throw error;
   return data as Item[];
 }
