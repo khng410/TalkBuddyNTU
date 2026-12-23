@@ -430,6 +430,7 @@ Design: `superpowers/specs/2026-12-23-wheel-print-design.md`. It replaces rows 2
 | 311 | A win is looked up in the activity log; the browser sends only the item's id | Claude | Nobody can share what they did not win | A win older than the log (one year) can no longer get a new link |
 | 312 | One server-made picture in two shapes (tall for apps, wide for link previews), in the print style of Events and the wheel, using the Be Vietnam Pro files in `assets/fonts` | Claude | One drawing for every app; Vietnamese names need those letters | The site's components cannot be drawn there, so the item art is laid out again in `src/lib/win-picture.tsx`; emoji pictures are fetched from a public server when the picture is made |
 | 313 | Share to an app sends only the picture, no words; the address carries the switches (`?v=`) and the page gives no `og:url` | Claude | Some apps take the words and drop the picture; Facebook keeps one preview per address | |
+| 314 | `DESIGN.md` allows the print colours in the picture of a shared win too; Impeccable builds landing and showcase pages straight in code (`buildPath: code`) | Owner (2026-12-23), on Claude's advice | The picture is a print like the page most wins come from; the site already has a clear look | The Impeccable setting is on this computer only: `.impeccable/` is not in git |
 
 
 ## Open

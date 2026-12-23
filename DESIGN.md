@@ -160,7 +160,7 @@ Clear seawater with one warm accent: teal and aqua carry the interface, coral is
 - **Coral** (#ff7a59; at night #ff8f73), `--cta`: the main invitation on a page, such as signing in, buying or spinning. Its text is always Deep Navy (#0b2a42), never white.
 
 ### Tertiary
-- **Print set**, scoped to `.ink` on Events and the Lucky wheel: Washi (#e9dcc0) paper, Sumi Ink (#1d1a17) text, Indigo (#173a63) for what has been spoken, Vermilion (#a8321b) for seals and buttons. At night the paper turns indigo and the ink turns cream.
+- **Print set**, scoped to `.ink` on Events and the Lucky wheel, and used in the picture of a shared win: Washi (#e9dcc0) paper, Sumi Ink (#1d1a17) text, Indigo (#173a63) for what has been spoken, Vermilion (#a8321b) for seals and buttons. At night the paper turns indigo and the ink turns cream.
 - **Rarity set**, for shop items and the wheel: normal slate, rare sky blue, epic purple, legendary amber, mythic rose to indigo. Defined in `src/components/shop-tile.tsx`.
 
 ### Neutral
@@ -267,6 +267,8 @@ Everything sits inside `.ink`: washi paper, one large round vermilion button and
 
 The Lucky wheel adds `.ink-theme`, which maps the site's own colour variables to the inks, so shared cards and buttons fit without changes. Its wheel is a paper umbrella with a crest for each rarity; a jade dragon rests behind it and flies up into the sky on each spin, through a rainstorm in dark mode. The dragon is for the wheel only. A new epic, legendary or mythic item opens a full-screen celebration (`celebration.tsx`) with fireworks and all the animals.
 
+The picture of a shared win (`src/lib/win-picture.tsx`) is a print too: the prize on a round plate in its rarity's ink, on washi above three rows of fish-scale waves. It is drawn on the server, tall for apps and wide for link previews, always by day. The page around it (`/win/<id>`) and the share dialog keep the site's own look; opened from a print page, the dialog takes that page's inks.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -280,6 +282,6 @@ The Lucky wheel adds `.ink-theme`, which maps the site's own colour variables to
 - **Don't** make it look like an official university site; the university has not approved it.
 - **Don't** let movement delay or hide a task, a result, a price or the odds.
 - **Don't** pause an entrance animation to stop movement; it can freeze while still invisible. End it instead.
-- **Don't** use the print colours or Shippori Mincho B1 outside Events and the Lucky wheel.
+- **Don't** use the print colours or Shippori Mincho B1 outside Events, the Lucky wheel and the picture of a shared win. That picture takes the colours only; its words are in Be Vietnam Pro.
 - **Don't** put white text on coral, or a glow on an ordinary control.
 - **Don't** add a new font, icon set or animation library.
