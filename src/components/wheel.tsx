@@ -7,6 +7,7 @@ import { WheelGio } from '@/components/wheel-gio';
 import { spinAction, type SpinOutcome } from '@/app/wheel/actions';
 import { LuckyIcon, PearlIcon } from '@/components/icons';
 import { fancy, glow, ItemArt } from '@/components/item-art';
+import { isStill } from '@/components/still';
 import { RarityTag } from '@/components/shop-tile';
 import { RARITIES, type Rarity } from '@/lib/rarity';
 import type { Role } from '@/lib/shop';
@@ -83,7 +84,7 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal }
   useEffect(() => {
     if (spinning) return;
     const t = setTimeout(() => {
-      if (!document.documentElement.classList.contains('dark') && !matchMedia('(prefers-reduced-motion: reduce)').matches) setGust((n) => n + 1);
+      if (!document.documentElement.classList.contains('dark') && !isStill()) setGust((n) => n + 1);
     }, 6000 + Math.random() * 5000);
     return () => clearTimeout(t);
   }, [spinning, gust]);
@@ -130,7 +131,7 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal }
     const target = options[Math.floor(Math.random() * options.length)];
     const jitter = (Math.random() - 0.5) * (STEP * 0.6);
     turned.current += 360 * 5 + ((360 - ((target * STEP + STEP / 2 + jitter) % 360)) - (turned.current % 360));
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = isStill();
     setAngle(turned.current);
     const stop = still ? () => {} : ticks();
     await new Promise((done) => setTimeout(done, still ? 0 : SPIN_MS + 150));

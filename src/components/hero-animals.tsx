@@ -5,6 +5,7 @@
  * colours are fixed, so they read the same in light and dark. Each is an absolute <svg>, drawn facing left.
  */
 import { useEffect, useRef } from 'react';
+import { useStill } from './still';
 
 const ink = '#14213d';
 const indigo = '#2b4a7a';
@@ -159,7 +160,8 @@ export const Shrimp = ({ className, name }: Props) => (
 
 export function HeroAnimals() {
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => lifeOf(root.current), []);
+  const still = useStill();
+  useEffect(() => (still ? undefined : lifeOf(root.current)), [still]);
   // drawn far to near: the manta behind the shark, the small ones in front of it, so a pass reads as depth
   return (
     <div ref={root} className="absolute inset-0">
@@ -200,7 +202,7 @@ const names = ['shark', 'manta', 'puffer', 'jelly', 'seahorse', 'otter', 'shrimp
 
 function lifeOf(root: HTMLDivElement | null) {
   const section = root?.closest('section');
-  if (!root || !section || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!root || !section) return;
   const el = Object.fromEntries(names.map((n) => [n, root.querySelector<SVGElement>(`[data-animal=${n}]`)])) as Record<(typeof names)[number], SVGElement | null>;
   const pose = Object.fromEntries(names.map((n) => [n, rest()])) as Record<(typeof names)[number], Pose>;
   const poked: Record<string, number> = {}; // animal -> until when a visitor has set it off

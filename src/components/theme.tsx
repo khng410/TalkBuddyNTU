@@ -4,6 +4,7 @@ import { ThemeProvider, useTheme } from 'next-themes';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Wave } from './ocean-scene';
+import { isStill } from './still';
 import { Button } from './ui/button';
 
 export function Theme({ children }: { children: React.ReactNode }) {
@@ -21,7 +22,7 @@ export function ThemeToggle() {
 
   function toggle() {
     const next = resolvedTheme === 'dark' ? 'light' : 'dark';
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setTheme(next);
+    if (isStill()) return setTheme(next);
     if (sky) return;
     setSky(next === 'dark' ? 'set' : 'rise');
     setTimeout(() => setTheme(next), 800);

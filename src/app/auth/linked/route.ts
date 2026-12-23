@@ -5,9 +5,9 @@ import { currentUserId, supabaseSession } from '@/lib/session';
 const FAILED = 'That account could not be linked';
 const TAKEN = 'Could not be linked because this Google account is already linked to another NTU account';
 
-/** Back to the profile with a fixed message. The person stays signed in. */
+/** Back to the settings with a fixed message. The person stays signed in. */
 function refuse(message: string): never {
-  redirect(`/profile?error=${encodeURIComponent(message)}`);
+  redirect(`/settings?error=${encodeURIComponent(message)}`);
 }
 
 /** Where Google returns to after linking a personal account. */
@@ -18,7 +18,7 @@ export async function GET(request: Request): Promise<never> {
   if (error === 'access_denied') return refuse('Linking was cancelled');
   if (error) return refuse(params.get('error_code') === 'identity_already_exists' ? TAKEN : FAILED);
   const code = params.get('code');
-  if (!code) redirect('/profile');
+  if (!code) redirect('/settings');
 
   // only someone already signed in can link: a code must not sign a visitor in
   const userId = await currentUserId();
@@ -29,7 +29,7 @@ export async function GET(request: Request): Promise<never> {
   if (failed) {
     // the link itself may have worked (used code, missing cookie)
     const { user } = (await auth.getUser()).data;
-    if (user && (await savePersonal(userId, accountsOf(user).personal))) redirect('/profile');
+    if (user && (await savePersonal(userId, accountsOf(user).personal))) redirect('/settings');
     return refuse(FAILED);
   }
   if (data.user.id !== userId) {
@@ -37,5 +37,5 @@ export async function GET(request: Request): Promise<never> {
     redirect('/login');
   }
   if (!(await savePersonal(userId, accountsOf(data.user).personal))) return refuse(FAILED);
-  redirect('/profile');
+  redirect('/settings');
 }

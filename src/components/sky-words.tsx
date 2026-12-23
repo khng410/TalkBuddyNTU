@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { greetings } from './greetings';
+import { useStill } from './still';
 
 const MAX = 5; // on screen at once: a few, so the headline stays the lead
 const EVERY = 2400; // ms between bubbles
@@ -42,11 +43,13 @@ const make = (taken: Rising[], delay = 0): Rising => {
 /** `paused`: the visitor pressed Pause motion, so no new greeting is made (the CSS pauses the ones in the air). */
 export function SkyWords({ paused = false }: { paused?: boolean }) {
   const [rising, setRising] = useState<Rising[]>([]);
-  const [moving, setMoving] = useState(false);
+  const [begun, setMoving] = useState(false);
+  const still = useStill();
+  const moving = begun && !still;
 
   // once, on arrival: three already part-way up, so the sky is full from the first moment
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (still) return;
     const seed: Rising[] = [];
     for (let i = 0; i < 3; i++) seed.unshift(make(seed, -i * 2.4));
     const start = setTimeout(() => { // not in the effect body itself, which React asks us to keep free of state changes
@@ -54,7 +57,7 @@ export function SkyWords({ paused = false }: { paused?: boolean }) {
       setMoving(true);
     }, 0);
     return () => clearTimeout(start);
-  }, []);
+  }, [still]);
 
   // then one more every so often, unless paused or the tab is hidden
   useEffect(() => {
@@ -74,7 +77,7 @@ export function SkyWords({ paused = false }: { paused?: boolean }) {
             {word}
           </span>
         ))}
-      {rising.map((r) => (
+      {moving && rising.map((r) => (
         <span
           key={r.id}
           onAnimationEnd={() => setRising((now) => now.filter((x) => x.id !== r.id))}

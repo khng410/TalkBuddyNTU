@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Gull, type Mood } from '@/components/gull';
+import { useStill } from '@/components/still';
 import type { Phase } from '@/components/wheel-sea';
 import type { Rarity } from '@/lib/rarity';
 
@@ -28,19 +29,6 @@ function useDark() {
       return () => watch.disconnect();
     },
     () => document.documentElement.classList.contains('dark'),
-    () => false,
-  );
-}
-
-/** Whether the visitor asked for less motion. */
-function useStill() {
-  return useSyncExternalStore(
-    (notify) => {
-      const q = matchMedia('(prefers-reduced-motion: reduce)');
-      q.addEventListener('change', notify);
-      return () => q.removeEventListener('change', notify);
-    },
-    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
     () => false,
   );
 }

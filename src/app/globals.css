@@ -838,15 +838,15 @@ html.dark .ws-pop { border-color: #8ff7ea; background: #8ff7ea55; box-shadow: 0 
   .room-video .lk-control-bar .lk-button[data-lk-source='camera']::after { content: 'Camera'; font-size: 0.75rem; }
   .room-video .lk-control-bar .lk-disconnect-button::after { content: 'Leave'; font-size: 0.75rem; }
 }
-/* the visitor pressed Pause motion at the foot of the page */
-html[data-still] .sea-scene * { animation-play-state: paused !important; }
-/* "Reduce motion" does for the rest of the page what the device's own setting does; the sea is paused where it is, above */
-html[data-still] *:not(.sea-scene, .sea-scene *), html[data-still] *:not(.sea-scene *)::before, html[data-still] *:not(.sea-scene *)::after {
+/* "Reduce motion" (components/still.tsx) does what the device's own setting does: every animation ends at once, so nothing stays
+   half drawn. Pausing would freeze an entrance while it is still unseen, such as the wheel's prize. */
+html[data-still] *, html[data-still] *::before, html[data-still] *::after {
   animation-duration: 1ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 1ms !important;
   scroll-behavior: auto !important;
 }
+html[data-still] .sea-hop-first { opacity: 1; }
 /* the stamp stays readable; see its reduced-motion rule */
 html[data-still] .ink .ink-hanko { animation: ink-show 2.4s steps(1, end) forwards !important; animation-duration: 2.4s !important; }
 /* the phone's bottom bar takes its own room, and stays out of the video room */

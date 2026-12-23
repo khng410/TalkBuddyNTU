@@ -1,18 +1,13 @@
 'use client';
+import { isMuted, setMuted, useMuted } from '@/components/muted';
 import { Button } from '@/components/ui/button';
 import { Bell, BellOff } from 'lucide-react';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 
 type Notice = { id: number; text: string };
 
 let audio: AudioContext | undefined;
 let last = 0;
-
-const isMuted = () => localStorage.getItem('muted') === 'yes';
-const onMuteChange = (changed: () => void) => {
-  window.addEventListener('mute', changed);
-  return () => window.removeEventListener('mute', changed);
-};
 
 /** A short soft tone, made here so there is no sound file to load. */
 function beep() {
@@ -38,8 +33,7 @@ export function notify(text: string, sound = true) {
 
 export function Notices() {
   const [notices, setNotices] = useState<Notice[]>([]);
-  // the server does not know what this browser chose, so it assumes sounds are on
-  const muted = useSyncExternalStore(onMuteChange, isMuted, () => false);
+  const muted = useMuted();
 
   useEffect(() => {
     const show = (e: Event) => {
@@ -53,14 +47,9 @@ export function Notices() {
     return () => window.removeEventListener('notice', show);
   }, []);
 
-  const toggle = () => {
-    localStorage.setItem('muted', muted ? 'no' : 'yes');
-    window.dispatchEvent(new Event('mute'));
-  };
-
   return (
     <>
-      <Button variant="outline" size="icon-lg" className="in-class size-10 rounded-full" title={muted ? 'Turn sounds on' : 'Mute sounds'} aria-label={muted ? 'Turn sounds on' : 'Mute sounds'} onClick={toggle}>
+      <Button variant="outline" size="icon-lg" className="in-class size-10 rounded-full" title={muted ? 'Turn sounds on' : 'Mute sounds'} aria-label={muted ? 'Turn sounds on' : 'Mute sounds'} onClick={() => setMuted(!muted)}>
         {muted ? <BellOff /> : <Bell />}
       </Button>
       <ul className="notices" role="status">

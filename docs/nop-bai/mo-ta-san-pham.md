@@ -65,7 +65,7 @@ Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor"
 - Trợ giảng tạo lớp với chủ đề, ngôn ngữ, trình độ, giờ học, thời lượng và số chỗ.
 - Sinh viên giữ chỗ rồi xác nhận trong 10 phút, tránh giữ chỗ tràn lan.
 - Phòng mở trước giờ học 10 phút; trang lớp ghi rõ giờ mở phòng và nút vào phòng sáng lên đúng lúc, không cần tải lại trang. Người học chọn bật/tắt micro và camera trước khi vào.
-- Hệ thống gửi email nhắc trợ giảng và sinh viên đã đặt chỗ khoảng 10 phút trước giờ học; ai cũng có thể tắt email nhắc trong trang Hồ sơ.
+- Hệ thống gửi email nhắc trợ giảng và sinh viên đã đặt chỗ trước giờ học 10, 30 hoặc 60 phút; ai cũng có thể đổi giờ nhắc hoặc tắt trong trang Cài đặt (Settings).
 
 ![Danh sách lớp học](anh/2-danh-sach-lop.png)
 

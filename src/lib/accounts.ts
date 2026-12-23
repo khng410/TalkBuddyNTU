@@ -42,7 +42,7 @@ export async function savePersonal(userId: string, personal?: UserIdentity): Pro
 export async function linkPersonal(origin: string): Promise<string> {
   const { auth, userId, personal } = await sessionAccounts();
   // linked at Google but never saved here (closed tab, used code): save it now
-  if (await savePersonal(userId, personal)) return '/profile';
+  if (await savePersonal(userId, personal)) return '/settings';
   const { data, error } = await auth.linkIdentity({
     provider: 'google',
     options: { redirectTo: `${origin}/auth/linked`, queryParams: { prompt: 'select_account' } },

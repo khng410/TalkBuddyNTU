@@ -18,7 +18,7 @@ const ahead = (x: number, course: number, x0: number, x1: number) => {
 };
 
 export function flightOf(section: HTMLElement | null) {
-  if (!section || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!section) return;
   const fly = section.querySelector<HTMLElement>('[data-fly]');
   const turn = fly?.querySelector<HTMLElement>('[data-wind=gio]');
   const strip = fly?.parentElement;

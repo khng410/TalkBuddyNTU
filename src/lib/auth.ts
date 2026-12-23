@@ -18,8 +18,8 @@ export type Profile = {
   personalEmail: string | null;
   /** The last sign-in used the personal account. */
   alumni: boolean;
-  /** Wants the email 10 minutes before a class . */
-  remindByEmail: boolean;
+  /** How many minutes before a class the reminder email comes; null when switched off. */
+  remindMinutes: number | null;
   /** Days in a row the site was opened, towards the 30-day gift. */
   streak: number;
   /** today's challenge already has its tick */
@@ -39,7 +39,7 @@ export const loadProfile = cache(async (id: string): Promise<Profile> => {
     blockedUntil: data.blocked_until,
     personalEmail: data.personal_email,
     alumni: data.alumni,
-    remindByEmail: data.remind_by_email,
+    remindMinutes: data.remind_by_email ? data.remind_minutes : null,
     streak: data.streak,
     tickedToday: data.tick_day === dayVN(new Date()),
   };
