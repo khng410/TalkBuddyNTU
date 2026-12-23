@@ -11,8 +11,8 @@ export const GENRES = {
 };
 export type Genre = keyof typeof GENRES;
 
-/** Where the sound files are. */
-const HOME = '/music';
+/** Where the sound files are: the public Vercel Blob store "music". */
+const HOME = 'https://owid1wqw8ola3ifp.public.blob.vercel-storage.com';
 /** "Cello Suite #1 in G - Prelude" is cello-suite-1-in-g-prelude.m4a; scripts/songs.mjs names them the same way. */
 export const fileOf = (song: string) => song.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const urlOf = (song: string) => `${HOME}/${fileOf(song)}.m4a`;
