@@ -8,9 +8,9 @@ export function Shoal({ people }: { people: number }) {
       <div aria-hidden="true" className="flex h-9 items-center gap-1.5">
         {Array.from({ length: MOST_PEOPLE }, (_, i) =>
           i < people ? (
-            <Fish key={i} className="text-primary fill-highlight motion-safe:animate-in slide-in-from-left-6 fade-in size-7 duration-700" style={{ animationDelay: `${i * 90}ms`, animationFillMode: 'backwards' }} />
+            <Fish key={i} className="text-primary fill-highlight motion-safe:animate-in slide-in-from-left-4 size-7 duration-700" />
           ) : i < 3 ? (
-            <Fish key={i} className="text-muted-foreground size-7 opacity-50 [stroke-dasharray:2.5_2.5]" />
+            <Fish key={i} className="text-muted-foreground size-7 opacity-40" />
           ) : (
             <span key={i} className="bg-muted-foreground/40 mx-1 size-1.5 rounded-full" />
           ),

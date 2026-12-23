@@ -14,6 +14,7 @@ Only tutors can create classes. A student who finds nothing suitable has nothing
 - The start is 24 hours to 30 days away; at most 7 people; at most 2 open requests asked by one person.
 - Nobody is in two requests, or a request and a class, at overlapping times (a request counts as 60 minutes).
 - The tutor sets the description, length and seats (at least one for everyone waiting). Topic, language, level and time stay, also when editing.
+- A tutor cannot host a request while they have another class at that time.
 - Left out at hosting, with an email: someone booked elsewhere at that time, a closed account, someone this tutor blocked.
 - Priority booking covers only the seats left over.
 - A flag, only for seats that came from a request: given up less than 6 hours before the start, or never in the room of a class that ran at least 15 minutes. None when the class is cancelled or the tutor removed the student.

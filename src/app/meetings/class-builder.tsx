@@ -87,7 +87,7 @@ export function ClassBuilder({ meeting, tutor, action, submit, cta, agreed }: Pr
           </div>
           <h2 className={`mt-3 mb-2 text-2xl font-extrabold wrap-break-word ${topic ? '' : 'text-muted-foreground'}`}>{topic || 'Your topic'}</h2>
           <p className={`whitespace-pre-line wrap-break-word ${about ? '' : 'text-muted-foreground text-sm'}`}>{about || 'What you write under “About this class” appears here.'}</p>
-          <ClassFacts startsAt={Number.isNaN(start.getTime()) ? undefined : start.toISOString()} minutes={lengthMin} tutor={tutor} seats={seatsLeft(seats, 0)} />
+          <ClassFacts startsAt={Number.isNaN(start.getTime()) ? undefined : start.toISOString()} minutes={lengthMin} tutor={tutor} seats={seatsLeft(seats, agreed?.people ?? 0)} />
           {/* a picture of the button, not a button */}
           <span className="bg-cta text-cta-foreground mt-4 inline-block rounded-full px-6 py-2 text-sm font-bold">Book a seat</span>
         </div>

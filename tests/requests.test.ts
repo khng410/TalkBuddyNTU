@@ -168,6 +168,9 @@ describe('hosting', () => {
     for (let i = 0; i < 3; i++) await joinRequest((await createUser()).id, id);
     await expect(hostRequest((await createUser()).id, id, details)).rejects.toThrow('approved tutor');
     await expect(hostRequest((await tutor()).id, id, { ...details, seats: 3 })).rejects.toThrow('everyone who is waiting');
+    const busy = await tutor();
+    await createMeeting(busy.id, meetingInput());
+    await expect(hostRequest(busy.id, id, details)).rejects.toThrow('already have a class');
     await expect(hostRequest((await tutor()).id, id, { ...details, seats: 8 })).rejects.toThrow('3 to 7');
   });
 

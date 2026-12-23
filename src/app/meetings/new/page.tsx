@@ -2,6 +2,7 @@ import { ErrorBanner } from '@/components/error-banner';
 import { notFound, redirect } from 'next/navigation';
 import { requireTutor } from '@/lib/auth';
 import { createMeeting } from '@/lib/meetings';
+import { MOST_PEOPLE } from '@/lib/request-rules';
 import { getRequest, hostRequest, isOpen } from '@/lib/requests';
 import { attempt, signedIn } from '@/lib/web';
 import { ClassBuilder } from '../class-builder';
@@ -31,7 +32,7 @@ export default async function NewMeeting({ searchParams }: { searchParams: Promi
       <ErrorBanner error={error} />
       {request ? (
         <>
-          <p className="max-w-prose">{people === 1 ? '1 student is' : `${people} students are`} waiting and will be booked at once. Other students can book the seats left.</p>
+          <p className="max-w-prose">{people === 1 ? '1 student is' : `${people} students are`} waiting and will be booked at once.{people < MOST_PEOPLE && ' Other students can book the seats left.'}</p>
           <ClassBuilder tutor={user.fullName} action={host.bind(null, request.id)} submit="Host this class" cta agreed={{ language: request.language, level: request.level, topic: request.topic, starts_at: request.starts_at, people }} />
         </>
       ) : (

@@ -147,6 +147,8 @@ begin
     raise exception 'Only an approved tutor can do this';
   end if;
   if not public.request_open(r) then raise exception 'It is too late to host this request: the class starts in less than 12 hours'; end if;
+  -- everyone in it is about to be booked, so not beside another class of the tutor's own
+  if public.class_clash(p_tutor, r.starts_at) then raise exception 'You already have a class at that time'; end if;
   if (select count(*) from public.request_people where request_id = p_request and user_id <> p_tutor) > p_seats then
     raise exception 'Offer a seat to everyone who is waiting';
   end if;

@@ -16,7 +16,7 @@ export function AskForm({ action, tutors, min, max }: Props) {
   const [level, setLevel] = useState('');
   return (
     // React empties a form once its action has run; what was typed stays, so that one mistake can be put right
-    <form action={send} onReset={(e) => e.preventDefault()} className="bg-card grid max-w-2xl min-w-0 gap-5 rounded-2xl border p-5 shadow-sm [&_input:not([type=radio],[type=hidden])]:w-full [&_label]:font-semibold">
+    <form action={send} onReset={(e) => e.preventDefault()} className="bg-card grid max-w-2xl min-w-0 gap-5 rounded-2xl border p-5 shadow-sm [&_input:not([type=radio],[type=hidden])]:w-full [&>label]:w-full [&_label]:font-semibold">
       <Choice name="language" legend="Language" known={LANGUAGES} value={language} onChange={setLanguage} picture={(o) => <SeaAnimal kind={animalFor(o)} className="size-7" />} />
       <Choice name="level" legend="Level" known={LEVELS} value={level} onChange={setLevel} />
       <label>
