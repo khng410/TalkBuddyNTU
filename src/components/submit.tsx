@@ -24,11 +24,14 @@ export function SubmitButton({
   name,
   value,
   confirm,
+  confirmNote,
   ...props
 }: Omit<React.ComponentProps<'button'>, 'type'> & {
   look?: keyof typeof styles;
   /** asked before sending, for what cannot easily be undone */
   confirm?: string;
+  /** what saying yes means, under that question */
+  confirmNote?: string;
 }) {
   const { pending, data } = useFormStatus();
   // with several buttons in one form, only the one that was pressed spins
@@ -55,7 +58,7 @@ export function SubmitButton({
       {mine && <LoaderCircle className="animate-spin" aria-hidden="true" />}
       {children}
     </Button>
-    {confirm && <ConfirmDialog open={asking} onOpenChange={setAsking} title={confirm} variant={look === 'danger' ? 'destructive' : 'default'} confirmLabel={typeof children === 'string' ? children : 'Buy'} onConfirm={() => button.current?.form?.requestSubmit()} />}
+    {confirm && <ConfirmDialog open={asking} onOpenChange={setAsking} title={confirm} note={confirmNote} variant={look === 'danger' ? 'destructive' : 'default'} confirmLabel={typeof children === 'string' ? children : 'Buy'} onConfirm={() => button.current?.form?.requestSubmit()} />}
     </>
   );
 }

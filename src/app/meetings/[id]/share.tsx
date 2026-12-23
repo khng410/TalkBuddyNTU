@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Check, Copy, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-/** Share this class with a friend: the plain class address as a link, a QR code and, where the browser has one, the phone's share sheet. */
-export function Share({ meetingId, topic }: { meetingId: string; topic: string }) {
+/** Share a class or a request with a friend: its plain address as a link, a QR code and, where the browser has one, the phone's share sheet. */
+export function Share({ path, title, what, note }: { path: string; title: string; what: 'class' | 'request'; note: string }) {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState('');
   const [qr, setQr] = useState('');
@@ -20,7 +20,7 @@ export function Share({ meetingId, topic }: { meetingId: string; topic: string }
   // the address and the share sheet are read from the browser when the panel opens, not while the page renders on the server
   const toggle = () => {
     if (!open) {
-      setUrl(`${location.origin}/meetings/${meetingId}`);
+      setUrl(location.origin + path);
       setCanShare(typeof navigator.share === 'function');
     }
     setOpen(!open);
@@ -34,7 +34,7 @@ export function Share({ meetingId, topic }: { meetingId: string; topic: string }
       // no clipboard here (plain http, old browser): the link stays in the box for copying by hand
     }
   };
-  const send = () => navigator.share({ title: topic, url }).catch(() => {});
+  const send = () => navigator.share({ title, url }).catch(() => {});
 
   return (
     <>
@@ -44,13 +44,13 @@ export function Share({ meetingId, topic }: { meetingId: string; topic: string }
       {open && (
         <div className="bg-muted/40 grid w-full basis-full gap-3 rounded-2xl border p-4 sm:grid-cols-[auto_1fr] sm:items-center">
           {/* a white square behind the code so it scans in dark mode too */}
-          <div className="mx-auto size-44 rounded-lg bg-white" role="img" aria-label="QR code for this class">
+          <div className="mx-auto size-44 rounded-lg bg-white" role="img" aria-label={`QR code for this ${what}`}>
             {qr && <div className="size-full [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />}
           </div>
           <div className="grid gap-2">
             <p className="m-0 font-semibold">Bring a friend from NTU</p>
-            <p className="text-muted-foreground m-0 text-sm">They sign in with their NTU Google account, then book a seat of their own.</p>
-            <input readOnly value={url} aria-label="Link to this class" className="w-full rounded-md border px-3 py-2 text-sm" onFocus={(e) => e.currentTarget.select()} />
+            <p className="text-muted-foreground m-0 text-sm">{note}</p>
+            <input readOnly value={url} aria-label={`Link to this ${what}`} className="w-full rounded-md border px-3 py-2 text-sm" onFocus={(e) => e.currentTarget.select()} />
             <div className="row">
               <Button type="button" onClick={copy} className="h-10 px-4">
                 {copied ? <Check /> : <Copy />} {copied ? 'Copied' : 'Copy link'}

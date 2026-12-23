@@ -14,6 +14,8 @@ import { getMeeting, listSignups, seatsTaken } from '@/lib/meetings';
 import { animalFor, seatsLeft } from '@/lib/sea';
 import { listBlocked } from '@/lib/safety';
 import { looksFor } from '@/lib/shop';
+import { FREE_HOURS, hoursBefore } from '@/lib/request-rules';
+import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
 import { Name } from '../../name';
 import { ClassBuilder } from '../class-builder';
@@ -54,6 +56,9 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
   const held = mine?.status === 'held' && Date.parse(mine.hold_expires_at!) > new Date().getTime();
   const open = meeting.status === 'scheduled' || meeting.status === 'live';
   const poor = hosting && open ? await turnout(id) : null;
+  const fromRequest = mine?.status === 'joined' && mine.from_request;
+  const freeUntil = hoursBefore(meeting.starts_at, FREE_HOURS);
+  const late = fromRequest && new Date().getTime() > freeUntil.getTime();
   const removed = signups.filter((s) => s.status === 'removed');
   // the name comes from the block list, never from the address bar
   const justBlocked = hosting && blocked ? (await listBlocked(user.id)).find((b) => b.id === blocked) : undefined;
@@ -96,6 +101,10 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           </p>
         )}
         {!hosting && open && mine?.status === 'joined' && <p className="text-primary font-semibold">You are booked.</p>}
+        {!hosting && open && fromRequest && (
+          <p className="text-sm">{late ? 'You asked for this class. If you do not come, you get a flag.' : `You asked for this class. You can give up your seat for free until ${formatVN(freeUntil)}. After that, or if you do not come, you get a flag.`}</p>
+        )}
+        {hosting && open && meeting.requested && <p className="text-sm">Requested by students, so the topic, language, level and time are fixed.</p>}
         {mine?.status === 'removed' && <p className="error">You were removed from this class.</p>}
 
         <div className="row mt-4">
@@ -117,11 +126,11 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           )}
           {!hosting && open && mine?.status === 'joined' && (
             <form action={leave.bind(null, id)}>
-              <SubmitButton look="quiet" confirm="Give up your seat? Someone else can then take it.">Give up my seat</SubmitButton>
+              <SubmitButton look="quiet" confirm="Give up your seat?" confirmNote={late ? 'It is less than 6 hours before the start. If you have not been in the room yet, you get a flag.' : 'Someone else can then take it.'}>Give up my seat</SubmitButton>
             </form>
           )}
           {/* last in the row, so the panel it opens sits below all the buttons */}
-          {open && (hosting || mine?.status === 'joined') && <Share meetingId={id} topic={meeting.topic} />}
+          {open && (hosting || mine?.status === 'joined') && <Share path={`/meetings/${id}`} title={meeting.topic} what="class" note="They sign in with their NTU Google account, then book a seat of their own." />}
         </div>
       </Section>
 
@@ -172,7 +181,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           {meeting.status === 'scheduled' && (
             <Fold title="Edit this class">
               {/* a new key after a save, so the form starts again from what was saved */}
-              <ClassBuilder key={JSON.stringify(meeting)} meeting={meeting} tutor={user.fullName} action={save.bind(null, id)} submit="Save" />
+              <ClassBuilder key={JSON.stringify(meeting)} meeting={meeting} tutor={user.fullName} action={save.bind(null, id)} submit="Save" agreed={meeting.requested ? { ...meeting, people: joined.length } : undefined} />
             </Fold>
           )}
         </>

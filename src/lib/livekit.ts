@@ -120,7 +120,11 @@ async function mayJoin(user: Profile, meeting: Meeting) {
   if (block.error) throw block.error;
   if (block.data) throw new AppError("You cannot join this tutor's classes");
   if (signup.data?.status !== 'joined') throw new AppError('You are not signed up for this class');
-  if (meeting.locked && !attended.some((a) => a.user_id === user.id)) throw new AppError('The tutor has locked this room');
+  if (meeting.locked && !attended.some((a) => a.user_id === user.id)) {
+    // they did come: close_meeting reads this, so a seat from a request brings no flag
+    if (meeting.requested) await log({ action: 'room.shut_out', subjectId: user.id, meetingId: meeting.id });
+    throw new AppError('The tutor has locked this room');
+  }
 }
 
 export async function joinToken(user: Profile, meetingId: string): Promise<string> {
@@ -201,3 +205,24 @@ export const listInRoom = (meetingId: string) =>
       if (e?.code === 'not_found') return [];
       throw e;
     });
+
+/** Writes down who the video server sees now, so a late webhook cannot make someone look absent. False when it cannot be asked. */
+export async function recordPresent(meetingId: string, tutorId: string) {
+  let present;
+  try {
+    present = await listInRoom(meetingId);
+  } catch {
+    return false;
+  }
+  const signups = await db().from('signups').select('user_id').eq('meeting_id', meetingId).eq('status', 'joined');
+  if (signups.error) throw signups.error;
+  const members = new Set([tutorId, ...signups.data.map((s) => s.user_id)]);
+  const rows = present
+    .filter((p) => members.has(p.identity) && Number(p.joinedAt) > 0)
+    .map((p) => ({ participant_sid: p.sid, meeting_id: meetingId, user_id: p.identity, joined_at: new Date(Number(p.joinedAt) * 1000).toISOString() }));
+  if (rows.length) {
+    const { error } = await db().from('attendance').upsert(rows, { onConflict: 'participant_sid', ignoreDuplicates: true });
+    if (error) throw error;
+  }
+  return true;
+}

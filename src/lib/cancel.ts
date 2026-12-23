@@ -2,7 +2,7 @@ import 'server-only';
 import { log } from './audit';
 import { db, rpc } from './db';
 import { AppError } from './errors';
-import { ignoreGone, listInRoom, removeRoom } from './livekit';
+import { ignoreGone, listInRoom, recordPresent, removeRoom } from './livekit';
 import { RULES } from './settle';
 
 const MINUTE = 60_000;
@@ -39,28 +39,12 @@ async function cancel(actor: string | null, meetingId: string, kind: string, rea
 
 const inTurnoutWindow = (start: number) => Date.now() >= start + 15 * MINUTE && Date.now() <= start + 30 * MINUTE;
 
-/** Writes down who the video server sees now, so a late webhook cannot make someone look absent. */
+/** While turnout is judged: brings attendance up to date. False when the video server cannot be asked. */
 async function recordSeen(meetingId: string) {
   const meeting = await db().from('meetings').select('starts_at, tutor_id').eq('id', meetingId).single();
   if (meeting.error) throw meeting.error;
   if (!inTurnoutWindow(Date.parse(meeting.data.starts_at))) return true;
-  let present;
-  try {
-    present = await listInRoom(meetingId);
-  } catch {
-    return false;
-  }
-  const signups = await db().from('signups').select('user_id').eq('meeting_id', meetingId).eq('status', 'joined');
-  if (signups.error) throw signups.error;
-  const members = new Set([meeting.data.tutor_id, ...signups.data.map((s) => s.user_id)]);
-  const rows = present
-    .filter((p) => members.has(p.identity) && Number(p.joinedAt) > 0)
-    .map((p) => ({ participant_sid: p.sid, meeting_id: meetingId, user_id: p.identity, joined_at: new Date(Number(p.joinedAt) * 1000).toISOString() }));
-  if (rows.length) {
-    const { error } = await db().from('attendance').upsert(rows, { onConflict: 'participant_sid', ignoreDuplicates: true });
-    if (error) throw error;
-  }
-  return true;
+  return recordPresent(meetingId, meeting.data.tutor_id);
 }
 
 /** The tutor's emergency form. Under 12 hours before the start it also flags them. */

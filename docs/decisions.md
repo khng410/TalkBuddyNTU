@@ -458,6 +458,26 @@ Design: `superpowers/specs/2026-12-23-music-design.md`. It changes row 292: 32 s
 |---|---|---|---|
 | 328 | "Your items" on the profile shows 12 a page with the same page links as the other lists. Wear and Take off come back to the same page and kind, and the page links and kind tabs no longer jump to the top | Owner asked for paging; the rest is Claude's | Someone with many items had one very long page; 12 fills whole rows at 2, 3 and 4 columns |
 
+## Class requests (2026-12-23)
+
+Design: `superpowers/specs/2026-12-23-class-requests-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 329 | A shared board of requests with "Me too"; naming a tutor is optional and any approved tutor can host | Owner, from three options | A class needs at least 3 students, so one person's request must gather others |
+| 330 | One exact time, which the tutor cannot change; hosting closes 12 hours before | Owner; the 12 hours are Claude's | Everyone agreed to that time |
+| 331 | Everyone waiting is booked at once when a tutor hosts; priority booking covers only the seats left | Owner, on Claude's advice | Otherwise people with the item could take the seats of those who asked |
+| 332 | One flag for giving up such a seat less than 6 hours before, or for not coming; normal bookings keep the old rules | Owner asked for a penalty and chose this one | Booking without a further question needs a promise behind it; flags already exist |
+| 333 | Topic, language and level are fixed too; the tutor sets the description, length and seats | Claude, in the plan the owner approved | Students said yes to those as well |
+| 334 | 24 hours to 30 days ahead, at most 7 people, at most 2 open requests asked by one person, none at overlapping times | Claude, in the plan | A class holds 7; the rest stops spam and double booking |
+| 335 | Pages show how many are waiting, not who; admins see who asked | Claude, in the plan | Shy students can ask freely |
+| 336 | Only the named tutor is emailed about a new request | Claude, in the plan | Resend's free plan sends 100 a day |
+| 337 | A no-show is flagged only when the tutor taught for at least 15 minutes and the person was never in the room | Claude, in the plan | A class that broke off early proves nothing |
+| 338 | "Open classes" and "Requests" are a switch at the top of Classes, not a sixth tab | Owner, on Claude's advice | The phone's bottom bar is full |
+| 339 | No automatic flag when the room was locked as the student came, or when the video server cannot be asked; a late-release flag is taken back if the class is cancelled | Review agent's findings | A student must not be blamed for what the tutor or the system did |
+| 340 | One person can name a tutor 3 times in 24 hours | Review agent's finding; the number is Claude's | Asking and leaving again could flood a tutor and use up the day's emails |
+| 341 | A seat given back by the tutor after a removal brings no automatic flag | Second review agent's finding | The student did not ask for it again and may have booked something else |
+
 
 ## Open
 
