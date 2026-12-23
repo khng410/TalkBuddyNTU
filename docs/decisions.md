@@ -378,6 +378,21 @@ Design: `superpowers/specs/2026-12-22-events-popup-design.md`.
 | 273 | All sea scenery takes the same print style (colours, scale waves, woodblock clouds, koi), keeping every object; the Events page gets the pop-up's sea as its banner | Owner asked for all banners; Claude chose to restyle the shared pieces | One look everywhere without redrawing each object |
 | 274 | No app change for the lag at phone width on the development Mac. Local Supabase runs without studio, logflare, vector, postgres-meta and edge-runtime, and its cached PostgREST version is set back to v16.7 | Claude proposed, owner approved | The Mac (8 GB) had over 10 GB in swap; the home page in a 390 px frame ran at 112 fps. The v17.1 image the CLI asked for is in no registry |
 
+## Weekly goal and daily challenge (2026-12-23)
+
+Design: `superpowers/specs/2026-12-23-weekly-goal-challenge-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 275 | A daily challenge with mixed small tasks gives one tick a day; 7 ticks, on any days, give a random legendary item. The 30-day gift stays | Owner | A small reason to practise on days without a class |
+| 276 | The weekly goal counts counted classes and pays bonus points | Owner, from options; Claude recommended it | Points still come only from attendance the video server saw |
+| 277 | 2 classes a week, bonus equal to one class, once a week per role | Claude, in the plan the owner approved | No new settings |
+| 278 | Tasks rotate by date: speak a card (recorded in the browser only), 3-question quiz, book a class; the quiz is accepted every day | Claude, in the plan the owner approved | Nobody is stuck without a microphone or an open class |
+| 279 | The legendary item is one on sale that the person does not have; with none left the 7 ticks wait | Claude, in the plan the owner approved | Hidden items stay the owners' to give |
+| 280 | Speaking is taken on trust | Claude, in the plan the owner approved | Checking it needs an upload or AI, both left out |
+| 281 | Fix all 13 findings of the design check of the challenge before publishing | Owner | Score 25/40, saved in `.impeccable/critique/` |
+| 282 | A dot on the Events link shows today's challenge is undone; running events sit above the 30-day gift; the chosen speaking level is kept in the browser | Claude, among those fixes | |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

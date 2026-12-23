@@ -1,5 +1,6 @@
 'use server';
 import { requireUser } from '@/lib/auth';
+import { challengeState } from '@/lib/challenge';
 import { AppError } from '@/lib/errors';
 import { checkIn, streakOf } from '@/lib/streak';
 import { assertSessionLive } from '@/lib/web';
@@ -10,7 +11,8 @@ export async function checkInAction() {
     await assertSessionLive();
     const { id } = await requireUser();
     const { counted, gift } = await checkIn(id);
-    return { counted, days: await streakOf(id), gift: gift && { name: gift.name, look: gift.look, type: gift.type } };
+    const [days, { ticks }] = await Promise.all([streakOf(id), challengeState(id)]);
+    return { counted, days, ticks, gift: gift && { name: gift.name, look: gift.look, type: gift.type } };
   } catch (e) {
     if (e instanceof AppError) return null;
     throw e;

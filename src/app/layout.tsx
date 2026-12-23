@@ -59,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </footer>
           <ToTop />
-          {user && <TabBar />}
+          {user && <TabBar challenge={!user.tickedToday} />}
           {user && <CheckIn />}
         </Theme>
       </body>

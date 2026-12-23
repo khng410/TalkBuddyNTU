@@ -19,6 +19,7 @@ export default function Privacy() {
         <li>A photo of your own, if you upload one as your avatar. We keep only a small square copy, until you delete it on your profile page.</li>
         <li>Your points, shop items, warnings and flags, and a log of actions taken on the site.</li>
         <li>The last day you opened the site while signed in, and how many days in a row, for the 30-day gift.</li>
+        <li>Your daily challenge ticks and the day of the last one. A speaking challenge is recorded on your device only and is never sent to us.</li>
       </ul>
       <p>Video and audio are sent live and are not recorded. We use cookies only to keep you signed in. We show no ads and sell no data.</p>
 

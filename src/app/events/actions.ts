@@ -1,0 +1,23 @@
+'use server';
+import { revalidatePath } from 'next/cache';
+import { requireUser } from '@/lib/auth';
+import { finishChallenge, type Attempt } from '@/lib/challenge';
+import { AppError } from '@/lib/errors';
+import { assertSessionLive } from '@/lib/web';
+
+export type Outcome = { error: string } | { wrong: number[] } | { gift: string | null };
+
+/** Today's challenge, done: checked on the server, then ticked. */
+export async function challengeAction(attempt: Attempt): Promise<Outcome> {
+  try {
+    await assertSessionLive();
+    const { id } = await requireUser();
+    const result = await finishChallenge(id, attempt);
+    if ('wrong' in result) return result;
+    revalidatePath('/', 'layout');
+    return { gift: result.gift?.name ?? null };
+  } catch (e) {
+    if (e instanceof AppError) return { error: e.message };
+    throw e;
+  }
+}

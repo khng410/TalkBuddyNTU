@@ -43,7 +43,7 @@ function Stamps({ done }: { done: number }) {
 }
 
 /** How far the 30 days are, shown on opening the site. The tick is saved at once, so it holds however the page is left. */
-export function GiftPopup({ days, onClose }: { days: number; onClose: () => void }) {
+export function GiftPopup({ days, ticks, onClose }: { days: number; ticks: number; onClose: () => void }) {
   const done = Math.min(days, 30);
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
@@ -72,6 +72,9 @@ export function GiftPopup({ days, onClose }: { days: number; onClose: () => void
             <Dialog.Description className="m-0 text-sm opacity-80">
               {done === 30 ? '30 days done. Your gift is on its way.' : 'Open the site every day. Missing a day starts again.'}
             </Dialog.Description>
+            <Dialog.Close asChild>
+              <Link href="/events#challenge" className="flex min-h-11 items-center text-sm font-semibold tabular-nums underline underline-offset-2">Today’s challenge: {ticks} of 7 ticks</Link>
+            </Dialog.Close>
             <Dialog.Close asChild>
               <Button asChild className="h-11 rounded-full bg-[#c23a26] font-bold text-white hover:bg-[#a82f1e]">
                 <Link href="/events">See events</Link>

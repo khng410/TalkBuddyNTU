@@ -29,6 +29,10 @@ export async function earnedPoints(userId: string) {
   return data.reduce((sum, row) => sum + row.amount, 0);
 }
 
+/** How many classes count towards the weekly goal in the week of `at`. */
+export const weekClasses = (userId: string, role: 'student' | 'tutor', at: string) =>
+  rpc<number>('week_classes', { p_user: userId, p_role: role, p_at: at });
+
 /** Who was booked and stayed long enough, judged between the scheduled start and the end of the class. */
 async function presence(meeting: Meeting, endedAt: number) {
   const attended = await attendanceOf(meeting.id);
