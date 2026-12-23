@@ -262,6 +262,9 @@ Friendly and clear about what happens. Use `SubmitButton` in forms (`main`, `cta
 ### Gió and the sea (signature)
 Gió the seagull guides, waits in empty lists and answers a tap. The sea strip sits under the header on signed-in pages, the reef at the foot of play pages. Both are decoration: hidden from screen readers unless they can be tapped, and never the only way to learn something.
 
+### Music (signature)
+The ♪ button in the header is a porthole: while music plays, water rises and falls in it. Its panel (`music.tsx`) opens on a live sea with the song's name, Gió in headphones and three round buttons; volume, genre and the songs follow below. It uses the hour's sea colours, and the print inks on Events and the Wheel. To let a scene move with the music, put `SeaBeat` in it and mark elements with `data-swell` or `data-lift` (`beat.ts`). Gió's headphones and the notes show only while music plays. Nothing here glows, and under Reduce motion only the sound goes on.
+
 ### The print (signature, Events and the Lucky wheel)
 Everything sits inside `.ink`: washi paper, one large round vermilion button and a canvas sea (`InkSea`). The header sea and the reef are hidden there. Events adds a vertical title slip and round day seals, and its sea answers the voice.
 

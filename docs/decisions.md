@@ -437,6 +437,21 @@ Design: `superpowers/specs/2026-12-23-wheel-print-design.md`. It replaces rows 2
 | 318 | If the answer to a switch is lost, the dialog asks the server how it stands | Review agent's finding | It said "off" while the name was public | In Settings the message asks for a reload |
 | 319 | A deleted link's page answers 200, not 404, with "This page is not here" | Claude, left as it is | Next.js does this for every page behind the loading screen, and marks it `noindex`; the picture does answer 404 | |
 
+## Music (2026-12-23)
+
+Design: `superpowers/specs/2026-12-23-music-design.md`. It changes row 292: 32 songs by genre instead of about 20.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 320 | The sea plays along: while music plays, the waves under the header swell with it, Gió wears headphones and the print sea on Events and the Wheel rises. Not chosen: a seashell record player, a full-screen listening view | Owner asked for something more impressive and chose this | A plain player could belong to any site |
+| 321 | Eight of incompetech.com's genres with 4 songs each: Classical, Contemporary, Jazz, Latin, Electronica, Pop, Reggae, World | Owner chose the genres and 3 to 5 songs each; Claude picked the songs from their written descriptions | |
+| 322 | The page picks the music (World, all koto, on Events and the Wheel; Contemporary elsewhere) until the person picks a genre, which then stays on every page | Owner | |
+| 323 | A button in the header opens the panel: song, volume, genre, credit. All songs are free for everyone, signed-in people only | Owner; signed-in only is Claude's | Same place on every page; saves traffic |
+| 324 | The sound files live in Vercel Blob. Not chosen: Git, Supabase storage | Owner; Claude recommended it | Its free limit is its own, so music cannot use up the site's or the database's |
+| 325 | Each song's loudness is measured beforehand (`scripts/songs.mjs`) and the sea reads it by the song's clock. Not chosen: listening live with `AudioContext` | Claude | Safari on iPhone has bugs that leave such sound silent after a screen lock |
+| 326 | Entering a class room, recording a speaking challenge or playing it back pauses the music, and it does not start again by itself | Claude, in the plan the owner approved | Never over a voice |
+| 327 | Songs are shrunk to 96 kbps and evened in volume; the credit says so | Claude | Less traffic and no sudden loud song; the licence asks to name changes |
+
 
 ## Open
 

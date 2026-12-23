@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { musicLevel } from './beat';
 
 /**
  * The woodblock sea on the Events page: three waves with foam, fish-scale water, koi and a sun (a moon at night).
- * It rises with the voice on `analyser`, or while it is `rough` (the lucky wheel is turning); a tap on the water makes rings and turns the fish nearby.
+ * It rises with the voice on `analyser`, with the site's music, or while it is `rough` (the lucky wheel is turning); a tap on the water makes rings and turns the fish nearby.
  * Decoration only. Holds still under reduced motion or the footer's "Reduce motion".
  */
 export function InkSea({ analyser, rough = false }: { analyser?: React.RefObject<AnalyserNode | null>; rough?: boolean }) {
@@ -87,7 +88,7 @@ export function InkSea({ analyser, rough = false }: { analyser?: React.RefObject
       const still = reduced.matches || document.documentElement.hasAttribute('data-still');
       // held still: nothing changes but the theme, which needs no 60 pictures a second
       if (still && tick % 30 !== 1) return;
-      let heard = storm.current ? 0.4 : 0;
+      let heard = Math.max(storm.current ? 0.4 : 0, musicLevel() * 0.8);
       if (!still && analyser?.current) {
         analyser.current.getByteTimeDomainData(samples);
         let sum = 0;

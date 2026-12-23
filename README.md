@@ -48,6 +48,7 @@ The rest of this page is for developers and operators.
 | After class | Minutes, notes and chat form a record; students keep private notes and rate the class 1-5 (the tutor never sees who rated). |
 | Points and shop | A class counts when the tutor stays 30+ minutes and 3+ students stay 75% of the time. Attendance comes from signed video-server webhooks, not the browser. Points buy avatars, frames, badges, hats and booking priority in five rarity tiers. The point ledger cannot be edited. |
 | Safety | Flags for late or no-show tutors and students, reports with required evidence, cheating warnings with an appeal decided by a different admin, automatic locks after repeated warnings. |
+| Music | Songs by genre in the header; the sea and Gió move with them. Never in a class room. |
 | Admin | Tutor applications, cases, flags, users, shop items, point settings, suspicious-activity list and a full log (CSV export for owners). |
 
 Roles: student, tutor, moderator, owner. One person can be both student and tutor, with two separate point balances.
@@ -96,7 +97,8 @@ src/lib/            server and shared logic: meetings, attendance, points, shop,
                     cancel, reminders, mail, livekit, auth, session, audit, paging, time
 supabase/migrations numbered SQL, the source of truth for the schema
 supabase/seed       local seed data
-tests/              44 Vitest files (run against the local database)
+scripts/songs.mjs   makes the music files and their loudness from songs downloaded from incompetech.com (macOS)
+tests/              58 Vitest files (run against the local database)
 docs/               competition papers (nop-bai), decisions.md, design specs and plans (superpowers)
 public/             static assets
 backups/            weekly dumps, ignored by git
@@ -253,4 +255,5 @@ belong only in `.env.local` and in your host's settings, never in a file that gi
 
 ## License
 
-MIT, see `LICENSE`.
+MIT, see `LICENSE`. The music is by Kevin MacLeod (incompetech.com), licensed under
+[Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).

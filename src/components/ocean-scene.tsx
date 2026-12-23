@@ -18,8 +18,9 @@ const Seagull = ({ className, delay }: { className: string; delay: string }) => 
 );
 
 /** A wave covered in scales, with a line of foam along its crest. */
-export const Wave = ({ className, fill }: { className: string; fill: string }) => (
-  <div className={`absolute left-0 h-12 w-[200%] ${className}`}>
+/** `swell`: how much higher it grows with the music (beat.ts). */
+export const Wave = ({ className, fill, swell }: { className: string; fill: string; swell?: number }) => (
+  <div data-swell={swell} className={`absolute left-0 h-12 w-[200%] ${className}`}>
     <svg viewBox="0 0 1200 48" preserveAspectRatio="none" className="size-full" style={{ fill }}>
       <path d="M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z" />
       <path d="M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0" fill="none" stroke="#f7f1e1" strokeWidth="2" vectorEffect="non-scaling-stroke" />

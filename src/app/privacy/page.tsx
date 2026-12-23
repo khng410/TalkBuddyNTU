@@ -17,7 +17,7 @@ export default function Privacy() {
         <li>Your classes: what you host or sign up for, when you join and leave, and whether you raised your hand.</li>
         <li>What you write or send: class chat, notes, ratings, reports, appeals and files you attach as evidence.</li>
         <li>A photo of your own, if you upload one as your avatar. We keep only a small square copy, until you delete it on your profile page.</li>
-        <li>When you want the class reminder email, or that you turned it off. The theme, motion and sound choices in Settings stay in your browser.</li>
+        <li>When you want the class reminder email, or that you turned it off. The theme, motion and sound choices in Settings, and your music genre and volume, stay in your browser.</li>
         <li>Your points, shop items, warnings and flags, and a log of actions taken on the site.</li>
         <li>If you share a win: a link to a page for it, and whether it shows your name and avatar, until you delete it in Settings.</li>
         <li>The last day you opened the site while signed in, and how many days in a row, for the 30-day gift.</li>
