@@ -1,4 +1,3 @@
-'use client';
 import { useId } from 'react';
 
 const ink = '#10243d';

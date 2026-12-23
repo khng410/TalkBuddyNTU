@@ -1,10 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react';
+import { mincho } from '@/app/print-font';
 import { challengeAction, type Outcome } from '@/app/events/actions';
 import { CARDS } from '@/lib/cards';
 import type { Question, Task } from '@/lib/challenge';
 import { InkSea } from './ink-sea';
+import { ShareWin } from './share-win';
 
 /** How long one has to speak for the tick. */
 const SPEAK_SECONDS = 30;
@@ -253,9 +255,10 @@ export function ChallengeCard({ task, day, ticks, done, booked, questions }: { t
       <div role="status" className={stamped || (outcome && 'error' in outcome) ? 'px-5 pt-3' : 'sr-only'}>
         {stamped && !stamped.gift && 'Stamped. Your tick is in.'}
         {stamped?.gift && (
-          <p className="m-0 font-bold">
-            You got {stamped.gift}! <Link href="/profile" className="inline-block py-2 underline underline-offset-2">Wear it on your profile</Link>
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">
+            <p className="m-0">You got {stamped.gift.name}! <Link href="/profile" className="inline-block py-2 underline underline-offset-2">Wear it on your profile</Link></p>
+            <ShareWin itemId={stamped.gift.id} name={stamped.gift.name} win="challenge" look={`${mincho.className} ink ink-theme`} />
+          </div>
         )}
         {outcome && 'error' in outcome && <p className="ink-wrong m-0 font-semibold">{outcome.error}</p>}
       </div>

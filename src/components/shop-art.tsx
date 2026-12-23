@@ -62,7 +62,7 @@ type Layer = { e: string; s: number; x: number; y: number; move: string; delay?:
 
 // Two emoji that belong together are built into one new picture: one behind, one in front, each moving its own way.
 // Sizes and places are in percent of the picture's width. Any other pair gets the first big behind and the second small in front.
-const combos: Record<string, Layer[]> = {
+export const combos: Record<string, Layer[]> = {
   '🌈👑': [{ e: '🌈', s: 84, x: 50, y: 62, move: 'combo-pulse' }, { e: '👑', s: 46, x: 50, y: 30, move: 'combo-bob' }],
   '🔱👑': [{ e: '🔱', s: 78, x: 50, y: 58, move: 'combo-sway' }, { e: '👑', s: 52, x: 50, y: 30, move: 'combo-bob' }],
   '🔥🦅': [{ e: '🔥', s: 80, x: 50, y: 62, move: 'combo-flicker' }, { e: '🦅', s: 54, x: 50, y: 44, move: 'combo-bob' }],

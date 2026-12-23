@@ -6,6 +6,7 @@ import { Jellyfish, Manta, Otter, Pufferfish, Seahorse, Shark, Shrimp } from '@/
 import { LuckyIcon } from '@/components/icons';
 import { glow, ItemArt } from '@/components/item-art';
 import { Koi } from '@/components/sea-banner';
+import { ShareWin } from '@/components/share-win';
 import { RarityTag } from '@/components/shop-tile';
 import { Swimmer, Whale } from '@/components/wheel-sea';
 import { cn } from '@/lib/utils';
@@ -170,7 +171,10 @@ export function Celebration({ prize, font, onClose, back }: { prize: Prize; font
               <Dialog.Description className="text-muted-foreground m-0 flex items-center gap-1.5 font-bold">
                 <LuckyIcon className="size-5" />+{prize.luckyGained} lucky {prize.luckyGained === 1 ? 'point' : 'points'}
               </Dialog.Description>
-              <Dialog.Close data-slot="button" className="ink-btn mt-1">Continue</Dialog.Close>
+              <div className="mt-1 flex flex-wrap justify-center gap-2">
+                <ShareWin itemId={prize.id} name={prize.name} win="wheel" look={`${font} ink ink-theme`} />
+                <Dialog.Close data-slot="button" className="ink-btn">Continue</Dialog.Close>
+              </div>
             </div>
           </div>
           <Party />
