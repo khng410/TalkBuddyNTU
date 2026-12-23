@@ -1,5 +1,4 @@
 import { ChevronDown, Moon, Sailboat, ScrollText } from 'lucide-react';
-import { Shippori_Mincho_B1 } from 'next/font/google';
 import { ChallengeCard } from '@/components/challenge-card';
 import { bookedOn, challengeState, dayNumber, quizOf, taskOf } from '@/lib/challenge';
 import { comingEvents } from '@/lib/events';
@@ -8,8 +7,7 @@ import { RULES } from '@/lib/settle';
 import { getSettings } from '@/lib/shop';
 import { dayVN, formatDay } from '@/lib/time';
 import { signedIn } from '@/lib/web';
-
-const mincho = Shippori_Mincho_B1({ subsets: ['latin'], weight: ['500', '700', '800'] });
+import { mincho } from '../print-font';
 
 /** One line of the lower half; it unrolls to say more. */
 function Row({ title, mark, open, children }: { title: React.ReactNode; mark: React.ReactNode; open?: boolean; children: React.ReactNode }) {

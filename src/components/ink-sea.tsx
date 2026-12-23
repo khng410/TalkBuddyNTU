@@ -3,11 +3,15 @@ import { useEffect, useRef } from 'react';
 
 /**
  * The woodblock sea on the Events page: three waves with foam, fish-scale water, koi and a sun (a moon at night).
- * It rises with the voice on `analyser`; a tap on the water makes rings and turns the fish nearby.
- * Decoration only. Holds still under reduced motion or the footer's "Pause motion".
+ * It rises with the voice on `analyser`, or while it is `rough` (the lucky wheel is turning); a tap on the water makes rings and turns the fish nearby.
+ * Decoration only. Holds still under reduced motion or the footer's "Reduce motion".
  */
-export function InkSea({ analyser }: { analyser?: React.RefObject<AnalyserNode | null> }) {
+export function InkSea({ analyser, rough = false }: { analyser?: React.RefObject<AnalyserNode | null>; rough?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const storm = useRef(rough);
+  useEffect(() => {
+    storm.current = rough;
+  }, [rough]);
 
   useEffect(() => {
     const c = canvas.current!;
@@ -83,7 +87,7 @@ export function InkSea({ analyser }: { analyser?: React.RefObject<AnalyserNode |
       const still = reduced.matches || document.documentElement.hasAttribute('data-still');
       // held still: nothing changes but the theme, which needs no 60 pictures a second
       if (still && tick % 30 !== 1) return;
-      let heard = 0;
+      let heard = storm.current ? 0.4 : 0;
       if (!still && analyser?.current) {
         analyser.current.getByteTimeDomainData(samples);
         let sum = 0;
@@ -106,7 +110,7 @@ export function InkSea({ analyser }: { analyser?: React.RefObject<AnalyserNode |
       g.strokeStyle = colour.foam;
       g.lineWidth = 1.2;
       g.globalAlpha = 0.45;
-      for (let row = 0; row < 4; row++)
+      for (let row = 0; row < Math.max(4, (height * 0.22) / 16); row++)
         for (let x = (row % 2) * 18; x < width + 36; x += 36)
           for (const r of [17, 11, 5]) {
             g.beginPath();

@@ -406,6 +406,25 @@ Design: `superpowers/specs/2026-12-23-weekly-goal-challenge-design.md`.
 | 294 | An agent reviewed the branch before merging; its nine findings are fixed, among them the points card hidden by "Reduce motion", home slides that ignored it, a reminder sent for a class being moved at that moment, and a microphone that could open behind the quiz | Owner asked for the review | |
 | 295 | Signing in may now also lead back to `/settings`, besides a class page | Claude | Reminder emails link there |
 
+## Lucky wheel as a print (2026-12-23)
+
+Design: `superpowers/specs/2026-12-23-wheel-print-design.md`. It replaces rows 224, 226 and the scenery of row 230.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 296 | The whole wheel page (title, wheel, chances, Lucky shop) becomes an old Japanese sea print, sharing the paper, inks and lettering of Events | Owner | A new look for the wheel: old Japanese style plus the sea |
+| 297 | The wheel is a paper umbrella (wagasa). Not chosen: a wheel under a great wave, a ship's helm in ink | Owner, after a clickable preview of the three | |
+| 298 | An eastern dragon takes Gió's place on this page: it rests wound behind the wheel and flies round and over it on each spin. Gió's taps, speech and flight there are gone; she stays everywhere else | Owner asked for the dragon; Claude chose the resting pose and route | A stronger moment for a 200-point spin |
+| 299 | The dragon crosses the wheel's face only early in the flight and rests behind it; `tests/dragon.test.ts` checks this | Claude | Nothing may hide the result |
+| 300 | More sea animals, taken from the home page's woodblock set; better prizes bring bigger visitors, up to a newly drawn whale | Owner asked for more; Claude chose to reuse | One style, little new code |
+| 301 | Each rarity has a crest, on its slices and beside its line in the chances | Claude | Colour is not the only sign |
+| 302 | On a phone the page scrolls to the prize when the wheel stops | Claude | The prize lands below the edge of the screen |
+| 303 | The print's `--muted` is now `--soft`; `.ink-theme` maps the site's colours to the print's | Claude | The old name changed the site's own disabled buttons and tables inside a print |
+| 304 | The dragon no longer crosses the wheel's face: on a spin it circles behind the wheel, climbs into the sky and out of sight, and comes back down to rest. This replaces the route in rows 298 and 299 | Owner | |
+| 305 | In dark mode a spin brings storm clouds, heavy slanting rain and lightning, gone when the wheel stops. Pictures only, no sound; one bolt a second at most; nothing under "Reduce motion" | Owner asked for rain and thunder; Claude set the limits | A site people use in class or at night should not make noise unasked, and fast flashing can harm people |
+| 306 | A spin lasts 7 seconds instead of 4.2, with eight turns instead of five | Owner asked for longer; Claude chose the numbers | More suspense, and time to watch the flight and the storm |
+| 307 | A new epic, legendary or mythic item opens a full-screen celebration: fireworks and every sea animal jumping, until the person presses Continue. More fireworks for a rarer item. A duplicate keeps the small card | Owner asked for the celebration; Claude chose new items only | A big win is rare and should feel like one |
+
 
 ## Open
 
