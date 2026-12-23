@@ -110,7 +110,8 @@ export function Home({ signedIn = false, classes = [] }: { signedIn?: boolean; c
   const when = (iso: string) => new Intl.DateTimeFormat(t.locale, { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
   return (
-    <MotionConfig reducedMotion={still ? 'always' : 'user'}>
+    // a new key when the choice changes: Motion reads it only when it first draws each part
+    <MotionConfig key={String(still)} reducedMotion={still ? 'always' : 'user'}>
       <div lang={lang}>
         <Hero t={t} signedIn={signedIn} coming={classes.length > 0} />
 

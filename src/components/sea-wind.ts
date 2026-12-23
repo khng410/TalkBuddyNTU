@@ -109,6 +109,8 @@ export function windOf(section: HTMLElement | null) {
     sky?.querySelectorAll('.wd-streak').forEach((e) => e.remove());
     surface?.querySelectorAll('.wd-ripple').forEach((e) => e.remove());
     section.style.removeProperty('--wind');
+    rate(clouds(), 1);
+    rate(waves(), 1);
     [gio, words, boat].forEach((e) => e && (e.style.translate = e.style.rotate = ''));
   };
 }

@@ -402,6 +402,9 @@ Design: `superpowers/specs/2026-12-23-weekly-goal-challenge-design.md`.
 | 290 | Someone who books after their chosen time has passed is reminded 10 minutes before instead | Claude, in the plan the owner approved | A 60-minute choice should not mean no reminder |
 | 291 | "Reduce motion" now also stops what scripts move (wind, Gió, home animals, the wheel) and ends animations instead of pausing them, in the sea too | Owner asked for the first; Claude changed the second | The name should match what it does; a paused entrance could hide the wheel's prize |
 | 292 | Music next, as its own release: about 20 songs by Kevin MacLeod (incompetech.com, CC BY 4.0, credit shown). Not NCS | Owner chose the source; Claude checked the terms | NCS terms do not allow use on a website without written agreement |
+| 293 | `DESIGN.md` records the look as it is: colours, type, spacing, components, the sea and the Events print | Owner asked; Claude wrote it from the code and named the parts | New pages, such as the music player, should match |
+| 294 | An agent reviewed the branch before merging; its nine findings are fixed, among them the points card hidden by "Reduce motion", home slides that ignored it, a reminder sent for a class being moved at that moment, and a microphone that could open behind the quiz | Owner asked for the review | |
+| 295 | Signing in may now also lead back to `/settings`, besides a class page | Claude | Reminder emails link there |
 
 
 ## Open

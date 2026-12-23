@@ -1,3 +1,4 @@
+import pg from 'pg';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { db } from '@/lib/db';
 import { book, createMeeting } from '@/lib/meetings';
@@ -202,6 +203,29 @@ describe('class reminder emails', () => {
     await due(id, 8);
     expect(await queueReminders()).toBe(2);
     await sql(`update meetings set starts_at = now() + interval '9 minutes' where id = $1`, [id]);
+    expect(await queueReminders()).toBe(2);
+  });
+
+  test('a class moved while the reminders run is not announced at its old time', async () => {
+    const t = await tutor();
+    const s = await createUser();
+    const id = await createMeeting(t.id, meetingInput());
+    await bookAndConfirm(s.id, id);
+    await due(id, 8);
+    const mover = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    await mover.connect();
+    try {
+      await mover.query('begin');
+      await mover.query(`update meetings set starts_at = now() + interval '1 day' where id = $1`, [id]);
+      const run = queueReminders();
+      await new Promise((done) => setTimeout(done, 700)); // long enough for the run to reach the row being moved
+      await mover.query('commit');
+      expect(await run).toBe(0);
+    } finally {
+      await mover.end();
+    }
+    // and it is still due at the new time
+    await due(id, 8);
     expect(await queueReminders()).toBe(2);
   });
 

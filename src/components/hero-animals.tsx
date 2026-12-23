@@ -336,6 +336,8 @@ function lifeOf(root: HTMLDivElement | null) {
     off.forEach((f) => f());
     root.querySelectorAll('.ha-bubble').forEach((b) => b.remove());
     plants.forEach((p) => (p.e.style.rotate = ''));
+    // back to rest, or one caught mid-fright would stay shrunken or unseen
+    names.forEach((n) => ['translate', 'scale', 'rotate', 'opacity'].forEach((p) => el[n]?.style.removeProperty(p)));
     section.style.removeProperty('--px');
   };
 }

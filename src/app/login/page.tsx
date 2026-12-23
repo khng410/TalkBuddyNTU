@@ -14,7 +14,7 @@ const promises: [Stat, string][] = [['students', 'Small live classes'], ['stars'
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   const { error, next: asked } = await searchParams;
-  // a shared class link: only a class page is kept, anything else is dropped
+  // a shared class link or a reminder email's settings link: only those are kept, anything else is dropped
   const next = classPath(asked);
   return (
     // Gió flies across the whole stage; the page must not scroll sideways for it

@@ -10,7 +10,11 @@ export function setMuted(on: boolean) {
 
 const watch = (changed: () => void) => {
   window.addEventListener('mute', changed);
-  return () => window.removeEventListener('mute', changed);
+  window.addEventListener('storage', changed); // changed in another tab
+  return () => {
+    window.removeEventListener('mute', changed);
+    window.removeEventListener('storage', changed);
+  };
 };
 // the server does not know what this browser chose, so it assumes sounds are on
 export const useMuted = () => useSyncExternalStore(watch, isMuted, () => false);

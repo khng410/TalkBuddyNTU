@@ -847,6 +847,8 @@ html[data-still] *, html[data-still] *::before, html[data-still] *::after {
   scroll-behavior: auto !important;
 }
 html[data-still] .sea-hop-first { opacity: 1; }
+/* its animation ends unseen, and it takes itself off the page: without motion it is simply there */
+html[data-still] .pearl-card { animation: none !important; }
 /* the stamp stays readable; see its reduced-motion rule */
 html[data-still] .ink .ink-hanko { animation: ink-show 2.4s steps(1, end) forwards !important; animation-duration: 2.4s !important; }
 /* the phone's bottom bar takes its own room, and stays out of the video room */
@@ -921,7 +923,7 @@ main:has(.room-grid) .notices { bottom: auto; top: 5rem; }
 .ink :focus-visible { outline: 3px solid var(--wet); outline-offset: 3px; }
 .ink .ink-deep :focus-visible { outline-color: var(--on-deep); }
 /* clear of the button's cream ring */
-.ink .ink-big:focus-visible { outline-offset: 7px; }
+.ink .ink-big:focus-visible { outline: 3px solid var(--on-deep); outline-offset: 7px; box-shadow: 0 0 0 5px #f4ead3, 0 0 0 13px var(--sea-ink); }
 .ink-paper a:not([data-slot]) { color: var(--wet); }
 .ink-chevron { transition: rotate 0.2s ease-out; }
 .ink-row[open] .ink-chevron { rotate: 180deg; }

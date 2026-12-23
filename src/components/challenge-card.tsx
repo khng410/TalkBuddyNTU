@@ -77,14 +77,17 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
   async function start() {
     if (asking.current) return;
     asking.current = true;
+    onRecording(true); // from the question on: the quiz must not hide a microphone about to open
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (!here.current) return stream.getTracks().forEach((t) => t.stop());
-      const made = new MediaRecorder(stream);
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = mic;
+      if (!here.current) return mic.getTracks().forEach((t) => t.stop());
+      const made = new MediaRecorder(mic);
       const parts: Blob[] = [];
       made.ondataavailable = (e) => parts.push(e.data);
       made.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
+        mic.getTracks().forEach((t) => t.stop());
         setSound(URL.createObjectURL(new Blob(parts, { type: made.mimeType })));
       };
       recorder.current = made;
@@ -95,13 +98,14 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
         // Safari starts it asleep when it is made after waiting for the microphone
         void listener.current.resume();
         analyser.current = listener.current.createAnalyser();
-        listener.current.createMediaStreamSource(stream).connect(analyser.current);
+        listener.current.createMediaStreamSource(mic).connect(analyser.current);
       } catch {}
       setSeconds(0);
       setSound('');
       setRecording(true);
-      onRecording(true);
     } catch {
+      stream?.getTracks().forEach((t) => t.stop());
+      onRecording(false);
       onRefused();
     } finally {
       asking.current = false;

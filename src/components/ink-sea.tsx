@@ -26,6 +26,7 @@ export function InkSea({ analyser }: { analyser?: React.RefObject<AnalyserNode |
       c.width = width * scale;
       c.height = height * scale;
       g.setTransform(scale, 0, 0, scale, 0, 0);
+      tick = 0; // resizing wipes the picture, so a sea held still is drawn again at once
     };
     const watched = new ResizeObserver(resize);
     watched.observe(c);

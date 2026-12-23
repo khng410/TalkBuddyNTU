@@ -26,7 +26,7 @@ async function remind(form: FormData) {
 }
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const user = await signedIn();
+  const user = await signedIn('/settings');
   const { error } = await searchParams;
   return (
     <div className="mx-auto max-w-3xl">
