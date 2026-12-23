@@ -1,6 +1,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { kindOf } from '@/components/kind-tabs';
+import { MotionCard } from '@/components/still';
 import { linkPersonal, unlinkPersonal } from '@/lib/accounts';
 import { requireUser } from '@/lib/auth';
 import { photoOf, removePhoto, savePhoto, usePhoto } from '@/lib/photo';
@@ -92,6 +93,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         <>
           <LinkCard personalEmail={user.personalEmail} link={link} unlink={unlink} />
           <ReminderCard on={user.remindByEmail} save={remind} />
+          <MotionCard />
         </>
       }
     />

@@ -392,6 +392,11 @@ Design: `superpowers/specs/2026-12-23-weekly-goal-challenge-design.md`.
 | 280 | Speaking is taken on trust | Claude, in the plan the owner approved | Checking it needs an upload or AI, both left out |
 | 281 | Fix all 13 findings of the design check of the challenge before publishing | Owner | Score 25/40, saved in `.impeccable/critique/` |
 | 282 | A dot on the Events link shows today's challenge is undone; running events sit above the 30-day gift; the chosen speaking level is kept in the browser | Claude, among those fixes | |
+| 283 | The Events tab gets a new look of its own: today's challenge first, weekly goal, gift and announcements as one unrolling row each | Owner | The stacked cards looked plain, long and unexciting |
+| 284 | A karaoke-lyric layout drawn as an old Japanese sea print, with a sea that follows the voice and answers taps | Owner, after three sketches and a clickable prototype | |
+| 285 | The header sea and the reef are hidden on Events only | Claude | The page is its own scene, and it saves room on a phone |
+| 286 | "Reduce motion" is a tick box on Profile as well as the footer link (formerly "Pause motion"), and now also stops CSS animations outside the sea | Owner asked for the box; Claude widened and renamed it | The name should match what it does |
+
 
 ## Open
 
