@@ -13,7 +13,7 @@ const tabs = [
 ] as const;
 
 /** The five places a student goes most, within thumb's reach on a phone. */
-export function TabBar() {
+export function TabBar({ challenge }: { challenge: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Quick links" className="tab-bar bg-card fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] lg:hidden">
@@ -21,8 +21,12 @@ export function TabBar() {
         const on = path === href || path.startsWith(`${href}/`);
         return (
           <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={cn('flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold', on ? 'text-primary' : 'text-muted-foreground')}>
-            <Icon aria-hidden="true" className="size-5" />
+            <span className="relative">
+              <Icon aria-hidden="true" className="size-5" />
+              {challenge && href === '/events' && <span className="bg-destructive absolute -top-0.5 -right-1 size-2 rounded-full" />}
+            </span>
             {label}
+            {challenge && href === '/events' && <span className="sr-only">, today’s challenge is waiting</span>}
           </Link>
         );
       })}

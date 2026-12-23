@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { db } from './db';
 import { AppError } from './errors';
 import { currentUserId } from './session';
-import { formatVN } from './time';
+import { dayVN, formatVN } from './time';
 
 export type Profile = {
   id: string;
@@ -22,6 +22,8 @@ export type Profile = {
   remindByEmail: boolean;
   /** Days in a row the site was opened, towards the 30-day gift. */
   streak: number;
+  /** today's challenge already has its tick */
+  tickedToday: boolean;
 };
 
 export const loadProfile = cache(async (id: string): Promise<Profile> => {
@@ -39,6 +41,7 @@ export const loadProfile = cache(async (id: string): Promise<Profile> => {
     alumni: data.alumni,
     remindByEmail: data.remind_by_email,
     streak: data.streak,
+    tickedToday: data.tick_day === dayVN(new Date()),
   };
 });
 

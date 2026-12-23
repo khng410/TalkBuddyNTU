@@ -3,6 +3,7 @@ import { POST } from '@/app/api/cron/close-meetings/route';
 import { handleEvent } from '@/lib/attendance';
 import { db } from '@/lib/db';
 import { createMeeting, removeStudent } from '@/lib/meetings';
+import { earnedPoints, weekClasses } from '@/lib/points';
 import { endAndPay, createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 vi.mock('livekit-server-sdk', async (original) => ({
@@ -72,8 +73,8 @@ describe('awarding points', () => {
       const next = await held(start, 40, first);
       await endAndPay(next.id, next.end);
     }
-    expect(await entries(first.tutor)).toHaveLength(3);
-    expect(await entries(first.students[0])).toHaveLength(3);
+    expect((await entries(first.tutor)).filter((e) => e.kind === 'earn')).toHaveLength(3);
+    expect((await entries(first.students[0])).filter((e) => e.kind === 'earn')).toHaveLength(3);
   });
 
   test('ledger rows cannot be updated or deleted', async () => {
@@ -107,5 +108,45 @@ describe('close-meetings cron', () => {
     expect((await call(`Bearer ${process.env.CRON_SECRET}`)).status).toBe(200);
     expect((await meeting(old.id)).status).toBe('ended');
     expect((await meeting(fresh.id)).status).toBe('live');
+  });
+});
+
+describe('weekly goal', () => {
+  beforeAll(resetDb);
+  const bonuses = async (userId: string) => (await entries(userId)).filter((e) => e.kind === 'bonus').map((e) => e.amount);
+  /** Classes one after another with the same tutor and students. */
+  async function series(...starts: string[]) {
+    let people: { tutor: string; students: string[] } | undefined;
+    const done = [];
+    for (const start of starts) {
+      const m = await held(start, 40, people);
+      people = { tutor: m.tutor, students: m.students };
+      await endAndPay(m.id, m.end);
+      done.push(m);
+    }
+    return done;
+  }
+
+  test('the second counted class of a week pays one bonus, a third none', async () => {
+    const [first] = await series('2027-01-04T10:00:00+07:00');
+    expect(await bonuses(first.tutor)).toEqual([]);
+    const [a] = await series('2027-01-11T10:00:00+07:00', '2027-01-13T10:00:00+07:00', '2027-01-17T10:00:00+07:00');
+    expect(await bonuses(a.tutor)).toEqual([20]);
+    expect(await bonuses(a.students[0])).toEqual([10]);
+  });
+
+  test('classes in different weeks do not add up', async () => {
+    // Sunday evening and Monday morning, Vietnam time
+    const [a] = await series('2027-01-24T20:00:00+07:00', '2027-01-25T08:00:00+07:00');
+    expect(await bonuses(a.students[0])).toEqual([]);
+  });
+
+  test('reversing the class that completed the goal takes its bonus back', async () => {
+  const [, second] = await series('2027-02-01T10:00:00+07:00', '2027-02-02T10:00:00+07:00');
+    const [student] = second.students;
+    await sql('select reverse_earnings($1, $2)', [student, second.id]);
+    expect((await entries(student)).reduce((sum, e) => sum + e.amount, 0)).toBe(10);
+    expect(await earnedPoints(student)).toBe(20);
+    expect(await weekClasses(student, 'student', '2027-02-02T10:00:00+07:00')).toBe(2);
   });
 });

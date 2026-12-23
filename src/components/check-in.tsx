@@ -21,7 +21,7 @@ export function CheckIn() {
   const router = useRouter();
   const sent = useRef('');
   const [gift, setGift] = useState<Gift | null>(null);
-  const [days, setDays] = useState<number | null>(null);
+  const [popup, setPopup] = useState<{ days: number; ticks: number } | null>(null);
   const opened = useRef(false);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function CheckIn() {
           // Days are 0 only for the rest of a gift day.
           if (answer && !opened.current) {
             opened.current = true;
-            if (answer.days > 0 && !answer.gift && !/\/room$|^\/(events|about)$/.test(location.pathname) && !popupHidden()) setDays(answer.days);
+            if (answer.days > 0 && !answer.gift && !/\/room$|^\/(events|about)$/.test(location.pathname) && !popupHidden()) setPopup({ days: answer.days, ticks: answer.ticks });
           }
           // so the count on the page is today's
           if (answer?.counted) router.refresh();
@@ -53,7 +53,7 @@ export function CheckIn() {
   // the live region is there before the message, or screen readers may not read it
   return (
     <>
-    {days !== null && <GiftPopup days={days} onClose={() => setDays(null)} />}
+    {popup && <GiftPopup {...popup} onClose={() => setPopup(null)} />}
     <div role="status" className="fixed right-3 bottom-20 left-3 z-50 sm:left-auto sm:w-96 lg:bottom-4">
       {gift && (
         <div className="bg-card text-card-foreground border-primary animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none flex items-center gap-3 rounded-2xl border-2 p-3 shadow-xl">

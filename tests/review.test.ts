@@ -37,7 +37,7 @@ async function held(start: string, people: People) {
   }
   return { id, end: from + 40 * min, ...people };
 }
-const earned = async (userId: string) => (await db().from('ledger').select('meeting_id').eq('user_id', userId)).data!.length;
+const earned = async (userId: string) => (await db().from('ledger').select('meeting_id').eq('user_id', userId).eq('kind', 'earn')).data!.length;
 
 describe('two meetings at the same time', () => {
   beforeAll(resetDb);

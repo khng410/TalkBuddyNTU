@@ -7,7 +7,14 @@ import { Button } from './ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from './ui/sheet';
 
-export type NavLink = { href: string; label: string };
+export type NavLink = { href: string; label: string; dot?: boolean };
+/** Something waiting behind the link. */
+const Dot = () => (
+  <>
+    <span aria-hidden="true" className="bg-destructive ml-1 inline-block size-2 rounded-full align-top" />
+    <span className="sr-only">, today’s challenge is waiting</span>
+  </>
+);
 
 const pill = 'rounded-full px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-accent';
 const here = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
@@ -24,6 +31,7 @@ export function DesktopNav({ links, admin }: { links: NavLink[]; admin: NavLink[
         return (
           <To key={l.href} href={l.href} aria-current={here(path, l.href) ? 'page' : undefined} className={cn(pill, 'lg:px-2', here(path, l.href) && 'bg-secondary text-primary')}>
             {l.label}
+            {l.dot && <Dot />}
           </To>
         );
       })}
@@ -54,6 +62,7 @@ export function MobileNav({ links, admin, children }: { links: NavLink[]; admin:
       <SheetClose key={l.href} asChild>
         <To href={l.href} className={cn(pill, 'text-base', here(path, l.href) && 'bg-secondary text-primary')}>
           {l.label}
+          {l.dot && <Dot />}
         </To>
       </SheetClose>
     );

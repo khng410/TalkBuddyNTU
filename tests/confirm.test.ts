@@ -29,7 +29,7 @@ async function held(start: string, minutes = [40, 40, 40, 40], people?: { tutor:
   }
   return { id, tutor, students, end: from + 40 * min };
 }
-const earned = async (userId: string) => (await db().from('ledger').select('amount').eq('user_id', userId)).data!.map((e) => e.amount);
+const earned = async (userId: string) => (await db().from('ledger').select('amount').eq('user_id', userId).eq('kind', 'earn')).data!.map((e) => e.amount);
 
 describe('ticks and payment', () => {
   beforeAll(resetDb);

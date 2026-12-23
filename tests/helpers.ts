@@ -62,6 +62,7 @@ export async function createUser(opts: Opts = {}) {
     alumni: false,
     remindByEmail: true,
     streak: 0,
+    tickedToday: false,
   };
 }
 
