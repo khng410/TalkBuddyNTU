@@ -1,6 +1,9 @@
+import { ArrowLeft } from 'lucide-react';
 import { headers } from 'next/headers';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ErrorBanner } from '@/components/error-banner';
+import { Button } from '@/components/ui/button';
 import { linkPersonal, unlinkPersonal } from '@/lib/accounts';
 import { requireUser } from '@/lib/auth';
 import { setReminder } from '@/lib/reminders';
@@ -30,7 +33,12 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const { error } = await searchParams;
   return (
     <div className="mx-auto max-w-3xl">
-      <h1>Settings</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1>Settings</h1>
+        <Button asChild variant="outline" className="h-11 px-4">
+          <Link href="/profile"><ArrowLeft aria-hidden="true" /> Back to profile</Link>
+        </Button>
+      </div>
       <ErrorBanner error={error} />
       <Group title="On this device" hint="Saved in this browser as soon as you choose."><DeviceSettings /></Group>
       <Group title="Emails" hint={`Sent to ${user.email}${user.personalEmail ? ` and ${user.personalEmail}` : ''}. Cancellations and warnings always arrive.`}>
