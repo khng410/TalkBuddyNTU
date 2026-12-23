@@ -1,6 +1,5 @@
 import 'server-only';
 import type { Card } from './cards';
-import { log } from './audit';
 import { loadProfile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
@@ -29,24 +28,34 @@ export type Meeting = {
   ended_at: string | null;
   paid_at: string | null;
   created_at: string;
+  /** made from a class request: students agreed to its topic, language, level and time */
+  requested: boolean;
 };
 
-function toRow(input: MeetingInput) {
+/** What a class is and when: checked the same for a class and for a request. */
+export function classFacts(input: Pick<MeetingInput, 'topic' | 'language' | 'level' | 'startsAt'>) {
   const topic = input.topic.trim();
   const language = input.language.trim();
   const level = input.level.trim();
-  // forms send \r\n for each line break; store one character, as the box counted it
-  const about = (input.about ?? '').replace(/\r\n/g, '\n').trim();
-  if (about.length > 1000) throw new AppError('Keep the description to 1000 characters');
   if (!topic || !language || !level || Math.max(topic.length, language.length, level.length) > 120) {
     throw new AppError('Enter a topic, language and level (up to 120 characters each)');
   }
   if (!(input.startsAt.getTime() > Date.now())) throw new AppError('Choose a start time in the future');
+  return { topic, language, level, starts_at: input.startsAt.toISOString() };
+}
+
+/** What the tutor alone decides. */
+export function classDetails(input: Pick<MeetingInput, 'about' | 'lengthMin' | 'seats'>) {
+  // forms send \r\n for each line break; store one character, as the box counted it
+  const about = (input.about ?? '').replace(/\r\n/g, '\n').trim();
+  if (about.length > 1000) throw new AppError('Keep the description to 1000 characters');
   const whole = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
   if (!whole(input.lengthMin, 30, 60)) throw new AppError('A class lasts 30 to 60 minutes');
   if (!whole(input.seats, 3, 7)) throw new AppError('Offer 3 to 7 seats');
-  return { topic, about, language, level, starts_at: input.startsAt.toISOString(), length_min: input.lengthMin, seats: input.seats };
+  return { about, length_min: input.lengthMin, seats: input.seats };
 }
+
+const toRow = (input: MeetingInput) => ({ ...classFacts(input), ...classDetails(input) });
 
 export async function getMeeting(id: string): Promise<Meeting | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -89,8 +98,9 @@ export async function createMeeting(tutorId: string, input: MeetingInput): Promi
 }
 
 export async function updateMeeting(tutorId: string, id: string, input: MeetingInput) {
-  await scheduledOwnMeeting(tutorId, id);
-  const row = toRow(input);
+  const meeting = await scheduledOwnMeeting(tutorId, id);
+  // the students were booked on these four, so they stay whatever the form says
+  const row = meeting.requested ? classDetails(input) : toRow(input);
   // ponytail: a sign-up landing during this edit could exceed the new seat count; lock the row if it ever matters
   if ((await seatsTaken(id)) > row.seats) {
     throw new AppError('More students than that have already signed up');
@@ -109,18 +119,8 @@ export const confirmBooking = (userId: string, meetingId: string) =>
 
 export const seatsTaken = (meetingId: string) => rpc<number>('seats_taken', { p_meeting: meetingId });
 
-export async function withdraw(userId: string, meetingId: string) {
-  // a 'removed' row stays, so leaving and signing up again cannot undo a removal
-  const { data, error } = await db()
-    .from('signups')
-    .delete()
-    .eq('meeting_id', meetingId)
-    .eq('user_id', userId)
-    .in('status', ['held', 'joined'])
-    .select('user_id');
-  if (error) throw error;
-  if (data.length) await log({ actorId: userId, action: 'booking.release', subjectId: userId, meetingId });
-}
+/** Gives up a seat. Late, for a seat that came from a request, it also brings a flag. */
+export const withdraw = (userId: string, meetingId: string) => rpc<void>('withdraw_booking', { p_user: userId, p_meeting: meetingId });
 
 export async function removeStudent(tutorId: string, meetingId: string, studentId: string) {
   assertNotOver(await ownMeeting(tutorId, meetingId));
@@ -150,9 +150,9 @@ export async function restoreStudent(tutorId: string, meetingId: string, student
 }
 
 export async function listSignups(meetingId: string) {
-  const { data, error } = await db().from('signups').select('user_id, status, hold_expires_at, hand_raised_at, mic_allowed, cam_blocked, spoke, profiles(full_name)').eq('meeting_id', meetingId);
+  const { data, error } = await db().from('signups').select('user_id, status, hold_expires_at, hand_raised_at, mic_allowed, cam_blocked, spoke, from_request, profiles(full_name)').eq('meeting_id', meetingId);
   if (error) throw error;
-  return data as unknown as { user_id: string; status: 'held' | 'joined' | 'removed'; hold_expires_at: string | null; hand_raised_at: string | null; mic_allowed: boolean; cam_blocked: boolean; spoke: boolean; profiles: { full_name: string } }[];
+  return data as unknown as { user_id: string; status: 'held' | 'joined' | 'removed'; hold_expires_at: string | null; hand_raised_at: string | null; mic_allowed: boolean; cam_blocked: boolean; spoke: boolean; from_request: boolean; profiles: { full_name: string } }[];
 }
 
 /** The ids of the classes this person has a confirmed seat in. */

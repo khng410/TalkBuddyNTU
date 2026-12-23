@@ -8,7 +8,7 @@ import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
 import type { Meeting } from '@/lib/meetings';
 import { animalFor, seatsLeft } from '@/lib/sea';
-import { parseVN, toInputVN } from '@/lib/time';
+import { formatVN, parseVN, toInputVN } from '@/lib/time';
 import { LANGUAGES, LEVELS } from '@/lib/tutor-options';
 
 const chip =
@@ -17,7 +17,7 @@ const chip =
 const unseen = 'absolute inset-0 m-0 size-full! cursor-pointer opacity-0';
 
 /** One choice from a row of chips, or "Other" and your own words. The form gets it under `name`. */
-function Choice({ name, legend, known, value, onChange, picture }: { name: string; legend: string; known: string[]; value: string; onChange: (v: string) => void; picture?: (option: string) => React.ReactNode }) {
+export function Choice({ name, legend, known, value, onChange, picture }: { name: string; legend: string; known: string[]; value: string; onChange: (v: string) => void; picture?: (option: string) => React.ReactNode }) {
   const [other, setOther] = useState(value !== '' && !known.includes(value));
   return (
     <fieldset className="border-0 p-0">
@@ -51,18 +51,23 @@ function Choice({ name, legend, known, value, onChange, picture }: { name: strin
 }
 
 type Send = (before: { error: string }, form: FormData) => Promise<{ error: string }>;
-type Props = { meeting?: Meeting; tutor: string; action: Send; submit: string; cta?: boolean };
+/** From a class request: what the students said yes to, and how many of them need a seat. The tutor sees it but cannot change it. */
+type Agreed = { language: string; level: string; topic: string; starts_at: string; people: number };
+type Props = { meeting?: Meeting; tutor: string; action: Send; submit: string; cta?: boolean; agreed?: Agreed };
 
 /** The host and edit form: filling it in builds the page students will see. */
-export function ClassBuilder({ meeting, tutor, action, submit, cta }: Props) {
+export function ClassBuilder({ meeting, tutor, action, submit, cta, agreed }: Props) {
   const [result, send] = useActionState(action, { error: '' });
-  const [language, setLanguage] = useState(meeting?.language ?? '');
-  const [level, setLevel] = useState(meeting?.level ?? '');
-  const [topic, setTopic] = useState(meeting?.topic ?? '');
+  const first = agreed ?? meeting;
+  const [language, setLanguage] = useState(first?.language ?? '');
+  const [level, setLevel] = useState(first?.level ?? '');
+  const [topic, setTopic] = useState(first?.topic ?? '');
   const [about, setAbout] = useState(meeting?.about ?? '');
-  const [startsAt, setStartsAt] = useState(meeting ? toInputVN(new Date(meeting.starts_at)) : '');
+  const [startsAt, setStartsAt] = useState(first ? toInputVN(new Date(first.starts_at)) : '');
   const [lengthMin, setLengthMin] = useState(meeting?.length_min ?? 45);
-  const [seats, setSeats] = useState(meeting?.seats ?? 5);
+  const [seats, setSeats] = useState(meeting?.seats ?? Math.max(5, agreed?.people ?? 0));
+  // a class needs three seats, and everyone who asked for it needs one
+  const fewest = Math.max(3, agreed?.people ?? 0);
   const start = parseVN(startsAt);
 
   return (
@@ -89,20 +94,30 @@ export function ClassBuilder({ meeting, tutor, action, submit, cta }: Props) {
       </aside>
 
       <div className="bg-card grid min-w-0 gap-5 rounded-2xl border p-5 shadow-sm [&_input:not([type=radio],[type=range],[type=hidden])]:w-full [&_label]:font-semibold">
+        {agreed ? (
+          <div className="bg-secondary text-secondary-foreground rounded-xl px-4 py-3">
+            <p className="m-0 font-bold wrap-break-word">{agreed.topic}</p>
+            <p className="m-0 text-sm">{agreed.language}, {agreed.level}. {formatVN(agreed.starts_at)}.</p>
+            <p className="m-0 mt-2 text-sm">Students agreed to this, so it stays as it is. You choose the description, length and seats.</p>
+          </div>
+        ) : (
+        <>
         <Choice name="language" legend="Language" known={LANGUAGES} value={language} onChange={setLanguage} picture={(o) => <SeaAnimal kind={animalFor(o)} className="size-7" />} />
         <Choice name="level" legend="Level" known={LEVELS} value={level} onChange={setLevel} />
         <label>
           Topic
           <input name="topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120} required placeholder="Ordering food abroad" />
         </label>
+        </>
+        )}
         <label className="max-w-none!">
           About this class (optional)
           <textarea className="max-w-none!" name="about" value={about} onChange={(e) => setAbout(e.target.value)} maxLength={1000} rows={4} placeholder="What will you practise? What should students prepare?" />
         </label>
-        <label>
+        {!agreed && <label>
           Start (Vietnam time)
           <input type="datetime-local" name="startsAt" max="2099-12-31T23:59" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required />
-        </label>
+        </label>}
         <label>
           Length: {lengthMin} minutes
           <input type="range" name="lengthMin" min={30} max={60} value={lengthMin} onChange={(e) => setLengthMin(Number(e.target.value))} className="accent-primary h-6 w-full cursor-pointer" />
@@ -112,8 +127,8 @@ export function ClassBuilder({ meeting, tutor, action, submit, cta }: Props) {
           <div className="flex flex-wrap gap-1">
             {[1, 2, 3, 4, 5, 6, 7].map((n) => {
               const fish = <Fish aria-hidden="true" className={`size-8 transition ${n <= seats ? 'text-primary fill-highlight scale-110' : 'text-muted-foreground opacity-40'}`} />;
-              // a class needs at least three seats, so the first two fish are always swimming
-              if (n < 3) return <span key={n} className="p-1">{fish}</span>;
+              // seats that cannot be taken away: these fish are always swimming
+              if (n < fewest) return <span key={n} className="p-1">{fish}</span>;
               return (
                 <label key={n} className="has-focus-visible:ring-ring/50 relative cursor-pointer rounded-lg p-1 has-focus-visible:ring-3">
                   <input type="radio" name="seats" value={n} checked={seats === n} onChange={() => setSeats(n)} aria-label={`${n} seats`} className={unseen} />

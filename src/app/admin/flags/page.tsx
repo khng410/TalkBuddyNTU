@@ -8,7 +8,7 @@ import { listFlags, removeFlag } from '@/lib/flags';
 import { formatVN } from '@/lib/time';
 import { act, signedIn } from '@/lib/web';
 
-const reasons = { tutor_late: 'tutor did not arrive', late_cancel: 'cancelled late', student_no_show: 'did not arrive' };
+const reasons = { tutor_late: 'tutor did not arrive', late_cancel: 'cancelled late', student_no_show: 'did not arrive', late_release: 'gave up a requested seat late' };
 
 async function remove(id: string) {
   'use server';

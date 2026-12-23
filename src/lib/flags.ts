@@ -2,7 +2,7 @@ import 'server-only';
 import { db, rpc } from './db';
 import { assertAdmin } from './users';
 
-export type FlagReason = 'tutor_late' | 'late_cancel' | 'student_no_show';
+export type FlagReason = 'tutor_late' | 'late_cancel' | 'student_no_show' | 'late_release';
 export type Role = 'student' | 'tutor';
 
 export const addFlag = (userId: string, role: Role, meetingId: string, reason: FlagReason, actorId: string | null = null) =>

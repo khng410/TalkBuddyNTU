@@ -10,12 +10,14 @@ import { paged } from '@/lib/paging';
 import { bookedIds, listOpenMeetings, listPastMeetings, seatsTaken } from '@/lib/meetings';
 import { animalFor, seatsLeft } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
+import { countRequests } from '@/lib/requests';
 import { signedIn } from '@/lib/web';
+import { Head } from './head';
 
 export default async function Meetings({ searchParams }: { searchParams: Promise<{ page?: string; language?: string; level?: string }> }) {
   const user = await signedIn();
   const { page: asked, language, level } = await searchParams;
-  const [meetings, everyPast, booked] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id), bookedIds(user.id)]);
+  const [meetings, everyPast, booked, requests] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id), bookedIds(user.id), countRequests()]);
   const mine = meetings.filter((m) => booked.has(m.id) || m.tutor_id === user.id);
   const { rows: past, page, pages } = paged(everyPast, asked, 10);
   const filters = [
@@ -27,16 +29,15 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
   const taken = await Promise.all(shown.map((m) => seatsTaken(m.id)));
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="m-0">Classes</h1>
+      <Head on="classes" requests={requests}>
         {user.tutorStatus === 'approved' && (
-          <Button asChild className="bg-cta text-cta-foreground hover:bg-cta/85 h-10 rounded-full px-5 font-bold">
+          <Button asChild className="bg-cta text-cta-foreground hover:bg-cta/85 h-11 rounded-full px-5 font-bold">
             <Link href="/meetings/new">
               <Plus /> Host a new class
             </Link>
           </Button>
         )}
-      </div>
+      </Head>
       {mine.length > 0 && (
         <section aria-labelledby="next" className="bg-card border-primary my-4 rounded-2xl border-2 p-4">
           <h2 id="next" className="m-0 text-lg">{mine.length === 1 ? 'Your next class' : 'Your next classes'}</h2>
@@ -68,9 +69,9 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
         </form>
       )}
       {meetings.length === 0 ? (
-        <Empty title="No classes are planned yet.">Check back soon.</Empty>
+        <Empty title="No classes are planned yet."><Link href="/meetings/requests/new" className="inline-block py-3 font-bold">Ask for a class</Link></Empty>
       ) : shown.length === 0 ? (
-        <Empty title="No class matches."><Link href="/meetings" className="inline-block py-3">Show all classes</Link></Empty>
+        <Empty title="No class matches."><Link href="/meetings" className="inline-block p-3">Show all classes</Link> <Link href="/meetings/requests/new" className="inline-block p-3">Ask for a class</Link></Empty>
       ) : (
         <div className="my-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((m, i) => (
