@@ -1,8 +1,10 @@
 /** The thin band of sea under the header for signed-in pages, and two small finds for the sand. */
 import { BeachDay, Skyline } from './day-sky';
 import { Gull } from './gull';
+import { MusicNotes } from './music-notes';
 import { Leapers, Meteors, Roost } from './night';
 import { Cloud, Wave } from './ocean-scene';
+import { SeaBeat } from './sea-beat';
 import { Boat } from './voyage';
 
 // shining stars: left and top in per cent, size in pixels, when each starts to shine
@@ -30,20 +32,25 @@ export function SeaStrip() {
         <Cloud className="top-1 left-[56%] w-10 opacity-80 md:top-4 md:w-16" />
       </div>
       <Skyline />
-      <Wave className="sea-wave bottom-0 h-9! opacity-60 [animation-duration:13s] md:h-12!" fill="var(--sea-back, var(--sea-top))" />
+      <SeaBeat />
+      <Wave swell={1.3} className="sea-wave bottom-0 h-9! opacity-60 [animation-duration:13s] md:h-12!" fill="var(--sea-back, var(--sea-top))" />
       <div className="sea-day sea-rock absolute bottom-2 left-[70%] w-8 md:bottom-3 md:w-12">
         <Boat className="w-full" />
       </div>
       {/* between the waves, so the front one laps at the rock */}
       <Roost className="bottom-0 left-[3%] w-24 md:w-36" />
-      <Wave className="sea-wave -bottom-1 h-6! [animation-direction:reverse] [animation-duration:9s] md:h-8!" fill="var(--sea-top)" />
+      <Wave swell={1.1} className="sea-wave -bottom-1 h-6! [animation-direction:reverse] [animation-duration:9s] md:h-8!" fill="var(--sea-top)" />
       <BeachDay />
       <Leapers className="bottom-1" size="w-4 md:w-7" />
       {/* by day Gió glides to and fro, never out of sight, and turns round at each end */}
       <div className="sea-day sea-glide absolute inset-0">
         <div className="sea-bob">
-          <div className="sea-turn absolute top-2.5 left-0 md:top-4">
-            <Gull pose="fly" className="block size-10 md:size-14" />
+          <div className="absolute top-2.5 left-0 md:top-4">
+            <span data-lift="8" className="music-lift block">
+              <span className="sea-turn block"><Gull pose="fly" headphones className="block size-10 md:size-14" /></span>
+              {/* outside the turn, so the notes are never drawn backwards */}
+              <MusicNotes className="top-0 left-1/2" />
+            </span>
           </div>
         </div>
       </div>

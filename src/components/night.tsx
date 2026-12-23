@@ -1,5 +1,6 @@
 /** What the sea does at night: Gió flies home to her nest and sleeps, and fish leap where the boat sailed. */
 import { Gull } from './gull';
+import { MusicNotes } from './music-notes';
 import { Fish } from './ocean-scene';
 
 /** A rock with a palm and a nest. The island is there day and night; Gió only at night. */
@@ -15,10 +16,11 @@ export function Roost({ className }: { className: string }) {
       <div className="sea-night absolute top-[22%] left-[52%] w-[34%]">
         {/* she comes in from the right, facing left, and the sleeping bird takes her place */}
         <div className="sea-homing">
-          <Gull pose="fly" className="block aspect-square w-full -scale-x-100" />
+          <Gull pose="fly" headphones className="block aspect-square w-full -scale-x-100" />
         </div>
         <div className="sea-asleep absolute inset-0">
-          <Gull pose="sleep" className="block aspect-square w-full" />
+          <Gull pose="sleep" headphones className="block aspect-square w-full" />
+          <MusicNotes className="top-0 left-1/2" />
           {[0, 1, 2].map((i) => (
             <span key={i} className="sea-zzz absolute top-0 right-0 text-xs font-bold text-[var(--sky-text)] md:text-sm" style={{ animationDelay: `${4 + i}s`, translate: `${i * 40}% ${-i * 35}%` }}>
               z

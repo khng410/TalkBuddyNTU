@@ -916,3 +916,18 @@ main:has(.room-grid) .notices { bottom: auto; top: 5rem; }
 .dark .ink-stamp { color: #ff9b85; }
 /* this page is its own scene, so the header band and the reef stay out of it */
 body:has(.ink) > .sea-scene, body:has(.ink) .reef-wrap { display: none; }
+
+/* music (components/music.tsx): while it plays, <html data-music> brings out the headphones and the notes, and beat.ts moves the water */
+.gio-headphones, .music-notes { display: none; }
+html[data-music] .gio-headphones, html[data-music] .music-notes { display: block; }
+.music-note { opacity: 0; animation: music-note 2.7s ease-out infinite; }
+@keyframes music-note { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--way), -26px) scale(1.1) rotate(12deg); } }
+[data-swell] { transform-origin: 50% 100%; }
+/* only on the way back to rest: while music plays the script writes a new height 30 times a second */
+html:not([data-music]) :is([data-swell], .music-lift, .music-fill) { transition: scale 0.8s ease-out, translate 0.8s ease-out; }
+.music-fill { translate: 0 100%; }
+html[data-music] .music-fill { translate: 0 50%; }
+/* the panel's sea in the site's own colours; on a print page .ink gives them */
+.music-sea { --music-text: var(--sky-text); --sea-sun: var(--sun); --sea-far: #7fb0c8; --sea-mid: var(--sea-top); --sea-near: var(--sea-deep); --sea-foam: #f7f1e1; --sea-red: #ff7a59; --sea-gold: #ffb627; --sea-ink: #14213d; }
+html.dark .music-sea { --sea-far: #2d5f88; --sea-foam: #cfe3ea; }
+.music-print { --music-text: var(--ink); --note: var(--ink); background: var(--paper); }

@@ -5,6 +5,7 @@ import { mincho } from '@/app/print-font';
 import { challengeAction, type Outcome } from '@/app/events/actions';
 import { CARDS } from '@/lib/cards';
 import type { Question, Task } from '@/lib/challenge';
+import { quiet } from './beat';
 import { InkSea } from './ink-sea';
 import { ShareWin } from './share-win';
 
@@ -70,15 +71,20 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
     here.current = true;
     return () => {
       here.current = false;
+      quiet('recording', false);
       recorder.current?.stream.getTracks().forEach((t) => t.stop());
       listener.current?.close();
     };
   }, []);
-  useEffect(() => () => URL.revokeObjectURL(sound), [sound]);
+  useEffect(() => () => {
+    URL.revokeObjectURL(sound);
+    quiet('playback', false); // a player taken away does not say that it stopped
+  }, [sound]);
 
   async function start() {
     if (asking.current) return;
     asking.current = true;
+    quiet('recording', true);
     onRecording(true); // from the question on: the quiz must not hide a microphone about to open
     let stream: MediaStream | undefined;
     try {
@@ -107,6 +113,7 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
       setRecording(true);
     } catch {
       stream?.getTracks().forEach((t) => t.stop());
+      quiet('recording', false);
       onRecording(false);
       onRefused();
     } finally {
@@ -118,6 +125,7 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
     analyser.current = null;
     listener.current?.close();
     listener.current = null;
+    quiet('recording', false);
     setRecording(false);
     onRecording(false);
   };
@@ -167,7 +175,7 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
       }
       under={
         <>
-          {sound && <audio controls src={sound} className="w-full max-w-sm" />}
+          {sound && <audio controls onPlay={() => quiet('playback', true)} onPause={() => quiet('playback', false)} src={sound} className="w-full max-w-sm" />}
           {sound && !short && <button data-slot="button" type="button" className="ink-btn" disabled={busy} onClick={onDone}>Get my tick</button>}
           {/* always here, or a screen reader may not read what is put in it */}
           <p role="status" className={short ? 'm-0' : 'sr-only'}>

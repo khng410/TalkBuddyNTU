@@ -49,3 +49,6 @@ next-env.d.ts
 .agents/
 .claude/
 skills-lock.json
+
+# song files live in Vercel Blob; this is a local copy
+/public/music/

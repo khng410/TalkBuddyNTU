@@ -142,7 +142,7 @@ const Sleeping = () => <Waiting asleep />;
 
 const poses = { wait: Waiting, fly: Flying, cheer: Cheering, sleep: Sleeping };
 
-export function Gull({ pose, className = 'size-12', mood, shades, tired }: { pose: keyof typeof poses; className?: string; mood?: Mood; shades?: boolean; tired?: boolean }) {
+export function Gull({ pose, className = 'size-12', mood, shades, tired, headphones }: { pose: keyof typeof poses; className?: string; mood?: Mood; shades?: boolean; tired?: boolean; headphones?: boolean }) {
   const Pose = poses[pose];
   return (
     <svg viewBox="0 0 64 64" className={`overflow-visible ${className}`} aria-hidden="true" stroke={ink} strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round">
@@ -160,6 +160,15 @@ export function Gull({ pose, className = 'size-12', mood, shades, tired }: { pos
           <path d="M39.200 14.600h8.400v4q0 2.800-2.800 2.800h-2.800q-2.800 0-2.800-2.800z" />
           <path d="M39.200 15.600L35.500 14.800" fill="none" />
           <path d="M40.800 16.400h2.800" stroke="#8fd3f4" strokeWidth="1" />
+        </g>
+      )}
+      {/* headphones, shown by globals.css while music plays: a band over her head and a cup on the near side */}
+      {headphones && pose !== 'cheer' && (
+        <g className="gio-headphones" transform={pose === 'fly' ? 'translate(7 9.500) scale(0.950)' : undefined}>
+          <path d="M31 21C28 3 48 1 51 13" fill="none" strokeWidth="5" />
+          <path d="M31 21C28 3 48 1 51 13" fill="none" stroke="#ffb627" strokeWidth="2.400" />
+          <rect x="27.500" y="15.500" width="8.500" height="12" rx="4" fill="#ffb627" />
+          <path d="M31.700 18.500v6" />
         </g>
       )}
     </svg>

@@ -5,6 +5,7 @@ import type { Profile } from '@/lib/auth';
 import { headerState } from '@/lib/shop';
 import { LangToggle } from './lang';
 import { Logo } from './logo';
+import { MusicButton } from './music';
 import { DesktopNav, MobileNav, type NavLink } from './nav';
 import { SubmitButton } from './submit';
 import { ThemeToggle } from './theme';
@@ -61,6 +62,7 @@ export async function Header({ user }: { user: Profile | null }) {
         <DesktopNav links={links} admin={admin} />
         <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
           <LangToggle />
+          {user && <MusicButton />}
           <ThemeToggle />
           {user ? (
             <div className="hidden min-w-0 items-center gap-3 text-sm font-semibold whitespace-nowrap lg:flex">
