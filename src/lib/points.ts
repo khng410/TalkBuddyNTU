@@ -48,8 +48,9 @@ export async function endMeeting(meetingId: string, endedAt: number): Promise<vo
   if (!meeting || meeting.status === 'ended' || meeting.status === 'cancelled') return;
   // before anything is judged, and only where not coming brings a flag
   const checked = meeting.requested && (await recordPresent(meeting.id, meeting.tutor_id));
-  const { counts } = await presence(meeting, endedAt);
-  await rpc('close_meeting', { p_flag_absent: checked, p_meeting: meetingId, p_counts: counts, p_ended_at: new Date(endedAt).toISOString() });
+  const { counts, tutorMinutes } = await presence(meeting, endedAt);
+  // a class that broke off early proves nothing, however late it was closed
+  await rpc('close_meeting', { p_flag_absent: checked && tutorMinutes >= 15, p_meeting: meetingId, p_counts: counts, p_ended_at: new Date(endedAt).toISOString() });
 }
 
 /** Pays those present long enough; with a list, only the ones on it. */

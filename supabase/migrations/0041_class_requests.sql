@@ -74,7 +74,7 @@ begin
     raise exception 'You already have 2 open requests. Leave one to ask for another.';
   end if;
   -- counted in the log, which outlives a request that is left again: each of these is an email
-  if p_tutor is not null and (select count(*) from public.audit where actor_id = p_user and action = 'request.add'
+  if p_tutor is not null and (select count(*) from public.audit where subject_id = p_user and action = 'request.add'
                                and at > now() - interval '24 hours' and new ->> 'tutor' is not null) >= 3 then
     raise exception 'You can ask for a tutor by name 3 times a day. Choose “Any tutor” for now.';
   end if;
@@ -206,13 +206,16 @@ begin
   if mine.user_id is null then return; end if;
   perform public.log_event(p_user, 'booking.release', p_user, p_meeting);
   if mine.from_request and m.status in ('scheduled', 'live') and now() > m.starts_at - interval '6 hours'
-     and not exists (select 1 from public.attendance where meeting_id = p_meeting and user_id = p_user) then
+     and not exists (select 1 from public.attendance where meeting_id = p_meeting and user_id = p_user)
+     -- came, but the tutor had locked the room
+     and not exists (select 1 from public.audit where action = 'room.shut_out' and meeting_id = p_meeting and subject_id = p_user) then
     perform public.flag_requested_seat(p_user, p_meeting, 'late_release');
   end if;
 end $$;
 
 -- Ends the class. Points wait for the tutor's ticks. A requested seat nobody came for is flagged, once the class ran 15 minutes.
--- p_flag_absent: the video server was asked who is here, so nobody is blamed for a message that got lost.
+-- p_flag_absent: the tutor taught for 15 minutes and the video server was asked who is here, so nobody is blamed for a class
+-- that broke off or a message that got lost.
 drop function public.close_meeting(uuid, boolean, timestamptz);
 create function public.close_meeting(p_meeting uuid, p_counts boolean, p_ended_at timestamptz, p_flag_absent boolean default false) returns void language plpgsql as $$
 declare
@@ -273,17 +276,18 @@ end $$;
 create or replace function public.release_account(p_user uuid) returns void language plpgsql as $$
 declare waiting uuid;
 begin
-  delete from public.signups s using public.meetings m
-    where s.meeting_id = m.id and s.user_id = p_user and m.status = 'scheduled';
-  update public.signups s set status = 'removed' from public.meetings m
-    where s.meeting_id = m.id and s.user_id = p_user and m.status = 'live';
-  perform public.cancel_all_hosted(p_user, 'The tutor is no longer available');
+  -- first: a request being hosted right now is waited for, and the seat it gives is dropped below
   for waiting in
     select r.id from public.class_requests r join public.request_people p on p.request_id = r.id
      where p.user_id = p_user and r.meeting_id is null order by r.id for update of r
   loop
     perform public.leave_request(p_user, waiting);
   end loop;
+  delete from public.signups s using public.meetings m
+    where s.meeting_id = m.id and s.user_id = p_user and m.status = 'scheduled';
+  update public.signups s set status = 'removed' from public.meetings m
+    where s.meeting_id = m.id and s.user_id = p_user and m.status = 'live';
+  perform public.cancel_all_hosted(p_user, 'The tutor is no longer available');
 end $$;
 
 do $$

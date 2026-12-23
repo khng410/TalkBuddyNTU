@@ -1,6 +1,6 @@
 # Class requests: design
 
-Date: 2026-12-23. Status: **approved by the owner**, built on branch `class-requests`. Decisions 329-340.
+Date: 2026-12-23. Status: **approved by the owner**, built on branch `class-requests`. Decisions 329-341.
 
 ## Why
 Only tutors can create classes. A student who finds nothing suitable has nothing to do, and a tutor has to guess what will fill. A request says what students want and when, gathers others, and gives a tutor a class that already has students.
@@ -17,7 +17,7 @@ Only tutors can create classes. A student who finds nothing suitable has nothing
 - A tutor cannot host a request while they have another class at that time.
 - Left out at hosting, with an email: someone booked elsewhere at that time, a closed account, someone this tutor blocked.
 - Priority booking covers only the seats left over.
-- A flag, only for seats that came from a request: given up less than 6 hours before the start, or never in the room of a class that ran at least 15 minutes. None when the class is cancelled (a late-release flag is taken back), the tutor removed the student, the room was locked when they came, or the video server cannot be asked who was there.
+- A flag, only for seats that came from a request: given up less than 6 hours before the start, or never in the room of a class the tutor taught for at least 15 minutes. None when the class is cancelled (a late-release flag is taken back), the tutor removed the student, the room was locked when they came, or the video server cannot be asked who was there.
 - One person can name a tutor 3 times a day, as each is an email.
 - A seat held in another class cannot be confirmed beside a requested class at the same time.
 - Pages show how many are waiting, never who. Admins see who asked and can remove a request.

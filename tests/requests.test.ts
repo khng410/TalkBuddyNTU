@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cancelByTutor } from '@/lib/cancel';
 import { joinToken } from '@/lib/livekit';
-import { book, confirmBooking, createMeeting, getMeeting, removeStudent, updateMeeting, withdraw } from '@/lib/meetings';
+import { book, confirmBooking, createMeeting, getMeeting, removeStudent, restoreStudent, updateMeeting, withdraw } from '@/lib/meetings';
 import { endMeeting } from '@/lib/points';
 import { shoalWords } from '@/lib/request-rules';
 import { askableTutors, askClass, getRequest, hostRequest, joinRequest, leaveRequest, listRequests, missedRequests, removeRequest } from '@/lib/requests';
@@ -24,6 +24,10 @@ const flags = (userId: string) => sql('select reason from flags where user_id = 
 const mails = (userId: string) => sql('select subject from emails where to_user = $1 order by id', [userId]).then((r) => r.map((m) => m.subject as string));
 const attend = (meetingId: string, userId: string) =>
   sql(`insert into attendance values (gen_random_uuid()::text, $1, $2, now(), null)`, [meetingId, userId]);
+
+/** The tutor was there from the start (hours, as in moveClass) until now. */
+const teach = (meetingId: string, userId: string, from = -0.5) =>
+  sql(`insert into attendance values (gen_random_uuid()::text, $1, $2, now() + make_interval(mins => $3), null)`, [meetingId, userId, from * 60]);
 
 /** A request with `n` students in it, and the class a tutor made of it. */
 async function hosted(n = 1) {
@@ -64,6 +68,12 @@ describe('asking', () => {
     await leaveRequest(me.id, first);
     expect(await getRequest(first)).toBeNull();
     await askClass(me.id, wish({ startsAt: inHours(50) }));
+  });
+
+  test('two quick taps make one request', async () => {
+    const me = await createUser();
+    const tries = await Promise.allSettled([askClass(me.id, wish()), askClass(me.id, wish())]);
+    expect(tries.map((t) => t.status).sort()).toEqual(['fulfilled', 'rejected']);
   });
 
   test('only a real tutor who has not blocked you can be named', async () => {
@@ -198,6 +208,22 @@ describe('hosting', () => {
     await confirmBooking(me.id, other);
   });
 
+  test('confirming a held seat while the request is being hosted never gives two classes', async () => {
+    const me = await createUser();
+    const id = await askClass(me.id, wish());
+    const other = await createMeeting((await tutor()).id, meetingInput());
+    await book(me.id, other);
+    await Promise.allSettled([confirmBooking(me.id, other), hostRequest((await tutor()).id, id, details)]);
+    expect(await sql(`select count(*)::int as n from signups where user_id = $1 and status = 'joined'`, [me.id])).toEqual([{ n: 1 }]);
+  });
+
+  test('an account closed while its request is being hosted keeps no seat', async () => {
+    const [me, owner, host] = [await createUser(), await createUser({ adminLevel: 'owner' }), await tutor()];
+    const id = await askClass(me.id, wish());
+    await Promise.allSettled([hostRequest(host.id, id, details), sql('select set_active($1, $2, false)', [owner.id, me.id])]);
+    expect(await sql('select 1 from signups where user_id = $1', [me.id])).toEqual([]);
+  });
+
   test('only a tutor, with a seat for everyone', async () => {
     const id = await askClass((await createUser()).id, wish());
     for (let i = 0; i < 3; i++) await joinRequest((await createUser()).id, id);
@@ -236,20 +262,25 @@ describe('flags on requested seats', () => {
   test('no flag for someone the video server sees, or when it cannot be asked', async () => {
     const lost = await hosted();
     await moveClass(lost.meeting, -0.5);
+    await teach(lost.meeting, lost.host.id);
     room.listParticipants.mockResolvedValue([{ sid: 'PA_lost', identity: lost.students[0].id, joinedAt: BigInt(Math.floor(Date.now() / 1000) - 60) }]);
     await endMeeting(lost.meeting, Date.now());
     const silent = await hosted();
     await moveClass(silent.meeting, -0.5);
+    await teach(silent.meeting, silent.host.id);
     room.listParticipants.mockRejectedValue(new Error('unreachable'));
     await endMeeting(silent.meeting, Date.now());
     for (const c of [lost, silent]) expect(await flags(c.students[0].id)).toEqual([]);
   });
 
   test('no flag for someone who came to a locked room', async () => {
-    const { students: [came, absent], meeting } = await hosted(2);
+    const { host, students: [came, absent, leaves], meeting } = await hosted(3);
     await moveClass(meeting, -0.5);
+    await teach(meeting, host.id);
     await sql('update meetings set locked = true where id = $1', [meeting]);
-    await expect(joinToken(came, meeting)).rejects.toThrow('locked');
+    for (const s of [came, leaves]) await expect(joinToken(s, meeting)).rejects.toThrow('locked');
+    await withdraw(leaves.id, meeting);
+    expect(await flags(leaves.id)).toEqual([]);
     await endMeeting(meeting, Date.now());
     expect(await flags(came.id)).toEqual([]);
     expect(await flags(absent.id)).toEqual(['student_no_show']);
@@ -277,13 +308,14 @@ describe('flags on requested seats', () => {
   });
 
   test('a normal booking is never flagged by itself', async () => {
-    const { students: [me], meeting } = await hosted();
+    const { host, students: [me], meeting } = await hosted();
     const [normal, stays] = [await createUser(), await createUser()];
     for (const s of [normal, stays]) await bookAndConfirm(s.id, meeting);
     await moveClass(meeting, 1);
     await withdraw(normal.id, meeting);
     await attend(meeting, me.id);
     await moveClass(meeting, -0.5);
+    await teach(meeting, host.id);
     await endMeeting(meeting, Date.now());
     for (const s of [normal, stays, me]) expect(await flags(s.id)).toEqual([]);
   });
@@ -291,6 +323,7 @@ describe('flags on requested seats', () => {
   test('not coming brings one flag; leaving after coming, or being removed, none', async () => {
     const { host, students: [absent, came, left, removed], meeting } = await hosted(4);
     await moveClass(meeting, -0.5);
+    await teach(meeting, host.id);
     for (const s of [came, left]) await attend(meeting, s.id);
     await withdraw(left.id, meeting);
     await removeStudent(host.id, meeting, removed.id);
@@ -301,9 +334,28 @@ describe('flags on requested seats', () => {
     for (const s of [came, left, removed]) expect(await flags(s.id)).toEqual([]);
   });
 
+  test('no flag when the tutor dropped out early, however late the class is closed', async () => {
+    const { host, students: [me], meeting } = await hosted();
+    await moveClass(meeting, -1);
+    await sql(`insert into attendance values (gen_random_uuid()::text, $1, $2, now() - interval '62 minutes', now() - interval '58 minutes')`, [meeting, host.id]);
+    await endMeeting(meeting, Date.now());
+    expect(await flags(me.id)).toEqual([]);
+  });
+
+  test('a seat the tutor gave back after removing someone brings no flag', async () => {
+    const { host, students: [me], meeting } = await hosted();
+    await removeStudent(host.id, meeting, me.id);
+    await restoreStudent(host.id, meeting, me.id);
+    await moveClass(meeting, -0.5);
+    await teach(meeting, host.id);
+    await endMeeting(meeting, Date.now());
+    expect(await flags(me.id)).toEqual([]);
+  });
+
   test('no flag when the class ran under 15 minutes or was cancelled', async () => {
     const short = await hosted();
     await moveClass(short.meeting, -0.2);
+    await teach(short.meeting, short.host.id, -0.2);
     await endMeeting(short.meeting, Date.now());
     expect(await flags(short.students[0].id)).toEqual([]);
     const off = await hosted();

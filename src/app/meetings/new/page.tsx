@@ -32,7 +32,7 @@ export default async function NewMeeting({ searchParams }: { searchParams: Promi
       <ErrorBanner error={error} />
       {request ? (
         <>
-          <p className="max-w-prose">{people === 1 ? '1 student is' : `${people} students are`} waiting and will be booked at once.{people < MOST_PEOPLE && ' Other students can book the seats left.'}</p>
+          <p className="max-w-prose">{people > 0 && `${people === 1 ? '1 student is' : `${people} students are`} waiting. Each is booked at once, unless they have another class then or you blocked them. `}{people < MOST_PEOPLE && 'Other students can book the seats left.'}</p>
           <ClassBuilder tutor={user.fullName} action={host.bind(null, request.id)} submit="Host this class" cta agreed={{ language: request.language, level: request.level, topic: request.topic, starts_at: request.starts_at, people }} />
         </>
       ) : (

@@ -13,7 +13,7 @@ export default async function RequestPage({ params, searchParams }: { params: Pr
   const { error, new: just } = await searchParams;
   const request = await getRequest(id);
   // a shared link keeps working once a tutor has taken it
-  if (request?.meeting_id) redirect(`/meetings/${request.meeting_id}`);
+  if (request?.meeting_id) redirect(`/meetings/${request.meeting_id}${error ? `?error=${encodeURIComponent(error)}` : ''}`);
   const back = <p><Link href="/meetings/requests" className="inline-block py-3">All requests</Link></p>;
   if (!request) {
     return (

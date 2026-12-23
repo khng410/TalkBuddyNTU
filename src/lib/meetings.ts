@@ -140,7 +140,8 @@ export async function restoreStudent(tutorId: string, meetingId: string, student
   if ((await seatsTaken(meetingId)) >= meeting.seats) throw new AppError('The class is full: someone else took the seat');
   const { data, error } = await db()
     .from('signups')
-    .update({ status: 'joined', hand_raised_at: null, mic_allowed: !meeting.mics_off, cam_blocked: meeting.cameras_off })
+    // this seat is the tutor's doing, not the promise made with a request, so it can bring no automatic flag
+    .update({ status: 'joined', from_request: false, hand_raised_at: null, mic_allowed: !meeting.mics_off, cam_blocked: meeting.cameras_off })
     .eq('meeting_id', meetingId)
     .eq('user_id', studentId)
     .eq('status', 'removed')
