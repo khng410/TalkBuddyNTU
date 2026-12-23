@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { Gull } from '@/components/gull';
+import { PearlIcon } from '@/components/icons';
 import { Koi, Turtle } from '@/components/sea-banner';
 import { combos, ShopArt, splitHat } from '@/components/shop-art';
 import { frameColour, graphemes, parseLook } from './look';
@@ -31,8 +32,15 @@ const TINT: Record<Rarity, [string, string, string]> = {
 };
 const FOR = { wheel: 'on the lucky wheel', challenge: 'for 7 daily challenges', streak: 'for 30 days in a row' } as const;
 
-/** "Linh won Golden Koi", for the picture, the page's title and the words of a post. */
-export const headline = (s: Pick<PublicShare, 'name' | 'item'>) => `${s.name ?? 'An NTU student'} won ${s.item.name}`;
+/** Letters with their accents joined on (the picture's fonts misplace loose ones), and no name so long that the prize is pushed out. */
+const tidy = (name: string) => {
+  const letters = graphemes(name.normalize('NFC'));
+  return letters.length > 48 ? `${letters.slice(0, 47).join('').trimEnd()}…` : letters.join('');
+};
+/** "Linh won Golden Koi", for the picture and the page's title. */
+export const headline = (s: Pick<PublicShare, 'name' | 'item'>) => `${s.name ? tidy(s.name) : 'An NTU student'} won ${s.item.name.normalize('NFC')}`;
+/** The one address of a share's picture as it stands now: the choices are in it, so a changed choice is a new picture everywhere. */
+export const pictureUrl = (id: string, shape: Shape, s: Pick<PublicShare, 'name' | 'look'>) => `/win/${id.toLowerCase()}/picture?shape=${shape}&v=${+!!s.name}${+!!s.look}`;
 export const reason = (s: Pick<PublicShare, 'win'>) => FOR[s.win];
 
 const fonts = Promise.all(
@@ -55,7 +63,26 @@ async function drawn(svg: ReactElement) {
 /* eslint-disable @next/next/no-img-element, jsx-a11y/alt-text -- these are drawn into a picture, not put on a page */
 const Img = ({ src, size, style }: { src: string; size: number; style?: CSSProperties }) => <img src={src} width={size} height={size} style={{ objectFit: 'contain', ...style }} />;
 const middle: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center' };
-const Emoji = ({ e, size, style }: { e: string; size: number; style?: CSSProperties }) => <div style={{ ...middle, width: size, height: size, fontSize: size * 0.86, lineHeight: 1, ...style }}>{e}</div>;
+
+const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u;
+const known = new Map<string, string>();
+/**
+ * An emoji as a picture. next/og can fetch them itself, but from an older set, and it draws nothing when that fails. Here a failed
+ * fetch stops the picture, so a blank one is never sent or kept; an emoji the set does not have becomes the pearl the shop shows for no look.
+ */
+async function emoji(e: string) {
+  const had = known.get(e);
+  if (had) return had;
+  const code = [...(e.includes('\u200d') ? e : e.replaceAll('\ufe0f', ''))].map((c) => c.codePointAt(0)!.toString(16)).join('-');
+  const r = await fetch(`https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.2/assets/svg/${code}.svg`, { signal: AbortSignal.timeout(5000) });
+  if (!r.ok && r.status !== 404) throw new Error(`emoji ${code}: ${r.status}`);
+  const src = r.ok ? uri(await r.text()) : await drawn(<PearlIcon className="" />);
+  known.set(e, src);
+  return src;
+}
+/** One sign of a look: an emoji, or a plain letter. */
+const sign = async (e: string, size: number, style?: CSSProperties) =>
+  EMOJI.test(e) ? <Img key={e} src={await emoji(e)} size={size * 0.86} style={{ margin: size * 0.07, ...style }} /> : <div key={e} style={{ ...middle, height: size, fontSize: size * 0.86, lineHeight: 1, ...style }}>{e}</div>;
 
 /** What ShopArt draws, still and at one size. */
 async function art(look: string, size: number, pics: Record<string, string>): Promise<ReactNode> {
@@ -67,14 +94,17 @@ async function art(look: string, size: number, pics: Record<string, string>): Pr
   }
   const parts = graphemes(look);
   if (drawnLook(look) || !look) return <Img src={await drawn(ShopArtSvg(look))} size={size} />;
-  if (parts.length !== 2) return <div style={{ ...middle, height: size, fontSize: Math.min(size * 0.86, (size * 1.1) / Math.max(1, parts.length)), lineHeight: 1 }}>{look}</div>;
+  if (parts.length !== 2) {
+    const each = size / parts.length;
+    return <div style={{ ...middle, width: size, height: size }}>{await Promise.all(parts.map((p) => sign(p, each)))}</div>;
+  }
   const layers = combos[look] ?? [{ e: parts[0], s: 92, x: 46, y: 50 }, { e: parts[1], s: 46, x: 74, y: 74 }];
   return (
     <div style={{ display: 'flex', position: 'relative', width: size, height: size }}>
-      {layers.map((l, i) => {
+      {await Promise.all(layers.map(async (l, i) => {
         const s = (size * l.s) / 100;
-        return <Emoji key={i} e={l.e} size={s} style={{ position: 'absolute', left: (size * l.x) / 100 - s / 2, top: (size * l.y) / 100 - s / 2 }} />;
-      })}
+        return <div key={i} style={{ ...middle, position: 'absolute', width: s, height: s, left: (size * l.x) / 100 - s / 2, top: (size * l.y) / 100 - s / 2 }}>{await sign(l.e, s)}</div>;
+      }))}
     </div>
   );
 }
@@ -142,7 +172,7 @@ const backdrop = (w: number, h: number, sea: number) => {
   );
 };
 
-/** Smaller letters for a longer name, so it stays within three lines. */
+/** Smaller letters for a longer name, so it stays within four lines. */
 const fit = (text: string, big: number) => Math.round(big * Math.min(1, Math.max(0.5, Math.sqrt(26 / Math.max(1, text.length)))));
 
 export async function winPicture(share: PublicShare, shape: Shape) {
@@ -160,7 +190,7 @@ export async function winPicture(share: PublicShare, shape: Shape) {
     fonts,
   ]);
   const prize = thing ?? <Framed look={item.look} size={size} width={size / 10} radius={size / 7} fill={CREAM}><Img src={await drawn(<Gull pose="wait" className="" />)} size={size * 0.66} /></Framed>;
-  return new ImageResponse(
+  const made = new ImageResponse(
     (
       <div style={{ display: 'flex', width, height, position: 'relative', fontFamily: 'Vietnam', color: INK }}>
         <img src={back} width={width} height={height} style={{ position: 'absolute', left: 0, top: 0 }} />
@@ -172,7 +202,7 @@ export async function winPicture(share: PublicShare, shape: Shape) {
             {person && <div style={{ display: 'flex', position: 'absolute', right: disc * -0.06, bottom: 0 }}>{person}</div>}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', ...(!tall && { flex: 1 }), alignItems: tall ? 'center' : 'flex-start', marginLeft: tall ? 0 : 56, textAlign: tall ? 'center' : 'left' }}>
-            <div style={{ display: 'block', lineClamp: 3, fontSize: fit(text, tall ? 82 : 68), fontWeight: 800, lineHeight: 1.16, letterSpacing: '-0.02em', wordBreak: 'break-word' }}>{text}</div>
+            <div style={{ display: 'block', lineClamp: 4, fontSize: fit(text, tall ? 82 : 68), fontWeight: 800, lineHeight: 1.16, letterSpacing: '-0.02em', wordBreak: 'break-word' }}>{text}</div>
             <div style={{ display: 'flex', alignItems: 'center', marginTop: tall ? 22 : 20, fontSize: tall ? 38 : 30, fontWeight: 700 }}>
               <div style={{ display: 'flex', background: tag, color: tagInk, borderRadius: 99, padding: '4px 22px 6px', marginRight: 18, fontWeight: 800 }}>{item.rarity[0].toUpperCase() + item.rarity.slice(1)}</div>
               {reason(share)}
@@ -182,6 +212,8 @@ export async function winPicture(share: PublicShare, shape: Shape) {
         <div style={{ ...middle, position: 'absolute', left: 0, bottom: tall ? 34 : 10, width, color: CREAM, fontSize: tall ? 40 : 28, fontWeight: 800 }}>talkbuddyntu.com</div>
       </div>
     ),
-    { width, height, fonts: await cuts, headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300' } },
+    { width, height, fonts: await cuts },
   );
+  // finished before anything is sent: a picture that fails halfway must be an error, not a broken one kept for 5 minutes
+  return new Response(await made.arrayBuffer(), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300, s-maxage=300' } });
 }

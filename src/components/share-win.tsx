@@ -10,6 +10,9 @@ import { Button } from './ui/button';
 const POST: Record<Win, string> = { wheel: 'on the lucky wheel', challenge: 'for 7 daily challenges', streak: 'for 30 days in a row' };
 const LOST = 'That did not reach us. Check your connection and try again.';
 
+/** Always said: the avatar is read when the page is opened, so a photo put on later shows too. */
+export const PHOTO = 'If you use your own photo, now or later, it becomes public.';
+
 /** A Share button for a big win, and its dialog: the picture, what it says about the person, and where to send it. `look` carries the print's colours over from a print page. */
 export function ShareWin({ itemId, name, win, look, className }: { itemId: string; name: string; win: Win; look?: string; className?: string }) {
   return (
@@ -38,7 +41,6 @@ export function ShareWin({ itemId, name, win, look, className }: { itemId: strin
 
 function Panel({ itemId, name, win }: { itemId: string; name: string; win: Win }) {
   const [share, setShare] = useState<Share>();
-  const [photo, setPhoto] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -53,7 +55,6 @@ function Panel({ itemId, name, win }: { itemId: string; name: string; win: Win }
         if (!here) return;
         if ('error' in r) return setError(r.error);
         setShare(r.share);
-        setPhoto(r.photo);
       },
       () => here && setError(LOST),
     );
@@ -89,7 +90,15 @@ function Panel({ itemId, name, win }: { itemId: string; name: string; win: Win }
       if (r.error) setError(r.error);
       else setShare({ ...share!, showName: name, showAvatar: avatar });
     } catch {
-      setError(LOST);
+      // it may have been saved all the same, so ask how it stands before showing a switch as off
+      const now = await shareAction(itemId).catch(() => null);
+      if (now && 'share' in now) {
+        setShare(now.share);
+        if (now.share.showName !== name || now.share.showAvatar !== avatar) setError(LOST);
+      } else {
+        setShare(undefined);
+        setError('We could not tell if that was saved. Close this and open it again to see.');
+      }
     }
     setSaving(false);
   };
@@ -121,8 +130,8 @@ function Panel({ itemId, name, win }: { itemId: string; name: string; win: Win }
       {share && (
         <>
           <div className="grid">
-            <Choice label="Show my name" checked={share.showName} disabled={saving} change={(on) => show(on, share.showAvatar)} />
-            <Choice label="Show my avatar" hint={photo ? 'Your own photo becomes public.' : undefined} checked={share.showAvatar} disabled={saving} change={(on) => show(share.showName, on)} />
+            <Choice label="Show my name" checked={share.showName} busy={saving} change={(on) => show(on, share.showAvatar)} />
+            <Choice label="Show my avatar" hint={PHOTO} checked={share.showAvatar} busy={saving} change={(on) => show(share.showName, on)} />
           </div>
           {canSend && (
             // only the picture: with words beside it, some apps take the words and drop the picture
@@ -148,11 +157,12 @@ function Panel({ itemId, name, win }: { itemId: string; name: string; win: Win }
   );
 }
 
-export function Choice({ label, hint, checked, disabled, change }: { label: string; hint?: string; checked: boolean; disabled?: boolean; change: (on: boolean) => void }) {
+/** `busy` ignores the switch without disabling it, which would throw keyboard users out of the list. */
+export function Choice({ label, hint, checked, busy, change }: { label: string; hint?: string; checked: boolean; busy?: boolean; change: (on: boolean) => void }) {
   return (
     <label className="min-h-11 cursor-pointer justify-between gap-4!">
       <span className="text-base font-semibold">{label}{hint && <span className="text-muted-foreground block text-sm font-normal">{hint}</span>}</span>
-      <input type="checkbox" className="size-5! shrink-0" checked={checked} disabled={disabled} onChange={(e) => change(e.target.checked)} />
+      <input type="checkbox" className="size-5! shrink-0" checked={checked} aria-disabled={busy} onChange={(e) => !busy && change(e.target.checked)} />
     </label>
   );
 }

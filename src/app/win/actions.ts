@@ -2,17 +2,15 @@
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
-import { photoOf } from '@/lib/photo';
 import { deleteShare, setShare, shareWin, type Share } from '@/lib/shares';
 import { act, assertSessionLive } from '@/lib/web';
 
-/** The link for a win, and whether the avatar on it would be the person's own photo. */
-export async function shareAction(itemId: string): Promise<{ error: string } | { share: Share; photo: boolean }> {
+/** The link for a win, as it stands now. */
+export async function shareAction(itemId: string): Promise<{ error: string } | { share: Share }> {
   try {
     await assertSessionLive();
     const { id } = await requireUser();
-    const [share, photo] = await Promise.all([shareWin(id, itemId), photoOf(id)]);
-    return { share, photo: !!photo?.in_use };
+    return { share: await shareWin(id, itemId) };
   } catch (e) {
     if (e instanceof AppError) return { error: e.message };
     throw e;

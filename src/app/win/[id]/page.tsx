@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { Button } from '@/components/ui/button';
 import { currentUserId } from '@/lib/session';
 import { publicShare } from '@/lib/shares';
-import { headline, reason, SHAPES } from '@/lib/win-picture';
+import { headline, pictureUrl, reason, SHAPES } from '@/lib/win-picture';
 
 type Props = { params: Promise<{ id: string }> };
 const load = cache(publicShare);
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = headline(share);
   const description = `Won ${reason(share)} at TalkBuddyNTU, where NTU students practise speaking.`;
   // no og:url: Facebook would keep one preview for every state of the link, and hiding a name would not show
-  const picture = { url: `/win/${id}/picture?shape=wide&v=${+!!share.name}${+!!share.look}`, ...SHAPES.wide, alt: title };
+  const picture = { url: pictureUrl(id, 'wide', share), ...SHAPES.wide, alt: title };
   return {
     metadataBase: new URL(process.env.SITE_URL ?? 'https://talkbuddyntu.com'),
     title: `${title} - TalkBuddyNTU`,
@@ -35,7 +35,7 @@ export default async function WinPage({ params }: Props) {
   return (
     <div className="mx-auto grid max-w-4xl items-center gap-6 md:grid-cols-2 md:gap-10">
       {/* eslint-disable-next-line @next/next/no-img-element -- made for this page at this size */}
-      <img src={`/win/${id}/picture?shape=tall&v=${+!!share.name}${+!!share.look}`} alt="" {...SHAPES.tall} className="mx-auto h-auto w-full max-w-sm rounded-2xl shadow-lg" />
+      <img src={pictureUrl(id, 'tall', share)} alt="" {...SHAPES.tall} className="mx-auto h-auto w-full max-w-sm rounded-2xl shadow-lg" />
       <div className="text-center md:text-left">
         <h1 className="mt-0 mb-2 wrap-anywhere">{headline(share)}</h1>
         <p className="text-muted-foreground mt-0 text-lg">Won {reason(share)}.</p>
