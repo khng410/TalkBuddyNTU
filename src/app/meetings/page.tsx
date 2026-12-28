@@ -1,4 +1,3 @@
-import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { SeaAnimal } from '@/components/animals';
 import { ClassFacts } from '@/components/class-facts';
@@ -12,9 +11,10 @@ import { animalFor, seatsLeft } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
 import { countRequests } from '@/lib/requests';
 import { signedIn } from '@/lib/web';
-import { nearestClass, roomOpensAt } from '@/lib/room-clock';
+import { nearestClass } from '@/lib/room-clock';
 import { RoomDoor } from './[id]/room-door';
 import { Head } from './head';
+import { HostButton } from './host-button';
 
 export default async function Meetings({ searchParams }: { searchParams: Promise<{ page?: string; language?: string; level?: string }> }) {
   const user = await signedIn();
@@ -23,7 +23,6 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
   const mine = meetings.filter((m) => booked.has(m.id) || m.tutor_id === user.id);
   const now = new Date().getTime();
   const next = nearestClass(mine, now);
-  const doorOpen = !!next && now >= roomOpensAt(next.starts_at);
   const { rows: past, page, pages } = paged(everyPast, asked, 10);
   const filters = [
     { name: 'language', label: 'Language', chosen: language, all: [...new Set(meetings.map((m) => m.language as string))].sort() },
@@ -35,14 +34,7 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
   return (
     <>
       <Head on="classes" requests={requests}>
-        {user.tutorStatus === 'approved' && (
-          // one coral button at a time: entering a class that is on comes first
-          <Button asChild variant={doorOpen ? 'outline' : 'default'} className={`h-11 rounded-full px-5 font-bold ${doorOpen ? '' : 'bg-cta text-cta-foreground hover:bg-cta/85'}`}>
-            <Link href="/meetings/new">
-              <Plus /> Host a new class
-            </Link>
-          </Button>
-        )}
+        {user.tutorStatus === 'approved' && <HostButton nextStartsAt={next?.starts_at} serverNow={now} />}
       </Head>
       {mine.length > 0 && (
         <section aria-labelledby="next" className="bg-card border-primary my-4 rounded-2xl border-2 p-4">
