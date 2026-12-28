@@ -46,6 +46,7 @@ The rest of this page is for developers and operators.
 | Classes | Tutors create classes (topic, language, level, time, length, seats). Students hold a seat and confirm within 10 minutes. The room opens 10 minutes before the start. Tutors and booked students get a reminder email 10, 30 or 60 minutes before, as each person chooses in Settings. |
 | Room | Group video, chat, raise hand, screen share (if the tutor allows). Tutors can mute, remove, block and lock. **Nothing is recorded.** |
 | After class | Minutes, notes and chat form a record; students keep private notes and rate the class 1-5 (the tutor never sees who rated). |
+| Talk with Gió | Speaking practice without a class: 4 questions on a topic, a recording that stays on the device, and a sample answer to compare with. No points, no scoring, no AI. |
 | Points and shop | A class counts when the tutor stays 30+ minutes and 3+ students stay 75% of the time. Attendance comes from signed video-server webhooks, not the browser. Points buy avatars, frames, badges, hats and booking priority in five rarity tiers. The point ledger cannot be edited. |
 | Safety | Flags for late or no-show tutors and students, reports with required evidence, cheating warnings with an appeal decided by a different admin, automatic locks after repeated warnings. |
 | Music | Songs by genre in the header; the sea and Gió move with them. Never in a class room. |
