@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { countHere, roomOpensAt, startLabel, timeLeft, turnLength, turnoutNote } from '@/lib/room-clock';
+import { countHere, nearestClass, roomOpensAt, startLabel, timeLeft, turnLength, turnoutNote } from '@/lib/room-clock';
 
 const start = '2026-12-20T12:00:00Z';
 const at = (min: number) => Date.parse(start) + min * 60_000;
@@ -37,4 +37,14 @@ test('the time left shows from the start until the planned end', () => {
 test('the length of a turn is minutes and seconds, never below zero', () => {
   expect(turnLength(start, at(1.25))).toBe('1:15');
   expect(turnLength(start, at(-1))).toBe('0:00');
+});
+
+test('the nearest class: the soonest not over, or a late one while no other room is open', () => {
+  const one = (id: string, from: number, status = 'scheduled') => ({ id, starts_at: new Date(at(from)).toISOString(), length_min: 45, status });
+  const pick = (list: ReturnType<typeof one>[], min: number) => nearestClass(list, at(min))?.id;
+  expect(pick([one('a', 0), one('b', 120)], -60)).toBe('a');
+  expect(pick([one('never ran', 0), one('b', 120)], 50)).toBe('b');
+  expect(pick([one('late', 0, 'live'), one('b', 120)], 50)).toBe('late');
+  expect(pick([one('late', 0, 'live'), one('b', 55)], 50)).toBe('b');
+  expect(pick([one('never ran', 0)], 50)).toBeUndefined();
 });

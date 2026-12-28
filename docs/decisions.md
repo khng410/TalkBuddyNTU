@@ -495,6 +495,15 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 349 | After a pass, classmates keep seeing that student's turn until the tutor moves on | Review agent's finding | The name going while the card stayed told everyone |
 | 350 | Notes that were changed on another page or device are not written over: the save is refused and the typed text stays. While a class runs, the tutor's notes are written only in the room | Review agent's finding | Boxes that save by themselves would silently replace newer text |
 | 351 | A student removed during class can still save their own private note until the class ends | Review agent's finding; Claude's fix | Their last words were lost, and nobody else can read them |
+| 352 | Class page gets "Get ready" for booked students and the tutor: up to 5 questions from the tutor, or 3 ready ones for an English class, with the student's private notes under them | Claude, in the plan the owner approved | A shy student speaks more easily about something they have already thought about |
+| 353 | The 3 ready questions are worked out from the class's id and level, not stored | Claude | Everyone in a class sees the same ones, with nothing to keep in step |
+| 354 | Questions for a class made from a request are saved just after the class is made, without changing the database function. If that one save fails, the class still stands and the tutor adds them on the class page | Claude | No new migration; the students are already booked by then |
+| 355 | "Enter the room" first saves what was typed in My notes | Claude | Otherwise the room could start from older notes and refuse the newer ones |
+| 356 | When the tutor's own room is open, "Host a new class" is no longer coral on the Classes page | Claude | One coral action at a time: entering the class comes first |
+| 357 | If the notes cannot be saved, "Enter the room" warns first; a second tap goes in anyway | Review agent's finding | The text was dropped without a word, but nobody should be kept out of their class |
+| 358 | A notes box nobody has typed in takes the newer text when it arrives, for example after Back | Review agent's finding | It showed old notes and then refused new ones |
+| 359 | In the tutor's room the Chat, People and Notes card keeps at least 18rem on short screens and the column scrolls; long questions show two lines in the list | Review agent's finding | The class questions squeezed Notes and People to nothing |
+| 360 | "Host a new class" turns quiet by itself when the room opens, also on a Classes page left open | Owner | Two coral buttons showed until a reload |
 
 ## Open
 

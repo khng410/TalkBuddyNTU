@@ -1,6 +1,7 @@
 import { ErrorBanner } from '@/components/error-banner';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { prepFor } from '@/lib/cards';
 import { AppError } from '@/lib/errors';
 import { joinToken } from '@/lib/livekit';
 import { getMeeting } from '@/lib/meetings';
@@ -52,7 +53,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
   );
 
   if (hosting) {
-    return <TutorRoom ready={meeting.language === 'English'} title={meeting.topic} tier={tier} meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} stage={stage} startsAt={meeting.starts_at} minutes={meeting.length_min} notes={(await tutorNotes(id)) ?? { words: '', mistakes: '', practise: '' }} />;
+    return <TutorRoom questions={prepFor(meeting).map((c) => c.question)} ready={meeting.language === 'English'} title={meeting.topic} tier={tier} meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} stage={stage} startsAt={meeting.starts_at} minutes={meeting.length_min} notes={(await tutorNotes(id)) ?? { words: '', mistakes: '', practise: '' }} />;
   }
   return (
     <>

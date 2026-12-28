@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { handleEvent } from '@/lib/attendance';
 import { loadProfile } from '@/lib/auth';
+import { CARDS } from '@/lib/cards';
 import { db } from '@/lib/db';
 import { hostAction, joinToken } from '@/lib/livekit';
 import { book, createMeeting } from '@/lib/meetings';
@@ -217,6 +218,8 @@ describe('speaking cards', () => {
     expect(redrawn).toMatchObject({ yourTurn: true });
     await newCard(m.host, m.id, '  What did you eat today?  ');
     expect((await roomState(m.student, m.id)).card).toEqual({ question: 'What did you eat today?', starters: [] });
+    await newCard(m.host, m.id, CARDS.B1[0].question);
+    expect((await roomState(m.student, m.id)).card).toEqual(CARDS.B1[0]);
     await nextSpeaker(m.host, m.id, [m.student]);
     await clearCard(m.host, m.id);
     expect(await roomState(m.student, m.id)).toMatchObject({ card: null, speaker: null, yourTurn: false });

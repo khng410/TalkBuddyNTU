@@ -63,6 +63,7 @@ export function ClassBuilder({ meeting, tutor, action, submit, cta, agreed }: Pr
   const [level, setLevel] = useState(first?.level ?? '');
   const [topic, setTopic] = useState(first?.topic ?? '');
   const [about, setAbout] = useState(meeting?.about ?? '');
+  const [questions, setQuestions] = useState(meeting?.questions.join('\n') ?? '');
   const [startsAt, setStartsAt] = useState(first ? toInputVN(new Date(first.starts_at)) : '');
   const [lengthMin, setLengthMin] = useState(meeting?.length_min ?? 45);
   const [seats, setSeats] = useState(meeting?.seats ?? Math.max(5, agreed?.people ?? 0));
@@ -98,7 +99,7 @@ export function ClassBuilder({ meeting, tutor, action, submit, cta, agreed }: Pr
           <div className="bg-secondary text-secondary-foreground rounded-xl px-4 py-3">
             <p className="m-0 font-bold wrap-break-word">{agreed.topic}</p>
             <p className="m-0 text-sm">{agreed.language}, {agreed.level}. {formatVN(agreed.starts_at)}.</p>
-            <p className="m-0 mt-2 text-sm">Students agreed to this, so it stays as it is. You choose the description, length and seats.</p>
+            <p className="m-0 mt-2 text-sm">Students agreed to this, so it stays as it is. You choose the description, questions, length and seats.</p>
           </div>
         ) : (
         <>
@@ -112,7 +113,12 @@ export function ClassBuilder({ meeting, tutor, action, submit, cta, agreed }: Pr
         )}
         <label className="max-w-none!">
           About this class (optional)
-          <textarea className="max-w-none!" name="about" value={about} onChange={(e) => setAbout(e.target.value)} maxLength={1000} rows={4} placeholder="What will you practise? What should students prepare?" />
+          <textarea className="max-w-none!" name="about" value={about} onChange={(e) => setAbout(e.target.value)} maxLength={1000} rows={4} placeholder="What will you practise? Should students bring anything?" />
+        </label>
+        <label className="max-w-none!">
+          Questions to prepare (optional)
+          <textarea className="max-w-none!" name="questions" aria-describedby="questions-help" value={questions} onChange={(e) => setQuestions(e.target.value)} maxLength={1100} rows={4} placeholder={'What do you order when you eat out?\nWhat was your best meal?'} />
+          <span id="questions-help" className="text-muted-foreground block text-sm font-normal">Up to 5, one on each line. Booked students see them before the class, and you can show each one in the room.{language === 'English' && ' If you leave this empty, they get 3 ready questions.'}</span>
         </label>
         {!agreed && <label>
           Start (Vietnam time)

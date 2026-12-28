@@ -72,3 +72,21 @@ test('a refusal is told and not repeated by itself', async () => {
   expect(saver.unsaved()).toBe(true);
   expect(status).toHaveBeenLastCalledWith({ text: 'Not saved: You are not in this class', problem: true });
 });
+
+test('newer text from the server is taken in by a box nobody wrote in, and never over typing', async () => {
+  const { calls, saver } = setup();
+  const show = vi.fn();
+  saver.adopt('from the room', show);
+  expect(show).toHaveBeenCalledWith('from the room');
+  expect(saver.unsaved()).toBe(false);
+  expect(saver.wrote()).toBe(false);
+  saver.change('from the room, and more');
+  saver.adopt('something else', show);
+  void saver.save();
+  expect(calls[0]).toMatchObject({ text: 'from the room, and more', known: ['from the room'] });
+  calls[0].yes();
+  await settle();
+  // a page made before that save may still arrive after it
+  saver.adopt('from the room', show);
+  expect(show).toHaveBeenCalledTimes(1);
+});

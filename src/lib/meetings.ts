@@ -4,7 +4,7 @@ import { loadProfile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 
-export type MeetingInput = { topic: string; language: string; level: string; startsAt: Date; lengthMin: number; seats: number; about?: string };
+export type MeetingInput = { topic: string; language: string; level: string; startsAt: Date; lengthMin: number; seats: number; about?: string; /** one on each line; left out, the stored ones stay */ questions?: string };
 
 export type Meeting = {
   id: string;
@@ -17,6 +17,8 @@ export type Meeting = {
   length_min: number;
   seats: number;
   status: 'scheduled' | 'live' | 'ended' | 'cancelled';
+  /** what students can prepare, written by the tutor */
+  questions: string[];
   card: Card | null;
   speaker_id: string | null;
   /** when the turn began, and what the speaker told the tutor about it */
@@ -48,14 +50,17 @@ export function classFacts(input: Pick<MeetingInput, 'topic' | 'language' | 'lev
 }
 
 /** What the tutor alone decides. */
-export function classDetails(input: Pick<MeetingInput, 'about' | 'lengthMin' | 'seats'>) {
+export function classDetails(input: Pick<MeetingInput, 'about' | 'lengthMin' | 'seats' | 'questions'>) {
   // forms send \r\n for each line break; store one character, as the box counted it
   const about = (input.about ?? '').replace(/\r\n/g, '\n').trim();
   if (about.length > 1000) throw new AppError('Keep the description to 1000 characters');
   const whole = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
   if (!whole(input.lengthMin, 30, 60)) throw new AppError('A class lasts 30 to 60 minutes');
   if (!whole(input.seats, 3, 7)) throw new AppError('Offer 3 to 7 seats');
-  return { about, length_min: input.lengthMin, seats: input.seats };
+  const questions = [...new Set((input.questions ?? '').split('\n').map((q) => q.trim()).filter(Boolean))];
+  if (questions.length > 5) throw new AppError('Write at most 5 questions, one on each line');
+  if (questions.some((q) => q.length > 200)) throw new AppError('Keep each question to 200 characters, one on each line');
+  return { about, length_min: input.lengthMin, seats: input.seats, ...(input.questions !== undefined && { questions }) };
 }
 
 const toRow = (input: MeetingInput) => ({ ...classFacts(input), ...classDetails(input) });

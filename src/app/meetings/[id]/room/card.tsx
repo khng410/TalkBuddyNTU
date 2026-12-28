@@ -76,7 +76,7 @@ export function SpeakingCard({ state, busy, sign, className = '' }: { state: Roo
 }
 
 /** The tutor's buttons for the card and the turns. */
-export function CardControls({ state, busy, deal, ready }: { state: RoomState; busy: boolean; deal: (d: Deal) => void; ready: boolean }) {
+export function CardControls({ state, busy, deal, ready, questions }: { state: RoomState; busy: boolean; deal: (d: Deal) => void; ready: boolean; questions: string[] }) {
   const present = usePresence();
   const now = useNow();
   const turnAt = state.host && state.sign !== 'pass' ? state.turnAt : null;
@@ -92,6 +92,24 @@ export function CardControls({ state, busy, deal, ready }: { state: RoomState; b
         <Button className="bg-cta text-cta-foreground hover:bg-cta/85 font-bold" disabled={busy} onClick={() => deal({ type: 'next', present })}>Next speaker</Button>
         {(state.card || state.speaker) && <Button variant="ghost" disabled={busy} onClick={() => deal({ type: 'clear' })}>Clear</Button>}
       </div>
+      {questions.length > 0 && (
+        <>
+          <h3 className="mt-3 mb-1 text-sm">Class questions</h3>
+          <ul className="m-0 grid max-h-36 list-none gap-1 overflow-y-auto p-0">
+            {questions.map((q) => {
+              const showing = state.card?.question === q;
+              return (
+                <li key={q}>
+                  <button type="button" aria-pressed={showing} onClick={() => !busy && !showing && deal({ type: 'own', question: q })} className={`focus-visible:ring-ring/50 min-h-11 w-full rounded-lg border px-3 py-2 text-left text-sm font-semibold wrap-anywhere outline-none focus-visible:ring-3 focus-visible:ring-inset ${showing ? 'bg-accent border-primary' : 'hover:bg-muted cursor-pointer'}`}>
+                    {/* a long one shows in full on the card */}
+                    <span className="line-clamp-2">{q}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       <form
         className="m-0 mt-2 flex gap-2"
         onSubmit={(e) => {

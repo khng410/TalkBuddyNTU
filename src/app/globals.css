@@ -360,6 +360,8 @@ main:has(.room-hand p) .room-hello { display: none; }
   .room-side > section { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
   /* the card buttons take their own height only */
   .room-side > section.room-dealer { flex: none; }
+  /* on a short screen the column scrolls, so that the tabs under the speaking card keep a usable height */
+  .room-side > section:not(.room-dealer) { min-height: 18rem; }
   .room-side > section > .chat, .room-pane > .chat { flex: 1; min-height: 4rem; max-height: none; }
   .room-pane { flex: 1; }
   /* pop-up notices go to the top, away from Send and the tutor's buttons */
