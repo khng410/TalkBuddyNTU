@@ -2,6 +2,7 @@
 import { done } from '@/components/done';
 import { Gull } from '@/components/gull';
 import { Button } from '@/components/ui/button';
+import { NO_ANSWER, poll } from '@/lib/poll';
 import { clockVN } from '@/lib/time';
 import { SendHorizontal } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
@@ -45,13 +46,10 @@ export function Chat({ meetingId, onCount }: { meetingId: string; onCount?: (cou
   const [draft, setDraft] = useState('');
 
   useEffect(() => {
-    const load = async () => {
+    return poll(async () => {
       const next = (await chat(meetingId)).messages;
       setMessages((old) => next ?? old);
-    };
-    load();
-    const timer = setInterval(load, 3000);
-    return () => clearInterval(timer);
+    }, 3000);
   }, [meetingId]);
 
   const count = messages?.length ?? 0;
@@ -59,7 +57,7 @@ export function Chat({ meetingId, onCount }: { meetingId: string; onCount?: (cou
 
   const send = (form: FormData) =>
     start(async () => {
-      const result = await say(meetingId, String(form.get('text') ?? ''));
+      const result = await say(meetingId, String(form.get('text') ?? '')).catch(() => ({ error: NO_ANSWER, messages: undefined }));
       setError(result.error ?? '');
       if (result.messages) setMessages(result.messages);
       if (!result.error) {

@@ -110,7 +110,8 @@ export function CardControls({ state, busy, deal, ready, questions }: { state: R
     if (d.type === 'own' && d.question.trim() === showing) {
       setQuestion('');
       setOpen(false);
-    } else if (!busy) deal(d);
+      // sent even while another is on its way: they arrive in order, so the last one pressed is the one on show
+    } else deal(d);
   };
   return (
     <section
