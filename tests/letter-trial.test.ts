@@ -3,8 +3,7 @@ import { gioWrites } from '@/lib/gio-writes';
 import { checkLetter, type Facts, type StepKind } from '@/lib/letter';
 import { practiceCards } from '@/lib/practice';
 
-// Uses the real AI (GLM: 10 of the 50 free requests a day), so it runs only when asked: LETTER_TRIAL=1 npx vitest run tests/letter-trial.test.ts
-// Another model, for money: LETTER_TRIAL=anthropic/claude-haiku-5.5 or deepseek/deepseek-v4.1-flash-1214
+// Uses the real AI and its credit, so it runs only when asked: LETTER_TRIAL=1 npx vitest run tests/letter-trial.test.ts
 const student = (topics: string[], words: string, mistakes: string, over: Partial<Facts> = {}): Facts => {
   const cards = practiceCards({ words, mistakes });
   return {
@@ -26,13 +25,10 @@ const cases: [string, Facts, StepKind[]][] = [
   ['words only, advanced', student(['Climate change', 'Education'], 'carbon footprint = dấu chân carbon\ncurriculum = chương trình học\nto drop out = bỏ học', '', { languages: ['English C1'] }), ['practise', 'book']],
 ];
 
-const trial = process.env.LETTER_TRIAL;
-const model = trial?.includes('/') ? trial : undefined;
-
-test.skipIf(!trial)('ten letters to read', async () => {
+test.skipIf(!process.env.LETTER_TRIAL)('ten letters to read', async () => {
   const letters = await Promise.all(cases.map(async ([who, facts, kinds]) => {
     const steps = kinds.map((kind) => ({ kind }));
-    const raw = await gioWrites(facts, kinds, model);
+    const raw = await gioWrites(facts, kinds);
     return { who, raw, kept: checkLetter(raw, facts, steps) };
   }));
   for (const l of letters) console.log(`\n=== ${l.who}\n`, l.kept ?? { DROPPED: l.raw });

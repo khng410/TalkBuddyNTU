@@ -20,9 +20,9 @@ Fields:
 - dare: one small, clear thing to do aloud this week, in 1 or 2 sentences. It must fit the step you choose.
 - step: what the button under the letter does, one of possible_steps. practise: go through cards from the last class. prepare: get ready for next_class. book: find a class. challenge: today's two-minute challenge.`;
 
-/** Asks the AI, through OpenRouter, for the letter's words. Null on any trouble: the caller has a letter of its own. */
-export async function gioWrites(facts: Facts, steps: StepKind[], model = 'z-ai/glm-5.3:free'): Promise<unknown> {
-  const authToken = process.env.OPENROUTER_API_KEY;
+/** Asks the AI, through Vercel AI Gateway, for the letter's words. Null on any trouble: the caller has a letter of its own. */
+export async function gioWrites(facts: Facts, steps: StepKind[]): Promise<unknown> {
+  const authToken = process.env.AI_GATEWAY_API_KEY;
   if (!authToken) return null;
   const data = {
     last_4_weeks: facts.recent,
@@ -37,15 +37,15 @@ export async function gioWrites(facts: Facts, steps: StepKind[], model = 'z-ai/g
   };
   try {
     const reply = await new Anthropic({
-      baseURL: 'https://openrouter.ai/api',
+      baseURL: 'https://ai-gateway.vercel.sh',
       authToken,
-      apiKey: null, // or the library would send OpenRouter an ANTHROPIC_API_KEY it finds
+      apiKey: null, // or the library would send Vercel an ANTHROPIC_API_KEY it finds
       timeout: 12_000,
       maxRetries: 1,
     }).messages.parse({
-      model,
-      // OpenRouter's own field: only companies that neither keep nor train on what we send, and that can hold to the format
-      ...{ provider: { zdr: true, data_collection: 'deny', require_parameters: true } },
+      model: 'deepseek/deepseek-v4.1-flash-1214',
+      // Vercel's own field: only the companies the privacy page names, and no training on what we send
+      ...{ providerOptions: { gateway: { only: ['baseten', 'togetherai', 'fireworks'], disallowPromptTraining: true } } },
       max_tokens: 4000,
       system: SYSTEM,
       messages: [{ role: 'user', content: JSON.stringify(data) }],

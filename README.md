@@ -130,7 +130,7 @@ npm run dev
 | `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | `devkey` / `devsecret-devsecret-devsecret-devsecret` |
 | `CRON_SECRET` | any long random text |
 
-Optional: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_DEV_URL`, `SITE_URL` (see [Email](#email)) and `OPENROUTER_API_KEY`
+Optional: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_DEV_URL`, `SITE_URL` (see [Email](#email)) and `AI_GATEWAY_API_KEY`
 (see [Gió's letters](#giós-letters)).
 
 **Google sign-in.** In Google Cloud Console, create an OAuth client of type "Web application" (consent screen
@@ -184,10 +184,10 @@ Set `SITE_URL` to the site's address so that the links in emails work.
 
 ### Gió's letters
 
-A student who has been to a class gets one letter a week on My classes. With `OPENROUTER_API_KEY` set, and for students who said
-yes, GLM 5.3 (free) writes part of it, reached through [OpenRouter](https://openrouter.ai); otherwise the site's own rules do.
-Without bought credits it answers 50 requests a day; after that, letters go on without AI. If you ever move to a paid model, keep
-auto top-up off and give the key a credit limit.
+A student who has been to a class gets one letter a week on My classes. With `AI_GATEWAY_API_KEY` set, and for students who said
+yes, DeepSeek V4.1 Flash writes part of it, reached through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway); otherwise the
+site's own rules do. Vercel gives $5 of AI credit a month. Do not buy credits: that ends the free ones. When they run out, letters
+go on without AI.
 
 ### First admin
 
