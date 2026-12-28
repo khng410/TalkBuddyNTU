@@ -305,7 +305,9 @@ main:has(.room-bar) { overflow-x: clip; }
 .room-hand { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
 .room-hand p { margin: 0; font-size: 0.875rem; }
 /* removed from the class: nothing that needs the person in it (Raise hand, chat, sounds) */
-main:has(.room-removed) .in-class,
+main:has(.room-removed:not(.room-lost)) .in-class,
+/* a lost connection keeps the notes in sight: they may hold words that are not saved yet */
+main:has(.room-lost) .in-class:not(.room-side),
 main:has(.room-removed) .room-hand { display: none; }
 /* what one tab of the tutor's side card holds */
 .room-pane { display: flex; flex-direction: column; min-height: 0; }

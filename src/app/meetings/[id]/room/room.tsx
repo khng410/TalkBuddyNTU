@@ -74,8 +74,14 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
   const [problem, setProblem] = useState('');
   const [removed, setRemoved] = useState(false);
   const [lost, setLost] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
   const explain = (e: Error) =>
     setProblem(e.name === 'NotAllowedError' ? 'Allow the camera and microphone for this site in your browser settings.' : 'Something went wrong with the video connection.');
+  // a reload throws away what is only on the page, so the notes are saved first
+  const rejoin = async () => {
+    if ((await flushNotes()) || unsaved) location.reload();
+    else setUnsaved(true);
+  };
   if (removed) {
     return (
       <div role="alert" className="room-removed">
@@ -88,10 +94,11 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
   }
   if (lost) {
     return (
-      <div role="alert" className="room-removed">
+      <div role="alert" className="room-removed room-lost">
         <Empty title="Connection lost.">
-          <button type="button" className="text-primary cursor-pointer font-bold underline" onClick={() => location.reload()}>Rejoin the class</button>{' '}
+          <button type="button" className="text-primary cursor-pointer font-bold underline" onClick={rejoin}>{unsaved ? 'Rejoin anyway' : 'Rejoin the class'}</button>{' '}
           or <Link href={`/meetings/${meetingId}`}>go back to the class page</Link>
+          {unsaved && <span className="mt-2 block font-semibold">Your last notes were not saved. They are below: wait until it says Saved, or copy them first.</span>}
         </Empty>
       </div>
     );

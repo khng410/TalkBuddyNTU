@@ -2,7 +2,7 @@
 import { turnLength } from '@/lib/room-clock';
 import { Button } from '@/components/ui/button';
 import type { RoomState } from '@/lib/room';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Deal } from './actions';
 import { useMic } from './mic';
 import { usePresence } from './presence';
@@ -14,9 +14,24 @@ export function SpeakingCard({ state, busy, sign, className = '' }: { state: Roo
   const mine = !state.host && state.yourTurn;
   const told = state.host ? state.sign : null;
   const mic = useMic();
+  const helpAsked = !state.host && state.helpAsked;
+  const box = useRef<HTMLDivElement>(null);
+  const answer = useRef<HTMLParagraphElement>(null);
+  const pressed = useRef<'help' | 'pass' | null>(null);
+  // the pressed button goes away, so the keyboard is given a place to go on from
+  useEffect(() => {
+    if (pressed.current === 'help' && helpAsked) answer.current?.focus();
+    else if (pressed.current === 'pass' && !mine) box.current?.focus();
+    else return;
+    pressed.current = null;
+  }, [helpAsked, mine]);
+  const press = (how: 'help' | 'pass') => {
+    pressed.current = how;
+    sign?.(how);
+  };
   // the live region stays on the page while empty, so that a new card is read out
   return (
-    <div aria-live="polite" className={className}>
+    <div ref={box} tabIndex={-1} aria-live="polite" className={`outline-none ${className}`}>
       {(card || speaker) && (
         <section aria-label="Speaking card" className={`room-card bg-card mb-3 rounded-2xl border p-3 shadow-sm ${mine ? 'room-turn border-cta ring-cta ring-2' : ''}`}>
           {speaker && (
@@ -47,11 +62,11 @@ export function SpeakingCard({ state, busy, sign, className = '' }: { state: Roo
           {mine && !state.host && sign && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {state.helpAsked ? (
-                <p className="m-0 text-sm font-semibold">Your tutor knows you would like help.</p>
+                <p ref={answer} tabIndex={-1} className="m-0 text-sm font-semibold outline-none">Your tutor knows you would like help.</p>
               ) : (
-                <Button variant="outline" className="h-11 rounded-full px-4 font-bold" disabled={busy} onClick={() => sign('help')}>Help me</Button>
+                <Button variant="outline" className="h-11 rounded-full px-4 font-bold" disabled={busy} onClick={() => press('help')}>Help me</Button>
               )}
-              <Button variant="ghost" className="h-11 rounded-full px-4 font-bold" disabled={busy} onClick={() => sign('pass')}>Pass this time</Button>
+              <Button variant="ghost" className="h-11 rounded-full px-4 font-bold" disabled={busy} onClick={() => press('pass')}>Pass this time</Button>
             </div>
           )}
         </section>

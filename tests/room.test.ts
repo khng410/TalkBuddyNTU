@@ -283,24 +283,34 @@ describe('speaking cards', () => {
     expect(await roomState(m.host, m.id)).toMatchObject({ sign: null, speakerId: m.student });
   });
 
-  test('a pass ends the turn for the students, a new card does not give it back, and someone else is next', async () => {
+  test('only the tutor and the one who passed know of a pass; a new card does not give it back, and someone else is next', async () => {
     const m = await setup();
     const other = await createUser();
     await bookAndConfirm(other.id, m.id);
     await nextSpeaker(m.host, m.id, [m.student]);
+    const before = await roomState(other.id, m.id);
+    expect(before.speaker).toBeTruthy();
     await signTurn(m.student, m.id, 'pass');
+    // a classmate is sent exactly what they were sent before the pass
+    expect(await roomState(other.id, m.id)).toEqual(before);
     await newCard(m.host, m.id);
     expect(await roomState(m.host, m.id)).toMatchObject({ sign: 'pass', speakerId: m.student });
-    for (const id of [m.student, other.id]) {
-      const seen = await roomState(id, m.id);
-      expect(seen).toMatchObject({ speaker: null, yourTurn: false, helpAsked: false });
-      expect(seen).not.toHaveProperty('sign');
-    }
+    const mine = await roomState(m.student, m.id);
+    expect(mine).toMatchObject({ speaker: null, yourTurn: false, helpAsked: false });
+    expect(mine).not.toHaveProperty('sign');
     await expect(signTurn(m.student, m.id, 'help')).rejects.toThrow('not your turn');
     await nextSpeaker(m.host, m.id, [m.student, other.id]);
     expect(await roomState(m.host, m.id)).toMatchObject({ sign: null, speakerId: other.id });
     // a tap that comes after the tutor moved on leaves the next speaker alone
     await expect(signTurn(m.student, m.id, 'pass')).rejects.toThrow('not your turn');
     expect(await roomState(other.id, m.id)).toMatchObject({ yourTurn: true });
+  });
+
+  test('a student who was removed during their turn can no longer sign it', async () => {
+    const m = await setup();
+    await nextSpeaker(m.host, m.id, [m.student]);
+    await sql(`update signups set status = 'removed' where meeting_id = $1 and user_id = $2`, [m.id, m.student]);
+    await expect(signTurn(m.student, m.id, 'pass')).rejects.toThrow('not in this class');
+    expect((await sql('select turn_sign from meetings where id = $1', [m.id]))[0].turn_sign).toBeNull();
   });
 });

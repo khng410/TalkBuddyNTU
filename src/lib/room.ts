@@ -48,10 +48,12 @@ export async function roomState(userId: string, meetingId: string): Promise<Room
   }
   const mine = joined.find((s) => s.user_id === userId);
   if (!mine) throw new AppError('You are not in this class');
-  // a pass is between the student and the tutor: for the students the turn is simply over
+  // a pass is between the student and the tutor. The others keep seeing the turn until the tutor moves on: a name that
+  // went while the card stayed would tell them
   const passed = meeting?.turn_sign === 'pass';
-  const yourTurn = !passed && speaker?.user_id === userId;
-  return { ...turn, speaker: passed ? null : turn.speaker, host: false, handRaised: !!mine.hand_raised_at, micAllowed: mine.mic_allowed, camBlocked: mine.cam_blocked, yourTurn, helpAsked: yourTurn && meeting?.turn_sign === 'help' };
+  const mySpeech = speaker?.user_id === userId;
+  const yourTurn = mySpeech && !passed;
+  return { ...turn, speaker: mySpeech && passed ? null : turn.speaker, host: false, handRaised: !!mine.hand_raised_at, micAllowed: mine.mic_allowed, camBlocked: mine.cam_blocked, yourTurn, helpAsked: yourTurn && meeting?.turn_sign === 'help' };
 }
 
 async function tutorsRoom(tutorId: string, meetingId: string) {
@@ -108,6 +110,9 @@ export async function nextSpeaker(tutorId: string, meetingId: string, presentIds
 
 /** The speaker asks the tutor for help, or passes. One update that needs the turn to still be theirs, so a late tap changes nothing. */
 export async function signTurn(userId: string, meetingId: string, sign: 'help' | 'pass') {
+  // removing a student leaves the turn on the class, so the seat is checked too
+  const seat = (await listSignups(meetingId)).find((s) => s.user_id === userId);
+  if (seat?.status !== 'joined') throw new AppError('You are not in this class');
   const { data, error } = await db()
     .from('meetings')
     .update({ turn_sign: sign })

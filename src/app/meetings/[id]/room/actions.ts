@@ -44,11 +44,16 @@ async function keep(meetingId: string, run: (userId: string) => Promise<unknown>
     return refused(e, meetingId);
   }
 }
-export async function keepTutorNotes(meetingId: string, notes: Notes) {
-  return keep(meetingId, (id) => saveTutorNotes(id, meetingId, { words: String(notes.words), mistakes: String(notes.mistakes), practise: String(notes.practise) }));
+// what the browser sends is not to be trusted to have the right shape
+const asNotes = (n: Notes): Notes => ({ words: String(n?.words ?? ''), mistakes: String(n?.mistakes ?? ''), practise: String(n?.practise ?? '') });
+const few = <T>(list: T[]) => (Array.isArray(list) ? list.slice(0, 10) : []);
+
+/** `known`: the texts this page may already have stored; anything else there was written elsewhere. */
+export async function keepTutorNotes(meetingId: string, notes: Notes, known: Notes[]) {
+  return keep(meetingId, (id) => saveTutorNotes(id, meetingId, asNotes(notes), few(known).map(asNotes)));
 }
-export async function keepMyNote(meetingId: string, text: string) {
-  return keep(meetingId, (id) => saveStudentNote(id, meetingId, String(text)));
+export async function keepMyNote(meetingId: string, text: string, known: string[]) {
+  return keep(meetingId, (id) => saveStudentNote(id, meetingId, String(text), few(known).map(String)));
 }
 
 export type Deal = { type: 'new' } | { type: 'own'; question: string } | { type: 'next'; present: string[] } | { type: 'clear' };

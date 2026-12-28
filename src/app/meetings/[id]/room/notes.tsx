@@ -1,81 +1,62 @@
 'use client';
+import { createSaver, type SaveStatus } from '@/lib/autosave';
 import type { Notes } from '@/lib/memo';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { noteKinds } from '../note-kinds';
 import { keepMyNote, keepTutorNotes } from './actions';
 
-const PAUSE = 1500;
-const RETRY = 5000;
-
 // the video room sits outside the notes, so they leave it a way to save them before the page changes
-const savers = new Set<() => Promise<void>>();
+const open = new Set<{ save: () => Promise<void>; unsaved: () => boolean }>();
 
-/** Saves what is not saved yet. Never holds anyone back for more than 2 seconds. */
-export const flushNotes = () => Promise.race([Promise.allSettled([...savers].map((save) => save())), new Promise((done) => setTimeout(done, 2000))]);
+/** Saves what is not saved yet and says whether all of it is. Never holds anyone back for more than 2 seconds. */
+export async function flushNotes() {
+  await Promise.race([Promise.allSettled([...open].map((box) => box.save())), new Promise((done) => setTimeout(done, 2000))]);
+  return [...open].every((box) => !box.unsaved());
+}
 
 /** Saves by itself: after a pause in typing, on leaving the box, when the page is put away and when the class ends. */
-function useAutosave<T>(first: T, send: (value: T) => Promise<{ error?: string }>) {
+function useAutosave<T>(first: T, send: (value: T, known: T[]) => Promise<{ error?: string }>) {
+  const router = useRouter();
   const [value, setValue] = useState(first);
-  const [status, setStatus] = useState('');
-  const latest = useRef(first);
-  const kept = useRef(first);
-  const running = useRef<Promise<void> | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const sender = useRef(send);
-
-  const save = useCallback((): Promise<void> => {
-    clearTimeout(timer.current);
-    const work = async () => {
-      // one at a time, so that an older text can never land on top of a newer one
-      while (latest.current !== kept.current) {
-        const text = latest.current;
-        setStatus('Saving…');
-        let refusal: string | undefined;
-        try {
-          refusal = (await sender.current(text)).error;
-        } catch {
-          setStatus('Not saved yet. Trying again.');
-          timer.current = setTimeout(() => void again.current(), RETRY);
-          return;
-        }
-        // asking again would only be refused again; the text stays in the box
-        if (refusal) return setStatus(`Not saved: ${refusal}`);
-        kept.current = text;
-        if (latest.current === text) setStatus('Saved');
-      }
-    };
-    running.current ??= work().finally(() => {
-      running.current = null;
-    });
-    return running.current;
-  }, []);
-  const again = useRef(save);
+  const [status, setStatus] = useState<SaveStatus>({ text: '', problem: false });
+  const [saver] = useState(() => createSaver(first, send, setStatus));
 
   useEffect(() => {
     const away = () => {
-      if (document.visibilityState === 'hidden') void save();
+      if (document.visibilityState === 'hidden') void saver.save();
     };
-    savers.add(save);
+    // the browser asks before it closes or reloads a page with words that are not saved
+    const closing = (e: BeforeUnloadEvent) => {
+      if (saver.unsaved()) e.preventDefault();
+    };
+    open.add(saver);
     document.addEventListener('visibilitychange', away);
+    window.addEventListener('beforeunload', closing);
     return () => {
-      savers.delete(save);
+      open.delete(saver);
       document.removeEventListener('visibilitychange', away);
-      void save();
+      window.removeEventListener('beforeunload', closing);
+      // Back shows pages as they were first loaded; without this it would bring the old notes back, to be saved over the new
+      void saver.save().then(() => {
+        if (saver.wrote()) router.refresh();
+      });
     };
-  }, [save]);
+  }, [saver, router]);
 
   const change = (next: T) => {
-    latest.current = next;
     setValue(next);
-    setStatus('');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => void save(), PAUSE);
+    saver.change(next);
   };
-  return { value, change, save, status };
+  return { value, change, save: () => void saver.save(), status };
 }
 
-const Status = ({ children }: { children: string }) => (
-  <p role="status" className="text-muted-foreground m-0 min-h-5 text-sm">{children}</p>
+/** Seen always; read out only when something is wrong, or a screen reader would speak at every pause. */
+const Status = ({ status }: { status: SaveStatus }) => (
+  <>
+    <p aria-hidden={status.problem} className={`m-0 min-h-5 text-sm ${status.problem ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}>{status.text}</p>
+    <p role="alert" className="sr-only">{status.problem ? status.text : ''}</p>
+  </>
 );
 
 const hints: Record<keyof Notes, string> = {
@@ -86,31 +67,31 @@ const hints: Record<keyof Notes, string> = {
 
 /** The tutor's notes, written while the class runs. Students read them after the class. */
 export function TutorNotes({ meetingId, first }: { meetingId: string; first: Notes }) {
-  const { value, change, save, status } = useAutosave(first, (notes) => keepTutorNotes(meetingId, notes));
+  const { value, change, save, status } = useAutosave(first, (notes, known) => keepTutorNotes(meetingId, notes, known));
   return (
     <div className="grid gap-3 p-1">
-      <p className="text-muted-foreground m-0 text-sm">Students see these after the class.</p>
+      <p className="text-muted-foreground m-0 text-sm">Students see these after the class. When you share your screen, share one window only: your notes, and who asks for help or passes, are on this page.</p>
       {noteKinds.map(([name, label, Icon]) => (
         <label key={name} className="max-w-none!">
           <span className="flex items-center gap-2"><Icon aria-hidden="true" className="text-primary size-4" /> {label}</span>
-          <textarea className="max-w-none!" rows={3} maxLength={2000} placeholder={hints[name]} value={value[name]} onChange={(e) => change({ ...value, [name]: e.target.value })} onBlur={() => void save()} />
+          <textarea className="max-w-none!" rows={3} maxLength={2000} placeholder={hints[name]} value={value[name]} onChange={(e) => change({ ...value, [name]: e.target.value })} onBlur={save} />
         </label>
       ))}
-      <Status>{status}</Status>
+      <Status status={status} />
     </div>
   );
 }
 
 /** A student's own note; the same text waits in the logbook after the class. */
 export function MyNotes({ meetingId, first }: { meetingId: string; first: string }) {
-  const { value, change, save, status } = useAutosave(first, (text) => keepMyNote(meetingId, text));
+  const { value, change, save, status } = useAutosave(first, (text, known) => keepMyNote(meetingId, text, known));
   return (
     <div className="grid gap-2 p-1">
       <label className="max-w-none!">
         <span className="sr-only">My notes</span>
-        <textarea className="max-w-none!" rows={8} maxLength={4000} placeholder="Only you can read this. You keep it after the class." value={value} onChange={(e) => change(e.target.value)} onBlur={() => void save()} />
+        <textarea className="max-w-none!" rows={8} maxLength={4000} placeholder="Only you can read this. You keep it after the class." value={value} onChange={(e) => change(e.target.value)} onBlur={save} />
       </label>
-      <Status>{status}</Status>
+      <Status status={status} />
     </div>
   );
 }

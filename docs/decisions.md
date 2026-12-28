@@ -492,6 +492,9 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 346 | The tutor writes the class notes, and a student their private note, in a tab beside the video; both save by themselves | Claude, in the plan | Words and mistakes were forgotten by the end of the class |
 | 347 | Everyone sees the time left; only the tutor sees how long a turn has lasted | Claude, in the plan | A running clock would press a shy speaker |
 | 348 | Booking keeps its two steps for now | Claude, in the plan | An early design decision; look again after a real class |
+| 349 | After a pass, classmates keep seeing that student's turn until the tutor moves on | Review agent's finding | The name going while the card stayed told everyone |
+| 350 | Notes that were changed on another page or device are not written over: the save is refused and the typed text stays. While a class runs, the tutor's notes are written only in the room | Review agent's finding | Boxes that save by themselves would silently replace newer text |
+| 351 | A student removed during class can still save their own private note until the class ends | Review agent's finding; Claude's fix | Their last words were lost, and nobody else can read them |
 
 ## Open
 

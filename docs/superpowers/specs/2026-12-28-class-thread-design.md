@@ -59,7 +59,7 @@ Student's turn                          Tutor's side panel
   - `signTurn(userId, meetingId, 'help' | 'pass')`: one update that matches only while `speaker_id` is the caller, so a late tap cannot affect the next speaker.
   - `nextSpeaker` sets `turn_at` and clears `turn_sign`. `clearCard` clears both.
   - `newCard` stops rewriting `speaker_id`, so a new card cannot give the turn back to someone who passed. It clears a "help" sign but keeps a "pass".
-  - `roomState`: a passed turn shows students no speaker. Only the tutor gets the sign and `turnAt`; the student gets `helpAsked`.
+  - `roomState`: a passed turn is over for the student who passed; classmates keep seeing the turn until the tutor moves on, or they could tell. Only the tutor gets the sign and `turnAt`; the student gets `helpAsked`.
 - `src/lib/notices.ts`: tell the tutor about help and pass.
 - `src/lib/room-clock.ts`: `timeLeft(startsAt, lengthMin, now)`, used by `strip.tsx` and a small label for students.
 - `src/lib/memo.ts`: `saveStudentNote` also accepts a booked student before and during class; after class the "took part" rule stays; cancelled classes are refused. Add a reader for one's own note.
