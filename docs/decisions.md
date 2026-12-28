@@ -536,6 +536,8 @@ Design: `superpowers/specs/2026-12-28-talk-with-gio-design.md`.
 | 383 | The test recordings and their transcripts are deleted | Owner | They held a real voice |
 | 384 | The build plan was reviewed against the code before building; all 13 findings accepted | Owner asked for the review, Claude decided on the findings | None was critical. The main ones: a cancelled recording could lock the daily challenge or show under the next question, unread levels could reach the browser, and sign-in did not return to `/speak` |
 | 385 | The browser picks the English voice itself; the page only asks for the language | Claude | A Mac lists joke voices such as "Bad News" as US English, and picking from the list could choose one |
+| 386 | The coral button is Speak at first, and Next once the student has spoken, opened the sample answer or has a blocked microphone | Claude | One coral action per view, and it always shows the next step |
+| 387 | The other levels wait until the owner has read B1 | Plan | Corrections to B1's tone then apply to all of them |
 
 ## Open
 
