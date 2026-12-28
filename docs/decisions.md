@@ -558,6 +558,15 @@ Design: `superpowers/specs/2026-12-28-gio-letter-design.md`.
 | 405 | Rings leave out classes the student could not book: removed from it, blocked by its tutor, or already over. The Classes page still lists them | Claude, from a review | The chart recommends a class, so it must not send a student back to one they were removed from. The hours when only priority holders may book are not checked |
 | 406 | If the chart cannot load, My classes opens without it; seats are counted in one question instead of one for each class | Claude, from a review | The list matters more than the chart |
 | 407 | The boat is left out when the latest class is not one the chart draws | Claude, from a review | It would mark an older class as the latest |
+| 408 | The living reef is for bringing words back after growing gaps (`docs/superpowers/specs/2026-12-28-living-reef-design.md`) | Owner chose it from three | Today the words of a class are practised once and nothing brings them back |
+| 409 | One coral for each class with tutor notes | Owner chose it from three | One fish for each word gets crowded and hard to tap on a phone; one reef for each language loses the link to a class |
+| 410 | Practice is a short mix of up to 10 cards from all classes, on the reef itself | Owner chose it from two | About two minutes, and the reef changes as the student answers |
+| 411 | A known word comes back after 3, 7, 21 and 60 days, then rests; "Again" starts it over at 3 | Claude, in the brief the owner approved | A simple fixed ladder; no score for each word to explain |
+| 412 | A coral never shrinks or dies; words due again only turn its tips pale, and the button says at most "10 cards" | Claude, in the brief the owner approved | A break from the site, or a long list of waiting words, should not feel like a punishment |
+| 413 | On My classes the reef comes after the letter and before the sea chart, with a link at the top to the list | Claude, in the brief the owner approved | The reef has something to do today; the list is now further down |
+| 414 | The decorative reef at the foot is hidden on My classes | Claude, in the brief the owner approved | Two reefs on one page would confuse |
+| 415 | One new table remembers each student's words, as a hash of the line and not its text | Claude, in the brief the owner approved | Words cannot come back without it. The tutor's text is not copied; a changed line counts as a new word |
+| 416 | No points, streaks, emails or AI for the reef | Claude, in the brief the owner approved | Points come only from attendance |
 
 ## Open
 
