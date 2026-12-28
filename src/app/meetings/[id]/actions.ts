@@ -5,7 +5,7 @@ import { book, confirmBooking, updateMeeting, withdraw } from '@/lib/meetings';
 import { hostAction } from '@/lib/livekit';
 import { saveStudentNote, saveTutorNotes } from '@/lib/memo';
 import { confirmParticipants } from '@/lib/points';
-import { markPractised } from '@/lib/practice';
+import { practisedAll } from '@/lib/word-memory';
 import { block, rate } from '@/lib/safety';
 import { act, answer, attempt } from '@/lib/web';
 import { readMeeting } from '../fields';
@@ -56,7 +56,7 @@ export async function saveNote(id: string, form: FormData) {
 }
 export async function practised(id: string) {
   return answer(page(id), async () => {
-    await markPractised((await requireUser()).id, id);
+    await practisedAll((await requireUser()).id, id);
     return '';
   });
 }

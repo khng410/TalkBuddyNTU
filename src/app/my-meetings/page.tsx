@@ -5,6 +5,7 @@ import { GioLetter } from '@/components/gio-letter';
 import { Pager } from '@/components/pager';
 import { SeaChart } from '@/components/sea-chart';
 import { SubmitButton } from '@/components/submit';
+import { WordReef } from '@/components/word-reef';
 import { Badge } from '@/components/ui/badge';
 import { letterBox } from '@/lib/letter';
 import { myMeetings } from '@/lib/memo';
@@ -13,6 +14,7 @@ import { paged } from '@/lib/paging';
 import { place, samePlace, seaChart } from '@/lib/sea-chart';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
+import { reefFor } from '@/lib/word-memory';
 import { ListStart } from './list-start';
 
 /** An address can repeat a word (?q=a&q=b), and then it comes as a list. */
@@ -22,11 +24,12 @@ export default async function MyMeetings({ searchParams }: { searchParams: Promi
   const user = await signedIn();
   const params = await searchParams;
   const q = word(params.q);
-  const [all, letters, planned] = await Promise.all([
+  const [all, letters, planned, reef] = await Promise.all([
     myMeetings(user.id, q),
     letterBox(user.id),
-    // the chart is an extra: without it the list still opens
+    // the chart and the reef are extras: without them the list still opens
     q ? null : classesFor(user.id).catch((e) => (console.error('sea chart', e), null)),
+    q ? null : reefFor(user.id).catch((e) => (console.error('word reef', e), null)),
   ]);
   const been = all.filter((m) => m.tutor_id !== user.id);
   // an island was tapped: only the classes this student came to there
@@ -38,8 +41,10 @@ export default async function MyMeetings({ searchParams }: { searchParams: Promi
   return (
     <>
       <h1>My classes</h1>
+      {!q && page === 1 && (letters || reef || chart) && <p className="m-0"><a href="#classes" className="inline-flex min-h-11 items-center">Go to your classes</a></p>}
       {/* looking for a class: the letter would only push the answer down */}
       {letters && !q && page === 1 && <GioLetter key={letters.current?.week ?? 'sealed'} {...letters} name={user.fullName || 'friend'} asked={user.letterAi !== null} />}
+      {reef && page === 1 && <WordReef {...reef} />}
       {chart && page === 1 && <SeaChart {...chart} here={spot} />}
       <form className="row">
         <input type="search" name="q" defaultValue={q} aria-label="Search topics and notes" placeholder="Search topics and notes" className="w-60" />

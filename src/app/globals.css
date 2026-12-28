@@ -868,9 +868,14 @@ main:has(.room-grid) .notices { bottom: auto; top: 5rem; }
 .seigaiha { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' fill='none' stroke='%23f7f1e1' stroke-opacity='.34' stroke-width='1.4'><circle cx='0' cy='7' r='13'/><circle cx='0' cy='7' r='9'/><circle cx='0' cy='7' r='5'/><circle cx='28' cy='7' r='13'/><circle cx='28' cy='7' r='9'/><circle cx='28' cy='7' r='5'/><circle cx='14' cy='14' r='13'/><circle cx='14' cy='14' r='9'/><circle cx='14' cy='14' r='5'/></svg>") 0 0 / 28px 14px; }
 .wave-cut { -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'><path d='M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z'/></svg>") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'><path d='M0 24q75-22 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V48H0z'/></svg>") 0 0 / 100% 100% no-repeat; }
 
-/* the sea chart on My classes (components/sea-chart.tsx): shallow at A1, deep at C2 */
-.sea-chart { --shallow: #8fcbd6; --deep: #1b4a78; --sand: #ead7a8; --line: #14213d; --plate: #fffdf6; --hull: #14213d; }
-.dark .sea-chart { --shallow: #255d86; --deep: #081b33; --sand: #b39c6c; --line: #050f1c; --plate: #f3ead2; --hull: #cfe3ea; }
+/* the sea chart on My classes (components/sea-chart.tsx): shallow at A1, deep at C2. The word reef above it (word-reef.tsx) has the same inks. */
+.sea-chart, .word-reef { --shallow: #8fcbd6; --deep: #1b4a78; --sand: #ead7a8; --line: #14213d; --plate: #fffdf6; --hull: #14213d; }
+.dark .sea-chart, .dark .word-reef { --shallow: #255d86; --deep: #081b33; --sand: #b39c6c; --line: #050f1c; --plate: #f3ead2; --hull: #cfe3ea; }
+/* a coral that just grew, once; the fish of a full one, always. Both rest in their finished place when motion is off. */
+.word-grow { transform-origin: 50% 100%; animation: word-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.word-fish { animation: word-fish 7s ease-in-out infinite; }
+@keyframes word-grow { from { transform: scale(0.72, 0.5); } }
+@keyframes word-fish { 0%, 100% { transform: none; } 30% { transform: translate(-7px, -3px) rotate(3deg); } 65% { transform: translate(5px, 3px) rotate(-3deg); } }
 
 /* Events page: an old Japanese sea print. Washi and indigo by day, a night print under .dark. */
 .ink {

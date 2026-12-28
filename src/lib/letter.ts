@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { challengeState } from './challenge';
 import { count } from './count';
 import { db } from './db';
@@ -43,8 +44,8 @@ export function weekOf(now: Date) {
   return new Date(day.getTime() - ((day.getUTCDay() + 6) % 7) * DAY).toISOString().slice(0, 10);
 }
 
-/** Finished classes this person sat in as a student and came to, newest first. */
-export async function attendedClasses(userId: string): Promise<Attended[]> {
+/** Finished classes this person sat in as a student and came to, newest first. Asked once for each page: the letter and the word reef both need it. */
+export const attendedClasses = cache(async (userId: string): Promise<Attended[]> => {
   const [booked, came] = await Promise.all([
     db().from('signups').select('turns, meetings!inner(id, topic, language, level, starts_at, ended_at, status)').eq('user_id', userId).eq('status', 'joined').eq('meetings.status', 'ended'),
     db().from('attendance').select('meeting_id, joined_at, left_at').eq('user_id', userId).not('joined_at', 'is', null),
@@ -59,7 +60,7 @@ export async function attendedClasses(userId: string): Promise<Attended[]> {
     .filter(({ meetings: m }) => there.has(m.id))
     .map(({ turns, meetings: m }) => ({ id: m.id, topic: m.topic, language: m.language, level: m.level, startsAt: m.starts_at, turns, minutes: Math.round(minutesPresent(there.get(m.id)!, Date.parse(m.ended_at))) }))
     .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
-}
+});
 
 async function factsFor(userId: string, classes: Attended[], now: Date) {
   const last = classes.slice(0, 5);

@@ -567,6 +567,13 @@ Design: `superpowers/specs/2026-12-28-gio-letter-design.md`.
 | 414 | The decorative reef at the foot is hidden on My classes | Claude, in the brief the owner approved | Two reefs on one page would confuse |
 | 415 | One new table remembers each student's words, as a hash of the line and not its text | Claude, in the brief the owner approved | Words cannot come back without it. The tutor's text is not copied; a changed line counts as a new word |
 | 416 | No points, streaks, emails or AI for the reef | Claude, in the brief the owner approved | Points come only from attendance |
+| 417 | Words come back on a day, not at an hour | Claude, while building | Someone who practised late in the evening can practise earlier on the day the words come back |
+| 418 | Finishing the cards on a class page counts for the reef too: new words are known, and a word that had come back waits the same time once more | Claude, while building | A tap on a coral leads there. That page does not record "Again", so the word moves neither forward nor back |
+| 419 | A coral with words due again says "3 today", new words included; one with only new words says "8 new" | Claude, while building | One short line fits under a coral on a phone |
+| 420 | When a card is from an older class, its coral takes the sixth place while the card is open | Claude, while building | The coral of the card is always in view, and the others stay where they are |
+| 421 | "Stop here" on the card ends a round early | Claude, while building | The brief had no way out other than leaving the page |
+| 422 | The class page shows its practice cards again when a word of that class is new or has come back | Claude, from a review | A coral saying "3 today" opened on "Well done!" |
+| 423 | "Again" on a word that had come back is saved at once: it starts over and stays due today | Claude, from a review | Otherwise a student who left and returned later could have a forgotten word wait 60 days. Coming back the same day, "I know it" then gives 7 days, not 3 |
 
 ## Open
 
