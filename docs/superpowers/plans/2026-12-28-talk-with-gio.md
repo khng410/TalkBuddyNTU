@@ -35,6 +35,7 @@
 - `TALKS: Partial<Record<Level, Record<TopicId, Talk>>>`, `Level` = `'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'`
 - `LEVELS: Level[]`: the levels switched on, in order
 - `findTalk(topic: unknown, level: unknown): Talk | null`
+- The file starts with `import 'server-only'`: client files import its types only, and get topics and levels as props, so unread levels never reach the browser.
 
 - [ ] Write the failing tests:
   - for every level in `TALKS`: all 8 topics, exactly 4 questions, 2 different starters each, 2 phrases, no empty text
@@ -51,17 +52,19 @@
 **Interfaces, produces:**
 `useRecorder(options: { max?: number; onOpen?: (open: boolean) => void; onRefused?: () => void })` returning `{ recording: boolean; seconds: number; sound: string; analyser: RefObject<AnalyserNode | null>; start(): Promise<void>; stop(): void; clear(): void }`
 
-- `onOpen(true)` fires when the permission is asked for, as `onRecording` does now, and `onOpen(false)` on stop or refusal.
+- `onOpen(true)` fires when the permission is asked for, as `onRecording` does now. `onOpen(false)` and `quiet('recording', false)` follow on every end: stop, `max`, refusal and `clear()`; otherwise the challenge's "Do the quiz instead" stays locked.
+- Each start takes a number; `clear()` and leaving raise it and free the double-tap guard. A late grant, refusal or `onstop` with an old number only stops its own microphone: no state, music flag or callback changes.
+- Finishing happens in the recorder's `onstop`, because a phone call or screen lock can end a recording without a tap. `stop()` does nothing when nothing is recording.
 - `max` stops the recording at that many seconds. The challenge passes none.
 - `clear()` drops the sound, and also cancels a recording or permission question under way: its microphone is stopped and its sound never arrives.
 - The hook owns everything `Speak` does today: the double-tap guard, giving the microphone back on leaving, `quiet('recording')`, `quiet('playback', false)` when a sound is dropped, the Safari `resume()`, and revoking sound addresses.
 
-- [ ] Before changing anything, write `~/TalkBuddyNTU-browser-checks/challenge.mjs` against today's code, using the helpers of `room.mjs`: on a "speak" day, Speak shows "Stop", stopping early says "Speak for at least 30", a 31-second recording offers "Get my tick", changing level drops the recording, a blocked microphone shows its message. Run it: passes
+- [ ] Before changing anything, write `~/TalkBuddyNTU-browser-checks/challenge.mjs` against today's code, using the helpers of `room.mjs` (make its 100-second limit an environment variable). The task changes with the date, so run it on a build where `taskOf` temporarily returns `'speak'`; put it back and check `git diff` before each commit. It checks:  Speak shows "Stop", stopping early says "Speak for at least 30", a 31-second recording offers "Get my tick", changing level drops the recording, a blocked microphone shows its message. Run it: passes
 - [ ] Move the code into the hook and use it in `Speak`, with no visible change
 - [ ] Run `challenge.mjs` again and `npx tsc --noEmit`: both pass; commit
 
 ### Task 3: Gió's voice
-**Files:** create `src/components/say.ts`; test `tests/say.test.ts`.
+**Files:** create `src/components/say.ts`; modify `src/components/beat.ts` (the `'voice'` reason); test `tests/say.test.ts`.
 
 **Interfaces, produces:**
 - `pickVoice<V extends { lang: string; localService: boolean }>(voices: V[]): V | null`
@@ -69,12 +72,13 @@
 
 - [ ] Write the failing tests for `pickVoice`: an `en-US` or `en-GB` voice on the device wins over an online one; other English (`en-AU`) is taken when there is nothing better; `en_US`, as Android writes it, counts; `vi-VN` alone or an empty list gives null
 - [ ] Run them: fail. Write both functions; they pass
-  - `can` is false on the server and without `speechSynthesis`, and follows `voiceschanged`
-  - `say` cancels what is being said first and keeps the music quiet with `quiet('playback', true)` until its end or error; `hush` and leaving the page cancel it
+  - the chosen voice only decides `can` and the utterance's `lang`; `utterance.voice` stays unset, because a Mac lists joke voices as `en-US` too
+  - `can` is false on the server and without `speechSynthesis`, and follows `voiceschanged` (`addEventListener?.`, as older Safari lacks it) and a second look on mount
+  - `say` cancels what is being said first and keeps the music quiet with a new reason, `quiet('voice', true)`, until its end or error; `hush` and leaving the page cancel it and clear the flag themselves; events of an older sentence are ignored
 - [ ] Commit
 
 ### Task 4: The page
-**Files:** create `src/app/speak/page.tsx`, `src/app/speak/choose.tsx`, `src/app/speak/talk.tsx`; check script `~/TalkBuddyNTU-browser-checks/speak.mjs`.
+**Files:** create `src/app/speak/page.tsx`, `src/app/speak/choose.tsx`, `src/app/speak/talk.tsx`; modify `src/lib/next-path.ts` (sign-in may return to exactly `/speak`), `tests/next-path.test.ts`; check script `~/TalkBuddyNTU-browser-checks/speak.mjs`.
 
 **Interfaces, consumes:** `findTalk`, `TOPICS`, `LEVELS` (Task 1), `useRecorder` with `max: 90` (Task 2), `useSay` (Task 3), `Gull`, `Section`, `Button`.
 **Produces:** `/speak`, and `/speak?topic=<TopicId>&level=<Level>`.
@@ -83,20 +87,22 @@
   - choose Travel, answer 4 questions, reach the end; "Find a class" goes to `/meetings`; Back from a talk returns to the choice
   - "Show a sample answer" is absent before speaking; it appears after a recording, and after "I can't speak now"
   - "Next question" while recording: the microphone is off (`getUserMedia` wrapped to keep its tracks; all `ended`) and the next question has no recording; the same after leaving the page
+  - with `getUserMedia` answered by hand: Next while the question is open, then the late grant: its microphone ends, nothing changes, and Speak works on the new question; Stop followed at once by Next brings no old sound
+  - the clock moved on 91 seconds: the recording stops by itself and can be played
   - blocked microphone: the message shows, and the sample answer and Next still work
-  - with `speechSynthesis` replaced by a stand-in: Speak cancels Gió, Listen pauses the playback, no English voice means no Listen button
+  - with `speechSynthesis` replaced by a stand-in: Speak cancels Gió, Listen pauses the playback, playing the recording cancels Gió, Listen is disabled from the permission question to the end of the recording, no English voice means no Listen button
   - `?topic=x&level=Z9` shows the choice; signed out goes to `/login`
   - no request carries audio; the text says "Only you can hear your recording. It stays on this device."
   - at 320, 390 and 1280px, light and dark: no sideways scroll, buttons at least 44px, one coral action; pictures saved
-  - focus lands on each new question; the recording state is announced in a `role="status"`
+  - focus lands on each new question, and on the sample when "I can't speak now" goes; Speak, Stop and Say it again are one button; the recording state is announced in a `role="status"`
 - [ ] Run it: fails, no page
-- [ ] Build the three steps of the spec's "What the student sees". `page.tsx` calls `signedIn('/speak')` and passes one `Talk`; `choose.tsx` keeps the level under `speak-level`, the key the challenge uses, and falls back to the nearest level switched on; `talk.tsx` calls `clear()` and `hush()` on every change of question
+- [ ] Build the three steps of the spec's "What the student sees". `page.tsx` calls `signedIn('/speak')` and passes one `Talk`; `choose.tsx` keeps the level under `speak-level`, the key the challenge uses, and falls back to B1, as the challenge does; `talk.tsx` calls `clear()` and `hush()` on every change of question
 - [ ] `speak.mjs`, `npx tsc --noEmit` and `npm run lint` pass; look at the pictures; commit
 
 ### Task 5: The way in, and privacy
 **Files:** modify `src/app/meetings/head.tsx`, `src/app/meetings/page.tsx`, `src/app/privacy/page.tsx`.
 
-- [ ] Add to `speak.mjs`: the third tab "Talk with Gió" opens `/speak` from both lists; the tabs fit at 320px with a two-digit request count; the empty class list links to `/speak`. Run it: fails
+- [ ] Add to `speak.mjs`: the third tab "Talk with Gió" opens `/speak` from both lists; the tabs fit at 320px with a two-digit request count (10 requests added), two lines allowed (`px-2 sm:px-4 text-center leading-tight`), nothing clipped; with the local classes ended, the empty class list links to `/speak`. Run it: fails
 - [ ] Add the tab and the link. `/speak` has its own heading and a link back to Classes, so `Head` stays for the two lists. Privacy: "Your answers in Talk with Gió and in the speaking challenge are recorded on your device only and are never sent to us."
 - [ ] `speak.mjs` passes; commit
 
@@ -110,7 +116,7 @@
 ### Task 7: Final checks
 - [ ] Run at the same time, as they do not depend on each other: `npm run lint`, `npx tsc --noEmit`, `npm run build`. Then `npm test` on its own, because its files share one local database, which it erases
 - [ ] On the production build: `speak.mjs`, `challenge.mjs`, and `practise.mjs` for the Classes page; Reduce motion on and off
-- [ ] Log new decisions from row 384 in `docs/decisions.md`; update the README's feature list if it has one; commit
+- [ ] Log new decisions from row 386 in `docs/decisions.md`; update the README's feature list if it has one; commit
 - [ ] Review of the whole branch; fix the findings
-- [ ] **Owner stop:** ask before pushing. Check that no class is running; no backup or migration is needed; push and open the pull request; the owner merges
+- [ ] **Owner stop:** ask before pushing, and not before the owner has approved B1. Check that no class is running; no backup or migration is needed; push and open the pull request; the owner merges
 - [ ] On the live site: a full talk on an iPhone and an Android, checking the microphone, playback and Listen
