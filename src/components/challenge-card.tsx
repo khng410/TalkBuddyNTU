@@ -7,6 +7,7 @@ import { CARDS } from '@/lib/cards';
 import type { Question, Task } from '@/lib/challenge';
 import { quiet } from './beat';
 import { InkSea } from './ink-sea';
+import { useRecorder } from './recorder';
 import { ShareWin } from './share-win';
 
 /** How long one has to speak for the tick. */
@@ -48,92 +49,15 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
   const saved = useSavedLevel();
   const [chosen, setLevel] = useState('');
   const level = chosen || (saved in CARDS ? saved : 'B1');
-  const [seconds, setSeconds] = useState(0);
-  const [recording, setRecording] = useState(false);
-  const [sound, setSound] = useState('');
+  const { recording, seconds, sound, analyser, start, stop, clear } = useRecorder({ onOpen: onRecording, onRefused });
   const [used, setUsed] = useState<string[]>([]);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const listener = useRef<AudioContext | null>(null);
-  const analyser = useRef<AnalyserNode | null>(null);
   const card = CARDS[level][day % CARDS[level].length];
 
-  useEffect(() => {
-    if (!recording) return;
-    const started = Date.now();
-    const clock = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 500);
-    return () => clearInterval(clock);
-  }, [recording]);
-  // leaving the page gives the microphone back
-  // asking for the microphone can take a while: a second tap, or leaving the page, must not leave one open
-  const asking = useRef(false);
-  const here = useRef(true);
-  useEffect(() => {
-    here.current = true;
-    return () => {
-      here.current = false;
-      quiet('recording', false);
-      recorder.current?.stream.getTracks().forEach((t) => t.stop());
-      listener.current?.close();
-    };
-  }, []);
-  useEffect(() => () => {
-    URL.revokeObjectURL(sound);
-    quiet('playback', false); // a player taken away does not say that it stopped
-  }, [sound]);
-
-  async function start() {
-    if (asking.current) return;
-    asking.current = true;
-    quiet('recording', true);
-    onRecording(true); // from the question on: the quiz must not hide a microphone about to open
-    let stream: MediaStream | undefined;
-    try {
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream = mic;
-      if (!here.current) return mic.getTracks().forEach((t) => t.stop());
-      const made = new MediaRecorder(mic);
-      const parts: Blob[] = [];
-      made.ondataavailable = (e) => parts.push(e.data);
-      made.onstop = () => {
-        mic.getTracks().forEach((t) => t.stop());
-        setSound(URL.createObjectURL(new Blob(parts, { type: made.mimeType })));
-      };
-      recorder.current = made;
-      made.start();
-      // only so the sea can move with the voice; without it the recording works just the same
-      try {
-        listener.current = new AudioContext();
-        // Safari starts it asleep when it is made after waiting for the microphone
-        void listener.current.resume();
-        analyser.current = listener.current.createAnalyser();
-        listener.current.createMediaStreamSource(mic).connect(analyser.current);
-      } catch {}
-      setSeconds(0);
-      setSound('');
-      setRecording(true);
-    } catch {
-      stream?.getTracks().forEach((t) => t.stop());
-      quiet('recording', false);
-      onRecording(false);
-      onRefused();
-    } finally {
-      asking.current = false;
-    }
-  }
-  const stop = () => {
-    recorder.current?.stop();
-    analyser.current = null;
-    listener.current?.close();
-    listener.current = null;
-    quiet('recording', false);
-    setRecording(false);
-    onRecording(false);
-  };
   /** Another level is another card, so what was said about the old one is dropped. */
   const choose = (next: string) => {
     localStorage.setItem(LEVEL_KEY, next);
     setLevel(next);
-    setSound('');
+    clear();
     setUsed([]);
   };
   const words = card.question.split(' ');
