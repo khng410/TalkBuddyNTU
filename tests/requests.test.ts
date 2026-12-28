@@ -208,6 +208,16 @@ describe('hosting', () => {
     await confirmBooking(me.id, other);
   });
 
+  test('the tutor adds questions while hosting and can change them later; a bad list leaves the request open', async () => {
+    const id = await askClass((await createUser()).id, wish());
+    const host = await tutor();
+    await expect(hostRequest(host.id, id, { ...details, questions: 'x'.repeat(201) })).rejects.toThrow('200');
+    const meeting = await hostRequest(host.id, id, { ...details, questions: 'What do you order?' });
+    expect((await getMeeting(meeting))?.questions).toEqual(['What do you order?']);
+    await updateMeeting(host.id, meeting, meetingInput({ questions: 'Who pays?' }));
+    expect((await getMeeting(meeting))?.questions).toEqual(['Who pays?']);
+  });
+
   test('confirming a held seat while the request is being hosted never gives two classes', async () => {
     const me = await createUser();
     const id = await askClass(me.id, wish());

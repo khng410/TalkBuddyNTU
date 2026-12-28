@@ -4,9 +4,11 @@ import { roomOpensAt } from '@/lib/room-clock';
 import { formatVN } from '@/lib/time';
 import { Video } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { flushNotes, unsavedNotes } from './room/notes';
 
-const look = 'bg-cta text-cta-foreground hover:bg-cta/85 h-10 rounded-full px-6 font-bold';
+const look = 'bg-cta text-cta-foreground hover:bg-cta/85 h-11 rounded-full px-6 font-bold';
 
 /** "Enter the room" from 10 minutes before the start; before that it says when. */
 export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string; startsAt: string; serverNow: number }) {
@@ -16,6 +18,8 @@ export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+  const router = useRouter();
+  const room = `/meetings/${meetingId}/room`;
   const opens = roomOpensAt(startsAt);
   if (now < opens) {
     return (
@@ -26,7 +30,15 @@ export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string
   }
   return (
     <Button asChild className={look}>
-      <Link href={`/meetings/${meetingId}/room`}>
+      <Link
+        href={room}
+        onNavigate={(e) => {
+          if (!unsavedNotes()) return;
+          // the room must find the words typed a moment ago, or its own box would start from older ones
+          e.preventDefault();
+          void flushNotes().then(() => router.push(room));
+        }}
+      >
         <Video /> Enter the room
       </Link>
     </Button>

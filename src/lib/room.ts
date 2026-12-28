@@ -1,5 +1,5 @@
 import 'server-only';
-import { CARDS, type Card } from './cards';
+import { cardFor, CARDS, type Card } from './cards';
 import { db } from './db';
 import { AppError } from './errors';
 import { assertNotOver, getMeeting, listSignups, ownMeeting } from './meetings';
@@ -76,7 +76,7 @@ export async function newCard(tutorId: string, meetingId: string, question?: str
   if (question !== undefined) {
     const text = question.trim();
     if (!text || text.length > 200) throw new AppError('Type a question of 1 to 200 characters');
-    card = { question: text, starters: [] };
+    card = cardFor(text);
   } else {
     if (meeting.language !== 'English') throw new AppError('Ready cards are in English only. Type your own question.');
     card = pick((CARDS[meeting.level] ?? CARDS.B1).filter((c) => c.question !== meeting.card?.question));

@@ -9,10 +9,12 @@ import { keepMyNote, keepTutorNotes } from './actions';
 // the video room sits outside the notes, so they leave it a way to save them before the page changes
 const open = new Set<{ save: () => Promise<void>; unsaved: () => boolean }>();
 
+export const unsavedNotes = () => [...open].some((box) => box.unsaved());
+
 /** Saves what is not saved yet and says whether all of it is. Never holds anyone back for more than 2 seconds. */
 export async function flushNotes() {
   await Promise.race([Promise.allSettled([...open].map((box) => box.save())), new Promise((done) => setTimeout(done, 2000))]);
-  return [...open].every((box) => !box.unsaved());
+  return !unsavedNotes();
 }
 
 /** Saves by itself: after a pause in typing, on leaving the box, when the page is put away and when the class ends. */
@@ -83,13 +85,13 @@ export function TutorNotes({ meetingId, first }: { meetingId: string; first: Not
 }
 
 /** A student's own note; the same text waits in the logbook after the class. */
-export function MyNotes({ meetingId, first }: { meetingId: string; first: string }) {
+export function MyNotes({ meetingId, first, rows = 8, hint = 'Only you can read this. You keep it after the class.' }: { meetingId: string; first: string; rows?: number; hint?: string }) {
   const { value, change, save, status } = useAutosave(first, (text, known) => keepMyNote(meetingId, text, known));
   return (
     <div className="grid gap-2 p-1">
       <label className="max-w-none!">
         <span className="sr-only">My notes</span>
-        <textarea className="max-w-none!" rows={8} maxLength={4000} placeholder="Only you can read this. You keep it after the class." value={value} onChange={(e) => change(e.target.value)} onBlur={save} />
+        <textarea className="max-w-none!" rows={rows} maxLength={4000} placeholder={hint} value={value} onChange={(e) => change(e.target.value)} onBlur={save} />
       </label>
       <Status status={status} />
     </div>

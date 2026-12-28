@@ -108,9 +108,15 @@ export const leaveRequest = async (userId: string, id: string) => rpc<void>('lea
 export const removeRequest = async (adminId: string, id: string) => rpc<void>('remove_request', { p_actor: adminId, p_request: real(id) });
 
 /** Makes the class, books everyone waiting and tells them. The agreed facts come from the request, never from the form. */
-export async function hostRequest(tutorId: string, id: string, input: { about?: string; lengthMin: number; seats: number }) {
+export async function hostRequest(tutorId: string, id: string, input: { about?: string; lengthMin: number; seats: number; questions?: string }) {
   const tutor = await loadProfile(tutorId);
   if (tutor.tutorStatus !== 'approved' || !tutor.isActive) throw new AppError('Only an approved tutor can do this');
-  const { about, length_min, seats } = classDetails(input);
-  return rpc<string>('host_request', { p_tutor: tutorId, p_request: real(id), p_about: about, p_length: length_min, p_seats: seats });
+  const { about, length_min, seats, questions } = classDetails(input);
+  const meeting = await rpc<string>('host_request', { p_tutor: tutorId, p_request: real(id), p_about: about, p_length: length_min, p_seats: seats });
+  if (questions.length) {
+    const { error } = await db().from('meetings').update({ questions }).eq('id', meeting);
+    // the class is made and everyone is booked, so this must not look like a failure; the tutor can add them on the class page
+    if (error) console.error('questions of a hosted request not saved', meeting, error);
+  }
+  return meeting;
 }

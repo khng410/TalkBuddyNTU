@@ -78,3 +78,18 @@ export const CARDS: Record<string, Card[]> = {
     card('Is art valuable if nobody understands it?', 'Its worth need not depend on …', 'Then again, …'),
   ],
 };
+
+const known = new Map(Object.values(CARDS).flat().map((c) => [c.question, c]));
+
+/** The card for a question; one of the ready ones keeps its ways into an answer. */
+export const cardFor = (question: string): Card => known.get(question) ?? { question, starters: [] };
+
+/** What to prepare for a class: the tutor's own questions, or 3 ready ones that stay the same for that class. */
+export function prepFor({ id, language, level, questions }: { id: string; language: string; level: string; questions: string[] }): Card[] {
+  if (questions.length) return questions.map(cardFor);
+  if (language !== 'English') return [];
+  const cards = CARDS[level] ?? CARDS.B1;
+  const from = parseInt(id.slice(0, 8), 16);
+  // 3 apart in a list of 10, so they are never the same one
+  return [0, 3, 6].map((step) => cards[(from + step) % cards.length]);
+}

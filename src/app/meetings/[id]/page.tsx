@@ -21,6 +21,7 @@ import { Name } from '../../name';
 import { ClassBuilder } from '../class-builder';
 import { adminCancel, blockStudent, cancel, cancelTurnout, confirm, join, leave, remove, restore, save } from './actions';
 import { Countdown } from './countdown';
+import { GetReady } from './get-ready';
 import { Logbook } from './logbook';
 import { Memo } from './memo';
 import { RoomDoor } from './room-door';
@@ -133,6 +134,8 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
           {open && (hosting || mine?.status === 'joined') && <Share path={`/meetings/${id}`} title={meeting.topic} what="class" note="They sign in with their NTU Google account, then book a seat of their own." />}
         </div>
       </Section>
+
+      {isOpenToMe && <GetReady meeting={meeting} userId={user.id} />}
 
       {hosting && (
         <>

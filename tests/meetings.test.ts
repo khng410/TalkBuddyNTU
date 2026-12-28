@@ -42,6 +42,20 @@ describe('meetings', () => {
     await expect(updateMeeting(t.id, id, meetingInput({ about: 'x'.repeat(1001) }))).rejects.toThrow('1000');
   });
 
+  test('questions come one on each line: at most 5, of 200 characters', async () => {
+    const t = await tutor();
+    const questions = async (id: string) => (await db().from('meetings').select('questions').eq('id', id).single()).data!.questions;
+    const id = await createMeeting(t.id, meetingInput({ questions: ' Where did you go?\r\n\r\nWho with?\nWho with?\n' }));
+    expect(await questions(id)).toEqual(['Where did you go?', 'Who with?']);
+    const save = (text: string) => updateMeeting(t.id, id, meetingInput({ questions: text }));
+    await expect(save('1\n2\n3\n4\n5\n6')).rejects.toThrow('5 questions');
+    await expect(save('x'.repeat(201))).rejects.toThrow('200');
+    await save(`1\n2\n3\n4\n${'x'.repeat(200)}`);
+    expect(await questions(id)).toHaveLength(5);
+    await save('');
+    expect(await questions(id)).toEqual([]);
+  });
+
   test('only an approved tutor creates', async () => {
     const user = await createUser({ tutorStatus: 'pending' });
     await expect(createMeeting(user.id, meetingInput())).rejects.toThrow('tutor');
