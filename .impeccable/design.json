@@ -1,0 +1,709 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T06:59:15Z",
+  "title": "Design System: TalkBuddyNTU",
+  "extensions": {
+    "colorMeta": {
+      "lagoon-teal": {
+        "role": "primary",
+        "displayName": "Lagoon Teal",
+        "canonical": "#0b6e77",
+        "tonalRamp": [
+          "oklch(15% 0.041 205)",
+          "oklch(27% 0.065 205)",
+          "oklch(38% 0.082 205)",
+          "oklch(50% 0.082 205)",
+          "oklch(61% 0.082 205)",
+          "oklch(73% 0.065 205)",
+          "oklch(84% 0.041 205)",
+          "oklch(95% 0.016 205)"
+        ]
+      },
+      "on-teal": {
+        "role": "neutral",
+        "displayName": "On Teal",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(50% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(73% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "coral": {
+        "role": "secondary",
+        "displayName": "Coral",
+        "canonical": "#ff7a59",
+        "tonalRamp": [
+          "oklch(15% 0.085 35)",
+          "oklch(27% 0.136 35)",
+          "oklch(38% 0.170 35)",
+          "oklch(50% 0.170 35)",
+          "oklch(61% 0.170 35)",
+          "oklch(73% 0.136 35)",
+          "oklch(84% 0.085 35)",
+          "oklch(95% 0.034 35)"
+        ]
+      },
+      "on-coral": {
+        "role": "neutral",
+        "displayName": "On Coral",
+        "canonical": "#0b2a42",
+        "tonalRamp": [
+          "oklch(15% 0.029 246)",
+          "oklch(27% 0.046 246)",
+          "oklch(38% 0.057 246)",
+          "oklch(50% 0.057 246)",
+          "oklch(61% 0.057 246)",
+          "oklch(73% 0.046 246)",
+          "oklch(84% 0.029 246)",
+          "oklch(95% 0.011 246)"
+        ]
+      },
+      "shallow-aqua": {
+        "role": "neutral",
+        "displayName": "Shallow Aqua",
+        "canonical": "#7fd1d8",
+        "tonalRamp": [
+          "oklch(15% 0.040 203)",
+          "oklch(27% 0.065 203)",
+          "oklch(38% 0.081 203)",
+          "oklch(50% 0.081 203)",
+          "oklch(61% 0.081 203)",
+          "oklch(73% 0.065 203)",
+          "oklch(84% 0.040 203)",
+          "oklch(95% 0.016 203)"
+        ]
+      },
+      "deep-navy": {
+        "role": "neutral",
+        "displayName": "Deep Navy",
+        "canonical": "#0b2a42",
+        "tonalRamp": [
+          "oklch(15% 0.029 246)",
+          "oklch(27% 0.046 246)",
+          "oklch(38% 0.057 246)",
+          "oklch(50% 0.057 246)",
+          "oklch(61% 0.057 246)",
+          "oklch(73% 0.046 246)",
+          "oklch(84% 0.029 246)",
+          "oklch(95% 0.011 246)"
+        ]
+      },
+      "pale-sea": {
+        "role": "neutral",
+        "displayName": "Pale Sea",
+        "canonical": "#f2f9fb",
+        "tonalRamp": [
+          "oklch(15% 0.004 217)",
+          "oklch(27% 0.006 217)",
+          "oklch(38% 0.008 217)",
+          "oklch(50% 0.008 217)",
+          "oklch(61% 0.008 217)",
+          "oklch(73% 0.006 217)",
+          "oklch(84% 0.004 217)",
+          "oklch(95% 0.002 217)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(50% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(73% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "foam": {
+        "role": "neutral",
+        "displayName": "Foam",
+        "canonical": "#dff3f6",
+        "tonalRamp": [
+          "oklch(15% 0.011 208)",
+          "oklch(27% 0.017 208)",
+          "oklch(38% 0.021 208)",
+          "oklch(50% 0.021 208)",
+          "oklch(61% 0.021 208)",
+          "oklch(73% 0.017 208)",
+          "oklch(84% 0.011 208)",
+          "oklch(95% 0.004 208)"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#e6f3f6",
+        "tonalRamp": [
+          "oklch(15% 0.007 213)",
+          "oklch(27% 0.011 213)",
+          "oklch(38% 0.014 213)",
+          "oklch(50% 0.014 213)",
+          "oklch(61% 0.014 213)",
+          "oklch(73% 0.011 213)",
+          "oklch(84% 0.007 213)",
+          "oklch(95% 0.003 213)"
+        ]
+      },
+      "hover-aqua": {
+        "role": "neutral",
+        "displayName": "Hover Aqua",
+        "canonical": "#d3eef2",
+        "tonalRamp": [
+          "oklch(15% 0.014 207)",
+          "oklch(27% 0.023 207)",
+          "oklch(38% 0.029 207)",
+          "oklch(50% 0.029 207)",
+          "oklch(61% 0.029 207)",
+          "oklch(73% 0.023 207)",
+          "oklch(84% 0.014 207)",
+          "oklch(95% 0.006 207)"
+        ]
+      },
+      "slate-tide": {
+        "role": "neutral",
+        "displayName": "Slate Tide",
+        "canonical": "#45606f",
+        "tonalRamp": [
+          "oklch(15% 0.020 233)",
+          "oklch(27% 0.032 233)",
+          "oklch(38% 0.040 233)",
+          "oklch(50% 0.040 233)",
+          "oklch(61% 0.040 233)",
+          "oklch(73% 0.032 233)",
+          "oklch(84% 0.020 233)",
+          "oklch(95% 0.008 233)"
+        ]
+      },
+      "signal-red": {
+        "role": "neutral",
+        "displayName": "Signal Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "oklch(15% 0.091 30)",
+          "oklch(27% 0.146 30)",
+          "oklch(38% 0.182 30)",
+          "oklch(50% 0.182 30)",
+          "oklch(61% 0.182 30)",
+          "oklch(73% 0.146 30)",
+          "oklch(84% 0.091 30)",
+          "oklch(95% 0.036 30)"
+        ]
+      },
+      "shoreline": {
+        "role": "neutral",
+        "displayName": "Shoreline",
+        "canonical": "#cfe3e9",
+        "tonalRamp": [
+          "oklch(15% 0.011 218)",
+          "oklch(27% 0.018 218)",
+          "oklch(38% 0.023 218)",
+          "oklch(50% 0.023 218)",
+          "oklch(61% 0.023 218)",
+          "oklch(73% 0.018 218)",
+          "oklch(84% 0.011 218)",
+          "oklch(95% 0.005 218)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "canonical": "#b4d0d9",
+        "tonalRamp": [
+          "oklch(15% 0.016 219)",
+          "oklch(27% 0.026 219)",
+          "oklch(38% 0.033 219)",
+          "oklch(50% 0.033 219)",
+          "oklch(61% 0.033 219)",
+          "oklch(73% 0.026 219)",
+          "oklch(84% 0.016 219)",
+          "oklch(95% 0.007 219)"
+        ]
+      },
+      "focus-teal": {
+        "role": "neutral",
+        "displayName": "Focus Teal",
+        "canonical": "#0e7c86",
+        "tonalRamp": [
+          "oklch(15% 0.044 205)",
+          "oklch(27% 0.071 205)",
+          "oklch(38% 0.089 205)",
+          "oklch(50% 0.089 205)",
+          "oklch(61% 0.089 205)",
+          "oklch(73% 0.071 205)",
+          "oklch(84% 0.044 205)",
+          "oklch(95% 0.018 205)"
+        ]
+      },
+      "night-background": {
+        "role": "neutral",
+        "displayName": "Night Background",
+        "canonical": "#071826",
+        "tonalRamp": [
+          "oklch(15% 0.018 245)",
+          "oklch(27% 0.029 245)",
+          "oklch(38% 0.036 245)",
+          "oklch(50% 0.036 245)",
+          "oklch(61% 0.036 245)",
+          "oklch(73% 0.029 245)",
+          "oklch(84% 0.018 245)",
+          "oklch(95% 0.007 245)"
+        ]
+      },
+      "night-foreground": {
+        "role": "neutral",
+        "displayName": "Night Foreground",
+        "canonical": "#e8f4f7",
+        "tonalRamp": [
+          "oklch(15% 0.007 214)",
+          "oklch(27% 0.011 214)",
+          "oklch(38% 0.013 214)",
+          "oklch(50% 0.013 214)",
+          "oklch(61% 0.013 214)",
+          "oklch(73% 0.011 214)",
+          "oklch(84% 0.007 214)",
+          "oklch(95% 0.003 214)"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "#0d2437",
+        "tonalRamp": [
+          "oklch(15% 0.023 246)",
+          "oklch(27% 0.037 246)",
+          "oklch(38% 0.046 246)",
+          "oklch(50% 0.046 246)",
+          "oklch(61% 0.046 246)",
+          "oklch(73% 0.037 246)",
+          "oklch(84% 0.023 246)",
+          "oklch(95% 0.009 246)"
+        ]
+      },
+      "night-primary": {
+        "role": "primary",
+        "displayName": "Night Primary",
+        "canonical": "#7fd1d8",
+        "tonalRamp": [
+          "oklch(15% 0.040 203)",
+          "oklch(27% 0.065 203)",
+          "oklch(38% 0.081 203)",
+          "oklch(50% 0.081 203)",
+          "oklch(61% 0.081 203)",
+          "oklch(73% 0.065 203)",
+          "oklch(84% 0.040 203)",
+          "oklch(95% 0.016 203)"
+        ]
+      },
+      "night-on-primary": {
+        "role": "neutral",
+        "displayName": "Night On Primary",
+        "canonical": "#06202b",
+        "tonalRamp": [
+          "oklch(15% 0.019 229)",
+          "oklch(27% 0.030 229)",
+          "oklch(38% 0.038 229)",
+          "oklch(50% 0.038 229)",
+          "oklch(61% 0.038 229)",
+          "oklch(73% 0.030 229)",
+          "oklch(84% 0.019 229)",
+          "oklch(95% 0.008 229)"
+        ]
+      },
+      "night-foam": {
+        "role": "neutral",
+        "displayName": "Night Foam",
+        "canonical": "#12324a",
+        "tonalRamp": [
+          "oklch(15% 0.029 244)",
+          "oklch(27% 0.046 244)",
+          "oklch(38% 0.057 244)",
+          "oklch(50% 0.057 244)",
+          "oklch(61% 0.057 244)",
+          "oklch(73% 0.046 244)",
+          "oklch(84% 0.029 244)",
+          "oklch(95% 0.011 244)"
+        ]
+      },
+      "night-hover": {
+        "role": "neutral",
+        "displayName": "Night Hover",
+        "canonical": "#17405a",
+        "tonalRamp": [
+          "oklch(15% 0.032 240)",
+          "oklch(27% 0.051 240)",
+          "oklch(38% 0.064 240)",
+          "oklch(50% 0.064 240)",
+          "oklch(61% 0.064 240)",
+          "oklch(73% 0.051 240)",
+          "oklch(84% 0.032 240)",
+          "oklch(95% 0.013 240)"
+        ]
+      },
+      "night-coral": {
+        "role": "secondary",
+        "displayName": "Night Coral",
+        "canonical": "#ff8f73",
+        "tonalRamp": [
+          "oklch(15% 0.071 35)",
+          "oklch(27% 0.113 35)",
+          "oklch(38% 0.142 35)",
+          "oklch(50% 0.142 35)",
+          "oklch(61% 0.142 35)",
+          "oklch(73% 0.113 35)",
+          "oklch(84% 0.071 35)",
+          "oklch(95% 0.028 35)"
+        ]
+      },
+      "night-slate": {
+        "role": "neutral",
+        "displayName": "Night Slate",
+        "canonical": "#a9c5d1",
+        "tonalRamp": [
+          "oklch(15% 0.017 226)",
+          "oklch(27% 0.028 226)",
+          "oklch(38% 0.035 226)",
+          "oklch(50% 0.035 226)",
+          "oklch(61% 0.035 226)",
+          "oklch(73% 0.028 226)",
+          "oklch(84% 0.017 226)",
+          "oklch(95% 0.007 226)"
+        ]
+      },
+      "night-signal": {
+        "role": "neutral",
+        "displayName": "Night Signal",
+        "canonical": "#ff9b8f",
+        "tonalRamp": [
+          "oklch(15% 0.061 27)",
+          "oklch(27% 0.097 27)",
+          "oklch(38% 0.122 27)",
+          "oklch(50% 0.122 27)",
+          "oklch(61% 0.122 27)",
+          "oklch(73% 0.097 27)",
+          "oklch(84% 0.061 27)",
+          "oklch(95% 0.024 27)"
+        ]
+      },
+      "night-shoreline": {
+        "role": "neutral",
+        "displayName": "Night Shoreline",
+        "canonical": "#1e4257",
+        "tonalRamp": [
+          "oklch(15% 0.028 237)",
+          "oklch(27% 0.044 237)",
+          "oklch(38% 0.055 237)",
+          "oklch(50% 0.055 237)",
+          "oklch(61% 0.055 237)",
+          "oklch(73% 0.044 237)",
+          "oklch(84% 0.028 237)",
+          "oklch(95% 0.011 237)"
+        ]
+      },
+      "night-field-line": {
+        "role": "neutral",
+        "displayName": "Night Field Line",
+        "canonical": "#2d5973",
+        "tonalRamp": [
+          "oklch(15% 0.032 237)",
+          "oklch(27% 0.052 237)",
+          "oklch(38% 0.065 237)",
+          "oklch(50% 0.065 237)",
+          "oklch(61% 0.065 237)",
+          "oklch(73% 0.052 237)",
+          "oklch(84% 0.032 237)",
+          "oklch(95% 0.013 237)"
+        ]
+      },
+      "washi": {
+        "role": "tertiary",
+        "displayName": "Washi",
+        "canonical": "#e9dcc0",
+        "tonalRamp": [
+          "oklch(15% 0.020 86)",
+          "oklch(27% 0.032 86)",
+          "oklch(38% 0.040 86)",
+          "oklch(50% 0.040 86)",
+          "oklch(61% 0.040 86)",
+          "oklch(73% 0.032 86)",
+          "oklch(84% 0.020 86)",
+          "oklch(95% 0.008 86)"
+        ]
+      },
+      "sumi-ink": {
+        "role": "tertiary",
+        "displayName": "Sumi Ink",
+        "canonical": "#1d1a17",
+        "tonalRamp": [
+          "oklch(15% 0.004 67)",
+          "oklch(27% 0.006 67)",
+          "oklch(38% 0.007 67)",
+          "oklch(50% 0.007 67)",
+          "oklch(61% 0.007 67)",
+          "oklch(73% 0.006 67)",
+          "oklch(84% 0.004 67)",
+          "oklch(95% 0.001 67)"
+        ]
+      },
+      "indigo": {
+        "role": "tertiary",
+        "displayName": "Indigo",
+        "canonical": "#173a63",
+        "tonalRamp": [
+          "oklch(15% 0.041 254)",
+          "oklch(27% 0.066 254)",
+          "oklch(38% 0.083 254)",
+          "oklch(50% 0.083 254)",
+          "oklch(61% 0.083 254)",
+          "oklch(73% 0.066 254)",
+          "oklch(84% 0.041 254)",
+          "oklch(95% 0.017 254)"
+        ]
+      },
+      "vermilion": {
+        "role": "tertiary",
+        "displayName": "Vermilion",
+        "canonical": "#a8321b",
+        "tonalRamp": [
+          "oklch(15% 0.079 33)",
+          "oklch(27% 0.126 33)",
+          "oklch(38% 0.158 33)",
+          "oklch(50% 0.158 33)",
+          "oklch(61% 0.158 33)",
+          "oklch(73% 0.126 33)",
+          "oklch(84% 0.079 33)",
+          "oklch(95% 0.032 33)"
+        ]
+      },
+      "on-vermilion": {
+        "role": "tertiary",
+        "displayName": "On Vermilion",
+        "canonical": "#f4ead3",
+        "tonalRamp": [
+          "oklch(15% 0.016 87)",
+          "oklch(27% 0.026 87)",
+          "oklch(38% 0.032 87)",
+          "oklch(50% 0.032 87)",
+          "oklch(61% 0.032 87)",
+          "oklch(73% 0.026 87)",
+          "oklch(84% 0.016 87)",
+          "oklch(95% 0.006 87)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The home headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The page title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sections and cards."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Groups inside a section."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Text and form fields."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, field labels and helper text."
+      },
+      "print-line": {
+        "displayName": "Print Line",
+        "purpose": "The challenge sentence on Events."
+      }
+    },
+    "shadows": [
+      {
+        "name": "resting",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "list rows and grouped settings."
+      },
+      {
+        "name": "card",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "cards and shop items."
+      },
+      {
+        "name": "floating",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "speech bubbles, notices, back to top."
+      }
+    ],
+    "motion": [
+      {
+        "name": "prize-rise",
+        "value": "0.7s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The wheel's prize card."
+      },
+      {
+        "name": "reduce-motion",
+        "value": "1ms",
+        "purpose": "Every animation ends at once under data-still or prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The everyday action.",
+      "html": "<button class=\"ds-main\">Save</button>",
+      "css": ".ds-main{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border:1px solid transparent;border-radius:14px;background:var(--primary);color:var(--primary-foreground);font:500 14px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:all .15s}.ds-main:hover{translate:0 -2px;opacity:.85}.ds-main:active{transform:translateY(1px)}.ds-main:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 50%,transparent)}"
+    },
+    {
+      "name": "Call to Action",
+      "kind": "button",
+      "refersTo": "button-cta",
+      "description": "The one action that matters most on a page.",
+      "html": "<button class=\"ds-cta\">Book a seat</button>",
+      "css": ".ds-cta{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border:1px solid transparent;border-radius:14px;background:var(--cta);color:var(--cta-foreground);font:700 14px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:all .15s}.ds-cta:hover{translate:0 -2px;opacity:.85}.ds-cta:active{transform:translateY(1px)}.ds-cta:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 50%,transparent)}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "A second choice.",
+      "html": "<button class=\"ds-quiet\">Take off</button>",
+      "css": ".ds-quiet{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border:1px solid var(--border);border-radius:14px;background:var(--background);color:var(--foreground);font:500 14px 'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:all .15s}.ds-quiet:hover{translate:0 -2px;background:var(--muted)}.ds-quiet:active{transform:translateY(1px)}.ds-quiet:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 50%,transparent)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Any short answer.",
+      "html": "<input class=\"ds-input\" value=\"Travel stories\">",
+      "css": ".ds-input{min-height:40px;padding:8px 12px;border:1px solid var(--input);border-radius:14px;background:var(--card);color:var(--foreground);font:400 16px 'Be Vietnam Pro',system-ui,sans-serif;outline:none}.ds-input:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 40%,transparent)}"
+    },
+    {
+      "name": "Menu Link",
+      "kind": "nav",
+      "refersTo": "nav-pill-current",
+      "description": "The current page is filled.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-pill ds-on\" href=\"#\">Classes</a><a class=\"ds-pill\" href=\"#\">Shop</a></nav>",
+      "css": ".ds-nav{display:flex;font:600 14px 'Be Vietnam Pro',system-ui,sans-serif}.ds-pill{padding:6px 12px;border-radius:999px;color:var(--foreground);text-decoration:none}.ds-pill:hover{background:var(--accent)}.ds-pill:focus-visible{outline:2px solid var(--ring)}.ds-on{background:var(--secondary);color:var(--primary)}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A piece of work in front of the sea.",
+      "html": "<section class=\"ds-card\"><b>Class reminder</b><p class=\"ds-help\">For classes you booked or teach.</p></section>",
+      "css": ".ds-card{padding:20px;border:1px solid var(--border);border-radius:25.2px;background:var(--card);color:var(--card-foreground);box-shadow:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);font:400 16px 'Be Vietnam Pro',system-ui,sans-serif}.ds-help{margin:4px 0 0;color:var(--muted-foreground);font-size:14px}"
+    },
+    {
+      "name": "Rarity Tag",
+      "kind": "chip",
+      "description": "How rare a shop item is.",
+      "html": "<span class=\"ds-tag\">legendary</span>",
+      "css": ".ds-tag{display:inline-block;padding:2px 8px;border-radius:999px;background:oklch(82.8% .189 84.429);color:oklch(27.9% .077 45.635);font:800 12px/16px 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase}"
+    },
+    {
+      "name": "Print Button",
+      "kind": "button",
+      "refersTo": "print-button",
+      "description": "Events page only.",
+      "html": "<button class=\"ds-print\">Next line</button>",
+      "css": ".ds-print{min-height:44px;padding:6px 20px;border:0;border-radius:999px;background:#a8321b;color:#f4ead3;font:700 16px 'Shippori Mincho B1',serif;cursor:pointer}.ds-print:hover{opacity:.9}.ds-print:active{scale:.97}.ds-print:focus-visible{outline:3px solid #173a63;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Friendly Shore",
+    "overview": "Every screen stands on the same shore in Nha Trang. The sea, its weather and Gió the seagull give a nervous learner somewhere kind to be, and the work itself (book a seat, join a class, spend points) sits on calm white cards in front of it. The scene is lively; the task is plain.\n\nThe scenery is drawn like a woodblock print: flat colour, one ink outline, fish-scale waves. It follows the hour in Nha Trang (dawn, day, sunset, night), and dark mode is the same shore at night, not an inverted page. Events and the Lucky wheel are the two rooms with their own look: an old Japanese sea print in washi, indigo and vermilion.\n\nThe site must read as a student project with its own character, never as an official university product.",
+    "keyCharacteristics": [
+      "Teal for the everyday action, coral for the one that matters most.",
+      "White or deep-navy cards floating over a living sea.",
+      "One rounded, Vietnamese-ready typeface in heavy headings and plain body text.",
+      "Movement that is decoration only, and stops completely when asked.",
+      "Short, plain English for people who are still learning it."
+    ],
+    "rules": [
+      {
+        "name": "The One Coral Rule",
+        "body": "One kind of coral action per view. If two different actions are coral, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rarity Is Sacred Rule",
+        "body": "The five rarity colours mean rarity and nothing else. Never borrow them to decorate.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Sea Rule",
+        "body": "Text keeps at least 4.5:1 in both themes and at every hour of the sky. `tests/theme.test.ts` fails when a token breaks this.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plain Elements Rule",
+        "body": "`h1`, `h2`, `p`, `label`, `input` and `table` are styled in the base layer. Write the plain element first; add classes only for a real difference.",
+        "section": "typography"
+      },
+      {
+        "name": "The Learner's English Rule",
+        "body": "Short words, short sentences. A button names its action (\"Link a personal Google account\"), and an error says what to do next.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Forms Rule",
+        "body": "Pages for filling in or managing (settings, report, appeal, tutor, new class, admin) drop the bottom reef. Play pages keep it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Light Belongs to the Scene Rule",
+        "body": "Glows are for the sun, stars, fire and rare items. An ordinary control never glows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the colour variables, so light, dark and the hour of the sea keep working.",
+      "Do check every animation against Reduce motion: use `useStill()` or `isStill()` from `src/components/still.tsx` in scripts, and keep the finished state visible without movement.",
+      "Do keep touch targets at 44px and test at 320px, 390px and 1280px.",
+      "Do say it in words too when colour, an icon or Gió carries a meaning.",
+      "Do give every action an answer: a spinner, a \"Done\", a new state or a clear error."
+    ],
+    "donts": [
+      "Don't make it look like an official university site; the university has not approved it.",
+      "Don't let movement delay or hide a task, a result, a price or the odds.",
+      "Don't pause an entrance animation to stop movement; it can freeze while still invisible. End it instead.",
+      "Don't use the print colours or Shippori Mincho B1 outside Events, the Lucky wheel and the picture of a shared win. That picture takes the colours only; its words are in Be Vietnam Pro.",
+      "Don't put white text on coral, or a glow on an ordinary control.",
+      "Don't add a new font, icon set or animation library."
+    ]
+  }
+}
