@@ -10,6 +10,7 @@ import { memo, tutorNotes } from '@/lib/memo';
 import { bookedIds, listOpenMeetings, listSignups, type Meeting } from '@/lib/meetings';
 import { attendanceOf, earnedPoints, pointsFrom } from '@/lib/points';
 import { practiceCards } from '@/lib/practice';
+import { anyDue } from '@/lib/word-memory';
 import { nearestClass } from '@/lib/room-clock';
 import { islandLine, tierFor } from '@/lib/island';
 import { RULES } from '@/lib/settle';
@@ -39,7 +40,13 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
   const written = shown && (shown.words || shown.mistakes || shown.practise) ? shown : null;
   const attended = !hosting && mine?.status === 'joined' && (await attendanceOf(id))[user.id];
   const cards = attended ? practiceCards(page?.notes) : [];
-  const [rated, openClasses, booked] = await Promise.all([attended && hasRated(user.id, id), listOpenMeetings(), bookedIds(user.id)]);
+  const [rated, openClasses, booked, finished] = await Promise.all([
+    attended && hasRated(user.id, id),
+    listOpenMeetings(),
+    bookedIds(user.id),
+    // the word reef sends students here when words come back, so the cards are out again then
+    !!mine?.practised_at && cards.length > 0 && anyDue(user.id, id).then((due) => !due),
+  ]);
   const next = nearestClass(openClasses.filter((m) => booked.has(m.id) || m.tutor_id === user.id), new Date().getTime());
   const tutor = await loadProfile(meeting.tutor_id);
   const looks = await looksFor([meeting.tutor_id]);
@@ -115,7 +122,7 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
         notes={hosting ? <NotesForm notes={notes} action={saveNotes.bind(null, id)} /> : page?.notes && <NotesRead notes={page.notes} />}
         chat={page?.chat}
         people={people}
-        practice={cards.length > 0 && <Practice cards={cards} finished={!!mine?.practised_at} finish={practised.bind(null, id)} />}
+        practice={cards.length > 0 && <Practice cards={cards} finished={finished} finish={practised.bind(null, id)} />}
         rated={!!rated}
         rate={attended && !rated && <RateForm action={rateMeeting.bind(null, id)} />}
         ratings={ratings}

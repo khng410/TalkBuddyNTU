@@ -1,6 +1,6 @@
 # Living reef on My classes
 
-Status: **brief approved by the owner on 2026-12-28; not built yet.** Decisions 408-416.
+Status: **brief approved by the owner and built on 2026-12-28, not online yet.** Decisions 408-423.
 
 ## Context
 Last of the three student dashboard releases (decision 378), after Gió's letter and the sea chart, both live. Today a student practises the words of one class once (`signups.practised_at`), and nothing brings those words back, so they are forgotten. The reef gives a reason to return between classes: two minutes, on a phone.

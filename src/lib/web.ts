@@ -50,9 +50,9 @@ export async function attempt(back: string, run: () => Promise<string | void>): 
 
 /**
  * For a list that acts without leaving the page: the answer comes back to the component, which keeps what was ticked.
- * `run` answers with what to say when it worked.
+ * `run` answers with what to say when it worked. `refresh` false leaves the page as it is, for one small step of many.
  */
-export async function answer(where: string, run: () => Promise<string>): Promise<{ error?: string; done?: string }> {
+export async function answer(where: string, run: () => Promise<string>, refresh = true): Promise<{ error?: string; done?: string }> {
   try {
     await assertSessionLive();
     return { done: await run() };
@@ -62,7 +62,7 @@ export async function answer(where: string, run: () => Promise<string>): Promise
     return { error: e.message };
   } finally {
     // after a refusal too: the list may be out of date, which can be why it was refused
-    revalidatePath('/', 'layout');
+    if (refresh) revalidatePath('/', 'layout');
   }
 }
 

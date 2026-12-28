@@ -207,7 +207,7 @@ One centred column, at most 64rem wide (`max-w-5xl`) with 16px sides and 24px ab
 - **Lists of cards:** two columns on a phone, up to four on a laptop for shop items.
 
 ### Named Rules
-**The Quiet Forms Rule.** Pages for filling in or managing (settings, report, appeal, tutor, new class, admin) drop the bottom reef. Play pages keep it.
+**The Quiet Forms Rule.** Pages for filling in or managing (settings, report, appeal, tutor, new class, admin) drop the bottom reef. Play pages keep it, except My classes, which has the student's own word reef.
 
 ## Elevation & Depth
 

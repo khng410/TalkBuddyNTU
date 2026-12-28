@@ -11,6 +11,18 @@ const big = 'h-11 rounded-full px-5 font-bold';
 const task = ({ kind, back }: PracticeCard) =>
   kind === 'mistake' ? (back ? 'Say it correctly, aloud.' : 'Say a correct sentence with this, aloud.') : back ? 'Say it aloud in a sentence. What does it mean?' : 'Say it aloud in a sentence.';
 
+/** The card itself: what to do, the front, and the back once it is shown. */
+export const CardFace = ({ card, shown }: { card: PracticeCard; shown: boolean }) => (
+  // tall enough for a short answer, so the buttons stay under the thumb
+  <div className="min-h-32 py-3">
+    <p className="m-0 text-sm font-semibold">{task(card)}</p>
+    <p className="m-0 mt-2 text-xl font-bold wrap-anywhere">{card.front}</p>
+    {card.back && shown && (
+      <p className="text-primary m-0 mt-2 text-xl font-bold wrap-anywhere"><span className="sr-only">Answer: </span>{card.back}</p>
+    )}
+  </div>
+);
+
 /** One card at a time from the tutor's notes. "Again" puts a card at the back of the pile; the pile ends when every card is known. */
 export function Practice({ cards, finished, finish }: { cards: PracticeCard[]; finished: boolean; finish: () => Promise<{ error?: string }> }) {
   // the pile keeps its own cards, so notes the tutor changes meanwhile do not swap the one being read
@@ -54,14 +66,7 @@ export function Practice({ cards, finished, finish }: { cards: PracticeCard[]; f
         {card ? (
           <>
             <p className="text-muted-foreground m-0 text-sm tabular-nums">{pile.length === 1 ? 'Last card' : `${pile.length} cards left`}</p>
-            {/* tall enough for a short answer, so the buttons stay under the thumb */}
-            <div className="min-h-32 py-3">
-              <p className="m-0 text-sm font-semibold">{task(card)}</p>
-              <p className="m-0 mt-2 text-xl font-bold wrap-anywhere">{card.front}</p>
-              {card.back && shown && (
-                <p className="text-primary m-0 mt-2 text-xl font-bold wrap-anywhere"><span className="sr-only">Answer: </span>{card.back}</p>
-              )}
-            </div>
+            <CardFace card={card} shown={shown} />
           </>
         ) : (
           <div className="flex items-center gap-4">
