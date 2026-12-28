@@ -86,8 +86,8 @@ export const B1: Record<TopicId, Talk> = {
       },
       {
         question: 'Which teacher do you remember best?',
-        starters: ['The teacher I remember best is …', 'What made her special was …'],
-        sample: 'The teacher I remember best is my history teacher from high school. What made her special was the way she told stories. She never just read from the book. I wasn’t good at history, but I never missed her lessons.',
+        starters: ['The teacher I remember best is …', 'What made this teacher special was …'],
+        sample: 'The teacher I remember best is my history teacher from high school. What made this teacher special was the way she told stories. She never just read from the book. I wasn’t good at history, but I never missed her lessons.',
       },
       {
         question: 'How do you study when an exam is coming?',
@@ -142,7 +142,7 @@ export const B1: Record<TopicId, Talk> = {
       {
         question: 'Have you ever believed something online that wasn’t true?',
         starters: ['Yes, I once believed …', 'Now I always …'],
-        sample: 'Yes, I once believed a post about a free concert on the beach. I told all my friends, and we went there, but there was nobody. We felt silly, but we laughed about it. Now I always check another page before I share anything.',
+        sample: 'Yes, I once believed a post about a free concert on the beach. I told all my friends, and we went there, but nobody was there. We felt silly, but we laughed about it. Now I always check another page before I share anything.',
       },
       {
         question: 'Does social media bring you closer to your friends?',
@@ -162,7 +162,7 @@ export const B1: Record<TopicId, Talk> = {
       {
         question: 'Tell me about an old place that you have visited.',
         starters: ['I once visited …', 'It made me think about …'],
-        sample: 'I once visited the old Cham towers in Nha Trang with my class. They are more than a thousand years old, and they stand on a small hill near the river. It made me think about the people who built them without any modern machines.',
+        sample: 'I once visited the old Cham towers in Nha Trang with my class. Some of them are more than a thousand years old, and they stand on a small hill near the river. It made me think about the people who built them without any modern machines.',
       },
       {
         question: 'What was life like when your grandparents were young?',

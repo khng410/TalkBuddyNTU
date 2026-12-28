@@ -80,7 +80,7 @@ function Question({ question, place, moved, last, onNext }: { question: TalkQues
       </div>
       {/* always here, or a screen reader may not read what is put in it */}
       <p role="status" className="sr-only">{recording ? 'Recording.' : sound ? 'Your recording is ready.' : ''}</p>
-      {micOff && <p role="alert" className="error mt-3 mb-0">Your microphone is blocked. Allow it in the browser, or look at the sample answer and go on.</p>}
+      {micOff && <p role="alert" className="error mt-3 mb-0">We can’t use your microphone. Check that the browser allows it, or look at the sample answer and go on.</p>}
       {sound && (
         <div className="mt-5">
           <p className="m-0 mb-2 text-sm font-semibold">Your answer</p>
