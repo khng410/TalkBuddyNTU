@@ -53,7 +53,7 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
         </section>
       )}
       {practise && (
-        <Section title="Practise from your last class" className="flex flex-wrap items-center justify-between gap-3 [&>h2]:mb-0 [&>h2]:w-full">
+        <Section title="Practise from your class" className="flex flex-wrap items-center justify-between gap-3 [&>h2]:mb-0 [&>h2]:w-full">
           <p className="m-0 min-w-0 flex-[1_1_14rem] wrap-anywhere">
             <strong>{practise.topic}</strong>: {practise.cards === 1 ? '1 card' : `${practise.cards} cards`} from your tutor&apos;s notes.
           </p>

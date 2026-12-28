@@ -511,6 +511,8 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 365 | The practice buttons are teal, not coral | Claude | "Send rating" is the one coral action on a finished class |
 | 366 | After rating, a thank-you replaces the form, and every finished class ends with the next booked class or "Find your next class" | Claude, in the plan | The form came back empty, and the next step showed only to those with no points |
 | 367 | While there are cards to practise, the shut "Class notes" card does not show its first words | Claude | They gave the answers away right under the card |
+| 368 | The end of practice shows no number of cards, and the reminder says "your class", not "your last class" | Review findings | The tutor may add lines afterwards, and an older class can be the one left to practise |
+| 369 | The tutor's notes form on the class page shows the same examples as the one in the room | Review finding | Lines in another form make poor cards |
 
 ## Open
 

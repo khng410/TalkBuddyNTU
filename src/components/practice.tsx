@@ -15,7 +15,6 @@ const task = ({ kind, back }: PracticeCard) =>
 export function Practice({ cards, finished, finish }: { cards: PracticeCard[]; finished: boolean; finish: () => Promise<{ error?: string }> }) {
   // the pile keeps its own cards, so notes the tutor changes meanwhile do not swap the one being read
   const [pile, setPile] = useState(finished ? [] : cards);
-  const [total, setTotal] = useState(cards.length);
   const [shown, setShown] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -42,7 +41,6 @@ export function Practice({ cards, finished, finish }: { cards: PracticeCard[]; f
     if (!next.length) void save();
   }
   function restart() {
-    setTotal(cards.length);
     setError('');
     setPile(cards);
     setShown(false);
@@ -70,7 +68,8 @@ export function Practice({ cards, finished, finish }: { cards: PracticeCard[]; f
             <Gull pose="cheer" className="size-16 shrink-0" />
             <p className="m-0">
               <strong className="block text-lg">Well done!</strong>
-              You practised {total === 1 ? 'the card' : `all ${total} cards`} from this class.
+              {/* no number: the tutor may have added lines since */}
+              You finished practising from this class.
             </p>
           </div>
         )}

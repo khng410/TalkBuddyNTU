@@ -38,9 +38,8 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
   const shown = hosting ? notes : (page?.notes ?? null);
   const written = shown && (shown.words || shown.mistakes || shown.practise) ? shown : null;
   const attended = !hosting && mine?.status === 'joined' && (await attendanceOf(id))[user.id];
-  const rated = attended && (await hasRated(user.id, id));
   const cards = attended ? practiceCards(page?.notes) : [];
-  const [openClasses, booked] = await Promise.all([listOpenMeetings(), bookedIds(user.id)]);
+  const [rated, openClasses, booked] = await Promise.all([attended && hasRated(user.id, id), listOpenMeetings(), bookedIds(user.id)]);
   const next = nearestClass(openClasses.filter((m) => booked.has(m.id) || m.tutor_id === user.id), new Date().getTime());
   const tutor = await loadProfile(meeting.tutor_id);
   const looks = await looksFor([meeting.tutor_id]);

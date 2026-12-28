@@ -7,7 +7,7 @@ export type PracticeCard = { kind: 'word' | 'mistake'; front: string; back: stri
 
 const MOST = 20;
 /** Between the two halves of a line, the surest sign first. A time (10:30) or a link is not split. */
-const separators = [/->|=>|→|⇒/, /=/, /:(?!\d|\/\/)/, /\s[-–—]\s/];
+const separators = [/[-=]+>|→|⇒/, /=/, /:(?!\d|\/\/)/, /\s[-–—]\s/];
 
 function split(line: string): [string, string] {
   for (const separator of separators) {

@@ -66,22 +66,16 @@ const Status = ({ status }: { status: SaveStatus }) => (
   </>
 );
 
-const hints: Record<keyof Notes, string> = {
-  words: 'One on each line: boarding pass = thẻ lên máy bay',
-  mistakes: 'One on each line: I go yesterday -> I went yesterday',
-  practise: 'Past tenses, asking questions',
-};
-
 /** The tutor's notes, written while the class runs. Students read them after the class. */
 export function TutorNotes({ meetingId, first }: { meetingId: string; first: Notes }) {
   const { value, change, save, status } = useAutosave(first, (notes, known) => keepTutorNotes(meetingId, notes, known));
   return (
     <div className="grid gap-3 p-1">
       <p className="text-muted-foreground m-0 text-sm">Students see these after the class. When you share your screen, share one window only: your notes, and who asks for help or passes, are on this page.</p>
-      {noteKinds.map(([name, label, Icon]) => (
+      {noteKinds.map(([name, label, Icon, hint]) => (
         <label key={name} className="max-w-none!">
           <span className="flex items-center gap-2"><Icon aria-hidden="true" className="text-primary size-4" /> {label}</span>
-          <textarea className="max-w-none!" rows={3} maxLength={2000} placeholder={hints[name]} value={value[name]} onChange={(e) => change({ ...value, [name]: e.target.value })} onBlur={save} />
+          <textarea className="max-w-none!" rows={3} maxLength={2000} placeholder={hint} value={value[name]} onChange={(e) => change({ ...value, [name]: e.target.value })} onBlur={save} />
         </label>
       ))}
       <Status status={status} />

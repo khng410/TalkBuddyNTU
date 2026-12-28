@@ -18,10 +18,10 @@ type Notes = { words: string; mistakes: string; practise: string };
 export function NotesForm({ notes, action }: { notes?: Notes | null; action?: Action }) {
   return (
     <form action={action}>
-      {noteKinds.map(([name, label, Icon]) => (
+      {noteKinds.map(([name, label, Icon, hint]) => (
         <label key={name} className="max-w-none!">
           <span className="flex items-center gap-2"><Icon aria-hidden="true" className="text-primary size-4" /> {label}</span>
-          <textarea name={name} className="max-w-none!" maxLength={2000} defaultValue={notes?.[name]} />
+          <textarea name={name} className="max-w-none!" maxLength={2000} placeholder={hint} defaultValue={notes?.[name]} />
         </label>
       ))}
       <SubmitButton>Save notes</SubmitButton>

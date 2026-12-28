@@ -20,6 +20,7 @@ describe('practice cards', () => {
     expect(words('I go yesterday -> I went yesterday')).toEqual([['I go yesterday', 'I went yesterday']]);
     expect(words('I go → I went')).toEqual([['I go', 'I went']]);
     expect(words('I go => I went')).toEqual([['I go', 'I went']]);
+    expect(words('I go --> I went\nI go ==> I went')).toEqual([['I go', 'I went'], ['I go', 'I went']]);
     expect(words('bargain: mặc cả')).toEqual([['bargain', 'mặc cả']]);
     expect(words('bargain - mặc cả\nbill – hoá đơn')).toEqual([['bargain', 'mặc cả'], ['bill', 'hoá đơn']]);
   });
