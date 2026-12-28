@@ -808,6 +808,11 @@ html:not(.dark) .sea-sun, .day-rays { right: 17%; }
   .room-video .lk-control-bar .lk-button[data-lk-source='camera']::after { content: 'Camera'; font-size: 0.75rem; }
   .room-video .lk-control-bar .lk-disconnect-button::after { content: 'Leave'; font-size: 0.75rem; }
 }
+/* no room for the words on the narrowest phones. They are the buttons' names for screen readers, so they stay, without a size;
+   the negative margin takes back the gap in front of them */
+@media (max-width: 374px) {
+  .room-video .lk-control-bar .lk-button:is([data-lk-source='microphone'], [data-lk-source='camera'])::after { font-size: 0; margin-left: -0.5rem; }
+}
 /* "Reduce motion" (components/still.tsx) does what the device's own setting does: every animation ends at once, so nothing stays
    half drawn. Pausing would freeze an entrance while it is still unseen, such as the wheel's prize. */
 html[data-still] *, html[data-still] *::before, html[data-still] *::after {

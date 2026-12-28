@@ -517,6 +517,10 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 371 | The question list closes by itself once a question shows; after a refusal it stays open with the typed text | Owner; the refusal part is Claude's | The chat gets its height back at once, and a lost connection loses no words |
 | 372 | The title "Speaking card" is only for screen readers now, and the box's buttons are 44px high | Claude | The buttons say it already; they were 32px |
 | 373 | When the question list closes, the keyboard goes back to "Questions" only if the tutor has not moved on to the chat or the notes | Review finding | On a slow connection the list closed late and took the focus away from someone writing notes |
+| 374 | The room asks for news 3 seconds after the last answer, not every 3 seconds | Claude, in the plan the owner approved | Server actions are sent one at a time; on a slow connection the questions piled up and everything pressed waited behind them |
+| 375 | A tap on a question is sent even while another action is on its way; the last one pressed is shown. "Next speaker" still waits | Claude, in the plan | The tap was dropped without a word; pressing "Next speaker" twice would use up a turn |
+| 376 | When the server cannot be reached, the room and the chat say so and keep the typed text | Claude, in the plan | One tap on a lost connection put the error page in place of the room, video and all |
+| 377 | Under 375px the mic and camera buttons show only their icons; Leave keeps its word | Claude, in the plan | The bar was wider than the screen and cut off Leave and the mic |
 
 ## Open
 
