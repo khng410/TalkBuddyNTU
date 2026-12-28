@@ -538,6 +538,7 @@ Design: `superpowers/specs/2026-12-28-talk-with-gio-design.md`.
 | 385 | The browser picks the English voice itself; the page only asks for the language | Claude | A Mac lists joke voices such as "Bad News" as US English, and picking from the list could choose one |
 | 386 | The coral button is Speak at first, and Next once the student has spoken, opened the sample answer or has a blocked microphone | Claude | One coral action per view, and it always shows the next step |
 | 387 | The other levels wait until the owner has read B1 | Plan | Corrections to B1's tone then apply to all of them |
+| 388 | The B1 texts are approved without changes, and Talk with Gió goes live with B1 alone | Owner | The other levels can follow one at a time |
 
 ## Open
 
