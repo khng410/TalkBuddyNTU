@@ -1,19 +1,23 @@
 import Link from 'next/link';
 import type { Stat } from '@/components/stat-icons';
+import { Practice } from '@/components/practice';
+import { Button } from '@/components/ui/button';
 import { SubmitButton } from '@/components/submit';
 import { Section } from '@/components/section';
 import { loadProfile, type Profile } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
 import { memo, tutorNotes } from '@/lib/memo';
-import { listSignups, type Meeting } from '@/lib/meetings';
+import { bookedIds, listOpenMeetings, listSignups, type Meeting } from '@/lib/meetings';
 import { attendanceOf, earnedPoints, pointsFrom } from '@/lib/points';
+import { practiceCards } from '@/lib/practice';
+import { nearestClass } from '@/lib/room-clock';
 import { islandLine, tierFor } from '@/lib/island';
 import { RULES } from '@/lib/settle';
-import { ranMinutes } from '@/lib/time';
-import { attendanceReport, ratingsFor } from '@/lib/safety';
+import { formatVN, ranMinutes } from '@/lib/time';
+import { attendanceReport, hasRated, ratingsFor } from '@/lib/safety';
 import { looksFor } from '@/lib/shop';
 import { Name } from '../../name';
-import { blockStudent, confirmTicks, rateMeeting, saveNote, saveNotes } from './actions';
+import { blockStudent, confirmTicks, practised, rateMeeting, saveNote, saveNotes } from './actions';
 import { LogbookView, MyNote, NotesForm, NotesRead, RateForm } from './logbook-view';
 
 /** A finished class: what each person sees depends on their part in it. */
@@ -34,6 +38,10 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
   const shown = hosting ? notes : (page?.notes ?? null);
   const written = shown && (shown.words || shown.mistakes || shown.practise) ? shown : null;
   const attended = !hosting && mine?.status === 'joined' && (await attendanceOf(id))[user.id];
+  const rated = attended && (await hasRated(user.id, id));
+  const cards = attended ? practiceCards(page?.notes) : [];
+  const [openClasses, booked] = await Promise.all([listOpenMeetings(), bookedIds(user.id)]);
+  const next = nearestClass(openClasses.filter((m) => booked.has(m.id) || m.tutor_id === user.id), new Date().getTime());
   const tutor = await loadProfile(meeting.tutor_id);
   const looks = await looksFor([meeting.tutor_id]);
   const earned = await earnedPoints(user.id);
@@ -102,20 +110,28 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
         }
         gioTier={tierFor(earned)}
         island={islandLine(earned)}
-        notesHint={written ? [written.words, written.mistakes, written.practise].filter(Boolean).join(' · ') : hosting ? 'Nothing written yet' : 'The tutor wrote no notes'}
+        // under the cards this line would give the answers away
+        notesHint={cards.length ? 'Everything your tutor wrote' : written ? [written.words, written.mistakes, written.practise].filter(Boolean).join(' · ') : hosting ? 'Nothing written yet' : 'The tutor wrote no notes'}
         notesOpen={hosting && !written}
         notes={hosting ? <NotesForm notes={notes} action={saveNotes.bind(null, id)} /> : page?.notes && <NotesRead notes={page.notes} />}
         chat={page?.chat}
         people={people}
-        rate={attended && <RateForm action={rateMeeting.bind(null, id)} />}
+        practice={cards.length > 0 && <Practice cards={cards} finished={!!mine?.practised_at} finish={practised.bind(null, id)} />}
+        rated={!!rated}
+        rate={attended && !rated && <RateForm action={rateMeeting.bind(null, id)} />}
         ratings={ratings}
         pearls={pearls}
         myNote={page && <MyNote note={page.myNote} action={saveNote.bind(null, id)} />}
       />
-      {noPoints && (
-        <p>
-          {noPoints} <Link href="/meetings">Find your next class</Link>
-        </p>
+      {noPoints && <p>{noPoints}</p>}
+      {next ? (
+        <Section title="Your next class">
+          <p className="m-0"><Link href={`/meetings/${next.id}`} className="inline-block py-2.5 font-bold wrap-anywhere">{next.topic}</Link>, {formatVN(next.starts_at)}</p>
+        </Section>
+      ) : (
+        <Button asChild variant="outline" className="my-4 h-11 rounded-full px-5 font-bold">
+          <Link href="/meetings">Find your next class</Link>
+        </Button>
       )}
       {(hosting || (mine && mine.status !== 'held')) && (
         <p><Link href={`/report?meeting=${id}`}>Report a problem with this class</Link></p>

@@ -23,6 +23,12 @@ export async function rate(studentId: string, meetingId: string, stars: number, 
   if (error) throw error.code === '23505' ? new AppError('You already rated this class') : error;
 }
 
+export async function hasRated(studentId: string, meetingId: string) {
+  const { data, error } = await db().from('ratings').select('stars').eq('meeting_id', meetingId).eq('student_id', studentId).maybeSingle();
+  if (error) throw error;
+  return data !== null;
+}
+
 export async function ratingsFor(viewerId: string, meetingId: string) {
   const meeting = await getMeeting(meetingId);
   const viewer = await loadProfile(viewerId);

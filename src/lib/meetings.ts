@@ -159,9 +159,9 @@ export async function restoreStudent(tutorId: string, meetingId: string, student
 }
 
 export async function listSignups(meetingId: string) {
-  const { data, error } = await db().from('signups').select('user_id, status, hold_expires_at, hand_raised_at, mic_allowed, cam_blocked, spoke, from_request, profiles(full_name)').eq('meeting_id', meetingId);
+  const { data, error } = await db().from('signups').select('user_id, status, hold_expires_at, hand_raised_at, mic_allowed, cam_blocked, spoke, from_request, practised_at, profiles(full_name)').eq('meeting_id', meetingId);
   if (error) throw error;
-  return data as unknown as { user_id: string; status: 'held' | 'joined' | 'removed'; hold_expires_at: string | null; hand_raised_at: string | null; mic_allowed: boolean; cam_blocked: boolean; spoke: boolean; from_request: boolean; profiles: { full_name: string } }[];
+  return data as unknown as { user_id: string; status: 'held' | 'joined' | 'removed'; hold_expires_at: string | null; hand_raised_at: string | null; mic_allowed: boolean; cam_blocked: boolean; spoke: boolean; from_request: boolean; practised_at: string | null; profiles: { full_name: string } }[];
 }
 
 /** The ids of the classes this person has a confirmed seat in. */

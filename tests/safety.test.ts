@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { createMeeting, listPastMeetings } from '@/lib/meetings';
-import { attendanceReport, block, listBlocked, rate, ratingsFor, unblock } from '@/lib/safety';
+import { attendanceReport, block, hasRated, listBlocked, rate, ratingsFor, unblock } from '@/lib/safety';
 import { createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({ removeParticipant: vi.fn(async () => {}) }));
@@ -39,7 +39,10 @@ describe('ratings', () => {
     await db().from('signups').insert({ meeting_id: m.id, user_id: absent.id });
     await expect(rate(absent.id, m.id, 5)).rejects.toThrow('attended');
     for (const stars of [0, 6, 2.5]) await expect(rate(m.student.id, m.id, stars)).rejects.toThrow('1 to 5');
+    expect(await hasRated(m.student.id, m.id)).toBe(false);
     await rate(m.student.id, m.id, 4, ' Very patient ');
+    expect(await hasRated(m.student.id, m.id)).toBe(true);
+    expect(await hasRated(absent.id, m.id)).toBe(false);
     await expect(rate(m.student.id, m.id, 1)).rejects.toThrow('already');
   });
 
