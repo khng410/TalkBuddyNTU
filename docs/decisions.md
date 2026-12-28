@@ -522,6 +522,19 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 376 | When the server cannot be reached, the room and the chat say so and keep the typed text | Claude, in the plan | One tap on a lost connection put the error page in place of the room, video and all |
 | 377 | Under 375px the mic and camera buttons show only their icons; Leave keeps its word | Claude, in the plan | The bar was wider than the screen and cut off Leave and the mic |
 
+## Talk with Gió (2026-12-28)
+
+Design: `superpowers/specs/2026-12-28-talk-with-gio-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 378 | No paid AI service | Owner | No money for the $10 credit |
+| 379 | No AI that listens to students | Claude, by a rule set before the test; the owner agreed | Free speech-to-text kept 1 of 10 deliberate mistakes in the owner's voice, twice, and misheard most sentences; the bar was 7 |
+| 380 | Instead: prepared questions, record on the device, listen back, compare with a sample answer | Owner, on Claude's recommendation | Free, private and without a daily limit. Nobody corrects the student; that stays the tutor's part |
+| 381 | Correcting typed text with AI is left for later | Claude, owner agreed | It would allow only about 100 requests a day for the whole site |
+| 382 | The owner or a tutor reads the questions and sample answers before students see them; B1 comes first | Claude | Claude writes them, and learners will copy them |
+| 383 | The test recordings and their transcripts are deleted | Owner | They held a real voice |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
