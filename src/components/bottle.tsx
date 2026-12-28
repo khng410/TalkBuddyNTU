@@ -76,41 +76,50 @@ function Storm() {
   );
 }
 
+/** The red bottle drifting past the lighthouse; in a storm unless `calm`. */
+export function BottleScene({ calm, label, open, onTap, children }: { calm?: boolean; label: string; open?: boolean; onTap: () => void; children?: React.ReactNode }) {
+  return (
+    <div className="sea-scene relative h-64 overflow-hidden bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)]">
+      <Meteors className="top-0 h-2/3" />
+      <Wave className="sea-wave bottom-0 h-20! opacity-60 [animation-duration:13s]" fill="var(--sea-back, var(--sea-top))" />
+
+      <Lighthouse />
+      {!calm && <Storm />}
+
+      <button
+        type="button"
+        data-slot="button"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={onTap}
+        className="bottle-drift focus-visible:ring-ring/50 absolute bottom-4 left-[30%] w-15 cursor-pointer touch-manipulation rounded-xl border-0 bg-transparent p-0 outline-none focus-visible:ring-3 sm:w-19"
+      >
+        <span className="sea-float block">
+          <span className="sea-rock block">
+            <svg viewBox="0 0 80 44" className="block w-full -rotate-12 overflow-visible drop-shadow-[0_0_6px_#ff4d4d]" aria-hidden="true">
+              <path d="M8 10h38q8 0 12 7h10v10H58q-4 7-12 7H8q-6 0-6-12t6-12z" fill="#e5383b" fillOpacity="0.8" stroke="#ff6b6b" strokeWidth="2" />
+              <rect x="68" y="17" width="9" height="10" rx="2" fill="#a9744f" />
+              <rect x="12" y="15" width="30" height="14" rx="2" fill="#fff3d6" />
+              <path d="M18 19h18M18 24h12" stroke="#8a5a3b" strokeWidth="1.500" />
+              <rect x="25" y="14" width="4" height="16" fill="#ffb627" />
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <Wave className="sea-wave -bottom-2 h-10! opacity-90 [animation-direction:reverse] [animation-duration:9s] pointer-events-none" fill="var(--sea-top)" />
+
+      {children}
+    </div>
+  );
+}
+
 /** No classes yet: a red bottle drifts past the lighthouse, and the note in it holds the way on. */
 export function BottleSea() {
   const [open, setOpen] = useState(false);
   return (
     <div className="bg-card my-4 overflow-hidden rounded-2xl border text-center">
-      <div className="sea-scene relative h-64 overflow-hidden bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)]">
-        <Meteors className="top-0 h-2/3" />
-        <Wave className="sea-wave bottom-0 h-20! opacity-60 [animation-duration:13s]" fill="var(--sea-back, var(--sea-top))" />
-
-        <Lighthouse />
-        <Storm />
-
-        <button
-          type="button"
-          data-slot="button"
-          aria-label="Open the message in the bottle"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="bottle-drift focus-visible:ring-ring/50 absolute bottom-4 left-[30%] w-15 cursor-pointer touch-manipulation rounded-xl border-0 bg-transparent p-0 outline-none focus-visible:ring-3 sm:w-19"
-        >
-          <span className="sea-float block">
-            <span className="sea-rock block">
-              <svg viewBox="0 0 80 44" className="block w-full -rotate-12 overflow-visible drop-shadow-[0_0_6px_#ff4d4d]" aria-hidden="true">
-                <path d="M8 10h38q8 0 12 7h10v10H58q-4 7-12 7H8q-6 0-6-12t6-12z" fill="#e5383b" fillOpacity="0.8" stroke="#ff6b6b" strokeWidth="2" />
-                <rect x="68" y="17" width="9" height="10" rx="2" fill="#a9744f" />
-                <rect x="12" y="15" width="30" height="14" rx="2" fill="#fff3d6" />
-                <path d="M18 19h18M18 24h12" stroke="#8a5a3b" strokeWidth="1.500" />
-                <rect x="25" y="14" width="4" height="16" fill="#ffb627" />
-              </svg>
-            </span>
-          </span>
-        </button>
-
-        <Wave className="sea-wave -bottom-2 h-10! opacity-90 [animation-direction:reverse] [animation-duration:9s] pointer-events-none" fill="var(--sea-top)" />
-
+      <BottleScene label="Open the message in the bottle" open={open} onTap={() => setOpen(!open)}>
         {/* the note; the box is always here so screen readers hear it fill */}
         <div aria-live="polite" className="pointer-events-none absolute inset-x-3 top-3 grid justify-items-center">
           {open && (
@@ -121,7 +130,7 @@ export function BottleSea() {
             </div>
           )}
         </div>
-      </div>
+      </BottleScene>
       <div className="grid gap-1 px-4 py-4">
         <p className="m-0 font-semibold">No classes here yet.</p>
         <p className="text-muted-foreground m-0 text-sm">Classes you took part in appear here after they end. Open the bottle to find one.</p>

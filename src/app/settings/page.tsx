@@ -10,6 +10,7 @@ import { setReminder } from '@/lib/reminders';
 import { act, signedIn } from '@/lib/web';
 import { sharesOf } from '@/lib/shares';
 import { DeviceSettings } from './device';
+import { LetterChoice } from './letter';
 import { PersonalAccount } from './link';
 import { Reminder } from './reminder';
 import { SharedWin } from './shared';
@@ -46,6 +47,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       <Group title="Emails" hint={`Sent to ${user.email}${user.personalEmail ? ` and ${user.personalEmail}` : ''}. Cancellations and warnings always arrive.`}>
         <Reminder minutes={user.remindMinutes} save={remind} />
       </Group>
+      <Group title="Gió’s letters" hint="One a week, on My classes, once you have been to a class."><LetterChoice on={user.letterAi === true} /></Group>
       {shares.length > 0 && (
         <Group title="Shared wins" hint="Anyone with the link can see these. A change shows within 5 minutes; Facebook, X and others may keep an old preview.">
           {shares.map(({ item, ...share }) => <SharedWin key={share.id} share={share} item={item} />)}

@@ -130,7 +130,8 @@ npm run dev
 | `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | `devkey` / `devsecret-devsecret-devsecret-devsecret` |
 | `CRON_SECRET` | any long random text |
 
-Optional: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_DEV_URL`, `SITE_URL` (see [Email](#email)).
+Optional: `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_DEV_URL`, `SITE_URL` (see [Email](#email)) and `ANTHROPIC_API_KEY`
+(see [Gió's letters](#giós-letters)).
 
 **Google sign-in.** In Google Cloud Console, create an OAuth client of type "Web application" (consent screen
 "External", scopes `openid`, `email`, `profile`, published) with the redirect URI
@@ -180,6 +181,12 @@ select vault.create_secret('THE-SAME-VALUE-AS-CRON_SECRET', 'cron_secret');
 Cancellations, reminders and warnings are emailed. Online, set `RESEND_API_KEY` and `MAIL_FROM` (an address on your
 verified domain). Locally, set `MAIL_DEV_URL=http://127.0.0.1:54324` and read them there.
 Set `SITE_URL` to the site's address so that the links in emails work.
+
+### Gió's letters
+
+A student who has been to a class gets one letter a week on My classes. With `ANTHROPIC_API_KEY` set, and for students who said
+yes, Claude Haiku 5.5 writes part of it; otherwise the site's own rules do. To cap the cost, buy a small credit in the Claude
+Console, keep auto-reload off and set a monthly limit on the key's workspace. When it runs out, letters go on without AI.
 
 ### First admin
 

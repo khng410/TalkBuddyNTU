@@ -522,6 +522,24 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 376 | When the server cannot be reached, the room and the chat say so and keep the typed text | Claude, in the plan | One tap on a lost connection put the error page in place of the room, video and all |
 | 377 | Under 375px the mic and camera buttons show only their icons; Leave keeps its word | Claude, in the plan | The bar was wider than the screen and cut off Leave and the mic |
 
+## Gió's letter: the first part of the student dashboard (2026-12-28)
+
+Design: `superpowers/specs/2026-12-28-gio-letter-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 378 | No dashboard of tiles and charts. Three releases in one sea scene at the top of My classes: a weekly letter from Gió, then a sea map of classes, then a reef of words | Owner chose the place and all three ideas; the order is Claude's | The owner found the ordinary ideas tedious. The letter comes first because it holds the tips |
+| 379 | The tips are written by paid AI, with a hard limit | Owner | More personal. It reads text only, so it does not depend on the voice listening that failed its test earlier the same day |
+| 380 | Each student is asked once before anything is sent, and can change it in Settings | Owner | Class facts go to another company |
+| 381 | Claude Haiku 5.5, about $0.0007 a letter by estimate; one call per student per week, prepaid credit without auto-reload, a monthly limit | Claude, in the plan the owner approved | The cheapest current Claude model; the limits hold even if the code is wrong |
+| 382 | Our own rules write a letter first, and the AI's words replace it only when they pass the checks | Claude, in the plan | No AI, no credit or a bad answer never breaks the page, and two tabs cannot pay twice |
+| 383 | Numbers are counted by code; a mistake is picked by its number in the tutors' list; the button is made by code | Claude, in the plan | The AI cannot invent a number, a quote or a link there |
+| 384 | Names, emails, private notes, chat, ratings and flags are never sent. Tutors are asked to leave names out of their notes | Claude, in the plan | Tutors' notes are sent as written, so a name could still be in them; the question and the privacy page say so |
+| 385 | The letter is written when the bottle is opened, not by a weekly job, and there is no email about it | Claude, in the plan | Nothing is spent on letters nobody reads |
+| 386 | The site's own font on paper colour, not a handwritten one | Claude | `DESIGN.md` allows no new font |
+| 387 | On later visits this week's letter is folded to its dare, and it is hidden while searching | Claude | The list of classes must stay easy to reach |
+| 388 | The AI is reached through Vercel AI Gateway, not with an Anthropic key. **Not built yet**: the code still calls Anthropic directly. Changes the payment part of 381 | Owner | Vercel includes $5 of AI credit a month, enough for about 7,000 letters by estimate, with no markup. Do not buy credits there: that ends the monthly free credit. Still to check: whether the free credit covers Claude Haiku 5.5. The consent question and the privacy page must name Vercel too |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

@@ -63,6 +63,7 @@ export async function createUser(opts: Opts = {}) {
     remindMinutes: 10,
     streak: 0,
     tickedToday: false,
+    letterAi: null,
   };
 }
 

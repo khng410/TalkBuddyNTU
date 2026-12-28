@@ -21,6 +21,7 @@ export default function Privacy() {
         <li>A photo of your own, if you upload one as your avatar. We keep only a small square copy, until you delete it on your profile page.</li>
         <li>When you want the class reminder email, or that you turned it off. The theme, motion and sound choices in Settings, and your music genre and volume, stay in your browser.</li>
         <li>Your points, shop items, warnings and flags, and a log of actions taken on the site.</li>
+        <li>Gió&apos;s weekly letters to you, and whether you let an AI help write them. Only you see your letters on the site.</li>
         <li>If you share a win: a link to a page for it, and whether it shows your name and avatar, until you delete it in Settings.</li>
         <li>The last day you opened the site while signed in, and how many days in a row, for the 30-day gift.</li>
         <li>Your daily challenge ticks and the day of the last one. A speaking challenge is recorded on your device only and is never sent to us.</li>
@@ -39,9 +40,18 @@ export default function Privacy() {
         <li>The people who run the site can see accounts, activity, ratings, reports and evidence, to run it and to deal with complaints.</li>
       </ul>
 
+      <h2>AI</h2>
+      <p>
+        Only if you say yes, an AI (Claude, by Anthropic) helps write Gió&apos;s weekly letter to you. We send it the topics, languages and levels of
+        your classes, how many you came to, your minutes and turns to speak, your next class, and the words and mistakes your tutors wrote down. We do not send your
+        name, email, private notes or class chat. Tutors are asked to leave names out of their notes, but one could still be in them. You can turn
+        this off in Settings at any time. Anthropic deletes what it receives within 30 days, except where the law or a check for misuse needs it longer.
+      </p>
+
       <h2>Services that handle it for us</h2>
       <p>
-        Google (sign-in), Supabase (database and files, in Singapore), Vercel (website, in Singapore), LiveKit (video) and, for emails, Resend.
+        Google (sign-in), Supabase (database and files, in Singapore), Vercel (website, in Singapore), LiveKit (video), Resend (emails) and, if you
+        allow it, Anthropic (Gió&apos;s letters).
         These services may keep technical records such as your IP address.
       </p>
 
