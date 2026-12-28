@@ -24,6 +24,8 @@ export type Profile = {
   streak: number;
   /** today's challenge already has its tick */
   tickedToday: boolean;
+  /** May the AI read this person's classes to write Gió's letter? null: not asked yet. */
+  letterAi: boolean | null;
 };
 
 export const loadProfile = cache(async (id: string): Promise<Profile> => {
@@ -42,6 +44,7 @@ export const loadProfile = cache(async (id: string): Promise<Profile> => {
     remindMinutes: data.remind_by_email ? data.remind_minutes : null,
     streak: data.streak,
     tickedToday: data.tick_day === dayVN(new Date()),
+    letterAi: data.letter_ai,
   };
 });
 

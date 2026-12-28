@@ -8,7 +8,7 @@ import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
 import { animalFor } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
-import { noteKinds } from './note-kinds';
+import { noNames, noteKinds } from './note-kinds';
 import { Messages } from './room/chat';
 
 /** The look of a finished class. It only draws; logbook.tsx decides who sees what. */
@@ -24,6 +24,7 @@ export function NotesForm({ notes, action }: { notes?: Notes | null; action?: Ac
           <textarea name={name} className="max-w-none!" maxLength={2000} placeholder={hint} defaultValue={notes?.[name]} />
         </label>
       ))}
+      <p className="text-muted-foreground m-0 text-sm">{noNames}</p>
       <SubmitButton>Save notes</SubmitButton>
     </form>
   );

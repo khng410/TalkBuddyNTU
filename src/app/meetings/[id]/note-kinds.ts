@@ -6,3 +6,6 @@ export const noteKinds = [
   ['mistakes', 'Common mistakes', PencilLine, 'One on each line: I go yesterday -> I went yesterday'],
   ['practise', 'What to practise next', Compass, 'Past tenses, asking questions'],
 ] as const;
+
+/** Said wherever a tutor writes notes. */
+export const noNames = 'Please leave out students’ names: these notes can go to an AI that writes students’ weekly letters.';

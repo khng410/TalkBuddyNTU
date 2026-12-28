@@ -3,7 +3,7 @@ import { createSaver, type SaveStatus } from '@/lib/autosave';
 import type { Notes } from '@/lib/memo';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { noteKinds } from '../note-kinds';
+import { noNames, noteKinds } from '../note-kinds';
 import { keepMyNote, keepTutorNotes } from './actions';
 
 // the video room sits outside the notes, so they leave it a way to save them before the page changes
@@ -71,7 +71,7 @@ export function TutorNotes({ meetingId, first }: { meetingId: string; first: Not
   const { value, change, save, status } = useAutosave(first, (notes, known) => keepTutorNotes(meetingId, notes, known));
   return (
     <div className="grid gap-3 p-1">
-      <p className="text-muted-foreground m-0 text-sm">Students see these after the class. When you share your screen, share one window only: your notes, and who asks for help or passes, are on this page.</p>
+      <p className="text-muted-foreground m-0 text-sm">Students see these after the class. When you share your screen, share one window only: your notes, and who asks for help or passes, are on this page. {noNames}</p>
       {noteKinds.map(([name, label, Icon, hint]) => (
         <label key={name} className="max-w-none!">
           <span className="flex items-center gap-2"><Icon aria-hidden="true" className="text-primary size-4" /> {label}</span>

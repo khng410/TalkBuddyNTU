@@ -522,6 +522,33 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 376 | When the server cannot be reached, the room and the chat say so and keep the typed text | Claude, in the plan | One tap on a lost connection put the error page in place of the room, video and all |
 | 377 | Under 375px the mic and camera buttons show only their icons; Leave keeps its word | Claude, in the plan | The bar was wider than the screen and cut off Leave and the mic |
 
+## Gió's letter: the first part of the student dashboard (2026-12-28)
+
+Design: `superpowers/specs/2026-12-28-gio-letter-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 378 | No dashboard of tiles and charts. Three releases in one sea scene at the top of My classes: a weekly letter from Gió, then a sea map of classes, then a reef of words | Owner chose the place and all three ideas; the order is Claude's | The owner found the ordinary ideas tedious. The letter comes first because it holds the tips |
+| 379 | The tips are written by paid AI, with a hard limit | Owner | More personal. It reads text only, so it does not depend on the voice listening that failed its test earlier the same day |
+| 380 | Each student is asked once before anything is sent, and can change it in Settings | Owner | Class facts go to another company |
+| 381 | Claude Haiku 5.5, about $0.0007 a letter by estimate; one call per student per week, prepaid credit without auto-reload, a monthly limit | Claude, in the plan the owner approved | The cheapest current Claude model; the limits hold even if the code is wrong |
+| 382 | Our own rules write a letter first, and the AI's words replace it only when they pass the checks | Claude, in the plan | No AI, no credit or a bad answer never breaks the page, and two tabs cannot pay twice |
+| 383 | Numbers are counted by code; a mistake is picked by its number in the tutors' list; the button is made by code | Claude, in the plan | The AI cannot invent a number, a quote or a link there |
+| 384 | Names, emails, private notes, chat, ratings and flags are never sent. Tutors are asked to leave names out of their notes | Claude, in the plan | Tutors' notes are sent as written, so a name could still be in them; the question and the privacy page say so |
+| 385 | The letter is written when the bottle is opened, not by a weekly job, and there is no email about it | Claude, in the plan | Nothing is spent on letters nobody reads |
+| 386 | The site's own font on paper colour, not a handwritten one | Claude | `DESIGN.md` allows no new font |
+| 387 | **Changed by 397.** On later visits this week's letter is folded to its dare, and it is hidden while searching | Claude | The list of classes must stay easy to reach |
+| 388 | The AI is reached through Vercel AI Gateway, not with an Anthropic key. **Replaced by 389 the same day, never built.** Changes the payment part of 381 | Owner | Vercel includes $5 of AI credit a month, enough for about 7,000 letters by estimate, with no markup. Do not buy credits there: that ends the monthly free credit. Still to check: whether the free credit covers Claude Haiku 5.5. The consent question and the privacy page must name Vercel too |
+| 389 | OpenRouter instead of Vercel AI Gateway | Owner | The owner's choice; the reason was not given. It has the widest choice of cheap models |
+| 390 | Requests may go only to companies that keep nothing and do not train on it; if none can answer, our own letter stays | Claude | Many small companies serve the same model there, with different data rules |
+| 391 | **Replaced by 392 the same day.** Claude Haiku 5.5 ($0.10 / $0.50 per million tokens) for now. The trial also writes the letters with DeepSeek V4.1 Flash (from $0.02 / $0.10), and the owner picks after reading both | Claude | About $0.30 against $0.06 a month for 100 weekly readers, by estimate, so quality should decide |
+| 392 | **Replaced by 393 the same day.** GLM 5.3 free, run by Decart. Claude Haiku 5.5 or DeepSeek V4.1 Flash only if its trial letters are not good enough | Owner | $0, and the only free model there that both keeps no data and supports our answer format (checked 2026-12-28). The limit is 50 requests a day without bought credits; over it, or if the model goes away, our own letter stays |
+| 393 | Back to Vercel AI Gateway with Claude Haiku 5.5, on its free $5 a month | Owner | GLM 5.3 free refused every request of the trial: its shared free capacity was full. Vercel does not say which models the free credit covers, so the trial must show it |
+| 394 | **Changed by 396.** Only Anthropic may answer, and no training on what we send. "Keeps nothing" is no longer promised | Claude | The free tier has no keep-nothing option. Naming one company keeps the privacy page exact: Anthropic deletes within 30 days, with exceptions |
+| 395 | DeepSeek V4.1 Flash (1214) writes the letters | Owner, after reading the trial | The free credit does not cover Claude Haiku. Of six models it does cover, only this one wrote all 10 trial letters; the owner found them good |
+| 396 | Only Baseten, Together AI and Fireworks AI may run it, with no training | Owner agreed, on Claude's proposal | Three US companies, so one can fail. DeepSeek itself, in China, is left out |
+| 397 | The letter is one sheet with a slip to tear off: the dare and its button always stay in view, the words fold away on later visits. The wrong and the right sentence stand on their own lines | Owner asked for a design that fits the real letters; the form is Claude's | Real letters are longer than the first drafts, and the dare was cut to one line |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
