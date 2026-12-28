@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { mincho } from '@/app/print-font';
 import { challengeAction, type Outcome } from '@/app/events/actions';
 import { CARDS } from '@/lib/cards';
@@ -9,12 +9,10 @@ import { quiet } from './beat';
 import { InkSea } from './ink-sea';
 import { useRecorder } from './recorder';
 import { ShareWin } from './share-win';
+import { saveLevel, useSavedLevel } from './speak-level';
 
 /** How long one has to speak for the tick. */
 const SPEAK_SECONDS = 30;
-const LEVEL_KEY = 'speak-level';
-/** The level chosen last time, on this device; the server, which cannot know it, draws B1. */
-const useSavedLevel = () => useSyncExternalStore(() => () => {}, () => localStorage.getItem(LEVEL_KEY) ?? 'B1', () => 'B1');
 const NONE: number[] = [];
 
 /** Seven seals: a wave pressed for each tick, the treasure last. The words above say the same. */
@@ -55,7 +53,7 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
 
   /** Another level is another card, so what was said about the old one is dropped. */
   const choose = (next: string) => {
-    localStorage.setItem(LEVEL_KEY, next);
+    saveLevel(next);
     setLevel(next);
     clear();
     setUsed([]);
