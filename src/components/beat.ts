@@ -49,8 +49,8 @@ export function onHush(stop: () => void) {
 }
 
 const reasons = new Set<string>();
-/** Stops the music and keeps it off until the same `reason` is over: a microphone is open, or a recording plays. */
-export function quiet(reason: 'recording' | 'playback', on: boolean) {
+/** Stops the music and keeps it off until the same `reason` is over: a microphone is open, a recording plays, or Gió speaks. */
+export function quiet(reason: 'recording' | 'playback' | 'voice', on: boolean) {
   if (!on) return void reasons.delete(reason);
   reasons.add(reason);
   hush();
