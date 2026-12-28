@@ -289,6 +289,9 @@ main:has(.room-grid) { max-width: 80rem; }
 /* a speaking card takes its room from the video, so the control bar stays on screen */
 main:has(.room-card) { --room-card-space: 7.25rem; }
 @media (max-width: 639px) { main:has(.room-card) { --room-card-space: 9rem; } }
+/* the student's own turn has a row of buttons as well */
+main:has(.room-turn) { --room-card-space: 10.5rem; }
+@media (max-width: 639px) { main:has(.room-turn) { --room-card-space: 12.25rem; } }
 /* one row over the video: the class's name, then what concerns the whole class */
 .room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .room-title { display: flex; flex: 1; align-items: center; gap: 0.75rem; min-width: 18rem; }

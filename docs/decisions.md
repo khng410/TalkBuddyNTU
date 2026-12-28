@@ -479,6 +479,20 @@ Design: `superpowers/specs/2026-12-23-class-requests-design.md`.
 | 341 | A seat given back by the tutor after a removal brings no automatic flag | Second review agent's finding | The student did not ask for it again and may have booked something else |
 
 
+## Class thread, release 1: in the room (2026-12-28)
+
+Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 342 | Improve before, during and after a class with one thread: questions to prepare, help in the room, practice afterwards. Three releases, the room first | Owner, from four options | A shy student is left alone at all three moments |
+| 343 | An AI speaking mode comes next, as its own project: choose a level and one of 8 topics, a short spoken conversation of about 2 minutes, then feedback | Owner's idea | Practice when no class is open. Replaces Claude's idea of AI tidying the tutor's notes |
+| 344 | On their turn a student can press "Help me" or "Pass this time"; only the tutor is told | Claude, in the plan the owner approved | Passing in front of everyone would be its own embarrassment |
+| 345 | A pass counts as a turn and brings no flag and no lost points | Claude, in the plan | Otherwise the same student would be picked again at once |
+| 346 | The tutor writes the class notes, and a student their private note, in a tab beside the video; both save by themselves | Claude, in the plan | Words and mistakes were forgotten by the end of the class |
+| 347 | Everyone sees the time left; only the tutor sees how long a turn has lasted | Claude, in the plan | A running clock would press a shy speaker |
+| 348 | Booking keeps its two steps for now | Claude, in the plan | An early design decision; look again after a real class |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

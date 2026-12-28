@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { loadProfile } from '@/lib/auth';
 import { joinToken } from '@/lib/livekit';
-import { listChat, memo, myMeetings, saveStudentNote, saveTutorNotes, sendChat } from '@/lib/memo';
+import { listChat, memo, myMeetings, saveStudentNote, saveTutorNotes, sendChat, studentNote } from '@/lib/memo';
 import { createMeeting } from '@/lib/meetings';
 import { endMeeting } from '@/lib/points';
 import { bookAndConfirm, createUser, meetingInput, resetDb, sql } from './helpers';
@@ -87,6 +87,25 @@ describe('chat, notes and memo', () => {
     expect((await memo(m.students[1].id, m.id)).myNote).toBe('');
     expect((await memo(m.tutor.id, m.id)).myNote).toBe('');
     await expect(saveStudentNote(m.students[2].id, m.id, 'x')).rejects.toThrow('took part');
+  });
+
+  test('a booked student writes before the end and finds the same note after it', async () => {
+    const m = await held();
+    await saveStudentNote(m.students[0].id, m.id, 'my idea');
+    expect(await studentNote(m.students[0].id, m.id)).toBe('my idea');
+    expect(await studentNote(m.students[1].id, m.id)).toBe('');
+    const stranger = await createUser();
+    await expect(saveStudentNote(stranger.id, m.id, 'x')).rejects.toThrow('not in this class');
+    await sql(`update signups set status = 'removed' where meeting_id = $1 and user_id = $2`, [m.id, m.students[1].id]);
+    await expect(saveStudentNote(m.students[1].id, m.id, 'x')).rejects.toThrow('not in this class');
+    await m.end();
+    expect((await memo(m.students[0].id, m.id)).myNote).toBe('my idea');
+  });
+
+  test('nobody writes in a cancelled class', async () => {
+    const m = await held();
+    await sql(`update meetings set status = 'cancelled', cancel_reason = 'ill' where id = $1`, [m.id]);
+    await expect(saveStudentNote(m.students[0].id, m.id, 'x')).rejects.toThrow('over');
   });
 
   test('search matches the topic, the tutor notes and your own note, never another person note', async () => {

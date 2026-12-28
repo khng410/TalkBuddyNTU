@@ -20,3 +20,16 @@ export const turnoutNote = (here: number, booked: number, minutesIn: number) =>
   booked > 0 && minutesIn >= 15 && minutesIn <= 30 && here < 0.7 * booked
     ? 'Fewer than 70% are here. You may be able to cancel for poor turnout on the class page.'
     : null;
+
+/** Until the planned end; nothing before the start. */
+export function timeLeft(startsAt: string, lengthMin: number, now: number): string | null {
+  const start = Date.parse(startsAt);
+  if (now < start) return null;
+  const left = Math.ceil((start + lengthMin * MINUTE - now) / MINUTE);
+  return left > 0 ? `${left} min left` : 'Time is up';
+}
+
+export function turnLength(turnAt: string, now: number): string {
+  const seconds = Math.max(0, Math.floor((now - Date.parse(turnAt)) / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}

@@ -1,4 +1,3 @@
-import { BookOpen, Compass, PencilLine } from 'lucide-react';
 import { SeaAnimal } from '@/components/animals';
 import { Fold } from '@/components/fold';
 import { GioPlace } from '@/components/gio-place';
@@ -9,17 +8,12 @@ import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
 import { animalFor } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
+import { noteKinds } from './note-kinds';
 import { Messages } from './room/chat';
 
 /** The look of a finished class. It only draws; logbook.tsx decides who sees what. */
 type Action = (form: FormData) => Promise<void>;
 type Notes = { words: string; mistakes: string; practise: string };
-
-const noteKinds = [
-  ['words', 'Useful words', BookOpen],
-  ['mistakes', 'Common mistakes', PencilLine],
-  ['practise', 'What to practise next', Compass],
-] as const;
 
 export function NotesForm({ notes, action }: { notes?: Notes | null; action?: Action }) {
   return (

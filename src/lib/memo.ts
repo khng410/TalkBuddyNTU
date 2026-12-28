@@ -68,8 +68,17 @@ async function tookPart(userId: string, meetingId: string): Promise<Meeting> {
   return meeting;
 }
 
+/** One's own note, for before and during the class; afterwards it comes with the memo. */
+export async function studentNote(userId: string, meetingId: string): Promise<string> {
+  const { data, error } = await db().from('student_notes').select('text').eq('meeting_id', meetingId).eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return data?.text ?? '';
+}
+
 export async function saveStudentNote(userId: string, meetingId: string, text: string) {
-  await tookPart(userId, meetingId);
+  // before the end anyone booked may write; afterwards only those who came
+  if ((await getMeeting(meetingId))?.status === 'ended') await tookPart(userId, meetingId);
+  else assertNotOver(await inClass(userId, meetingId));
   const { error } = await db().from('student_notes').upsert({ meeting_id: meetingId, user_id: userId, text: text.trim().slice(0, 4000) });
   if (error) throw error;
 }

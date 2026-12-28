@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { setMic } from './mic';
+import { flushNotes } from './notes';
 import { notify } from './notices';
 import { useSetPresence } from './presence';
 import { Waiting } from './waiting';
@@ -108,7 +109,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
           video={choice.camera}
           onDisconnected={(reason) => {
             // leaving on purpose or the class ending goes back to its page; anything else was not meant
-            if (reason === DisconnectReason.CLIENT_INITIATED || reason === DisconnectReason.ROOM_DELETED) return router.push(`/meetings/${meetingId}`);
+            if (reason === DisconnectReason.CLIENT_INITIATED || reason === DisconnectReason.ROOM_DELETED) return void flushNotes().then(() => router.push(`/meetings/${meetingId}`));
             if (reason !== DisconnectReason.PARTICIPANT_REMOVED) return setLost(true);
             setRemoved(true);
             notify('You were removed from this class.');

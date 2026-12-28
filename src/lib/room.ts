@@ -23,8 +23,8 @@ export const lowerHand = (userId: string, meetingId: string) => setHand(userId, 
 type Turn = { card: Card | null; speaker: string | null };
 
 export type RoomState =
-  | (Turn & { host: true; speakerId: string | null; students: { id: string; name: string; handRaisedAt: string | null; micAllowed: boolean; camBlocked: boolean }[]; removed: { id: string; name: string }[] })
-  | (Turn & { host: false; handRaised: boolean; micAllowed: boolean; camBlocked: boolean; yourTurn: boolean });
+  | (Turn & { host: true; speakerId: string | null; sign: 'help' | 'pass' | null; turnAt: string | null; students: { id: string; name: string; handRaisedAt: string | null; micAllowed: boolean; camBlocked: boolean }[]; removed: { id: string; name: string }[] })
+  | (Turn & { host: false; handRaised: boolean; micAllowed: boolean; camBlocked: boolean; yourTurn: boolean; helpAsked: boolean });
 
 /** What the room page shows: everyone to the tutor, only your own seat to a student. */
 export async function roomState(userId: string, meetingId: string): Promise<RoomState> {
@@ -44,11 +44,14 @@ export async function roomState(userId: string, meetingId: string): Promise<Room
     // raised hands first, longest waiting at the top
     students.sort((a, b) => (a.handRaisedAt ?? '9').localeCompare(b.handRaisedAt ?? '9') || a.name.localeCompare(b.name));
     const removed = signups.filter((s) => s.status === 'removed').map((s) => ({ id: s.user_id, name: s.profiles.full_name }));
-    return { ...turn, host: true, speakerId: speaker?.user_id ?? null, students, removed };
+    return { ...turn, host: true, speakerId: speaker?.user_id ?? null, sign: speaker ? (meeting.turn_sign ?? null) : null, turnAt: speaker ? meeting.turn_at : null, students, removed };
   }
   const mine = joined.find((s) => s.user_id === userId);
   if (!mine) throw new AppError('You are not in this class');
-  return { ...turn, host: false, handRaised: !!mine.hand_raised_at, micAllowed: mine.mic_allowed, camBlocked: mine.cam_blocked, yourTurn: speaker?.user_id === userId };
+  // a pass is between the student and the tutor: for the students the turn is simply over
+  const passed = meeting?.turn_sign === 'pass';
+  const yourTurn = !passed && speaker?.user_id === userId;
+  return { ...turn, speaker: passed ? null : turn.speaker, host: false, handRaised: !!mine.hand_raised_at, micAllowed: mine.mic_allowed, camBlocked: mine.cam_blocked, yourTurn, helpAsked: yourTurn && meeting?.turn_sign === 'help' };
 }
 
 async function tutorsRoom(tutorId: string, meetingId: string) {
@@ -57,7 +60,7 @@ async function tutorsRoom(tutorId: string, meetingId: string) {
   return meeting;
 }
 
-async function setCard(meetingId: string, row: { card?: Card | null; speaker_id: string | null }) {
+async function setCard(meetingId: string, row: { card?: Card | null; speaker_id?: string | null; turn_at?: string | null; turn_sign?: null }) {
   const { error } = await db().from('meetings').update(row).eq('id', meetingId);
   if (error) throw error;
 }
@@ -76,12 +79,15 @@ export async function newCard(tutorId: string, meetingId: string, question?: str
     if (meeting.language !== 'English') throw new AppError('Ready cards are in English only. Type your own question.');
     card = pick((CARDS[meeting.level] ?? CARDS.B1).filter((c) => c.question !== meeting.card?.question));
   }
-  await setCard(meetingId, { card, speaker_id: meeting.speaker_id });
+  // the turn is left alone, so a new card cannot hand it back to someone who passed
+  await setCard(meetingId, { card });
+  const { error } = await db().from('meetings').update({ turn_sign: null }).eq('id', meetingId).eq('turn_sign', 'help');
+  if (error) throw error;
 }
 
 export async function clearCard(tutorId: string, meetingId: string) {
   await tutorsRoom(tutorId, meetingId);
-  await setCard(meetingId, { card: null, speaker_id: null });
+  await setCard(meetingId, { card: null, speaker_id: null, turn_at: null, turn_sign: null });
 }
 
 /** Gives the turn to a student in the room with the fewest so far, not the same one twice running. */
@@ -97,5 +103,19 @@ export async function nextSpeaker(tutorId: string, meetingId: string, presentIds
   // ponytail: read then write; only the one tutor deals turns, so nothing competes for this count
   const counted = await db().from('signups').update({ turns: next.turns + 1 }).eq('meeting_id', meetingId).eq('user_id', next.user_id);
   if (counted.error) throw counted.error;
-  await setCard(meetingId, { speaker_id: next.user_id });
+  await setCard(meetingId, { speaker_id: next.user_id, turn_at: new Date().toISOString(), turn_sign: null });
+}
+
+/** The speaker asks the tutor for help, or passes. One update that needs the turn to still be theirs, so a late tap changes nothing. */
+export async function signTurn(userId: string, meetingId: string, sign: 'help' | 'pass') {
+  const { data, error } = await db()
+    .from('meetings')
+    .update({ turn_sign: sign })
+    .eq('id', meetingId)
+    .eq('speaker_id', userId)
+    .in('status', ['scheduled', 'live'])
+    .or('turn_sign.is.null,turn_sign.eq.help')
+    .select('id');
+  if (error) throw error;
+  if (!data.length) throw new AppError('It is not your turn now');
 }

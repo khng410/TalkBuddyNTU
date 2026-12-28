@@ -9,6 +9,7 @@ import type { Deal } from './actions';
 import { colourOf, initial } from './avatar';
 import { CardControls, SpeakingCard } from './card';
 import { Strip } from './strip';
+import { NewMessages, RoomTab } from './tab';
 import { RoomTitle } from './title';
 
 type Props = {
@@ -29,7 +30,9 @@ type Props = {
   tools: React.ReactNode;
   stage: React.ReactNode;
   startsAt: string;
+  minutes: number;
   chat: React.ReactNode;
+  notes: React.ReactNode;
   messages: number;
 };
 
@@ -37,8 +40,8 @@ type Props = {
 const off = 'border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive dark:border-destructive/50 dark:bg-destructive/20';
 
 /** The tutor's room: what concerns the class in the top bar, what concerns people beside the video. */
-export function TutorView({ title, tier, state, locked, screenShare, micsOff, camerasOff, busy, error, act, deal, ready = true, tools, stage, startsAt, chat, messages }: Props) {
-  const [tab, setTab] = useState<'chat' | 'people'>('chat');
+export function TutorView({ title, tier, state, locked, screenShare, micsOff, camerasOff, busy, error, act, deal, ready = true, tools, stage, startsAt, minutes, chat, notes, messages }: Props) {
+  const [tab, setTab] = useState<'chat' | 'people' | 'notes'>('chat');
   const [asking, setAsking] = useState<{ title: string; label: string; action: HostAction } | null>(null);
   // how many messages there were when the chat was last in sight
   const [seen, setSeen] = useState(0);
@@ -77,16 +80,14 @@ export function TutorView({ title, tier, state, locked, screenShare, micsOff, ca
   );
 
   const tabButton = (name: typeof tab, label: React.ReactNode) => (
-    <Button variant={tab === name ? 'default' : 'ghost'} className="h-9 flex-1 gap-2 rounded-lg font-bold" aria-pressed={tab === name} onClick={() => show(name)}>
-      {label}
-    </Button>
+    <RoomTab on={tab === name} onClick={() => show(name)}>{label}</RoomTab>
   );
 
   return (
     <>
       <div className="room-bar">
         <RoomTitle title={title} tier={tier} />
-        <Strip studentIds={students.map((s) => s.id)} startsAt={startsAt} />
+        <Strip studentIds={students.map((s) => s.id)} startsAt={startsAt} minutes={minutes} />
         {tools}
         <Button variant="outline" className={`h-10 rounded-full px-4 ${locked ? off : ''}`} disabled={busy} aria-pressed={locked} title={locked ? 'Let students in again' : 'Keep anyone else out'} onClick={() => act({ type: 'lock', on: !locked })}>
           {locked ? <Lock /> : <LockOpen />}
@@ -116,7 +117,7 @@ export function TutorView({ title, tier, state, locked, screenShare, micsOff, ca
               {tabButton('chat', (
                 <>
                   Chat
-                  {tab !== 'chat' && messages > seen && <span className="bg-cta size-2.5 rounded-full" role="img" aria-label="new messages" />}
+                  {tab !== 'chat' && messages > seen && <NewMessages />}
                 </>
               ))}
               {tabButton('people', (
@@ -125,9 +126,11 @@ export function TutorView({ title, tier, state, locked, screenShare, micsOff, ca
                   {hands > 0 && <span className="bg-cta text-cta-foreground rounded-full px-1.5 text-xs">✋ {hands}</span>}
                 </>
               ))}
+              {tabButton('notes', 'Notes')}
             </div>
-            {/* both stay on the page, so the chat keeps arriving while People is open */}
+            {/* all stay on the page, so the chat keeps arriving and typed notes stay */}
             <div className="room-pane" hidden={tab !== 'chat'}>{chat}</div>
+            <div className="room-pane overflow-y-auto" hidden={tab !== 'notes'}>{notes}</div>
             <div className="room-pane overflow-y-auto" hidden={tab !== 'people'}>
               <h2 className="sr-only">People</h2>
               <p className="text-muted-foreground mt-0 mb-1.5 text-xs font-bold uppercase">Everyone</p>

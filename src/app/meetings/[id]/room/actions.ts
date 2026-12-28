@@ -2,9 +2,9 @@
 import { logRefusal } from '@/lib/audit';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
-import { listChat, sendChat } from '@/lib/memo';
+import { listChat, saveStudentNote, saveTutorNotes, sendChat, type Notes } from '@/lib/memo';
 import { hostAction, type HostAction } from '@/lib/livekit';
-import { clearCard, lowerHand, newCard, nextSpeaker, raiseHand, roomState, type RoomState } from '@/lib/room';
+import { clearCard, lowerHand, newCard, nextSpeaker, raiseHand, roomState, signTurn, type RoomState } from '@/lib/room';
 import { currentUserId } from '@/lib/session';
 
 type Result = { state?: RoomState; error?: string };
@@ -32,6 +32,25 @@ export async function host(meetingId: string, action: HostAction) {
 export async function hand(meetingId: string, raised: boolean) {
   return then(meetingId, (id) => (raised ? raiseHand : lowerHand)(id, meetingId));
 }
+export async function turn(meetingId: string, sign: 'help' | 'pass') {
+  return then(meetingId, (id) => signTurn(id, meetingId, sign === 'pass' ? 'pass' : 'help'));
+}
+
+async function keep(meetingId: string, run: (userId: string) => Promise<unknown>): Promise<{ error?: string }> {
+  try {
+    await run((await requireUser()).id);
+    return {};
+  } catch (e) {
+    return refused(e, meetingId);
+  }
+}
+export async function keepTutorNotes(meetingId: string, notes: Notes) {
+  return keep(meetingId, (id) => saveTutorNotes(id, meetingId, { words: String(notes.words), mistakes: String(notes.mistakes), practise: String(notes.practise) }));
+}
+export async function keepMyNote(meetingId: string, text: string) {
+  return keep(meetingId, (id) => saveStudentNote(id, meetingId, String(text)));
+}
+
 export type Deal = { type: 'new' } | { type: 'own'; question: string } | { type: 'next'; present: string[] } | { type: 'clear' };
 
 export async function card(meetingId: string, deal: Deal) {
