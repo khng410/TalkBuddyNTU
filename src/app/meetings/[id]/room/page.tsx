@@ -1,19 +1,20 @@
 import { ErrorBanner } from '@/components/error-banner';
-import { Section } from '@/components/section';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppError } from '@/lib/errors';
 import { joinToken } from '@/lib/livekit';
 import { getMeeting } from '@/lib/meetings';
+import { studentNote, tutorNotes } from '@/lib/memo';
 import { tierFor } from '@/lib/island';
 import { earnedPoints } from '@/lib/points';
 import { roomState } from '@/lib/room';
 import { signedIn } from '@/lib/web';
-import { Chat } from './chat';
 import { Hand } from './hand';
 import { Notices } from './notices';
 import { TutorRoom } from './panel';
 import { Room } from './room';
+import { StudentSide } from './side';
+import { TimeLeft } from './time-left';
 import { RoomTitle } from './title';
 
 export default async function RoomPage({ params }: { params: Promise<{ id: string }> }) {
@@ -51,12 +52,13 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
   );
 
   if (hosting) {
-    return <TutorRoom ready={meeting.language === 'English'} title={meeting.topic} tier={tier} meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} stage={stage} startsAt={meeting.starts_at} />;
+    return <TutorRoom ready={meeting.language === 'English'} title={meeting.topic} tier={tier} meetingId={id} first={state} locked={meeting.locked} screenShare={meeting.screen_share} micsOff={meeting.mics_off} camerasOff={meeting.cameras_off} stage={stage} startsAt={meeting.starts_at} minutes={meeting.length_min} notes={(await tutorNotes(id)) ?? { words: '', mistakes: '', practise: '' }} />;
   }
   return (
     <>
       <div className="room-bar">
         <RoomTitle title={meeting.topic} tier={tier} />
+        <TimeLeft startsAt={meeting.starts_at} minutes={meeting.length_min} />
         <Notices />
         <Hand meetingId={id} first={state} />
       </div>
@@ -64,9 +66,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
         <div className="room-stage">{stage}</div>
         {/* hidden until the student has joined, like everything else marked in-class */}
         <div className="room-side in-class">
-          <Section title="Chat">
-            <Chat meetingId={id} />
-          </Section>
+          <StudentSide meetingId={id} note={await studentNote(user.id, id)} />
         </div>
       </div>
     </>

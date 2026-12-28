@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { countHere, roomOpensAt, startLabel, turnoutNote } from '@/lib/room-clock';
+import { countHere, roomOpensAt, startLabel, timeLeft, turnLength, turnoutNote } from '@/lib/room-clock';
 
 const start = '2026-12-20T12:00:00Z';
 const at = (min: number) => Date.parse(start) + min * 60_000;
@@ -25,4 +25,16 @@ test('the turnout note shows only from minute 15 to 30 with under 70% here', () 
   expect(turnoutNote(0, 0, 16)).toBeNull();
   expect(turnoutNote(2, 5, 10)).toBeNull();
   expect(turnoutNote(2, 5, 31)).toBeNull();
+});
+
+test('the time left shows from the start until the planned end', () => {
+  expect(timeLeft(start, 45, at(-1))).toBeNull();
+  expect(timeLeft(start, 45, at(0))).toBe('45 min left');
+  expect(timeLeft(start, 45, at(44.5))).toBe('1 min left');
+  expect(timeLeft(start, 45, at(45))).toBe('Time is up');
+});
+
+test('the length of a turn is minutes and seconds, never below zero', () => {
+  expect(turnLength(start, at(1.25))).toBe('1:15');
+  expect(turnLength(start, at(-1))).toBe('0:00');
 });

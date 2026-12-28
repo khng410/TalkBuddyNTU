@@ -4,7 +4,7 @@ import { loadProfile } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { hostAction, joinToken } from '@/lib/livekit';
 import { book, createMeeting } from '@/lib/meetings';
-import { clearCard, newCard, nextSpeaker, raiseHand, lowerHand, roomState } from '@/lib/room';
+import { clearCard, newCard, nextSpeaker, raiseHand, lowerHand, roomState, signTurn } from '@/lib/room';
 import { bookAndConfirm, createUser, inHours, meetingInput, resetDb, sql } from './helpers';
 
 const room = vi.hoisted(() => ({
@@ -184,7 +184,7 @@ describe('room controls', () => {
     const m = await setup();
     await raiseHand(m.student, m.id);
     expect(await roomState(m.host, m.id)).toMatchObject({ host: true, students: [{ id: m.student, micAllowed: true, camBlocked: false }] });
-    expect(await roomState(m.student, m.id)).toEqual({ host: false, handRaised: true, micAllowed: true, camBlocked: false, card: null, speaker: null, yourTurn: false });
+    expect(await roomState(m.student, m.id)).toEqual({ host: false, handRaised: true, micAllowed: true, camBlocked: false, card: null, speaker: null, yourTurn: false, helpAsked: false });
   });
 
   test('joining with an old token has the stored permissions applied again', async () => {
@@ -265,5 +265,52 @@ describe('speaking cards', () => {
     await expect(clearCard(m.student, m.id)).rejects.toThrow('your class');
     await sql(`update meetings set status = 'ended' where id = $1`, [m.id]);
     await expect(newCard(m.host, m.id)).rejects.toThrow('over');
+  });
+
+  test('only the student whose turn it is can ask for help, and only the tutor is told', async () => {
+    const m = await setup();
+    const other = await createUser();
+    await bookAndConfirm(other.id, m.id);
+    await nextSpeaker(m.host, m.id, [m.student]);
+    await expect(signTurn(other.id, m.id, 'help')).rejects.toThrow('not your turn');
+    await signTurn(m.student, m.id, 'help');
+    expect(await roomState(m.host, m.id)).toMatchObject({ sign: 'help', speakerId: m.student, turnAt: expect.any(String) });
+    expect(await roomState(m.student, m.id)).toMatchObject({ helpAsked: true, yourTurn: true });
+    const seen = await roomState(other.id, m.id);
+    expect(seen).toMatchObject({ helpAsked: false, yourTurn: false });
+    expect(seen).not.toHaveProperty('sign');
+    await newCard(m.host, m.id);
+    expect(await roomState(m.host, m.id)).toMatchObject({ sign: null, speakerId: m.student });
+  });
+
+  test('only the tutor and the one who passed know of a pass; a new card does not give it back, and someone else is next', async () => {
+    const m = await setup();
+    const other = await createUser();
+    await bookAndConfirm(other.id, m.id);
+    await nextSpeaker(m.host, m.id, [m.student]);
+    const before = await roomState(other.id, m.id);
+    expect(before.speaker).toBeTruthy();
+    await signTurn(m.student, m.id, 'pass');
+    // a classmate is sent exactly what they were sent before the pass
+    expect(await roomState(other.id, m.id)).toEqual(before);
+    await newCard(m.host, m.id);
+    expect(await roomState(m.host, m.id)).toMatchObject({ sign: 'pass', speakerId: m.student });
+    const mine = await roomState(m.student, m.id);
+    expect(mine).toMatchObject({ speaker: null, yourTurn: false, helpAsked: false });
+    expect(mine).not.toHaveProperty('sign');
+    await expect(signTurn(m.student, m.id, 'help')).rejects.toThrow('not your turn');
+    await nextSpeaker(m.host, m.id, [m.student, other.id]);
+    expect(await roomState(m.host, m.id)).toMatchObject({ sign: null, speakerId: other.id });
+    // a tap that comes after the tutor moved on leaves the next speaker alone
+    await expect(signTurn(m.student, m.id, 'pass')).rejects.toThrow('not your turn');
+    expect(await roomState(other.id, m.id)).toMatchObject({ yourTurn: true });
+  });
+
+  test('a student who was removed during their turn can no longer sign it', async () => {
+    const m = await setup();
+    await nextSpeaker(m.host, m.id, [m.student]);
+    await sql(`update signups set status = 'removed' where meeting_id = $1 and user_id = $2`, [m.id, m.student]);
+    await expect(signTurn(m.student, m.id, 'pass')).rejects.toThrow('not in this class');
+    expect((await sql('select turn_sign from meetings where id = $1', [m.id]))[0].turn_sign).toBeNull();
   });
 });

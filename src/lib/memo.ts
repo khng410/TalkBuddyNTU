@@ -44,10 +44,27 @@ export async function listChat(userId: string, meetingId: string) {
 
 export type Notes = { words: string; mistakes: string; practise: string };
 
-export async function saveTutorNotes(tutorId: string, meetingId: string, notes: Notes) {
-  await ownMeeting(tutorId, meetingId);
+const clipped = (notes: Notes): Notes => {
   const clip = (value: string) => value.trim().slice(0, 2000);
-  const row = { meeting_id: meetingId, words: clip(notes.words), mistakes: clip(notes.mistakes), practise: clip(notes.practise) };
+  return { words: clip(notes.words), mistakes: clip(notes.mistakes), practise: clip(notes.practise) };
+};
+const clippedNote = (text: string) => text.trim().slice(0, 4000);
+
+/**
+ * For the boxes that save by themselves: refuses when the stored text is none of those the box knows, so that a second
+ * tab or device is not written over unseen.
+ */
+// ponytail: read then write; two devices saving in the same instant could still collide. A version column if it ever matters
+function assertKnown(stored: string, known: string[]) {
+  if (!known.includes(stored)) throw new AppError('These notes were changed on another page. Copy what you typed, then reload.');
+}
+
+export async function saveTutorNotes(tutorId: string, meetingId: string, notes: Notes, known?: Notes[]) {
+  await ownMeeting(tutorId, meetingId);
+  const next = clipped(notes);
+  const asText = (n: Notes) => JSON.stringify([n.words, n.mistakes, n.practise]);
+  if (known) assertKnown(asText((await tutorNotes(meetingId)) ?? { words: '', mistakes: '', practise: '' }), [next, ...known.map(clipped)].map(asText));
+  const row = { meeting_id: meetingId, ...next };
   const { error } = await db().from('tutor_notes').upsert(row);
   if (error) throw error;
 }
@@ -68,9 +85,26 @@ async function tookPart(userId: string, meetingId: string): Promise<Meeting> {
   return meeting;
 }
 
-export async function saveStudentNote(userId: string, meetingId: string, text: string) {
-  await tookPart(userId, meetingId);
-  const { error } = await db().from('student_notes').upsert({ meeting_id: meetingId, user_id: userId, text: text.trim().slice(0, 4000) });
+/** One's own note, for before and during the class; afterwards it comes with the memo. */
+export async function studentNote(userId: string, meetingId: string): Promise<string> {
+  const { data, error } = await db().from('student_notes').select('text').eq('meeting_id', meetingId).eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return data?.text ?? '';
+}
+
+export async function saveStudentNote(userId: string, meetingId: string, text: string, known?: string[]) {
+  const meeting = await getMeeting(meetingId);
+  // before the end anyone with a seat may write; afterwards only those who came
+  if (meeting?.status === 'ended') await tookPart(userId, meetingId);
+  else {
+    // a student just removed too: their last words are still on the way, and nobody else reads them
+    const seat = meeting && (await listSignups(meetingId)).find((s) => s.user_id === userId && s.status !== 'held');
+    if (!seat) throw new AppError('You are not in this class');
+    assertNotOver(meeting);
+  }
+  const next = clippedNote(text);
+  if (known) assertKnown(await studentNote(userId, meetingId), [next, ...known.map(clippedNote)]);
+  const { error } = await db().from('student_notes').upsert({ meeting_id: meetingId, user_id: userId, text: next });
   if (error) throw error;
 }
 
@@ -81,9 +115,8 @@ export async function memo(viewerId: string, meetingId: string) {
     listSignups(meetingId),
     chatOf(meetingId),
     tutorNotes(meetingId),
-    db().from('student_notes').select('text').eq('meeting_id', meetingId).eq('user_id', viewerId).maybeSingle(),
+    studentNote(viewerId, meetingId),
   ]);
-  if (mine.error) throw mine.error;
   const students = signups.filter((s) => s.status === 'joined' && attendance[s.user_id]);
   return {
     topic: meeting.topic,
@@ -94,7 +127,7 @@ export async function memo(viewerId: string, meetingId: string) {
     minutes: Math.round(minutesPresent(attendance[viewerId] ?? [], Date.parse(meeting.ended_at!))),
     chat: chatFor(viewerId, meeting.tutor_id, chat),
     notes,
-    myNote: (mine.data?.text as string | undefined) ?? '',
+    myNote: mine,
   };
 }
 

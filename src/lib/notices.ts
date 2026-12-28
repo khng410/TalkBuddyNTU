@@ -4,7 +4,11 @@ import type { RoomState } from './room';
 export function noticesFor(before: RoomState, after: RoomState): string[] {
   if (before.host && after.host) {
     const up = new Set(before.students.filter((s) => s.handRaisedAt).map((s) => s.id));
-    return after.students.filter((s) => s.handRaisedAt && !up.has(s.id)).map((s) => `${s.name} raised a hand.`);
+    const told = after.students.filter((s) => s.handRaisedAt && !up.has(s.id)).map((s) => `${s.name} raised a hand.`);
+    if (after.sign && (after.sign !== before.sign || after.speakerId !== before.speakerId)) {
+      told.push(after.sign === 'help' ? `${after.speaker} would like help.` : `${after.speaker} passed this time.`);
+    }
+    return told;
   }
   if (before.host || after.host) return [];
   const notices: string[] = [];

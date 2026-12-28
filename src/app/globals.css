@@ -289,6 +289,9 @@ main:has(.room-grid) { max-width: 80rem; }
 /* a speaking card takes its room from the video, so the control bar stays on screen */
 main:has(.room-card) { --room-card-space: 7.25rem; }
 @media (max-width: 639px) { main:has(.room-card) { --room-card-space: 9rem; } }
+/* the student's own turn has a row of buttons as well */
+main:has(.room-turn) { --room-card-space: 10.5rem; }
+@media (max-width: 639px) { main:has(.room-turn) { --room-card-space: 12.25rem; } }
 /* one row over the video: the class's name, then what concerns the whole class */
 .room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .room-title { display: flex; flex: 1; align-items: center; gap: 0.75rem; min-width: 18rem; }
@@ -302,7 +305,9 @@ main:has(.room-bar) { overflow-x: clip; }
 .room-hand { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
 .room-hand p { margin: 0; font-size: 0.875rem; }
 /* removed from the class: nothing that needs the person in it (Raise hand, chat, sounds) */
-main:has(.room-removed) .in-class,
+main:has(.room-removed:not(.room-lost)) .in-class,
+/* a lost connection keeps the notes in sight: they may hold words that are not saved yet */
+main:has(.room-lost) .in-class:not(.room-side),
 main:has(.room-removed) .room-hand { display: none; }
 /* what one tab of the tutor's side card holds */
 .room-pane { display: flex; flex-direction: column; min-height: 0; }

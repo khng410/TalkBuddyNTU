@@ -2,13 +2,20 @@
 import { Wave } from '@/components/ocean-scene';
 import { Button } from '@/components/ui/button';
 import type { RoomState } from '@/lib/room';
-import { hand } from './actions';
+import { hand, turn } from './actions';
 import { SpeakingCard } from './card';
+import { notify } from './notices';
 import { useRoomState } from './use-room-state';
 
 export function Hand({ meetingId, first }: { meetingId: string; first: RoomState }) {
   const { state, error, busy, run } = useRoomState(meetingId, first);
   if (state.host) return null;
+  const sign = (how: 'help' | 'pass') =>
+    run(async () => {
+      const result = await turn(meetingId, how);
+      if (!result.error && how === 'pass') notify('You passed. Only your tutor knows.', false);
+      return result;
+    });
   return (
     <>
     <section className="room-hand" aria-live="polite">
@@ -26,7 +33,7 @@ export function Hand({ meetingId, first }: { meetingId: string; first: RoomState
       {state.camBlocked && <p>The tutor turned your camera off.</p>}
     </section>
     {/* a full row of the bar, so it sits right above the video */}
-    <SpeakingCard state={state} className="in-class basis-full" />
+    <SpeakingCard state={state} busy={busy} sign={sign} className="in-class basis-full" />
     </>
   );
 }

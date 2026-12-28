@@ -19,6 +19,9 @@ export type Meeting = {
   status: 'scheduled' | 'live' | 'ended' | 'cancelled';
   card: Card | null;
   speaker_id: string | null;
+  /** when the turn began, and what the speaker told the tutor about it */
+  turn_at: string | null;
+  turn_sign: 'help' | 'pass' | null;
   locked: boolean;
   screen_share: boolean;
   mics_off: boolean;
