@@ -80,7 +80,7 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
         </form>
       )}
       {meetings.length === 0 ? (
-        <Empty title="No classes are planned yet."><Link href="/meetings/requests/new" className="inline-block py-3 font-bold">Ask for a class</Link></Empty>
+        <Empty title="No classes are planned yet."><Link href="/meetings/requests/new" className="inline-block p-3 font-bold">Ask for a class</Link> <Link href="/speak" className="inline-block p-3 font-bold">Talk with Gió now</Link></Empty>
       ) : shown.length === 0 ? (
         <Empty title="No class matches."><Link href="/meetings" className="inline-block p-3">Show all classes</Link> <Link href="/meetings/requests/new" className="inline-block p-3">Ask for a class</Link></Empty>
       ) : (
