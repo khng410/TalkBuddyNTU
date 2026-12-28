@@ -63,11 +63,11 @@ function Sealed({ asked }: { asked: boolean }) {
           <>
             <h2 className="m-0">May an AI help Gió write to you?</h2>
             <p className="m-0 max-w-prose">
-              Gió can look at your classes and tell you what she notices. For that we send some facts to an AI, Claude by Anthropic: your class topics and levels,
+              Gió can look at your classes and tell you what she notices. For that we send some facts to an AI, through a service called OpenRouter: your class topics and levels,
               how often you came, and the words and mistakes your tutors wrote down.
             </p>
             <p className="m-0 max-w-prose">
-              We never send your name, email, private notes or chat. A tutor’s note could still have a name in it. You can change this in Settings.{' '}
+              We never send your name, email, private notes or chat. We use only AI companies that promise not to keep the facts or train on them. A tutor’s note could still have a name in it. You can change this in Settings.{' '}
               <Link href="/privacy">Privacy</Link>
             </p>
             <div className="flex flex-wrap gap-3">

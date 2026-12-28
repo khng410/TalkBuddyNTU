@@ -1,6 +1,6 @@
 # A letter from Gió: design
 
-Date: 2026-12-28. Status: **approved by the owner**, built on branch `gio-letter`. Decisions 378-387. First of three releases; the sea map and the living reef each get their own design.
+Date: 2026-12-28. Status: **approved by the owner**, built on branch `gio-letter`. Decisions 378-392. First of three releases; the sea map and the living reef each get their own design.
 
 ## Why
 Students cannot see how they are doing, and nothing tells them what to do next. The facts are stored but spread over many pages.
@@ -25,6 +25,6 @@ Someone who has not been to a class as a student gets no letter.
 Charts, emails about a letter, writing one again, an admin page, letters in Vietnamese.
 
 ## Before going live
-- **Switch to Vercel AI Gateway (decision 388), not built yet:** in `src/lib/gio-writes.ts` use `baseURL: 'https://ai-gateway.vercel.sh'`, `AI_GATEWAY_API_KEY` and the model `anthropic/claude-haiku-5.5`, and ask for providers that do not train on prompts (`providerOptions.gateway.disallowPromptTraining`). Name Vercel in the consent question and the privacy page; change the variable in `.env.example`, `README.md` and the tests. Do not buy credits: the free $5 a month then stops.
-- The trial: `LETTER_TRIAL=1 npx vitest run tests/letter-trial.test.ts` with a real key writes 10 letters for made-up students. The owner reads them. Bar: no false statement, and at least 8 of 10 good enough to send.
-- Backup, migration 0043, the gateway key in Vercel, then the code.
+- The AI is reached through OpenRouter (decisions 389-392), with the free model GLM 5.3: `OPENROUTER_API_KEY`, only companies that keep nothing.
+- The trial: `LETTER_TRIAL=1 npx vitest run tests/letter-trial.test.ts` with a real key writes 10 letters for made-up students. The owner reads them; if they are not good enough, the same trial runs with a paid model. Bar: no false statement, and at least 8 of 10 good enough to send.
+- Backup, migration 0043, the OpenRouter key in Vercel, then the code.

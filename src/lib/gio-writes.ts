@@ -20,9 +20,10 @@ Fields:
 - dare: one small, clear thing to do aloud this week, in 1 or 2 sentences. It must fit the step you choose.
 - step: what the button under the letter does, one of possible_steps. practise: go through cards from the last class. prepare: get ready for next_class. book: find a class. challenge: today's two-minute challenge.`;
 
-/** Asks the AI for the letter's words. Null on any trouble: the caller has a letter of its own. */
-export async function gioWrites(facts: Facts, steps: StepKind[]): Promise<unknown> {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
+/** Asks the AI, through OpenRouter, for the letter's words. Null on any trouble: the caller has a letter of its own. */
+export async function gioWrites(facts: Facts, steps: StepKind[], model = 'z-ai/glm-5.3:free'): Promise<unknown> {
+  const authToken = process.env.OPENROUTER_API_KEY;
+  if (!authToken) return null;
   const data = {
     last_4_weeks: facts.recent,
     the_4_weeks_before: facts.before,
@@ -35,8 +36,16 @@ export async function gioWrites(facts: Facts, steps: StepKind[]): Promise<unknow
     possible_steps: steps,
   };
   try {
-    const reply = await new Anthropic({ timeout: 12_000, maxRetries: 1 }).messages.parse({
-      model: 'claude-haiku-5-5',
+    const reply = await new Anthropic({
+      baseURL: 'https://openrouter.ai/api',
+      authToken,
+      apiKey: null, // or the library would send OpenRouter an ANTHROPIC_API_KEY it finds
+      timeout: 12_000,
+      maxRetries: 1,
+    }).messages.parse({
+      model,
+      // OpenRouter's own field: only companies that neither keep nor train on what we send, and that can hold to the format
+      ...{ provider: { zdr: true, data_collection: 'deny', require_parameters: true } },
       max_tokens: 4000,
       system: SYSTEM,
       messages: [{ role: 'user', content: JSON.stringify(data) }],

@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import Anthropic from '@anthropic-ai/sdk';
 import { checkLetter, letterBox, openLetter, rulesLetter, setLetterAi, weekOf, type Facts } from '@/lib/letter';
 import { saveStudentNote, saveTutorNotes, sendChat } from '@/lib/memo';
 import { createMeeting } from '@/lib/meetings';
@@ -65,7 +66,7 @@ describe('opening the letter', () => {
   beforeAll(resetDb);
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('ANTHROPIC_API_KEY', 'test');
+    vi.stubEnv('OPENROUTER_API_KEY', 'test');
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(console, 'info').mockImplementation(() => {});
     says();
@@ -104,6 +105,14 @@ describe('opening the letter', () => {
     for (const secret of ['Hiddenname', 'Secretname', me.email, me.id, id, 'my private words', 'my chat words']) expect(sent).not.toContain(secret);
   });
 
+  test('OpenRouter gets its own key only, and may use only companies that keep nothing', async () => {
+    const { me } = await ended(notes);
+    await setLetterAi(me.id, true);
+    await openLetter(me.id);
+    expect(Anthropic).toHaveBeenCalledWith(expect.objectContaining({ baseURL: 'https://openrouter.ai/api', authToken: 'test', apiKey: null }));
+    expect(parse.mock.calls[0][0].provider).toEqual({ zdr: true, data_collection: 'deny', require_parameters: true });
+  });
+
   test('any trouble with the AI leaves our own letter', async () => {
     const trouble: (() => void)[] = [
       () => parse.mockRejectedValue(new Error('no credit')),
@@ -119,7 +128,7 @@ describe('opening the letter', () => {
       await openLetter(me.id);
       expect(await lettersOf(me.id)).toMatchObject([{ by_ai: false, body: { step: 'practise' } }]);
     }
-    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    vi.stubEnv('OPENROUTER_API_KEY', '');
     parse.mockClear();
     const { me } = await ended(notes);
     await setLetterAi(me.id, true);

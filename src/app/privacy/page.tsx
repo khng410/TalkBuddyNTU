@@ -42,16 +42,17 @@ export default function Privacy() {
 
       <h2>AI</h2>
       <p>
-        Only if you say yes, an AI (Claude, by Anthropic) helps write Gió&apos;s weekly letter to you. We send it the topics, languages and levels of
+        Only if you say yes, an AI helps write Gió&apos;s weekly letter to you. We send it the topics, languages and levels of
         your classes, how many you came to, your minutes and turns to speak, your next class, and the words and mistakes your tutors wrote down. We do not send your
         name, email, private notes or class chat. Tutors are asked to leave names out of their notes, but one could still be in them. You can turn
-        this off in Settings at any time. Anthropic deletes what it receives within 30 days, except where the law or a check for misuse needs it longer.
+        this off in Settings at any time. The facts go through OpenRouter, a service that passes them to an
+        AI company. We allow only companies that promise not to keep what they receive or train on it.
       </p>
 
       <h2>Services that handle it for us</h2>
       <p>
         Google (sign-in), Supabase (database and files, in Singapore), Vercel (website, in Singapore), LiveKit (video), Resend (emails) and, if you
-        allow it, Anthropic (Gió&apos;s letters).
+        allow it, OpenRouter and the AI company it uses (Gió&apos;s letters).
         These services may keep technical records such as your IP address.
       </p>
 

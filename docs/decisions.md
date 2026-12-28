@@ -538,7 +538,11 @@ Design: `superpowers/specs/2026-12-28-gio-letter-design.md`.
 | 385 | The letter is written when the bottle is opened, not by a weekly job, and there is no email about it | Claude, in the plan | Nothing is spent on letters nobody reads |
 | 386 | The site's own font on paper colour, not a handwritten one | Claude | `DESIGN.md` allows no new font |
 | 387 | On later visits this week's letter is folded to its dare, and it is hidden while searching | Claude | The list of classes must stay easy to reach |
-| 388 | The AI is reached through Vercel AI Gateway, not with an Anthropic key. **Not built yet**: the code still calls Anthropic directly. Changes the payment part of 381 | Owner | Vercel includes $5 of AI credit a month, enough for about 7,000 letters by estimate, with no markup. Do not buy credits there: that ends the monthly free credit. Still to check: whether the free credit covers Claude Haiku 5.5. The consent question and the privacy page must name Vercel too |
+| 388 | The AI is reached through Vercel AI Gateway, not with an Anthropic key. **Replaced by 389 the same day, never built.** Changes the payment part of 381 | Owner | Vercel includes $5 of AI credit a month, enough for about 7,000 letters by estimate, with no markup. Do not buy credits there: that ends the monthly free credit. Still to check: whether the free credit covers Claude Haiku 5.5. The consent question and the privacy page must name Vercel too |
+| 389 | OpenRouter instead of Vercel AI Gateway | Owner | The owner's choice; the reason was not given. It has the widest choice of cheap models |
+| 390 | Requests may go only to companies that keep nothing and do not train on it; if none can answer, our own letter stays | Claude | Many small companies serve the same model there, with different data rules |
+| 391 | **Replaced by 392 the same day.** Claude Haiku 5.5 ($0.10 / $0.50 per million tokens) for now. The trial also writes the letters with DeepSeek V4.1 Flash (from $0.02 / $0.10), and the owner picks after reading both | Claude | About $0.30 against $0.06 a month for 100 weekly readers, by estimate, so quality should decide |
+| 392 | GLM 5.3 free, run by Decart. Claude Haiku 5.5 or DeepSeek V4.1 Flash only if its trial letters are not good enough | Owner | $0, and the only free model there that both keeps no data and supports our answer format (checked 2026-12-28). The limit is 50 requests a day without bought credits; over it, or if the model goes away, our own letter stays |
 
 ## Open
 
