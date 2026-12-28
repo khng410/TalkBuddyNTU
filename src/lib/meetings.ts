@@ -4,7 +4,7 @@ import { loadProfile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 
-export type MeetingInput = { topic: string; language: string; level: string; startsAt: Date; lengthMin: number; seats: number; about?: string; /** one on each line */ questions?: string };
+export type MeetingInput = { topic: string; language: string; level: string; startsAt: Date; lengthMin: number; seats: number; about?: string; /** one on each line; left out, the stored ones stay */ questions?: string };
 
 export type Meeting = {
   id: string;
@@ -60,7 +60,7 @@ export function classDetails(input: Pick<MeetingInput, 'about' | 'lengthMin' | '
   const questions = [...new Set((input.questions ?? '').split('\n').map((q) => q.trim()).filter(Boolean))];
   if (questions.length > 5) throw new AppError('Write at most 5 questions, one on each line');
   if (questions.some((q) => q.length > 200)) throw new AppError('Keep each question to 200 characters, one on each line');
-  return { about, length_min: input.lengthMin, seats: input.seats, questions };
+  return { about, length_min: input.lengthMin, seats: input.seats, ...(input.questions !== undefined && { questions }) };
 }
 
 const toRow = (input: MeetingInput) => ({ ...classFacts(input), ...classDetails(input) });

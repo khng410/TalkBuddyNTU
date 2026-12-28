@@ -3,6 +3,15 @@ const MINUTE = 60_000;
 /** When the room opens: 10 minutes before the start. */
 export const roomOpensAt = (startsAt: string) => Date.parse(startsAt) - 10 * MINUTE;
 
+/** The class to go to now, from a list with the soonest first. */
+export function nearestClass<T extends { starts_at: string; length_min: number; status: string }>(classes: T[], now: number): T | undefined {
+  // one that never ran stays in the list for a while
+  const next = classes.find((m) => now < Date.parse(m.starts_at) + m.length_min * MINUTE);
+  if (next && now >= roomOpensAt(next.starts_at)) return next;
+  // one that runs late, while no other room is open
+  return classes.find((m) => m.status === 'live') ?? next;
+}
+
 export function startLabel(startsAt: string, now: number): string {
   const min = Math.round((now - Date.parse(startsAt)) / MINUTE);
   if (min < 0) return `Starts in ${-min} min`;

@@ -52,6 +52,8 @@ describe('meetings', () => {
     await expect(save('x'.repeat(201))).rejects.toThrow('200');
     await save(`1\n2\n3\n4\n${'x'.repeat(200)}`);
     expect(await questions(id)).toHaveLength(5);
+    await updateMeeting(t.id, id, meetingInput());
+    expect(await questions(id)).toHaveLength(5); // a form that has no such box
     await save('');
     expect(await questions(id)).toEqual([]);
   });

@@ -500,6 +500,10 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 354 | Questions for a class made from a request are saved just after the class is made, without changing the database function. If that one save fails, the class still stands and the tutor adds them on the class page | Claude | No new migration; the students are already booked by then |
 | 355 | "Enter the room" first saves what was typed in My notes | Claude | Otherwise the room could start from older notes and refuse the newer ones |
 | 356 | When the tutor's own room is open, "Host a new class" is no longer coral on the Classes page | Claude | One coral action at a time: entering the class comes first |
+| 357 | If the notes cannot be saved, "Enter the room" warns first; a second tap goes in anyway | Review agent's finding | The text was dropped without a word, but nobody should be kept out of their class |
+| 358 | A notes box nobody has typed in takes the newer text when it arrives, for example after Back | Review agent's finding | It showed old notes and then refused new ones |
+| 359 | In the tutor's room the Chat, People and Notes card keeps at least 18rem on short screens and the column scrolls; long questions show two lines in the list | Review agent's finding | The class questions squeezed Notes and People to nothing |
+| 360 | The Classes page left open past the opening time keeps two coral buttons for a tutor until it is reloaded | Claude | Only a colour; not worth more code |
 
 ## Open
 

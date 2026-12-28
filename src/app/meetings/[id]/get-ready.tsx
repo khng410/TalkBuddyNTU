@@ -37,7 +37,7 @@ export async function GetReady({ meeting, userId }: { meeting: Meeting; userId: 
         <div className="mt-6">
           <h3 className="mb-2">My notes</h3>
           {/* the box brings a little room for its ring; here it lines up with the text above */}
-          <div className="-mx-1"><MyNotes meetingId={meeting.id} first={await studentNote(userId, meeting.id)} rows={5} hint="Only you can read this. You also see it in the room and after the class." /></div>
+          <div className="-mx-1"><MyNotes meetingId={meeting.id} first={await studentNote(userId, meeting.id)} rows={5} hint="Only you can read this. You see it in the room too, and after the class if you came." /></div>
         </div>
       )}
     </Section>

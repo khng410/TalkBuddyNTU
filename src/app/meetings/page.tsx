@@ -12,7 +12,7 @@ import { animalFor, seatsLeft } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
 import { countRequests } from '@/lib/requests';
 import { signedIn } from '@/lib/web';
-import { roomOpensAt } from '@/lib/room-clock';
+import { nearestClass, roomOpensAt } from '@/lib/room-clock';
 import { RoomDoor } from './[id]/room-door';
 import { Head } from './head';
 
@@ -22,8 +22,7 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
   const [meetings, everyPast, booked, requests] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id), bookedIds(user.id), countRequests()]);
   const mine = meetings.filter((m) => booked.has(m.id) || m.tutor_id === user.id);
   const now = new Date().getTime();
-  // the nearest class that is not over: one that ran late, or never ran, stays in the list for a while
-  const next = mine.find((m) => m.status === 'live' || now < Date.parse(m.starts_at) + m.length_min * 60_000);
+  const next = nearestClass(mine, now);
   const doorOpen = !!next && now >= roomOpensAt(next.starts_at);
   const { rows: past, page, pages } = paged(everyPast, asked, 10);
   const filters = [

@@ -101,7 +101,8 @@ export function CardControls({ state, busy, deal, ready, questions }: { state: R
               return (
                 <li key={q}>
                   <button type="button" aria-pressed={showing} onClick={() => !busy && !showing && deal({ type: 'own', question: q })} className={`focus-visible:ring-ring/50 min-h-11 w-full rounded-lg border px-3 py-2 text-left text-sm font-semibold wrap-anywhere outline-none focus-visible:ring-3 focus-visible:ring-inset ${showing ? 'bg-accent border-primary' : 'hover:bg-muted cursor-pointer'}`}>
-                    {q}
+                    {/* a long one shows in full on the card */}
+                    <span className="line-clamp-2">{q}</span>
                   </button>
                 </li>
               );

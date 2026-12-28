@@ -46,6 +46,11 @@ function useAutosave<T>(first: T, send: (value: T, known: T[]) => Promise<{ erro
     };
   }, [saver, router]);
 
+  // Back shows the page as it was first loaded, and the newer text follows
+  useEffect(() => {
+    saver.adopt(first, setValue);
+  }, [saver, first]);
+
   const change = (next: T) => {
     setValue(next);
     saver.change(next);

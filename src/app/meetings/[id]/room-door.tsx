@@ -19,6 +19,7 @@ export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string
     return () => clearInterval(timer);
   }, []);
   const router = useRouter();
+  const [warned, setWarned] = useState(false);
   const room = `/meetings/${meetingId}/room`;
   const opens = roomOpensAt(startsAt);
   if (now < opens) {
@@ -29,18 +30,22 @@ export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string
     );
   }
   return (
+    <>
+    {warned && <p role="alert" className="error m-0 w-full">Your notes are not saved. Copy them first, or tap again to enter without them.</p>}
     <Button asChild className={look}>
       <Link
         href={room}
         onNavigate={(e) => {
-          if (!unsavedNotes()) return;
+          // told once already: the second tap goes in anyway
+          if (warned || !unsavedNotes()) return;
           // the room must find the words typed a moment ago, or its own box would start from older ones
           e.preventDefault();
-          void flushNotes().then(() => router.push(room));
+          void flushNotes().then((saved) => (saved ? router.push(room) : setWarned(true)));
         }}
       >
         <Video /> Enter the room
       </Link>
     </Button>
+    </>
   );
 }

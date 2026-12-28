@@ -9,6 +9,7 @@ export type SaveStatus = { text: string; problem: boolean };
  * `send` also gets the texts the server may hold if nobody else has written: the last one it confirmed, and any sent without an answer.
  */
 export function createSaver<T>(first: T, send: (value: T, known: T[]) => Promise<{ error?: string }>, onStatus: (status: SaveStatus) => void) {
+  let start = first;
   let latest = first;
   let known = [first];
   let kept = first;
@@ -49,7 +50,14 @@ export function createSaver<T>(first: T, send: (value: T, known: T[]) => Promise
     save,
     unsaved: () => latest !== kept,
     /** whether anything typed here has been saved */
-    wrote: () => kept !== first,
+    wrote: () => kept !== start,
+    /** Takes the text the server now holds, unless this box was written in; `show` then puts it in the box. */
+    adopt(value: T, show: (value: T) => void) {
+      if (latest !== kept || kept !== start) return;
+      start = latest = kept = value;
+      known = [value];
+      show(value);
+    },
     change(value: T) {
       latest = value;
       onStatus({ text: '', problem: false });

@@ -113,7 +113,7 @@ export async function hostRequest(tutorId: string, id: string, input: { about?: 
   if (tutor.tutorStatus !== 'approved' || !tutor.isActive) throw new AppError('Only an approved tutor can do this');
   const { about, length_min, seats, questions } = classDetails(input);
   const meeting = await rpc<string>('host_request', { p_tutor: tutorId, p_request: real(id), p_about: about, p_length: length_min, p_seats: seats });
-  if (questions.length) {
+  if (questions?.length) {
     const { error } = await db().from('meetings').update({ questions }).eq('id', meeting);
     // the class is made and everyone is booked, so this must not look like a failure; the tutor can add them on the class page
     if (error) console.error('questions of a hosted request not saved', meeting, error);
