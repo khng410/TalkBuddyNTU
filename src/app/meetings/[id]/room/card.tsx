@@ -86,6 +86,7 @@ export function CardControls({ state, busy, deal, ready, questions }: { state: R
   const [question, setQuestion] = useState('');
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   // something in the list was used, so the keyboard goes back to the button once the list has closed
   const used = useRef(false);
   const showing = state.card?.question;
@@ -100,7 +101,9 @@ export function CardControls({ state, busy, deal, ready, questions }: { state: R
   useEffect(() => {
     if (open || !used.current) return;
     used.current = false;
-    opener.current?.focus();
+    // not for someone who went on to the chat or the notes while the answer was on its way
+    const at = document.activeElement;
+    if (!at || at === document.body || list.current?.contains(at)) opener.current?.focus();
   }, [open]);
   const use = (d: Deal) => {
     used.current = true;
@@ -126,7 +129,7 @@ export function CardControls({ state, busy, deal, ready, questions }: { state: R
           Questions <ChevronDown aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </Button>
       </div>
-      <div id="room-questions" hidden={!open} className="mt-3">
+      <div ref={list} id="room-questions" hidden={!open} className="mt-3">
         {questions.length > 0 && (
           <ul aria-label="Class questions" className="m-0 grid max-h-48 list-none gap-1 overflow-y-auto p-0">
             {questions.map((q) => (
