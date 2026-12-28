@@ -184,6 +184,31 @@ export async function listOpenMeetings() {
   return data as (Meeting & { profiles: { full_name: string } })[];
 }
 
+/** Planned classes for one student, soonest first: `booked`, and `open`, where they could take a seat (as in the database's book()). */
+// ponytail: leaves out the first hours when only priority holders may book; those classes count as open here
+export async function classesFor(userId: string) {
+  const [meetings, own, blocks] = await Promise.all([
+    listOpenMeetings(),
+    db().from('signups').select('meeting_id, status').eq('user_id', userId),
+    db().from('blocks').select('tutor_id').eq('student_id', userId),
+  ]);
+  if (own.error ?? blocks.error) throw own.error ?? blocks.error;
+  const planned = meetings.filter((m) => Date.parse(m.starts_at) + m.length_min * 60_000 > Date.now());
+  const mine = new Map(own.data!.map((s) => [s.meeting_id as string, s.status as string]));
+  const blockedBy = new Set(blocks.data!.map((b) => b.tutor_id as string));
+  const others = planned.filter((m) => m.tutor_id !== userId && !blockedBy.has(m.tutor_id) && !['joined', 'removed'].includes(mine.get(m.id) ?? ''));
+  // the same count as seats_taken() in the database, for all of them in one question
+  const taken = await db()
+    .from('signups')
+    .select('meeting_id')
+    .in('meeting_id', others.map((m) => m.id))
+    .or(`status.eq.joined,and(status.eq.held,hold_expires_at.gt.${new Date().toISOString()})`);
+  if (taken.error) throw taken.error;
+  const count = new Map<string, number>();
+  for (const s of taken.data) count.set(s.meeting_id, (count.get(s.meeting_id) ?? 0) + 1);
+  return { booked: planned.filter((m) => mine.get(m.id) === 'joined'), open: others.filter((m) => (count.get(m.id) ?? 0) < m.seats) };
+}
+
 /** Finished meetings this person hosted or signed up for, newest first. */
 export async function listPastMeetings(userId: string) {
   const mine = await db().from('signups').select('meeting_id').eq('user_id', userId).neq('status', 'held');

@@ -3,53 +3,82 @@ import { BottleSea } from '@/components/bottle';
 import { Empty } from '@/components/empty';
 import { GioLetter } from '@/components/gio-letter';
 import { Pager } from '@/components/pager';
+import { SeaChart } from '@/components/sea-chart';
 import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
 import { letterBox } from '@/lib/letter';
 import { myMeetings } from '@/lib/memo';
+import { classesFor } from '@/lib/meetings';
 import { paged } from '@/lib/paging';
+import { place, samePlace, seaChart } from '@/lib/sea-chart';
 import { formatVN } from '@/lib/time';
 import { signedIn } from '@/lib/web';
+import { ListStart } from './list-start';
 
-export default async function MyMeetings({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+/** An address can repeat a word (?q=a&q=b), and then it comes as a list. */
+const word = (value?: string | string[]) => (typeof value === 'string' ? value : '');
+
+export default async function MyMeetings({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await signedIn();
-  const { q = '', page: asked } = await searchParams;
-  const [found, letters] = await Promise.all([myMeetings(user.id, q), letterBox(user.id)]);
-  const { rows: meetings, page, pages } = paged(found, asked, 20);
+  const params = await searchParams;
+  const q = word(params.q);
+  const [all, letters, planned] = await Promise.all([
+    myMeetings(user.id, q),
+    letterBox(user.id),
+    // the chart is an extra: without it the list still opens
+    q ? null : classesFor(user.id).catch((e) => (console.error('sea chart', e), null)),
+  ]);
+  const been = all.filter((m) => m.tutor_id !== user.id);
+  // an island was tapped: only the classes this student came to there
+  const spot = q ? null : place({ language: word(params.language), level: word(params.level) });
+  const { rows: meetings, page, pages } = paged(spot ? been.filter((m) => samePlace(place(m), spot)) : all, word(params.page), 20);
+  const chart = planned && seaChart(been, planned.booked, planned.open);
+  const open = spot && chart?.coasts.find((c) => c.language === spot.language)?.cells.find((c) => c.level === spot.level)?.open;
+  const filters = new URLSearchParams(q ? { q } : spot ?? {}).toString();
   return (
     <>
       <h1>My classes</h1>
       {/* looking for a class: the letter would only push the answer down */}
       {letters && !q && page === 1 && <GioLetter key={letters.current?.week ?? 'sealed'} {...letters} name={user.fullName || 'friend'} asked={user.letterAi !== null} />}
+      {chart && page === 1 && <SeaChart {...chart} here={spot} />}
       <form className="row">
         <input type="search" name="q" defaultValue={q} aria-label="Search topics and notes" placeholder="Search topics and notes" className="w-60" />
         <SubmitButton>Search</SubmitButton>
       </form>
-      {meetings.length === 0 ? (
-        q ? (
-          <Empty title="Nothing matches.">
-            <Link href="/my-meetings">Show all</Link>
-          </Empty>
+      <ListStart place={spot ? `${spot.language} ${spot.level}` : ''}>
+        {spot && (
+          <div className="mt-6 mb-3 flex flex-wrap items-center gap-x-5">
+            <h2 className="m-0 py-2">Your {spot.language} {spot.level} classes</h2>
+            <Link href="/my-meetings#classes" className="py-3">Show all</Link>
+            {open && <Link href={open.href} className="py-3">{open.count === 1 ? '1 open class' : `${open.count} open classes`} at this level</Link>}
+          </div>
+        )}
+        {meetings.length === 0 ? (
+          q || spot ? (
+            <Empty title="Nothing matches.">
+              <Link href="/my-meetings">Show all</Link>
+            </Empty>
+          ) : (
+            <>
+              <BottleSea />
+              <p className="text-center">
+                <Link href="/meetings" className="font-bold">Find a class</Link>
+              </p>
+            </>
+          )
         ) : (
-          <>
-            <BottleSea />
-            <p className="text-center">
-              <Link href="/meetings" className="font-bold">Find a class</Link>
-            </p>
-          </>
-        )
-      ) : (
-        <ul>
-          {meetings.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Link href={`/meetings/${m.id}`}>{m.topic}</Link>
-              <Badge variant="secondary">{m.language}</Badge>
-              <span className="text-muted-foreground text-sm">{formatVN(m.starts_at)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Pager base={q ? `/my-meetings?q=${encodeURIComponent(q)}` : '/my-meetings'} page={page} pages={pages} />
+          <ul>
+            {meetings.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Link href={`/meetings/${m.id}`}>{m.topic}</Link>
+                <Badge variant="secondary">{m.language}</Badge>
+                <span className="text-muted-foreground text-sm">{formatVN(m.starts_at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </ListStart>
+      <Pager base={filters ? `/my-meetings?${filters}` : '/my-meetings'} page={page} pages={pages} />
     </>
   );
 }

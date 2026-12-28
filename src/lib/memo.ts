@@ -147,13 +147,13 @@ export async function myMeetings(userId: string, query: string) {
   if (!ids.length) return [];
   const { data, error } = await db()
     .from('meetings')
-    .select('id, topic, language, starts_at, tutor_notes(words, mistakes, practise)')
+    .select('id, tutor_id, topic, language, level, starts_at, tutor_notes(words, mistakes, practise)')
     .in('id', ids)
     .eq('status', 'ended')
     .order('starts_at', { ascending: false })
     .limit(200);
   if (error) throw error;
-  const rows = data as unknown as { id: string; topic: string; language: string; starts_at: string; tutor_notes: Notes | null }[];
+  const rows = data as unknown as { id: string; tutor_id: string; topic: string; language: string; level: string; starts_at: string; tutor_notes: Notes | null }[];
   const wanted = query.trim().toLowerCase();
   const notes = new Map(mine.data!.map((n) => [n.meeting_id, n.text as string]));
   return rows.filter((m) =>

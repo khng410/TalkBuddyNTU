@@ -549,6 +549,15 @@ Design: `superpowers/specs/2026-12-28-gio-letter-design.md`.
 | 396 | Only Baseten, Together AI and Fireworks AI may run it, with no training | Owner agreed, on Claude's proposal | Three US companies, so one can fail. DeepSeek itself, in China, is left out |
 | 397 | The letter is one sheet with a slip to tear off: the dare and its button always stay in view, the words fold away on later visits. The wrong and the right sentence stand on their own lines | Owner asked for a design that fits the real letters; the form is Claude's | Real letters are longer than the first drafts, and the dare was cut to one line |
 | 398 | The letter greets with the full name | Owner | Google gives only the full name, in the order each person typed it, so the last word can be a family or middle name: it said "Dear Gia" to Khánh Nguyễn Gia |
+| 399 | The sea map is a sea chart: each language a coast, the levels out to sea, islands that grow with classes attended (`docs/superpowers/specs/2026-12-28-sea-chart-design.md`) | Owner chose it from three | One long route mostly repeats the class list; a map to drag and zoom is hard on a phone and much more work |
+| 400 | The sea chart's brief is approved | Owner, 2026-12-28 | Built on the local branch `sea-chart` |
+| 401 | Where a level has both an island and an open class, the ring is left out and the open class is linked above the filtered list. A flag also hides the ring; a flag and an island stand one above the other | Claude | On a phone a level is 44 px wide: room for one tap target across |
+| 402 | The chart has its own small islands, not Gió's `Island` | Claude | That one is wide and moves; at 44 px it is a thin strip, and only the boat should move |
+| 403 | Languages and levels outside the site's own lists (typed under "Other") are counted under the chart, not drawn | Claude | A tutor can type anything there |
+| 404 | A tapped island keeps the chart in place and jumps to the list; the chart hides while searching and from page 2 on, as the letter does | Claude | The list must stay easy to reach |
+| 405 | Rings leave out classes the student could not book: removed from it, blocked by its tutor, or already over. The Classes page still lists them | Claude, from a review | The chart recommends a class, so it must not send a student back to one they were removed from. The hours when only priority holders may book are not checked |
+| 406 | If the chart cannot load, My classes opens without it; seats are counted in one question instead of one for each class | Claude, from a review | The list matters more than the chart |
+| 407 | The boat is left out when the latest class is not one the chart draws | Claude, from a review | It would mark an older class as the latest |
 
 ## Open
 
