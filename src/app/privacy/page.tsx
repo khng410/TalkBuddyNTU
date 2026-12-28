@@ -15,6 +15,7 @@ export default function Privacy() {
         <li>A personal Google address, if you link one to keep your account after graduation. We use it to sign you in and to send notices.</li>
         <li>If you apply to be a tutor: your major, year, languages, certificate and your reasons, and a certificate photo if you add one. Only you and admins see them. The photo is deleted once your application is decided.</li>
         <li>Your classes: what you host or sign up for, when you join and leave, and whether you raised your hand. During your turn to speak, also whether you asked for help or passed: only the tutor sees it, and we keep only the latest one of the class.</li>
+        <li>When you last finished practising from a class&apos;s notes, so the reminder on the Classes page goes away.</li>
         <li>Class requests you make or join. Other people see how many are waiting, not who. Admins can see who asked, joined or left. When a tutor hosts the class, the tutor sees who is booked.</li>
         <li>What you write or send: class chat, notes (your own notes can start once you have booked a class, and only you see them on the site), ratings, reports, appeals and files you attach as evidence.</li>
         <li>A photo of your own, if you upload one as your avatar. We keep only a small square copy, until you delete it on your profile page.</li>

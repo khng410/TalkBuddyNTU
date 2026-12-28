@@ -504,6 +504,15 @@ Design: `superpowers/specs/2026-12-28-class-thread-design.md`.
 | 358 | A notes box nobody has typed in takes the newer text when it arrives, for example after Back | Review agent's finding | It showed old notes and then refused new ones |
 | 359 | In the tutor's room the Chat, People and Notes card keeps at least 18rem on short screens and the column scrolls; long questions show two lines in the list | Review agent's finding | The class questions squeezed Notes and People to nothing |
 | 360 | "Host a new class" turns quiet by itself when the room opens, also on a Classes page left open | Owner | Two coral buttons showed until a reload |
+| 361 | After class a student who came can practise: one card at a time from the tutor's words and mistakes, say it aloud, show the answer, then "I know it" or "Again" | Claude, in the plan the owner approved | The tutor's words were plain text with nothing to do |
+| 362 | One card for each line, split at an arrow, `=`, `:` or a spaced dash, the arrow first. Times and links stay whole. At most 20 cards, with room kept for up to 10 mistakes | Claude | Tutors write freely; a line that cannot be split still makes a card |
+| 363 | Practice is done when every card is known. Until then the Classes page shows it for 7 days, for the newest class not yet practised | Claude | It also tells the student that notes have arrived, without an email |
+| 364 | Practice brings no points | Claude, in the plan | Points come only from attendance |
+| 365 | The practice buttons are teal, not coral | Claude | "Send rating" is the one coral action on a finished class |
+| 366 | After rating, a thank-you replaces the form, and every finished class ends with the next booked class or "Find your next class" | Claude, in the plan | The form came back empty, and the next step showed only to those with no points |
+| 367 | While there are cards to practise, the shut "Class notes" card does not show its first words | Claude | They gave the answers away right under the card |
+| 368 | The end of practice shows no number of cards, and the reminder says "your class", not "your last class" | Review findings | The tutor may add lines afterwards, and an older class can be the one left to practise |
+| 369 | The tutor's notes form on the class page shows the same examples as the one in the room | Review finding | Lines in another form make poor cards |
 
 ## Open
 

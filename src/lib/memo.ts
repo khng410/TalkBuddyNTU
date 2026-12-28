@@ -76,7 +76,7 @@ export async function tutorNotes(meetingId: string): Promise<Notes | null> {
 }
 
 /** A finished class the person hosted, or was booked for and actually came to. */
-async function tookPart(userId: string, meetingId: string): Promise<Meeting> {
+export async function tookPart(userId: string, meetingId: string): Promise<Meeting> {
   const meeting = await getMeeting(meetingId);
   if (!meeting || meeting.status !== 'ended') throw new AppError('The memo is available after the class');
   if (meeting.tutor_id === userId) return meeting;

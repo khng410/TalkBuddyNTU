@@ -18,10 +18,10 @@ type Notes = { words: string; mistakes: string; practise: string };
 export function NotesForm({ notes, action }: { notes?: Notes | null; action?: Action }) {
   return (
     <form action={action}>
-      {noteKinds.map(([name, label, Icon]) => (
+      {noteKinds.map(([name, label, Icon, hint]) => (
         <label key={name} className="max-w-none!">
           <span className="flex items-center gap-2"><Icon aria-hidden="true" className="text-primary size-4" /> {label}</span>
-          <textarea name={name} className="max-w-none!" maxLength={2000} defaultValue={notes?.[name]} />
+          <textarea name={name} className="max-w-none!" maxLength={2000} placeholder={hint} defaultValue={notes?.[name]} />
         </label>
       ))}
       <SubmitButton>Save notes</SubmitButton>
@@ -102,7 +102,11 @@ export function LogbookView(props: {
   island?: string;
   chat?: React.ComponentProps<typeof Messages>['messages'];
   people?: Person[];
+  /** cards from the tutor's notes, for a student who came */
+  practice?: React.ReactNode;
   rate?: React.ReactNode;
+  /** already sent, so there is nothing left to fill in */
+  rated?: boolean;
   ratings?: { stars: number; comment: string | null }[] | null;
   myNote?: React.ReactNode;
   pearls?: React.ComponentProps<typeof PearlDrop>;
@@ -147,6 +151,8 @@ export function LogbookView(props: {
 
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 [&>section]:first:mt-0">
+          {/* the reminder on the Classes page leads here; the margin keeps it clear of the fixed header */}
+          {props.practice && <div id="practise" className="mb-4 scroll-mt-20 [&>section]:mt-0">{props.practice}</div>}
           {props.notes && <Fold title="Class notes" hint={props.notesHint} open={props.notesOpen}>{props.notes}</Fold>}
           {props.chat && props.chat.length > 0 && (
             <Fold title={`Chat (${props.chat.length})`} hint={`${props.chat.at(-1)!.name}: ${props.chat.at(-1)!.text}`}>
@@ -158,6 +164,11 @@ export function LogbookView(props: {
         </div>
         <div className="min-w-0 [&>section]:first:mt-0">
           {props.rate && <Section title="Rate this class" className="border-cta">{props.rate}</Section>}
+          {props.rated && (
+            <Section title="Thanks for rating!">
+              <p className="m-0">Your rating helps your tutor. They do not see who sent it.</p>
+            </Section>
+          )}
           {props.people && (
             <Section title="Who came">
               {props.people.length === 0 && <p className="text-muted-foreground">Nobody.</p>}

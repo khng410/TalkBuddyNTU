@@ -3,6 +3,7 @@ import { SeaAnimal } from '@/components/animals';
 import { ClassFacts } from '@/components/class-facts';
 import { Empty } from '@/components/empty';
 import { Pager } from '@/components/pager';
+import { Section } from '@/components/section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { paged } from '@/lib/paging';
@@ -10,6 +11,7 @@ import { bookedIds, listOpenMeetings, listPastMeetings, seatsTaken } from '@/lib
 import { animalFor, seatsLeft } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
 import { countRequests } from '@/lib/requests';
+import { toPractise } from '@/lib/practice';
 import { signedIn } from '@/lib/web';
 import { nearestClass } from '@/lib/room-clock';
 import { RoomDoor } from './[id]/room-door';
@@ -19,7 +21,7 @@ import { HostButton } from './host-button';
 export default async function Meetings({ searchParams }: { searchParams: Promise<{ page?: string; language?: string; level?: string }> }) {
   const user = await signedIn();
   const { page: asked, language, level } = await searchParams;
-  const [meetings, everyPast, booked, requests] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id), bookedIds(user.id), countRequests()]);
+  const [meetings, everyPast, booked, requests, practise] = await Promise.all([listOpenMeetings(), listPastMeetings(user.id), bookedIds(user.id), countRequests(), toPractise(user.id)]);
   const mine = meetings.filter((m) => booked.has(m.id) || m.tutor_id === user.id);
   const now = new Date().getTime();
   const next = nearestClass(mine, now);
@@ -49,6 +51,16 @@ export default async function Meetings({ searchParams }: { searchParams: Promise
             ))}
           </ul>
         </section>
+      )}
+      {practise && (
+        <Section title="Practise from your class" className="flex flex-wrap items-center justify-between gap-3 [&>h2]:mb-0 [&>h2]:w-full">
+          <p className="m-0 min-w-0 flex-[1_1_14rem] wrap-anywhere">
+            <strong>{practise.topic}</strong>: {practise.cards === 1 ? '1 card' : `${practise.cards} cards`} from your tutor&apos;s notes.
+          </p>
+          <Button asChild className="h-11 rounded-full px-5 font-bold">
+            <Link href={`/meetings/${practise.id}#practise`}>Practise</Link>
+          </Button>
+        </Section>
       )}
       {/* only once there is something to choose between; a plain GET form, so it works as a link too */}
       {(language || level || filters.some((f) => f.all.length > 1)) && (
