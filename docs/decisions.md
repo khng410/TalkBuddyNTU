@@ -548,6 +548,7 @@ Design: `superpowers/specs/2026-12-28-gio-letter-design.md`.
 | 395 | DeepSeek V4.1 Flash (1214) writes the letters | Owner, after reading the trial | The free credit does not cover Claude Haiku. Of six models it does cover, only this one wrote all 10 trial letters; the owner found them good |
 | 396 | Only Baseten, Together AI and Fireworks AI may run it, with no training | Owner agreed, on Claude's proposal | Three US companies, so one can fail. DeepSeek itself, in China, is left out |
 | 397 | The letter is one sheet with a slip to tear off: the dare and its button always stay in view, the words fold away on later visits. The wrong and the right sentence stand on their own lines | Owner asked for a design that fits the real letters; the form is Claude's | Real letters are longer than the first drafts, and the dare was cut to one line |
+| 398 | The letter greets with the full name | Owner | Google gives only the full name, in the order each person typed it, so the last word can be a family or middle name: it said "Dear Gia" to Khánh Nguyễn Gia |
 
 ## Open
 

@@ -34,7 +34,7 @@ export type Facts = {
   topics: string[];
   lines: PracticeCard[];
   cards: number;
-  next: { topic: string; level: string } | null;
+  next: { topic: string; language: string; level: string } | null;
 };
 
 /** The Monday of that week in Vietnam, "2026-12-28". */
@@ -85,7 +85,7 @@ async function factsFor(userId: string, classes: Attended[], now: Date) {
     // mistakes first: they say most about what to work on
     lines: [...cards.filter((c) => c.kind === 'mistake'), ...cards.filter((c) => c.kind === 'word')].slice(0, 40),
     cards: practise?.cards ?? 0,
-    next: next ? { topic: next.topic, level: next.level } : null,
+    next: next ? { topic: next.topic, language: next.language, level: next.level } : null,
   };
   const steps: Step[] = [];
   if (practise) steps.push({ kind: 'practise', label: `Practise ${count(practise.cards, 'card')}`, href: `/meetings/${practise.id}#practise` });
