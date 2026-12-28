@@ -1,6 +1,6 @@
 # Sea chart on My classes
 
-Status: shape chosen by the owner on 2026-12-28 (option B, "sea chart"). **This brief is not approved yet; no code is written.**
+Status: shape chosen by the owner on 2026-12-28 (option B, "sea chart"). Brief approved by the owner the same day; built on branch `sea-chart` (decisions 400-407).
 Second of the three student dashboard releases: Gió's letter (live), the sea chart, the living reef.
 
 ## Job
@@ -22,7 +22,7 @@ Korean    a new coast
 |coast    .     .     .    [ring] .     .
 
 (o) been here   [flag] booked   [ring] open class
-7 more classes have no language or level
+7 more classes in the list, with another language or level
 ```
 
 Phone: the language name sits above its row. Computer: names move to the left and the chart fills the page width.
@@ -55,4 +55,4 @@ Dragging and zooming, comparing students, points, AI, database changes.
 - `listOpenMeetings`, `bookedIds`, `seatsTaken` (`src/lib/meetings.ts`), `LANGUAGES`, `LEVELS` (`src/lib/tutor-options.ts`), `Island` (`src/components/island.tsx`) and `Boat` (`src/components/voyage.tsx`) can be reused.
 
 ## Next
-The owner approves or changes this brief. Then: read Impeccable's `craft-floor.md`, build on branch `sea-chart`, test, and show phone and computer screenshots in light and dark before any push.
+Reviewed and fixed on 2026-12-28 (decisions 405-407). Still to do: a pull request, then a look on a real phone.
