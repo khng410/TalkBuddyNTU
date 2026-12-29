@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { createMeeting, listOpenMeetings, removeStudent, updateMeeting, withdraw } from '@/lib/meetings';
 import { cancelByTutor } from '@/lib/cancel';
 import { formatVN, parseVN, toInputVN } from '@/lib/time';
-import { createUser, meetingInput, resetDb, bookAndConfirm } from './helpers';
+import { createUser, inHours, meetingInput, resetDb, bookAndConfirm } from './helpers';
 
 const tutor = () => createUser({ tutorStatus: 'approved' });
 const joined = async (meetingId: string) =>
@@ -15,13 +15,13 @@ describe('meetings', () => {
   test('length 29 and 61 rejected, 30 and 60 accepted', async () => {
     const t = await tutor();
     for (const lengthMin of [29, 61]) await expect(createMeeting(t.id, meetingInput({ lengthMin }))).rejects.toThrow('30');
-    for (const lengthMin of [30, 60]) await expect(createMeeting(t.id, meetingInput({ lengthMin }))).resolves.toBeTruthy();
+    for (const lengthMin of [30, 60]) await expect(createMeeting(t.id, meetingInput({ lengthMin, startsAt: inHours(lengthMin) }))).resolves.toBeTruthy();
   });
 
   test('seats 2 and 8 rejected, 3 and 7 accepted', async () => {
     const t = await tutor();
     for (const seats of [2, 8]) await expect(createMeeting(t.id, meetingInput({ seats }))).rejects.toThrow('seats');
-    for (const seats of [3, 7]) await expect(createMeeting(t.id, meetingInput({ seats }))).resolves.toBeTruthy();
+    for (const seats of [3, 7]) await expect(createMeeting(t.id, meetingInput({ seats, startsAt: inHours(48 + seats) }))).resolves.toBeTruthy();
   });
 
   test('empty topic and a start time in the past are rejected', async () => {
@@ -35,10 +35,10 @@ describe('meetings', () => {
     const t = await tutor();
     const about = async (id: string) => (await db().from('meetings').select('about').eq('id', id).single()).data!.about;
     expect(await about(await createMeeting(t.id, meetingInput()))).toBe('');
-    const id = await createMeeting(t.id, meetingInput({ about: '  Ordering food.\r\nBring a dish.  ' }));
+    const id = await createMeeting(t.id, meetingInput({ startsAt: inHours(72), about: '  Ordering food.\r\nBring a dish.  ' }));
     expect(await about(id)).toBe('Ordering food.\nBring a dish.');
     // a browser counts a line break as one character but sends two
-    await updateMeeting(t.id, id, meetingInput({ about: 'a\r\n'.repeat(500) }));
+    await updateMeeting(t.id, id, meetingInput({ startsAt: inHours(72), about: 'a\r\n'.repeat(500) }));
     await expect(updateMeeting(t.id, id, meetingInput({ about: 'x'.repeat(1001) }))).rejects.toThrow('1000');
   });
 

@@ -128,7 +128,7 @@ describe('lucky wheel spin', () => {
     await expect(spin(user.id, 'student')).rejects.toThrow('switched off');
     await sql('update settings set wheel_on = true');
     const host = await createUser({ tutorStatus: 'approved' });
-    for (let i = 0; i < 3; i++) await addFlag(user.id, 'student', await createMeeting(host.id, meetingInput({ startsAt: inHours(100) })), 'student_no_show');
+    for (let i = 0; i < 3; i++) await addFlag(user.id, 'student', await createMeeting(host.id, meetingInput({ startsAt: inHours(100 + i) })), 'student_no_show');
     await expect(spin(user.id, 'student')).rejects.toThrow('closed');
     expect(await balance(user.id, 'student')).toBe(1000);
   });
@@ -180,7 +180,7 @@ describe('lucky shop', () => {
     const host = await createUser({ tutorStatus: 'approved' });
     const item = await luckyItem();
     await lucky(banned.id, 'student', 100);
-    for (let i = 0; i < 3; i++) await addFlag(banned.id, 'student', await createMeeting(host.id, meetingInput({ startsAt: inHours(100) })), 'student_no_show');
+    for (let i = 0; i < 3; i++) await addFlag(banned.id, 'student', await createMeeting(host.id, meetingInput({ startsAt: inHours(100 + i) })), 'student_no_show');
     await expect(luckyBuy(banned.id, item)).rejects.toThrow('closed');
   });
 

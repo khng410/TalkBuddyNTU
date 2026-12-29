@@ -589,6 +589,23 @@ From two reviews of the whole site (ponytail-audit and code-review). Owner step 
 | 429 | Rooms of ended classes are closed again by the cron, up to 2 hours after the start; End no longer shows an error when the video server does not answer | Claude | Only cancelled classes were tried again |
 | 430 | In the every-minute job each class is handled by itself; a failing one is logged with its id | Claude | One broken class held up all those after it |
 
+## Second group of review fixes (2026-12-29)
+
+Owner step before publishing: back up, then run migration 0046 on the live database **before** the code goes out. The code that is live now keeps working with it.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 431 | Moving a class to another time emails everyone booked or holding a seat, with the old and the new time | Claude | They were told only when a class was cancelled |
+| 432 | A tutor cannot publish or move a class onto another one they teach or are booked in. Checked in the database (`save_class`), with the lock that hosting a request uses. Classes that already clash can still have their text changed or be made shorter | Claude | The rule existed only for requests |
+| 433 | Each press of Spin carries a key, kept until its answer arrives. The same key gives the same prize and is paid once; keys are kept for a day | Claude | A lost connection looked like a failed spin, and trying again paid twice |
+| 434 | On the wheel an error is scrolled into view, as a prize is | Claude | On a phone the message was below the screen |
+| 435 | The report form keeps what was typed after a refusal or a lost connection | Claude | It was emptied |
+| 436 | Open cases and waiting appeals are always listed; only the finished ones stop at the newest 200 | Claude | Old open ones dropped off the list |
+| 437 | The daily clean-up asks for the attached evidence files one person at a time | Claude | One answer holds 1000 rows, so with more files attached ones would have been deleted |
+| 438 | Chat shows the newest 1000 messages of a class | Claude | It showed the first 1000, so new ones would not appear |
+| 439 | Someone the video server never saw arrive did not come: also in My classes and in the list of suspicious classes | Claude | The points already followed this rule |
+| 440 | A seat is not given back to a deactivated account; the log search and wearing an avatar no longer hide a database error; a blocked person who buys is sent back with the reason | Claude | Errors were swallowed, or shown as a general error page |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

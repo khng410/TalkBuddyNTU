@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { book, createMeeting } from '@/lib/meetings';
 import { queueReminders, setReminder } from '@/lib/reminders';
 import { toInputVN } from '@/lib/time';
-import { bookAndConfirm, createUser, meetingInput, resetDb, sql } from './helpers';
+import { inHours, bookAndConfirm, createUser, meetingInput, resetDb, sql } from './helpers';
 
 const tutor = () => createUser({ tutorStatus: 'approved' });
 const mailsFor = async (userId: string) => (await db().from('emails').select('subject, body').eq('to_user', userId)).data!;
@@ -75,7 +75,7 @@ describe('class reminder emails', () => {
   test('a class starting in 15 minutes is skipped, and so is one that already started', async () => {
     const t = await tutor();
     const later = await createMeeting(t.id, meetingInput());
-    const started = await createMeeting(t.id, meetingInput());
+    const started = await createMeeting(t.id, meetingInput({ startsAt: inHours(72) }));
     await due(later, 15);
     await due(started, -5);
     expect(await queueReminders()).toBe(0);

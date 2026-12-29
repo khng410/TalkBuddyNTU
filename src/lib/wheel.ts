@@ -7,7 +7,9 @@ import type { Rarity } from './rarity';
 
 export type SpinResult = { rarity: Rarity; duplicate: boolean; item: Item; lucky_gained: number; lucky: number; points: number };
 
-export const spin = (userId: string, role: Role) => stillForSale(rpc<SpinResult>('spin', { p_user: userId, p_role: role }));
+/** Asked again with the same key, it gives the same prize and takes nothing more. */
+export const spin = (userId: string, role: Role, key: string = crypto.randomUUID()) =>
+  stillForSale(rpc<SpinResult>('spin', { p_user: userId, p_role: role, p_key: key }));
 
 export const luckyBalance = (userId: string, role: Role) => rpc<number>('lucky_balance', { p_user: userId, p_role: role });
 

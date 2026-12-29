@@ -47,14 +47,16 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal, 
   const [wins, setWins] = useState(0);
   const [party, setParty] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  /** Names the spin until its answer arrives, so that pressing again after a lost one is not paid twice. */
+  const spinKey = useRef('');
 
   const why = !on ? 'The wheel is resting for now.' : closed ? 'This shop is closed to you for now.' : points < cost ? `You need ${cost - points} more points to spin.` : '';
   const prize = outcome && 'prize' in outcome ? outcome.prize : null;
 
-  // on a phone the prize lands below the screen's edge, so it is brought into view
+  // on a phone the prize, or what went wrong, lands below the screen's edge, so it is brought into view
   useEffect(() => {
-    if (wins) result.current?.scrollIntoView({ block: 'nearest', behavior: isStill() ? 'auto' : 'smooth' });
-  }, [wins]);
+    if (outcome) result.current?.scrollIntoView({ block: 'nearest', behavior: isStill() ? 'auto' : 'smooth' });
+  }, [outcome]);
 
   /** While it turns, the pointer flicks each time a slice goes by, as the pointer of a real wheel does. */
   function ticks() {
@@ -84,10 +86,12 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal, 
     setOutcome(null);
     let answer: SpinOutcome;
     try {
-      answer = await spinAction(role);
+      spinKey.current ||= crypto.randomUUID();
+      answer = await spinAction(role, spinKey.current);
+      spinKey.current = '';
     } catch {
-      // a network or database failure: say so, and let the person try again instead of leaving the button stuck
-      answer = { error: 'Something went wrong. Please try again.' };
+      // a network or database failure: the spin may have been made. The same key asks for its prize, or makes it now
+      answer = { error: 'No answer from the server. Check your connection and press Spin again. If this spin already counted, you get its prize and do not pay twice.' };
     }
     if ('error' in answer) {
       setOutcome(answer);
