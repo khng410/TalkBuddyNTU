@@ -630,6 +630,12 @@ Nothing should look or behave differently. No migration.
 | 451 | The database section of the system design opens with a simple diagram of the five core tables | Owner, on Claude's proposal | The full diagrams looked too complicated at first sight |
 | 452 | All screenshots live in `docs/images`; `docs/nop-bai/screenshots/` is gone. Changes 450 | Owner | It held a single picture |
 
+## Automatic checks (2026-12-29)
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 453 | GitHub Actions runs the lint and all tests on every pull request and on `main`. The tests run in three parts at once, each with its own throwaway Supabase; no real key is stored in GitHub | Owner, on Claude's proposal | Until now they ran only by hand, and `main` goes online by itself. The tests erase their database, so the parts cannot share one |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
