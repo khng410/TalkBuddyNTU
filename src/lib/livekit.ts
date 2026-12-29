@@ -4,7 +4,7 @@ import { log } from './audit';
 import type { Profile } from './auth';
 import { db } from './db';
 import { AppError } from './errors';
-import { assertNotOver, getMeeting, ownMeeting, removeStudent, restoreStudent, type Meeting } from './meetings';
+import { assertNotOver, getMeeting, goLive, ownMeeting, removeStudent, restoreStudent, type Meeting } from './meetings';
 import { endMeeting } from './points';
 import { roomOpensAt } from './room-clock';
 import { RULES } from './settle';
@@ -98,15 +98,23 @@ async function setEveryone(meeting: Meeting, change: Record<string, unknown>, of
   }
 }
 
+/** A locked room takes back only those who were in it before. Asked for the token, and again on arrival: a token can be older than the lock. */
+export async function lockedOut(meeting: Meeting, userId: string) {
+  if (!meeting.locked || userId === meeting.tutor_id) return false;
+  const { data, error } = await db().from('attendance').select('user_id').eq('meeting_id', meeting.id).eq('user_id', userId).limit(1);
+  if (error) throw error;
+  if (data.length) return false;
+  // they did come: close_meeting reads this, so a seat from a request brings no flag
+  if (meeting.requested) await log({ action: 'room.shut_out', subjectId: userId, meetingId: meeting.id });
+  return true;
+}
+
 async function mayJoin(user: Profile, meeting: Meeting) {
   if (!user.isActive) throw new AppError('Your account is deactivated');
   if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This class is closed');
   const start = Date.parse(meeting.starts_at);
   if (Date.now() < roomOpensAt(meeting.starts_at)) throw new AppError('The room opens 10 minutes before the start');
   if (Date.now() >= start + RULES.maxMinutes * 60_000) throw new AppError('This class is closed');
-
-  const { data: attended, error } = await db().from('attendance').select('user_id').eq('meeting_id', meeting.id);
-  if (error) throw error;
 
   if (user.id === meeting.tutor_id) {
     if (user.tutorStatus !== 'approved') throw new AppError('Your tutor approval was removed');
@@ -120,11 +128,7 @@ async function mayJoin(user: Profile, meeting: Meeting) {
   if (block.error) throw block.error;
   if (block.data) throw new AppError("You cannot join this tutor's classes");
   if (signup.data?.status !== 'joined') throw new AppError('You are not signed up for this class');
-  if (meeting.locked && !attended.some((a) => a.user_id === user.id)) {
-    // they did come: close_meeting reads this, so a seat from a request brings no flag
-    if (meeting.requested) await log({ action: 'room.shut_out', subjectId: user.id, meetingId: meeting.id });
-    throw new AppError('The tutor has locked this room');
-  }
+  if (await lockedOut(meeting, user.id)) throw new AppError('The tutor has locked this room');
 }
 
 export async function joinToken(user: Profile, meetingId: string): Promise<string> {
@@ -150,6 +154,10 @@ async function setMeeting(id: string, change: Partial<Meeting>) {
 export async function hostAction(tutorId: string, meetingId: string, action: HostAction): Promise<void> {
   const meeting = await ownMeeting(tutorId, meetingId);
   assertNotOver(meeting);
+  // ending it now would drop the class with no flag for the tutor and no word to the students
+  if (action.type === 'end' && Date.now() < Date.parse(meeting.starts_at)) {
+    throw new AppError('This class has not started yet. If you cannot teach it, cancel it on the class page.');
+  }
   const service = rooms();
   await log({ actorId: tutorId, action: `room.${action.type}`, meetingId, subjectId: 'userId' in action ? action.userId : undefined, new: 'on' in action ? action.on : undefined });
   switch (action.type) {
@@ -182,6 +190,8 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
       await setMeeting(meetingId, { cameras_off: !action.on });
       return setEveryone(meeting, { cam_blocked: !action.on }, action.on ? null : TrackSource.CAMERA);
     case 'lock':
+      // whoever is inside now counts as having been here, even if their join message is still on its way
+      if (action.on) await recordPresent(meetingId, meeting.tutor_id);
       return setMeeting(meetingId, { locked: action.on });
     case 'screenShare': {
       await setMeeting(meetingId, { screen_share: action.on });
@@ -191,11 +201,20 @@ export async function hostAction(tutorId: string, meetingId: string, action: Hos
     case 'end':
       // settle first: deleting the room sends its own events
       await endMeeting(meetingId, Date.now());
-      return ignoreGone(service.deleteRoom(meetingId));
+      return closeRoom(meetingId);
   }
 }
 
-export const removeRoom = (meetingId: string) => rooms().deleteRoom(meetingId);
+/** A class that is over must not carry on in its video room, where the tutor's controls no longer work. */
+export async function closeRoom(meetingId: string) {
+  try {
+    await ignoreGone(rooms().deleteRoom(meetingId));
+  } catch {
+    // the class stays closed; the cron tries the room again
+    await log({ action: 'job.failed', meetingId, reason: 'could not close the room of a finished class' });
+  }
+}
+
 export const removeFromRoom = (meetingId: string, userId: string) => rooms().removeParticipant(meetingId, userId);
 
 export const listInRoom = (meetingId: string) =>
@@ -214,6 +233,8 @@ export async function recordPresent(meetingId: string, tutorId: string) {
   } catch {
     return false;
   }
+  // first, so that a failure here leaves no attendance behind and is tried again
+  if (present.some((p) => p.identity === tutorId)) await goLive(meetingId);
   const signups = await db().from('signups').select('user_id').eq('meeting_id', meetingId).eq('status', 'joined');
   if (signups.error) throw signups.error;
   const members = new Set([tutorId, ...signups.data.map((s) => s.user_id)]);

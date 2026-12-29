@@ -575,6 +575,20 @@ Design: `superpowers/specs/2026-12-28-gio-letter-design.md`.
 | 422 | The class page shows its practice cards again when a word of that class is new or has come back | Claude, from a review | A coral saying "3 today" opened on "Well done!" |
 | 423 | "Again" on a word that had come back is saved at once: it starts over and stays due today | Claude, from a review | Otherwise a student who left and returned later could have a forgotten word wait 60 days. Coming back the same day, "I know it" then gives 7 days, not 3 |
 
+## Class safety fixes (2026-12-29)
+
+From two reviews of the whole site (ponytail-audit and code-review). Owner step before publishing: back up, then run migration 0045 on the live database **before** the code goes out.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 424 | Fix first what can go wrong in a live class; the other review findings wait | Owner, from Claude's list | A real class on phones comes next |
+| 425 | A locked room is checked again when someone arrives, not only when they get their token. Locking first records who is inside | Claude | A token lives 10 minutes, so it can be older than the lock. Without the record, a student whose join message is late would be put out |
+| 426 | Blocking or deactivating someone also puts them out of rooms that are open but not live yet | Claude | The room opens 10 minutes early, and only live classes were looked at |
+| 427 | "End class" is refused before the start; "Cancel this class" works until the start, also with the tutor in the room (migration 0045) | Claude | Ending early dropped the class with no flag and no email. Once in the room, Cancel was refused too, so refusing End alone would have left no way out |
+| 428 | A tutor the video server sees in the room is recorded and the class goes live, even when the join message was lost | Claude | The class was never closed or paid |
+| 429 | Rooms of ended classes are closed again by the cron, up to 2 hours after the start; End no longer shows an error when the video server does not answer | Claude | Only cancelled classes were tried again |
+| 430 | In the every-minute job each class is handled by itself; a failing one is logged with its id | Claude | One broken class held up all those after it |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

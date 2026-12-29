@@ -1,6 +1,7 @@
 import 'server-only';
 import { db, rpc } from './db';
 import { AppError } from './errors';
+import { job } from './jobs';
 import { recordPresent } from './livekit';
 import { getMeeting, listSignups, ownMeeting, type Meeting } from './meetings';
 import { settle, type Interval } from './settle';
@@ -78,5 +79,5 @@ export async function payOverdue(now: Date) {
     .is('paid_at', null)
     .lte('ended_at', new Date(now.getTime() - 24 * 3_600_000).toISOString());
   if (error) throw error;
-  for (const { id } of data) await pay(null, (await getMeeting(id))!);
+  for (const { id } of data) await job('automatic points', async () => pay(null, (await getMeeting(id))!), id);
 }

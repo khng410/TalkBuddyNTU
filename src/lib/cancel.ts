@@ -2,31 +2,23 @@ import 'server-only';
 import { log } from './audit';
 import { db, rpc } from './db';
 import { AppError } from './errors';
-import { ignoreGone, listInRoom, recordPresent, removeRoom } from './livekit';
+import { job } from './jobs';
+import { closeRoom, listInRoom, recordPresent } from './livekit';
 import { RULES } from './settle';
 
 const MINUTE = 60_000;
 
-/** A cancelled class must not carry on in its video room, where the tutor's controls no longer work. */
-async function closeRoom(meetingId: string) {
-  try {
-    await ignoreGone(removeRoom(meetingId));
-  } catch {
-    // the cancellation stands; the cron tries the room again
-    await log({ action: 'job.failed', meetingId, reason: 'could not close the room of a cancelled class' });
-  }
-}
-
-/** Rooms of classes cancelled by any route, including by the database itself. */
-export async function closeCancelledRooms(now: Date) {
+/** Rooms of classes that are over: cancelled by any route, including by the database itself, or ended while the video server did not answer. */
+export async function closeFinishedRooms(now: Date) {
   const { data, error } = await db()
     .from('meetings')
     .select('id')
-    .eq('status', 'cancelled')
-    .gte('starts_at', new Date(now.getTime() - RULES.maxMinutes * MINUTE).toISOString())
+    .in('status', ['cancelled', 'ended'])
+    // a class ends at the latest maxMinutes after its start; the same again is time to retry
+    .gte('starts_at', new Date(now.getTime() - 2 * RULES.maxMinutes * MINUTE).toISOString())
     .lte('starts_at', new Date(now.getTime() + 10 * MINUTE).toISOString());
   if (error) throw error;
-  for (const meeting of data) await ignoreGone(removeRoom(meeting.id));
+  for (const meeting of data) await closeRoom(meeting.id);
 }
 
 async function cancel(actor: string | null, meetingId: string, kind: string, reason: string, flag: string[] = []) {
@@ -84,20 +76,26 @@ export async function cancelLate(now: Date) {
     .in('status', ['scheduled', 'live'])
     .lte('starts_at', new Date(now.getTime() - 15 * MINUTE).toISOString());
   if (error) throw error;
-  for (const meeting of data) {
-    const deadline = Date.parse(meeting.starts_at) + 15 * MINUTE;
-    const joins = await db().from('attendance').select('joined_at').eq('meeting_id', meeting.id).eq('user_id', meeting.tutor_id);
-    if (joins.error) throw joins.error;
-    if (joins.data.some((j) => j.joined_at && Date.parse(j.joined_at) <= deadline)) continue;
-    // a webhook may still be on its way: ask the video server before blaming anyone
-    let present;
-    try {
-      present = await listInRoom(meeting.id);
-    } catch {
-      await log({ action: 'job.failed', meetingId: meeting.id, reason: 'late check could not reach the video server' });
-      continue;
-    }
-    if (present.some((p) => p.identity === meeting.tutor_id && Number(p.joinedAt) * 1000 <= deadline)) continue;
-    await cancel(null, meeting.id, 'late', 'The tutor did not arrive within 15 minutes');
+  for (const meeting of data) await job('late tutor', () => cancelIfLate(meeting), meeting.id);
+}
+
+async function cancelIfLate(meeting: { id: string; tutor_id: string; starts_at: string }) {
+  const deadline = Date.parse(meeting.starts_at) + 15 * MINUTE;
+  const joins = await db().from('attendance').select('joined_at').eq('meeting_id', meeting.id).eq('user_id', meeting.tutor_id);
+  if (joins.error) throw joins.error;
+  if (joins.data.some((j) => j.joined_at && Date.parse(j.joined_at) <= deadline)) return;
+  // a webhook may still be on its way: ask the video server before blaming anyone
+  let present;
+  try {
+    present = await listInRoom(meeting.id);
+  } catch {
+    await log({ action: 'job.failed', meetingId: meeting.id, reason: 'late check could not reach the video server' });
+    return;
   }
+  if (present.some((p) => p.identity === meeting.tutor_id && Number(p.joinedAt) * 1000 <= deadline)) {
+    // or it got lost: without this the class would never go live, and so never be closed or paid
+    await recordPresent(meeting.id, meeting.tutor_id);
+    return;
+  }
+  await cancel(null, meeting.id, 'late', 'The tutor did not arrive within 15 minutes');
 }

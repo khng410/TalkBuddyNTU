@@ -3,6 +3,7 @@ import { loadProfile, type Profile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 import { ignoreGone, removeFromRoom } from './livekit';
+import { ROOM_OPENS_BEFORE } from './room-clock';
 
 export async function assertAdmin(adminId: string) {
   const admin = await loadProfile(adminId);
@@ -12,22 +13,20 @@ export async function assertAdmin(adminId: string) {
 export const setTutorStatus = (adminId: string, userId: string, status: Profile['tutorStatus']) =>
   rpc<void>('set_tutor_status', { p_actor: adminId, p_target: userId, p_status: status });
 
-export async function removeFromLiveRooms(userId: string) {
-  const live = await db()
-    .from('signups')
-    .select('meeting_id, meetings!inner(status)')
-    .eq('user_id', userId)
-    .eq('meetings.status', 'live');
-  const hosted = await db().from('meetings').select('id').eq('tutor_id', userId).eq('status', 'live');
-  if (live.error ?? hosted.error) throw live.error ?? hosted.error;
-  const rooms = [...live.data!.map((s) => s.meeting_id), ...hosted.data!.map((m) => m.id)];
-  for (const meetingId of rooms) await ignoreGone(removeFromRoom(meetingId, userId));
+/** Puts someone out of every room that is open now. Not looked up by their seats: losing the account has already deleted those. */
+export async function removeFromOpenRooms(userId: string) {
+  const { data, error } = await db()
+    .from('meetings')
+    .select('id')
+    .or(`status.eq.live,and(status.eq.scheduled,starts_at.lte.${new Date(Date.now() + ROOM_OPENS_BEFORE).toISOString()})`);
+  if (error) throw error;
+  for (const { id } of data) await ignoreGone(removeFromRoom(id, userId));
 }
 
 export async function setActive(adminId: string, userId: string, value: boolean) {
   await rpc<void>('set_active', { p_actor: adminId, p_target: userId, p_value: value });
   if (value) return;
-  await removeFromLiveRooms(userId);
+  await removeFromOpenRooms(userId);
 }
 
 export const setAdminLevel = (actorId: string, userId: string, level: Profile['adminLevel']) =>

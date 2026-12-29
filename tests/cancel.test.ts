@@ -96,9 +96,9 @@ describe('cancelling', () => {
     const m = await setup();
     await startsIn(m.id, '-16 minutes');
     const joinedAt = BigInt(Math.floor(Date.now() / 1000) - 3 * 60);
-    room.listParticipants.mockImplementation(async (...args: unknown[]) => (args[0] === m.id ? [{ identity: m.host, joinedAt }] : []));
+    room.listParticipants.mockImplementation(async (...args: unknown[]) => (args[0] === m.id ? [{ sid: 'PA_seen_host', identity: m.host, joinedAt }] : []));
     await cancelLate(new Date());
-    expect((await status(m.id)).status).toBe('scheduled');
+    expect((await status(m.id)).status).toBe('live');
   });
 
   test('when the video server cannot be asked, nobody is flagged', async () => {
