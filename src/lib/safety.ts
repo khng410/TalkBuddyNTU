@@ -6,6 +6,7 @@ import { AppError } from './errors';
 import { ignoreGone, removeFromRoom } from './livekit';
 import { getMeeting, listSignups, taughtMeeting } from './meetings';
 import { attendanceOf } from './points';
+import { roomOpensAt } from './room-clock';
 import { minutesPresent } from './settle';
 
 export async function rate(studentId: string, meetingId: string, stars: number, comment = '') {
@@ -52,7 +53,7 @@ export async function attendanceReport(tutorId: string, meetingId: string) {
 export async function block(tutorId: string, studentId: string) {
   const { data: theirs, error } = await db()
     .from('signups')
-    .select('meeting_id, meetings!inner(tutor_id, status)')
+    .select('meeting_id, meetings!inner(tutor_id, status, starts_at)')
     .eq('user_id', studentId)
     .eq('meetings.tutor_id', tutorId);
   if (error) throw error;
@@ -61,7 +62,7 @@ export async function block(tutorId: string, studentId: string) {
   if (added.error) throw added.error;
   await log({ actorId: tutorId, action: 'tutor.block', subjectId: studentId });
 
-  for (const row of theirs as unknown as { meeting_id: string; meetings: { status: string } }[]) {
+  for (const row of theirs as unknown as { meeting_id: string; meetings: { status: string; starts_at: string } }[]) {
     if (row.meetings.status === 'live') {
       // marked removed, so they are not paid for this meeting and do not count towards it
       const marked = await db().from('signups').update({ status: 'removed' }).eq('meeting_id', row.meeting_id).eq('user_id', studentId);
@@ -71,6 +72,8 @@ export async function block(tutorId: string, studentId: string) {
     if (row.meetings.status === 'scheduled') {
       const removed = await db().from('signups').delete().eq('meeting_id', row.meeting_id).eq('user_id', studentId);
       if (removed.error) throw removed.error;
+      // the room opens before the class goes live, so they may be waiting in it
+      if (Date.now() >= roomOpensAt(row.meetings.starts_at)) await ignoreGone(removeFromRoom(row.meeting_id, studentId));
     }
   }
 }

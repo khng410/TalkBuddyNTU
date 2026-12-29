@@ -1,8 +1,8 @@
 import 'server-only';
 import type { WebhookEvent } from 'livekit-server-sdk';
 import { db } from './db';
-import { applyPermissions, ignoreGone, removeFromRoom } from './livekit';
-import { getMeeting, type Meeting } from './meetings';
+import { applyPermissions, ignoreGone, lockedOut, removeFromRoom } from './livekit';
+import { getMeeting, goLive, type Meeting } from './meetings';
 import { RULES } from './settle';
 import { endMeeting } from './points';
 
@@ -53,7 +53,7 @@ export async function handleEvent(event: WebhookEvent): Promise<void> {
     ...(leaving ? { left_at: iso(Number(event.createdAt) * 1000) } : {}),
   };
 
-  if (!(await allowed(meeting, person.identity))) {
+  if (!(await allowed(meeting, person.identity)) || (joining && (await lockedOut(meeting, person.identity)))) {
     // someone using a token they should no longer have: throw them out again and count nothing new
     if (joining) await ignoreGone(removeFromRoom(meeting.id, person.identity));
     else {
@@ -67,8 +67,5 @@ export async function handleEvent(event: WebhookEvent): Promise<void> {
   if (error) throw error;
   // an old token may still grant a microphone the tutor has since taken away
   if (joining && person.identity !== meeting.tutor_id) await applyPermissions(meeting, person.identity);
-  if (joining && person.identity === meeting.tutor_id) {
-    const live = await db().from('meetings').update({ status: 'live' }).eq('id', meeting.id).eq('status', 'scheduled');
-    if (live.error) throw live.error;
-  }
+  if (joining && person.identity === meeting.tutor_id) await goLive(meeting.id);
 }

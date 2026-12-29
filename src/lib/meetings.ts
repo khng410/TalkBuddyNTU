@@ -91,6 +91,12 @@ export function assertNotOver(meeting: Meeting) {
   if (meeting.status === 'ended' || meeting.status === 'cancelled') throw new AppError('This class is over');
 }
 
+/** The tutor is in the room: the class runs. Changes nothing once it is live or over. */
+export async function goLive(meetingId: string) {
+  const { error } = await db().from('meetings').update({ status: 'live' }).eq('id', meetingId).eq('status', 'scheduled');
+  if (error) throw error;
+}
+
 async function scheduledOwnMeeting(tutorId: string, id: string) {
   const meeting = await ownMeeting(tutorId, id);
   if (meeting.status !== 'scheduled') throw new AppError('This class has already started or is closed');

@@ -193,7 +193,7 @@ export default async function MeetingPage({ params, searchParams }: { params: Pr
       <Memo meeting={meeting} user={user} />
       <Safety meeting={meeting} user={user} />
 
-      {hosting && meeting.status === 'scheduled' && (
+      {hosting && (meeting.status === 'scheduled' || (meeting.status === 'live' && Date.parse(meeting.starts_at) > new Date().getTime())) && (
         <Fold title="Cancel this class" className="border-destructive/40">
           <form action={cancel.bind(null, id)}>
             <p>Less than 12 hours before the start, cancelling gives you a flag.</p>

@@ -2,7 +2,7 @@ import 'server-only';
 import { log } from './audit';
 import { db, rpc } from './db';
 import { AppError } from './errors';
-import { assertAdmin, removeFromLiveRooms } from './users';
+import { assertAdmin, removeFromOpenRooms } from './users';
 
 const MAX_FILES = 3;
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -130,7 +130,7 @@ export async function listCases(adminId: string) {
 
 export async function confirmCheating(adminId: string, reportId: string, reason: string) {
   const blocked = await rpc<string | null>('confirm_cheating', { p_actor: adminId, p_report: reportId, p_reason: reason });
-  if (blocked) await removeFromLiveRooms(blocked);
+  if (blocked) await removeFromOpenRooms(blocked);
 }
 
 export const dismissReport = (adminId: string, reportId: string) => rpc<void>('resolve_report', { p_actor: adminId, p_report: reportId });

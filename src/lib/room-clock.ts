@@ -1,7 +1,8 @@
 const MINUTE = 60_000;
 
+export const ROOM_OPENS_BEFORE = 10 * MINUTE;
 /** When the room opens: 10 minutes before the start. */
-export const roomOpensAt = (startsAt: string) => Date.parse(startsAt) - 10 * MINUTE;
+export const roomOpensAt = (startsAt: string) => Date.parse(startsAt) - ROOM_OPENS_BEFORE;
 
 /** The class to go to now, from a list with the soonest first. */
 export function nearestClass<T extends { starts_at: string; length_min: number; status: string }>(classes: T[], now: number): T | undefined {
