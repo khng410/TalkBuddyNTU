@@ -106,21 +106,14 @@ async function scheduledOwnMeeting(tutorId: string, id: string) {
 export async function createMeeting(tutorId: string, input: MeetingInput): Promise<string> {
   const tutor = await loadProfile(tutorId);
   if (tutor.tutorStatus !== 'approved' || !tutor.isActive) throw new AppError('Only an approved tutor can do this');
-  const { data, error } = await db().from('meetings').insert({ tutor_id: tutorId, ...toRow(input) }).select('id').single();
-  if (error) throw error;
-  return data.id;
+  return rpc<string>('save_class', { p_tutor: tutorId, p_class: null, p_row: toRow(input) });
 }
 
+/** Booked students are mailed when the time changes: save_class() does it together with the change. */
 export async function updateMeeting(tutorId: string, id: string, input: MeetingInput) {
   const meeting = await scheduledOwnMeeting(tutorId, id);
   // the students were booked on these four, so they stay whatever the form says
-  const row = meeting.requested ? classDetails(input) : toRow(input);
-  // ponytail: a sign-up landing during this edit could exceed the new seat count; lock the row if it ever matters
-  if ((await seatsTaken(id)) > row.seats) {
-    throw new AppError('More students than that have already signed up');
-  }
-  const { error } = await db().from('meetings').update(row).eq('id', id);
-  if (error) throw error;
+  await rpc('save_class', { p_tutor: tutorId, p_class: id, p_row: meeting.requested ? classDetails(input) : toRow(input) });
 }
 
 /** Holds a seat for 10 minutes; returns when the hold runs out. */
@@ -148,8 +141,7 @@ export async function restoreStudent(tutorId: string, meetingId: string, student
   const block = await db().from('blocks').select('student_id').eq('tutor_id', tutorId).eq('student_id', studentId).maybeSingle();
   if (block.error) throw block.error;
   if (block.data) throw new AppError('Unblock this student first, on the Tutoring page');
-  const until = (await loadProfile(studentId)).blockedUntil;
-  if (until && Date.parse(until) > Date.now()) throw new AppError('An admin has blocked this account');
+  if (!(await loadProfile(studentId)).isActive) throw new AppError('This account is blocked or switched off');
   // ponytail: a booking landing between this count and the update could exceed the seats; lock the row if it ever matters
   if ((await seatsTaken(meetingId)) >= meeting.seats) throw new AppError('The class is full: someone else took the seat');
   const { data, error } = await db()

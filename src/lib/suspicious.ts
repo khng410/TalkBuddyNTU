@@ -14,7 +14,7 @@ export async function suspicious(adminId: string, now = new Date()) {
   await log({ actorId: adminId, action: 'view.suspicious' });
   const { data, error } = await db()
     .from('meetings')
-    .select('id, tutor_id, starts_at, profiles!meetings_tutor_id_fkey(full_name), signups(user_id, status, profiles(full_name)), attendance(user_id)')
+    .select('id, tutor_id, starts_at, profiles!meetings_tutor_id_fkey(full_name), signups(user_id, status, profiles(full_name)), attendance(user_id, joined_at)')
     .eq('counted', true)
     .gte('starts_at', new Date(now.getTime() - 90 * 86_400_000).toISOString())
     .order('starts_at');
@@ -24,7 +24,7 @@ export async function suspicious(adminId: string, now = new Date()) {
     starts_at: string;
     profiles: { full_name: string };
     signups: { user_id: string; status: string; profiles: { full_name: string } }[];
-    attendance: { user_id: string }[];
+    attendance: { user_id: string; joined_at: string | null }[];
   }[];
 
   const found = new Map<string, { tutorId: string; tutor: string; students: string[]; classes: number; from: string }>();
@@ -34,7 +34,7 @@ export async function suspicious(adminId: string, now = new Date()) {
     const week = meetings.filter((m) => m.tutor_id === first.tutor_id && Date.parse(m.starts_at) >= start && Date.parse(m.starts_at) < start + WEEK);
     const came = new Map<string, { name: string; times: number }>();
     for (const m of week) {
-      const present = new Set(m.attendance.map((a) => a.user_id));
+      const present = new Set(m.attendance.filter((a) => a.joined_at).map((a) => a.user_id));
       for (const s of m.signups.filter((s) => s.status === 'joined' && present.has(s.user_id))) {
         came.set(s.user_id, { name: s.profiles.full_name, times: (came.get(s.user_id)?.times ?? 0) + 1 });
       }

@@ -3,32 +3,9 @@ import Link from 'next/link';
 import { ErrorBanner } from '@/components/error-banner';
 import { ShopBrowser } from '@/components/shop-browser';
 import { Button } from '@/components/ui/button';
-import { requireUser } from '@/lib/auth';
-import { activeItems, buy, equip, ownedWith, shopState, takeOff as takeOffItem, type Role } from '@/lib/shop';
-import { readChoices, writeChoices } from '@/lib/shop-view';
-import { act, signedIn } from '@/lib/web';
-
-/**
- * Where the person goes back to after buying or wearing. The browser sends its choices as text; the address is built here from what
- * that text parses to, never taken as given, so it can only ever be /shop?... with the shop's own keys.
- */
-async function backTo(choices: string) {
-  const isTutor = (await requireUser()).tutorStatus === 'approved';
-  const query = writeChoices(readChoices(choices, isTutor), isTutor);
-  return query ? `/shop?${query}` : '/shop';
-}
-async function purchase(choices: string, itemId: string) {
-  'use server';
-  await act(await backTo(choices), async () => buy((await requireUser()).id, itemId));
-}
-async function takeOff(choices: string, itemId: string) {
-  'use server';
-  await act(await backTo(choices), async () => takeOffItem((await requireUser()).id, itemId));
-}
-async function wear(choices: string, itemId: string) {
-  'use server';
-  await act(await backTo(choices), async () => equip((await requireUser()).id, itemId));
-}
+import { activeItems, ownedWith, shopState, type Role } from '@/lib/shop';
+import { signedIn } from '@/lib/web';
+import { purchase, takeOff, wear } from './actions';
 
 export default async function Shop({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await signedIn();

@@ -5,7 +5,7 @@ import { createMeeting, removeStudent, updateMeeting } from '@/lib/meetings';
 import { block } from '@/lib/safety';
 import { confirmParticipants, endMeeting, payOverdue } from '@/lib/points';
 import { setTutorStatus } from '@/lib/users';
-import { endAndPay, createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
+import { inHours, endAndPay, createUser, meetingInput, resetDb, sql, bookAndConfirm } from './helpers';
 
 const room = vi.hoisted(() => ({
   createRoom: vi.fn(async () => {}),
@@ -87,7 +87,7 @@ describe('a tutor who loses approval', () => {
   test('scheduled meetings are cancelled, and a live one can no longer be run or earned from', async () => {
     const admin = await createUser({ adminLevel: 'owner' });
     const tutor = await createUser({ tutorStatus: 'approved' });
-    const later = await createMeeting(tutor.id, meetingInput());
+    const later = await createMeeting(tutor.id, meetingInput({ startsAt: inHours(72) }));
     const live = await held(new Date(Date.now() - 40 * min).toISOString(), { tutor: tutor.id, students: await three() });
     await setTutorStatus(admin.id, tutor.id, 'none');
 

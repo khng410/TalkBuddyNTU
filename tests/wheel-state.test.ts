@@ -34,7 +34,7 @@ describe('wheelState', () => {
   test('a banned role shows as closed', async () => {
     const host = await createUser({ tutorStatus: 'approved' });
     const user = await createUser();
-    for (let i = 0; i < 3; i++) await addFlag(user.id, 'student', await createMeeting(host.id, meetingInput({ startsAt: inHours(100) })), 'student_no_show');
+    for (let i = 0; i < 3; i++) await addFlag(user.id, 'student', await createMeeting(host.id, meetingInput({ startsAt: inHours(100 + i) })), 'student_no_show');
     expect((await wheelState(user.id, false, await active())).roles[0]).toMatchObject({ role: 'student', closed: true });
   });
 });

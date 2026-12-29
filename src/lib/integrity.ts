@@ -112,17 +112,21 @@ type Case = {
 export async function listCases(adminId: string) {
   await assertAdmin(adminId);
   await log({ actorId: adminId, action: 'view.cases' });
-  const { data, error } = await db()
-    .from('reports')
-    .select(
-      `id, meeting_id, reason, status, created_at, accused_id,
-       reporter:profiles!reports_reporter_id_fkey(full_name), accused:profiles!reports_accused_id_fkey(full_name, blocked_until),
-       meetings(topic), warnings(id, reason, removed_at, appeals(id, text, upheld, decision_reason))`,
-    )
-    .order('created_at', { ascending: false })
-    .limit(200);
-  if (error) throw error;
-  const cases = data as unknown as Case[];
+  const columns = `id, meeting_id, reason, status, created_at, accused_id,
+    reporter:profiles!reports_reporter_id_fkey(full_name), accused:profiles!reports_accused_id_fkey(full_name, blocked_until),
+    meetings(topic), warnings(id, reason, removed_at, appeals(id, text, upheld, decision_reason))`;
+  // whatever waits for an admin is always listed, however old; of the rest, the newest 200
+  const parts = await Promise.all([
+    db().from('reports').select(columns).eq('status', 'open').order('created_at', { ascending: false }),
+    db().from('reports').select(`${columns}, pending:warnings!inner(appeals!inner(id))`).is('pending.appeals.upheld', null).order('created_at', { ascending: false }),
+    db().from('reports').select(columns).order('created_at', { ascending: false }).limit(200),
+  ]);
+  const found = new Map<string, Case>();
+  for (const { data, error } of parts) {
+    if (error) throw error;
+    for (const c of data as unknown as Case[]) found.set(c.id, c);
+  }
+  const cases = [...found.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const mine = await Promise.all(cases.map((c) => involved(adminId, c.id)));
   const waiting = (c: Case) => (c.status === 'open' || c.warnings.some((w) => w.appeals && w.appeals.upheld === null) ? 0 : 1);
   return cases.filter((_, i) => !mine[i]).sort((a, b) => waiting(a) - waiting(b));
@@ -174,16 +178,16 @@ export async function purgeEvidence(now: Date) {
     if (gone.error) throw gone.error;
   }
 
-  const attached = await db().from('evidence').select('path').not('path', 'is', null);
-  if (attached.error) throw attached.error;
-  const keep = new Set(attached.data.map((e) => e.path));
   // ponytail: one page of 100 people and 100 files each per day; page through if uploads are ever abandoned faster
   for (const folder of (await bucket().list('pending')).data ?? []) {
     const files = (await bucket().list(`pending/${folder.name}`)).data ?? [];
-    const stale = files
-      .filter((f) => Date.parse(f.created_at!) < now.getTime() - 86_400_000)
-      .map((f) => `pending/${folder.name}/${f.name}`)
-      .filter((path) => !keep.has(path));
+    const old = files.filter((f) => Date.parse(f.created_at!) < now.getTime() - 86_400_000).map((f) => `pending/${folder.name}/${f.name}`);
+    if (!old.length) continue;
+    // asked for one person at a time: an answer holds at most 1000 rows, and a file missing from it would be deleted
+    const attached = await db().from('evidence').select('path').like('path', `pending/${folder.name}/%`);
+    if (attached.error) throw attached.error;
+    const keep = new Set(attached.data.map((e) => e.path));
+    const stale = old.filter((path) => !keep.has(path));
     if (stale.length) await bucket().remove(stale);
   }
 }

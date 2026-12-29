@@ -12,6 +12,7 @@ export async function readFilter(p: { email?: string; meeting?: string; case?: s
   let personId: string | undefined;
   if (p.email) {
     const person = await db().from('profiles').select('id').eq('email', p.email.trim().toLowerCase()).maybeSingle();
+    if (person.error) throw person.error;
     if (!person.data) return null;
     personId = person.data.id;
   }

@@ -26,11 +26,12 @@ export async function sendChat(userId: string, meetingId: string, text: string) 
   if (error) throw error;
 }
 
+/** The newest 1000 messages, oldest first. */
 async function chatOf(meetingId: string) {
-  const { data, error } = await db().from('chat').select('id, at, text, user_id, profiles(full_name)').eq('meeting_id', meetingId).order('id').limit(1000);
+  const { data, error } = await db().from('chat').select('id, at, text, user_id, profiles(full_name)').eq('meeting_id', meetingId).order('id', { ascending: false }).limit(1000);
   if (error) throw error;
   const rows = data as unknown as { id: number; at: string; text: string; user_id: string; profiles: { full_name: string } }[];
-  return rows.map((r) => ({ id: r.id, at: r.at, text: r.text, name: r.profiles.full_name, userId: r.user_id }));
+  return rows.reverse().map((r) => ({ id: r.id, at: r.at, text: r.text, name: r.profiles.full_name, userId: r.user_id }));
 }
 
 /** Says which messages are the reader's and which the tutor's, and leaves out everyone's account id. */
@@ -137,7 +138,7 @@ export async function myMeetings(userId: string, query: string) {
   const [hosted, booked, attended, mine] = await Promise.all([
     db().from('meetings').select('id').eq('tutor_id', userId),
     db().from('signups').select('meeting_id').eq('user_id', userId).eq('status', 'joined'),
-    db().from('attendance').select('meeting_id').eq('user_id', userId),
+    db().from('attendance').select('meeting_id').eq('user_id', userId).not('joined_at', 'is', null),
     db().from('student_notes').select('meeting_id, text').eq('user_id', userId),
   ]);
   const failed = hosted.error ?? booked.error ?? attended.error ?? mine.error;

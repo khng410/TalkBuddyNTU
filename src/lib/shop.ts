@@ -69,13 +69,16 @@ export async function equip(userId: string, itemId: string) {
   const mine = await owned(userId);
   const chosen = mine.find((o) => o.item_id === itemId);
   if (!chosen) throw new AppError('You do not own this item');
+  // a shop avatar and the person's own photo cannot both be the avatar
+  if (chosen.items.type === 'avatar') {
+    const photo = await db().from('profile_photos').update({ in_use: false }).eq('user_id', userId);
+    if (photo.error) throw photo.error;
+  }
   const sameKind = mine.filter((o) => o.items.type === chosen.items.type).map((o) => o.item_id);
   const off = await db().from('inventory').update({ equipped: false }).eq('user_id', userId).in('item_id', sameKind);
   if (off.error) throw off.error;
   const on = await db().from('inventory').update({ equipped: true }).eq('user_id', userId).eq('item_id', itemId);
   if (on.error) throw on.error;
-  // a shop avatar and the person's own photo cannot both be the avatar
-  if (chosen.items.type === 'avatar') await db().from('profile_photos').update({ in_use: false }).eq('user_id', userId);
 }
 
 export async function takeOff(userId: string, itemId: string) {
