@@ -628,6 +628,7 @@ Nothing should look or behave differently. No migration.
 | 449 | Text inside the diagrams is in English; the text around them stays Vietnamese | Owner | The reason was not given |
 | 450 | The picture folders and files in `docs/nop-bai` have English names: `screenshots/` (was `anh/`) and `diagrams/` (was `hinh/`). Older plans keep the old names | Owner, from three options | The reason was not given |
 | 451 | The database section of the system design opens with a simple diagram of the five core tables | Owner, on Claude's proposal | The full diagrams looked too complicated at first sight |
+| 452 | All screenshots live in `docs/images`; `docs/nop-bai/screenshots/` is gone. Changes 450 | Owner | It held a single picture |
 
 ## Open
 

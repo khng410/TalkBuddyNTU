@@ -48,7 +48,7 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 - **Vận hành được thật.** Có đặt chỗ, huỷ lớp, gửi email thông báo, xử lý vi phạm, khiếu nại, sao lưu hằng tuần và hướng dẫn khôi phục.
 - **Mở rộng được về sau.** Lịch sử điểm được giữ vĩnh viễn, có thể làm căn cứ nếu Khoa muốn xét điểm rèn luyện hoặc điểm cộng (chưa triển khai, cần nhà trường phê duyệt).
 
-![Trang chủ (bản tiếng Việt)](screenshots/1-home.png)
+![Trang chủ (bản tiếng Việt)](../images/home-vi.png)
 
 *Hình 1. Trang chủ (bản tiếng Việt). Các hình sau chụp trên bản chạy thử cục bộ; người dùng và lớp học là giả định.*
 
