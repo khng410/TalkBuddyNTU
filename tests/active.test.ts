@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { handleEvent } from '@/lib/attendance';
 import { loadProfile, requireUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { joinToken } from '@/lib/livekit';
+import { joinToken } from '@/lib/room-access';
 import { createMeeting } from '@/lib/meetings';
 import { currentUserId } from '@/lib/session';
 import { setActive } from '@/lib/users';

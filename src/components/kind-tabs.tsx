@@ -1,13 +1,6 @@
 import Link from 'next/link';
+import { KINDS } from '@/lib/shop-view';
 import { cn } from '@/lib/utils';
-
-export const KINDS = [
-  ['all', 'All'],
-  ['hat', 'Hats'],
-  ['avatar', 'Avatars'],
-  ['frame', 'Frames'],
-  ['badge', 'Badges'],
-] as const;
 
 /** Tabs that filter a list of items by kind: the choice sits in the address as ?kind=. `base` may already hold other ?filters. */
 export function KindTabs({ base, current }: { base: string; current: string }) {
@@ -27,6 +20,3 @@ export function KindTabs({ base, current }: { base: string; current: string }) {
     </nav>
   );
 }
-
-/** The kind asked for in the address, or all. */
-export const kindOf = (asked?: string) => (KINDS.some(([k]) => k === asked) ? (asked as string) : 'all');

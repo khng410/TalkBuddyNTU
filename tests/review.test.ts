@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { db } from '@/lib/db';
-import { hostAction, joinToken } from '@/lib/livekit';
+import { hostAction } from '@/lib/host-actions';
+import { joinToken } from '@/lib/room-access';
 import { createMeeting, removeStudent, updateMeeting } from '@/lib/meetings';
 import { block } from '@/lib/safety';
 import { confirmParticipants, endMeeting, payOverdue } from '@/lib/points';

@@ -606,6 +606,18 @@ Owner step before publishing: back up, then run migration 0046 on the live datab
 | 439 | Someone the video server never saw arrive did not come: also in My classes and in the list of suspicious classes | Claude | The points already followed this rule |
 | 440 | A seat is not given back to a deactivated account; the log search and wearing an avatar no longer hide a database error; a blocked person who buys is sent back with the reason | Claude | Errors were swallowed, or shown as a general error page |
 
+## Tidy-up after the reviews (2026-12-29)
+
+Nothing should look or behave differently. No migration.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 441 | No rewrite into a full "clean architecture"; only rules that were written in several places get one home | Claude | The layers were already right. The faults came from copies of a rule that had drifted apart |
+| 442 | "Blocked" and "usable" live in `usable.ts`, "came to class" in `presence.ts`, the 70% and minute 15 to 30 rule in `room-clock.ts`. The database keeps its own copy of the first and the last | Claude | The database must check by itself, whatever the site says |
+| 443 | `livekit.ts` keeps only the calls to the video server; who may enter is in `room-access.ts`, the tutor's buttons in `host-actions.ts` | Claude | It did three jobs, and it and `points.ts` needed each other |
+| 444 | A locked room still lets in someone with any trace of having been there, even without a recorded arrival | Claude | They were inside; the join message can get lost |
+| 445 | The README no longer counts migrations, tables and test files | Claude | The numbers were wrong within days |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

@@ -1,4 +1,5 @@
 import 'server-only';
+import { isUsable } from './usable';
 import { loadProfile } from './auth';
 import { db, rpc } from './db';
 import { AppError } from './errors';
@@ -87,13 +88,13 @@ export async function getRequest(id: string) {
 /** Tutors this person may name: approved, in use, not themselves, and not one who blocked them. */
 export async function askableTutors(userId: string) {
   const [tutors, blocks] = await Promise.all([
-    db().from('profiles').select('id, full_name, blocked_until').eq('tutor_status', 'approved').eq('is_active', true).neq('id', userId).order('full_name'),
+    db().from('profiles').select('id, full_name, is_active, blocked_until').eq('tutor_status', 'approved').neq('id', userId).order('full_name'),
     db().from('blocks').select('tutor_id').eq('student_id', userId),
   ]);
   if (tutors.error ?? blocks.error) throw tutors.error ?? blocks.error;
   const blockedBy = new Set(blocks.data!.map((b) => b.tutor_id));
   return tutors.data!
-    .filter((t) => !blockedBy.has(t.id) && !(t.blocked_until && Date.parse(t.blocked_until) > Date.now()))
+    .filter((t) => !blockedBy.has(t.id) && isUsable(t))
     .map((t) => ({ id: t.id as string, name: t.full_name as string }));
 }
 

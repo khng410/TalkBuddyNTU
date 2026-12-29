@@ -2,7 +2,7 @@
 import { requireAdmin, requireUser } from '@/lib/auth';
 import { cancelByAdmin, cancelByTutor, cancelForTurnout } from '@/lib/cancel';
 import { book, confirmBooking, updateMeeting, withdraw } from '@/lib/meetings';
-import { hostAction } from '@/lib/livekit';
+import { hostAction } from '@/lib/host-actions';
 import { saveStudentNote, saveTutorNotes } from '@/lib/memo';
 import { confirmParticipants } from '@/lib/points';
 import { practisedAll } from '@/lib/word-memory';

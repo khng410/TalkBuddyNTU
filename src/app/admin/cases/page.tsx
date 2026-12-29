@@ -4,6 +4,7 @@ import { Section } from '@/components/section';
 import { SubmitButton } from '@/components/submit';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { isBlocked } from '@/lib/usable';
 import { requireAdmin, requireOwner } from '@/lib/auth';
 import { confirmCheating, decideAppeal, dismissReport, evidenceFor, liftBlock, listCases } from '@/lib/integrity';
 import { formatVN } from '@/lib/time';
@@ -35,7 +36,6 @@ export default async function Cases({ searchParams }: { searchParams: Promise<{ 
   const { error, open } = await searchParams;
   const cases = await listCases(me.id);
   const evidence = open && cases.some((c) => c.id === open) ? await evidenceFor(me.id, open) : null;
-  const now = new Date().getTime();
 
   return (
     <>
@@ -81,7 +81,7 @@ export default async function Cases({ searchParams }: { searchParams: Promise<{ 
               )}
             </div>
           ))}
-          {me.adminLevel === 'owner' && c.accused.blocked_until && Date.parse(c.accused.blocked_until) > now && (
+          {me.adminLevel === 'owner' && isBlocked(c.accused.blocked_until) && (
             <form action={unblockAccount.bind(null, c.accused_id)} className="row">
               <span>Blocked until {formatVN(c.accused.blocked_until)}.</span>
               <label>Reason <input name="reason" maxLength={500} required /></label>

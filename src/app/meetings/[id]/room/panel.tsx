@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { HostAction } from '@/lib/livekit';
+import type { HostAction } from '@/lib/host-actions';
 import type { Notes } from '@/lib/memo';
 import type { RoomState } from '@/lib/room';
 import { card, host } from './actions';

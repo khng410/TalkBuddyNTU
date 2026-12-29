@@ -2,7 +2,7 @@ import 'server-only';
 import { db } from './db';
 import { AppError } from './errors';
 import { assertNotOver, getMeeting, listSignups, ownMeeting, type Meeting } from './meetings';
-import { attendanceOf } from './points';
+import { attendanceOf, classesOf } from './presence';
 import { minutesPresent } from './settle';
 
 /** The tutor, or a booked student of this class. */
@@ -135,16 +135,15 @@ export async function memo(viewerId: string, meetingId: string) {
 /** Your finished classes, newest first, optionally filtered by words in the topic, the tutor's notes or your own note. */
 export async function myMeetings(userId: string, query: string) {
   // ponytail: filters your newest 200 in memory; a Postgres text search when someone has more than that
-  const [hosted, booked, attended, mine] = await Promise.all([
+  const [hosted, booked, came, mine] = await Promise.all([
     db().from('meetings').select('id').eq('tutor_id', userId),
     db().from('signups').select('meeting_id').eq('user_id', userId).eq('status', 'joined'),
-    db().from('attendance').select('meeting_id').eq('user_id', userId).not('joined_at', 'is', null),
+    classesOf(userId),
     db().from('student_notes').select('meeting_id, text').eq('user_id', userId),
   ]);
-  const failed = hosted.error ?? booked.error ?? attended.error ?? mine.error;
+  const failed = hosted.error ?? booked.error ?? mine.error;
   if (failed) throw failed;
-  const came = new Set(attended.data!.map((a) => a.meeting_id));
-  const ids = [...hosted.data!.map((m) => m.id), ...booked.data!.map((s) => s.meeting_id).filter((id) => came.has(id))];
+  const ids = [...hosted.data!.map((m) => m.id), ...booked.data!.map((s) => s.meeting_id).filter((id) => came[id])];
   if (!ids.length) return [];
   const { data, error } = await db()
     .from('meetings')

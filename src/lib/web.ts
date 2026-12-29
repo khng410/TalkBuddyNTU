@@ -1,6 +1,7 @@
 import 'server-only';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { isBlocked } from './usable';
 import { logRefusal } from './audit';
 import { loadProfile, requireUser } from './auth';
 import { AppError } from './errors';
@@ -20,7 +21,7 @@ export async function signedIn(next?: string) {
     // a blocked person goes to their warnings, where they can appeal
     const id = e instanceof AppError ? await currentUserId() : null;
     const until = id ? (await loadProfile(id)).blockedUntil : null;
-    if (until && Date.parse(until) > Date.now()) redirect('/appeal');
+    if (isBlocked(until)) redirect('/appeal');
     // someone who has not signed in yet has done nothing wrong, so no error for them
     if (e instanceof AppError) redirect(id ? `/login?error=${encodeURIComponent(e.message)}` : next ? `/login?next=${encodeURIComponent(next)}` : '/login');
     throw e;

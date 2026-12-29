@@ -79,7 +79,7 @@ Browser ──► Next.js on Vercel ──► Supabase (Postgres, Auth, Storage)
                   Supabase pg_cron, every minute ──► POST /api/cron/close-meetings
 ```
 
-- Business rules live in the database as migrations (`supabase/migrations/`, 29 files, 22 tables) with row-level
+- Business rules live in the database as migrations (`supabase/migrations/`) with row-level
   security. The browser key can read only what the policies allow.
 - LiveKit posts join and leave events to `/api/livekit/webhook`; the server signs and verifies them and writes
   attendance. Points are computed from that attendance when a class closes.
@@ -94,11 +94,13 @@ src/app/            pages and routes: login, meetings (list, new, room), my-meet
                     tutor/apply, appeal, report, admin/*, about, privacy, api/{cron,livekit,photo,tutor-photo}
 src/components/     shared UI; src/components/ui/ holds the shadcn primitives
 src/lib/            server and shared logic: meetings, attendance, points, shop, rarity, safety, flags,
-                    cancel, reminders, mail, livekit, auth, session, audit, paging, time
+                    cancel, reminders, mail, auth, session, audit, paging, time; for the video room: livekit (calls to
+                    the video server), room-access (who may enter and do what), host-actions (the tutor's buttons),
+                    presence (who came)
 supabase/migrations numbered SQL, the source of truth for the schema
 supabase/seed       local seed data
 scripts/songs.mjs   makes the music files and their loudness from songs downloaded from incompetech.com (macOS)
-tests/              58 Vitest files (run against the local database)
+tests/              Vitest files (run against the local database)
 docs/               competition papers (nop-bai), decisions.md, design specs and plans (superpowers)
 public/             static assets
 backups/            weekly dumps, ignored by git

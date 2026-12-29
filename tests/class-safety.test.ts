@@ -4,7 +4,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import { POST } from '@/app/api/cron/close-meetings/route';
 import { handleEvent } from '@/lib/attendance';
 import { cancelByTutor, cancelLate } from '@/lib/cancel';
-import { hostAction, joinToken } from '@/lib/livekit';
+import { hostAction } from '@/lib/host-actions';
+import { joinToken } from '@/lib/room-access';
 import { createMeeting } from '@/lib/meetings';
 import { endMeeting, payOverdue } from '@/lib/points';
 import { block } from '@/lib/safety';

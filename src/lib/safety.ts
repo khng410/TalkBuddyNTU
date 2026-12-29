@@ -5,7 +5,7 @@ import { db } from './db';
 import { AppError } from './errors';
 import { ignoreGone, removeFromRoom } from './livekit';
 import { getMeeting, listSignups, taughtMeeting } from './meetings';
-import { attendanceOf } from './points';
+import { attendanceOf } from './presence';
 import { roomOpensAt } from './room-clock';
 import { minutesPresent } from './settle';
 

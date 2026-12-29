@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { loadProfile } from '@/lib/auth';
-import { joinToken } from '@/lib/livekit';
+import { joinToken } from '@/lib/room-access';
 import { listChat, memo, myMeetings, saveStudentNote, saveTutorNotes, sendChat, studentNote } from '@/lib/memo';
 import { createMeeting } from '@/lib/meetings';
 import { endMeeting } from '@/lib/points';

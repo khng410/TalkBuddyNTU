@@ -1,4 +1,5 @@
 import 'server-only';
+import { isUsable } from './usable';
 import sharp from 'sharp';
 import { db } from './db';
 import { AppError } from './errors';
@@ -76,7 +77,7 @@ export async function publicShare(id: string): Promise<PublicShare | null> {
     profiles: { full_name: string; is_active: boolean; blocked_until: string | null };
   };
   const who = row.profiles;
-  const usable = who.is_active && !(who.blocked_until && Date.parse(who.blocked_until) > Date.now());
+  const usable = isUsable(who);
 
   let look: Look | undefined;
   if (row.show_avatar && usable) {
