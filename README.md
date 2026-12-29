@@ -1,6 +1,6 @@
 # TalkBuddyNTU
 
-*Be brave. Start speaking.*
+*Dive in. Start speaking.*
 
 A website where foreign-language students at Nha Trang University (NTU) practise speaking in small online classes.
 It is live and free: **https://talkbuddyntu.com** (sign in with an `@ntu.edu.vn` Google account).
@@ -9,11 +9,14 @@ One approved **tutor**, 3 to 7 students, 30 to 60 minutes. The site books the se
 attendance, gives points and helps students practise again afterwards. It is a student project, not an official
 service of the university.
 
-![Home page](docs/nop-bai/anh/1-trang-chu.png)
+![The home page: a day at sea with a seagull, a boat and the words "Dive in. Start speaking."](docs/images/home.png)
 
-![Class list](docs/nop-bai/anh/2-danh-sach-lop.png)
+| | |
+|---|---|
+| ![Class list](docs/images/classes.png) **Find a class**, or ask for one | ![Video room](docs/images/room.png) **Speak** in turns; here the tutor's view, cameras off |
+| ![Word reef and sea chart](docs/images/my-classes.png) **Practise again** with words from your classes | ![Lucky wheel](docs/images/wheel.png) **Spend points** on a spin or in the shop |
 
-*Screenshots from December 2026, from a local copy with made-up people and classes. The site has changed a little since.*
+*Screenshots from 29 December 2026, from a local copy. The people and classes are made up.*
 
 **Tiếng Việt:** [Mô tả sản phẩm](docs/nop-bai/mo-ta-san-pham.md) ·
 [Thiết kế hệ thống](docs/nop-bai/thiet-ke-he-thong.md) ·
@@ -99,7 +102,7 @@ src/lib/             the logic between the pages and the database. Start with:
 supabase/migrations/ numbered SQL files: the source of truth for the database
 supabase/seed/       starter items for the shop
 tests/               Vitest tests
-docs/                decisions, designs and the Vietnamese papers
+docs/                decisions, designs, the Vietnamese papers and these pictures
 livekit.dev.yaml     settings for the local video server
 scripts/songs.mjs    prepares the music files (macOS)
 ```
