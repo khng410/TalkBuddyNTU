@@ -1,7 +1,7 @@
 'use client';
 import { ConfirmDialog } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import type { HostAction } from '@/lib/livekit';
+import type { HostAction } from '@/lib/host-actions';
 import type { RoomState } from '@/lib/room';
 import { Hand, Lock, LockOpen, Mic, MicOff, MonitorOff, MonitorUp, UserX, Video, VideoOff } from 'lucide-react';
 import { useState } from 'react';

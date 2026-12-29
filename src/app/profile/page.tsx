@@ -1,4 +1,4 @@
-import { kindOf } from '@/components/kind-tabs';
+import { kindOf } from '@/lib/shop-view';
 import { requireUser } from '@/lib/auth';
 import { photoOf, removePhoto, savePhoto, usePhoto } from '@/lib/photo';
 import { paged } from '@/lib/paging';

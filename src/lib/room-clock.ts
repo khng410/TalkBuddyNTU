@@ -25,9 +25,16 @@ export const countHere = (bookedIds: string[], hereIds: string[]) => {
   return bookedIds.filter((id) => here.has(id)).length;
 };
 
-/** Same 70% rule and minute 15 to 30 window as the poor-turnout cancel (src/lib/cancel.ts); information only. */
+/** Minute 15 to 30 of a class: when poor turnout may be judged. */
+export const inTurnoutWindow = (minutesIn: number) => minutesIn >= 15 && minutesIn <= 30;
+
+/** Under 70% of the booked students here, in that window: the tutor may cancel. cancel_meeting() in the database checks the 70% itself. */
+export const poorTurnout = (here: number, booked: number, minutesIn: number) =>
+  booked > 0 && inTurnoutWindow(minutesIn) && here < 0.7 * booked;
+
+/** Information only: who may really cancel is decided by turnout() in cancel.ts. */
 export const turnoutNote = (here: number, booked: number, minutesIn: number) =>
-  booked > 0 && minutesIn >= 15 && minutesIn <= 30 && here < 0.7 * booked
+  poorTurnout(here, booked, minutesIn)
     ? 'Fewer than 70% are here. You may be able to cancel for poor turnout on the class page.'
     : null;
 

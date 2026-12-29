@@ -1,6 +1,12 @@
-import { KINDS } from '@/components/kind-tabs';
 import { RARITIES } from './rarity';
 import type { Item, Role } from './shop';
+
+/** What can be worn, in the order it is listed. */
+export const WORN_KINDS = [['hat', 'Hats'], ['avatar', 'Avatars'], ['frame', 'Frames'], ['badge', 'Badges']] as const;
+/** The choices of a filter by kind. */
+export const KINDS = [['all', 'All'], ...WORN_KINDS] as const;
+/** The kind asked for in an address, or all. */
+export const kindOf = (asked?: string | null) => (KINDS.some(([k]) => k === asked) ? (asked as string) : 'all');
 
 export const SORTS = [
   ['price-asc', 'Price, low to high'],
@@ -19,10 +25,9 @@ const pageOf = (text: string | null) => Math.max(1, Number(whole(text)) || 1);
 /** The choices an address (the part after "?") stands for; anything that makes no sense falls back to its default. */
 export function readChoices(search: string, isTutor: boolean): Choices {
   const p = new URLSearchParams(search);
-  const kind = p.get('kind');
   return {
     shop: isTutor && p.get('shop') === 'tutor' ? 'tutor' : 'student',
-    kind: KINDS.some(([k]) => k === kind) ? (kind as string) : 'all',
+    kind: kindOf(p.get('kind')),
     rarity: RARITIES.find((r) => r === p.get('rarity')) ?? '',
     min: whole(p.get('min')),
     max: whole(p.get('max')),

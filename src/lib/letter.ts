@@ -7,8 +7,9 @@ import { AppError } from './errors';
 import { gioWrites } from './gio-writes';
 import { bookedIds, listOpenMeetings } from './meetings';
 import { practiceCards, toPractise, type PracticeCard } from './practice';
+import { classesOf } from './presence';
 import { nearestClass } from './room-clock';
-import { minutesPresent, type Interval } from './settle';
+import { minutesPresent } from './settle';
 import { dayVN } from './time';
 
 const DAY = 24 * 3600_000;
@@ -48,17 +49,13 @@ export function weekOf(now: Date) {
 export const attendedClasses = cache(async (userId: string): Promise<Attended[]> => {
   const [booked, came] = await Promise.all([
     db().from('signups').select('turns, meetings!inner(id, topic, language, level, starts_at, ended_at, status)').eq('user_id', userId).eq('status', 'joined').eq('meetings.status', 'ended'),
-    db().from('attendance').select('meeting_id, joined_at, left_at').eq('user_id', userId).not('joined_at', 'is', null),
+    classesOf(userId),
   ]);
-  if (booked.error ?? came.error) throw booked.error ?? came.error;
-  const there = new Map<string, Interval[]>();
-  for (const a of came.data!) {
-    there.set(a.meeting_id, [...(there.get(a.meeting_id) ?? []), { joinedAt: Date.parse(a.joined_at), leftAt: a.left_at ? Date.parse(a.left_at) : null }]);
-  }
+  if (booked.error) throw booked.error;
   const rows = booked.data as unknown as { turns: number; meetings: { id: string; topic: string; language: string; level: string; starts_at: string; ended_at: string } }[];
   return rows
-    .filter(({ meetings: m }) => there.has(m.id))
-    .map(({ turns, meetings: m }) => ({ id: m.id, topic: m.topic, language: m.language, level: m.level, startsAt: m.starts_at, turns, minutes: Math.round(minutesPresent(there.get(m.id)!, Date.parse(m.ended_at))) }))
+    .filter(({ meetings: m }) => came[m.id])
+    .map(({ turns, meetings: m }) => ({ id: m.id, topic: m.topic, language: m.language, level: m.level, startsAt: m.starts_at, turns, minutes: Math.round(minutesPresent(came[m.id], Date.parse(m.ended_at))) }))
     .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
 });
 

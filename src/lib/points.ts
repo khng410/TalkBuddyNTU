@@ -2,20 +2,9 @@ import 'server-only';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 import { job } from './jobs';
-import { recordPresent } from './livekit';
 import { getMeeting, listSignups, ownMeeting, type Meeting } from './meetings';
-import { settle, type Interval } from './settle';
-
-export async function attendanceOf(meetingId: string) {
-  const { data, error } = await db().from('attendance').select('user_id, joined_at, left_at').eq('meeting_id', meetingId);
-  if (error) throw error;
-  const byUser: Record<string, Interval[]> = {};
-  for (const row of data) {
-    if (!row.joined_at) continue;
-    (byUser[row.user_id] ??= []).push({ joinedAt: Date.parse(row.joined_at), leftAt: row.left_at ? Date.parse(row.left_at) : null });
-  }
-  return byUser;
-}
+import { attendanceOf, recordPresent } from './presence';
+import { settle } from './settle';
 
 /** What one class has put into someone's points, corrections included. */
 export async function pointsFrom(userId: string, meetingId: string) {

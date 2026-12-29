@@ -1,12 +1,12 @@
 import { RARITIES, type Rarity } from './rarity';
 import type { Item, ItemPatch, Role } from './shop';
-import { SORTS, type Sort } from './shop-view';
+import { SORTS, WORN_KINDS, type Sort } from './shop-view';
 
 /** What the owner has chosen on the admin items list. Runs in the browser, so it imports nothing that is server-only. */
 export type ItemChoices = { rarity: string; shop: '' | Role; kind: string; shown: '' | 'shown' | 'hidden'; q: string; sort: Sort; page: number };
 
 // the same kinds the shop can create (TYPES in shop.ts, which the browser cannot import)
-export const ITEM_KINDS = [['hat', 'Hats'], ['avatar', 'Avatars'], ['frame', 'Frames'], ['badge', 'Badges'], ['priority_booking', 'Perks']] as const;
+export const ITEM_KINDS = [...WORN_KINDS, ['priority_booking', 'Perks']] as const;
 
 /** The choices an address (the part after "?") stands for; anything that makes no sense falls back to its default. */
 export function readItemChoices(search: string): ItemChoices {

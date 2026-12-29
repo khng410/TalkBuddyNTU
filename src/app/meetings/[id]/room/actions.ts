@@ -3,7 +3,7 @@ import { logRefusal } from '@/lib/audit';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
 import { listChat, saveStudentNote, saveTutorNotes, sendChat, type Notes } from '@/lib/memo';
-import { hostAction, type HostAction } from '@/lib/livekit';
+import { hostAction, type HostAction } from '@/lib/host-actions';
 import { clearCard, lowerHand, newCard, nextSpeaker, raiseHand, roomState, signTurn, type RoomState } from '@/lib/room';
 import { currentUserId } from '@/lib/session';
 

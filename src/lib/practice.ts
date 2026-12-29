@@ -1,6 +1,7 @@
 import 'server-only';
 import { db } from './db';
 import { tookPart, type Notes } from './memo';
+import { classesOf } from './presence';
 
 /** One thing to say aloud. `back` is what the tap shows; empty when the tutor wrote a line with nothing to hide. */
 export type PracticeCard = { kind: 'word' | 'mistake'; front: string; back: string };
@@ -56,10 +57,8 @@ export async function toPractise(userId: string): Promise<{ id: string; topic: s
     .filter((m) => m.cards > 0)
     .sort((a, b) => b.endedAt - a.endedAt);
   if (!classes.length) return null;
-  const came = await db().from('attendance').select('meeting_id').eq('user_id', userId).not('joined_at', 'is', null).in('meeting_id', classes.map((m) => m.id));
-  if (came.error) throw came.error;
-  const there = new Set(came.data.map((a) => a.meeting_id));
-  const next = classes.find((m) => there.has(m.id));
+  const came = await classesOf(userId);
+  const next = classes.find((m) => came[m.id]);
   return next ? { id: next.id, topic: next.topic, cards: next.cards } : null;
 }
 

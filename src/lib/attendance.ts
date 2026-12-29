@@ -1,10 +1,12 @@
 import 'server-only';
 import type { WebhookEvent } from 'livekit-server-sdk';
+import { isUsable } from './usable';
 import { db } from './db';
-import { applyPermissions, ignoreGone, lockedOut, removeFromRoom } from './livekit';
+import { ignoreGone, removeFromRoom } from './livekit';
 import { getMeeting, goLive, type Meeting } from './meetings';
 import { RULES } from './settle';
 import { endMeeting } from './points';
+import { applyPermissions, lockedOut } from './room-access';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -13,8 +15,7 @@ async function allowed(meeting: Meeting, userId: string) {
   if (meeting.status === 'ended' || meeting.status === 'cancelled') return false;
   const person = await db().from('profiles').select('is_active, blocked_until, tutor_status').eq('id', userId).maybeSingle();
   if (person.error) throw person.error;
-  if (!person.data || !person.data.is_active) return false;
-  if (person.data.blocked_until && Date.parse(person.data.blocked_until) > Date.now()) return false;
+  if (!person.data || !isUsable(person.data)) return false;
   if (userId === meeting.tutor_id) return person.data.tutor_status === 'approved';
   const [signup, block] = await Promise.all([
     db().from('signups').select('status').eq('meeting_id', meeting.id).eq('user_id', userId).maybeSingle(),

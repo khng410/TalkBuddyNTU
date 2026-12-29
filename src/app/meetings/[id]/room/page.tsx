@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prepFor } from '@/lib/cards';
 import { AppError } from '@/lib/errors';
-import { joinToken } from '@/lib/livekit';
+import { joinToken } from '@/lib/room-access';
 import { getMeeting } from '@/lib/meetings';
 import { studentNote, tutorNotes } from '@/lib/memo';
 import { tierFor } from '@/lib/island';

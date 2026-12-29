@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cancelByTutor } from '@/lib/cancel';
-import { joinToken } from '@/lib/livekit';
+import { joinToken } from '@/lib/room-access';
 import { book, confirmBooking, createMeeting, getMeeting, removeStudent, restoreStudent, updateMeeting, withdraw } from '@/lib/meetings';
 import { endMeeting } from '@/lib/points';
 import { shoalWords } from '@/lib/request-rules';

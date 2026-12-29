@@ -3,7 +3,9 @@ import { log } from './audit';
 import { db, rpc } from './db';
 import { AppError } from './errors';
 import { job } from './jobs';
-import { closeRoom, listInRoom, recordPresent } from './livekit';
+import { closeRoom, listInRoom } from './livekit';
+import { attendanceOf, recordPresent } from './presence';
+import { inTurnoutWindow, poorTurnout } from './room-clock';
 import { RULES } from './settle';
 
 const MINUTE = 60_000;
@@ -29,13 +31,13 @@ async function cancel(actor: string | null, meetingId: string, kind: string, rea
   if (data.status === 'cancelled') await closeRoom(meetingId);
 }
 
-const inTurnoutWindow = (start: number) => Date.now() >= start + 15 * MINUTE && Date.now() <= start + 30 * MINUTE;
+const minutesIn = (start: number) => (Date.now() - start) / MINUTE;
 
 /** While turnout is judged: brings attendance up to date. False when the video server cannot be asked. */
 async function recordSeen(meetingId: string) {
   const meeting = await db().from('meetings').select('starts_at, tutor_id').eq('id', meetingId).single();
   if (meeting.error) throw meeting.error;
-  if (!inTurnoutWindow(Date.parse(meeting.data.starts_at))) return true;
+  if (!inTurnoutWindow(minutesIn(Date.parse(meeting.data.starts_at)))) return true;
   return recordPresent(meetingId, meeting.data.tutor_id);
 }
 
@@ -55,17 +57,17 @@ export async function turnout(meetingId: string) {
   const [meeting, signups, attended] = await Promise.all([
     db().from('meetings').select('starts_at, status').eq('id', meetingId).single(),
     db().from('signups').select('user_id, confirmed_at, profiles(full_name)').eq('meeting_id', meetingId).eq('status', 'joined'),
-    db().from('attendance').select('user_id, joined_at').eq('meeting_id', meetingId),
+    attendanceOf(meetingId),
   ]);
-  if (meeting.error ?? signups.error ?? attended.error) throw meeting.error ?? signups.error ?? attended.error;
+  if (meeting.error ?? signups.error) throw meeting.error ?? signups.error;
   const start = Date.parse(meeting.data!.starts_at);
-  const onTime = new Set(attended.data!.filter((a) => a.joined_at && Date.parse(a.joined_at) <= start + 15 * MINUTE).map((a) => a.user_id));
+  const onTime = (id: string) => attended[id]?.some((v) => v.joinedAt <= start + 15 * MINUTE);
   const rows = signups.data as unknown as { user_id: string; confirmed_at: string | null; profiles: { full_name: string } }[];
   // only those who had booked by minute 15 were expected then
   const booked = rows.filter((s) => !s.confirmed_at || Date.parse(s.confirmed_at) <= start + 15 * MINUTE);
-  const absent = booked.filter((s) => !onTime.has(s.user_id)).map((s) => ({ id: s.user_id, name: s.profiles.full_name }));
+  const absent = booked.filter((s) => !onTime(s.user_id)).map((s) => ({ id: s.user_id, name: s.profiles.full_name }));
   const open = ['scheduled', 'live'].includes(meeting.data!.status);
-  return { allowed: checked && open && inTurnoutWindow(start) && booked.length > 0 && booked.length - absent.length < 0.7 * booked.length, absent };
+  return { allowed: checked && open && poorTurnout(booked.length - absent.length, booked.length, minutesIn(start)), absent };
 }
 
 /** Cancels every class whose tutor had not arrived by minute 15. */
@@ -81,9 +83,7 @@ export async function cancelLate(now: Date) {
 
 async function cancelIfLate(meeting: { id: string; tutor_id: string; starts_at: string }) {
   const deadline = Date.parse(meeting.starts_at) + 15 * MINUTE;
-  const joins = await db().from('attendance').select('joined_at').eq('meeting_id', meeting.id).eq('user_id', meeting.tutor_id);
-  if (joins.error) throw joins.error;
-  if (joins.data.some((j) => j.joined_at && Date.parse(j.joined_at) <= deadline)) return;
+  if ((await attendanceOf(meeting.id))[meeting.tutor_id]?.some((v) => v.joinedAt <= deadline)) return;
   // a webhook may still be on its way: ask the video server before blaming anyone
   let present;
   try {

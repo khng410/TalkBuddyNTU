@@ -2,14 +2,13 @@
 import { useEffect, useState } from 'react';
 import { Empty } from '@/components/empty';
 import { PearlIcon } from '@/components/icons';
-import { KINDS } from '@/components/kind-tabs';
 import { Fish } from '@/components/ocean-scene';
 import { Pager } from '@/components/pager';
 import { PriceSlider } from '@/components/price-slider';
 import { ShopTile } from '@/components/shop-tile';
 import { RARITIES } from '@/lib/rarity';
 import type { Item, Role } from '@/lib/shop';
-import { browse, readChoices, SORTS, writeChoices, type Choices } from '@/lib/shop-view';
+import { browse, KINDS, readChoices, SORTS, writeChoices, type Choices } from '@/lib/shop-view';
 import { cn } from '@/lib/utils';
 
 type Act = (choices: string, itemId: string) => Promise<void>;
