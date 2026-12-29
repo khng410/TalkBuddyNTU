@@ -618,6 +618,18 @@ Nothing should look or behave differently. No migration.
 | 444 | A locked room still lets in someone with any trace of having been there, even without a recorded arrival | Claude | They were inside; the join message can get lost |
 | 445 | The README no longer counts migrations, tables and test files | Claude | The numbers were wrong within days |
 
+## Vietnamese papers brought up to date (2026-12-29)
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 446 | The product description and the system design describe the site as it is now. They hold no dates, and screenshots that show a date are left out | Owner | They stopped at the middle of December |
+| 447 | They no longer count tables and tests, as in row 445 | Claude | The numbers go out of date within days |
+| 448 | Word and PDF copies outside the repo are not rebuilt | Claude | They are the record of what was prepared for the deadline |
+| 449 | Text inside the diagrams is in English; the text around them stays Vietnamese | Owner | The reason was not given |
+| 450 | The picture folders and files in `docs/nop-bai` have English names: `screenshots/` (was `anh/`) and `diagrams/` (was `hinh/`). Older plans keep the old names | Owner, from three options | The reason was not given |
+| 451 | The database section of the system design opens with a simple diagram of the five core tables | Owner, on Claude's proposal | The full diagrams looked too complicated at first sight |
+| 452 | All screenshots live in `docs/images`; `docs/nop-bai/screenshots/` is gone. Changes 450 | Owner | It held a single picture |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.

@@ -15,7 +15,7 @@
 
 ## 1. Tóm tắt
 
-TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong các lớp nhỏ trực tuyến. Mỗi lớp có một **trợ giảng** (sinh viên hoặc giảng viên ngành ngoại ngữ, được duyệt từng người) và 3-7 sinh viên, kéo dài 30-60 phút. Hệ thống tự điểm danh, tự tính điểm thưởng và cho đổi điểm lấy vật phẩm. Sản phẩm đã được đưa lên mạng và đang hoạt động.
+TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong các lớp nhỏ trực tuyến. Mỗi lớp có một **trợ giảng** (sinh viên hoặc giảng viên ngành ngoại ngữ, được duyệt từng người) và 3-7 sinh viên, kéo dài 30-60 phút. Sinh viên đặt chỗ hoặc yêu cầu mở lớp, lần lượt nói trong phòng video, rồi ôn lại từ vựng và lỗi sau buổi học. Hệ thống tự điểm danh và tự tính điểm thưởng. Sản phẩm đã được đưa lên mạng và đang hoạt động.
 
 ## 2. Vấn đề, mục đích và tầm nhìn
 
@@ -36,7 +36,7 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 
 | Đối tượng | Nhu cầu | TalkBuddyNTU đáp ứng |
 |---|---|---|
-| Sinh viên muốn luyện nói | Được nói, không ngại, chọn giờ phù hợp | Lớp 3-7 người, chọn theo ngôn ngữ, trình độ, giờ; xem lại ghi chú |
+| Sinh viên muốn luyện nói | Được nói, không ngại, chọn giờ phù hợp | Lớp 3-7 người, chọn theo ngôn ngữ, trình độ, giờ hoặc yêu cầu mở lớp; ôn lại sau buổi học |
 | Sinh viên, giảng viên ngành ngoại ngữ | Thực hành hướng dẫn, quản lý được lớp | Công cụ điều hành lớp, được bảo vệ trước người phá rối |
 | Khoa, nhà trường | Theo dõi được, tin được số liệu | Phân quyền quản trị, nhật ký, lịch sử điểm không sửa được |
 
@@ -48,9 +48,9 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 - **Vận hành được thật.** Có đặt chỗ, huỷ lớp, gửi email thông báo, xử lý vi phạm, khiếu nại, sao lưu hằng tuần và hướng dẫn khôi phục.
 - **Mở rộng được về sau.** Lịch sử điểm được giữ vĩnh viễn, có thể làm căn cứ nếu Khoa muốn xét điểm rèn luyện hoặc điểm cộng (chưa triển khai, cần nhà trường phê duyệt).
 
-![Trang chủ (bản tiếng Việt)](anh/1-trang-chu.png)
+![Trang chủ (bản tiếng Việt)](../images/home-vi.png)
 
-*Hình 1. Trang chủ (bản tiếng Việt). Ảnh chụp trên bản chạy thử cục bộ, người dùng và lớp học là giả định; hình đại diện thay cho camera.*
+*Hình 1. Trang chủ (bản tiếng Việt). Các hình sau chụp trên bản chạy thử cục bộ; người dùng và lớp học là giả định.*
 
 ## 5. Chức năng chính
 
@@ -60,65 +60,77 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 
 Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor" (ngôn ngữ, trình độ, ảnh chứng chỉ); quản trị viên duyệt hoặc từ chối kèm lý do, và ảnh chứng chỉ bị xoá ngay sau khi có quyết định.
 
-### 5.2. Lớp học
+### 5.2. Trước buổi học
 
-- Trợ giảng tạo lớp với chủ đề, ngôn ngữ, trình độ, giờ học, thời lượng và số chỗ.
-- Sinh viên giữ chỗ rồi xác nhận trong 10 phút, tránh giữ chỗ tràn lan.
-- Phòng mở trước giờ học 10 phút; trang lớp ghi rõ giờ mở phòng và nút vào phòng sáng lên đúng lúc, không cần tải lại trang. Người học chọn bật/tắt micro và camera trước khi vào.
-- Hệ thống gửi email nhắc trợ giảng và sinh viên đã đặt chỗ trước giờ học 10, 30 hoặc 60 phút; ai cũng có thể đổi giờ nhắc hoặc tắt trong trang Cài đặt (Settings).
+- **Tìm lớp:** trợ giảng tạo lớp với chủ đề, ngôn ngữ, trình độ, giờ học, thời lượng và số chỗ. Sinh viên giữ chỗ rồi xác nhận trong 10 phút, tránh giữ chỗ tràn lan.
+- **Yêu cầu mở lớp:** chưa có lớp phù hợp, sinh viên đề nghị một lớp vào giờ mình muốn, có thể mời đích danh một trợ giảng; bạn khác tham gia cùng. Khi một trợ giảng nhận, những người đang chờ được đặt chỗ ngay (trừ người đã bận giờ đó hoặc bị trợ giảng chặn).
+- **Chuẩn bị:** trang lớp có tối đa 5 câu hỏi của trợ giảng, hoặc 3 câu có sẵn cho lớp tiếng Anh, và chỗ ghi chú riêng.
+- **Nhắc lịch:** email nhắc trước giờ học 10, 30 hoặc 60 phút, tuỳ mỗi người chọn hoặc tắt. Khi trợ giảng đổi giờ, người đã đặt chỗ nhận email ghi giờ cũ và giờ mới.
+- Phòng mở trước giờ học 10 phút; nút vào phòng sáng lên đúng lúc, không cần tải lại trang.
 
-![Danh sách lớp học](anh/2-danh-sach-lop.png)
-
-*Hình 2. Danh sách lớp học. Ảnh chụp trên bản chạy thử cục bộ; người dùng và lớp học là giả định.*
-
-![Trang lớp học trước giờ mở phòng](anh/3-trang-lop.png)
-
-*Hình 3. Trang lớp học của sinh viên đã đặt chỗ: nút vào phòng ghi giờ mở phòng. Dữ liệu giả định.*
-
-### 5.3. Phòng học trực tuyến
+### 5.3. Trong phòng học
 
 - Gọi video nhóm, nhắn tin, giơ tay, chia sẻ màn hình (khi trợ giảng cho phép).
+- **Thẻ luyện nói và lượt nói:** trợ giảng đưa câu hỏi lên cho cả lớp; nút "Next speaker" chọn người có ít lượt nói nhất. Câu hỏi có sẵn dành cho tiếng Anh, từ A1 đến C2, kèm mẫu câu mở đầu; ngôn ngữ khác thì trợ giảng tự nhập.
+- **Không bị ép nói:** đến lượt mình, sinh viên có thể bấm "Help me" để xin giúp hoặc "Pass this time" để nhường lượt. Chỉ trợ giảng được báo, và không bị trừ điểm.
 - Trợ giảng tắt micro, camera từng người hoặc cả lớp; mời ra và cho vào lại; chặn; khoá phòng.
-- Thông báo và âm báo nhẹ khi có người giơ tay, vào, ra; có nút tắt âm.
-- Sinh viên vào sớm thấy thông báo "trợ giảng chưa đến"; thanh trên cùng của trợ giảng cho biết bao nhiêu sinh viên đã có mặt, còn bao lâu đến giờ học, và cảnh báo khi dưới 70% sinh viên có mặt. Các thao tác như kết thúc lớp, mời ra đều hỏi lại bằng hộp thoại của ứng dụng.
+- Ghi chú ngay cạnh video và tự lưu; cả lớp thấy thời gian còn lại.
+- Mất kết nối với máy chủ thì phòng báo rõ và giữ nguyên chữ đang gõ.
 - **Không ghi hình, ghi âm.** Trợ giảng không thể tự bật micro hay camera của sinh viên.
+
+![Phòng học, màn hình của trợ giảng](../images/room.png)
+
+*Hình 2. Phòng học, màn hình của trợ giảng: lượt nói, câu hỏi và tin nhắn. Camera đang tắt.*
 
 ### 5.4. Sau buổi học
 
 - **Biên bản:** chủ đề, người tham gia, số phút có mặt, tin nhắn trong lớp và ghi chú của trợ giảng (từ vựng, lỗi thường gặp, việc nên luyện).
-- Sinh viên viết thêm ghi chú riêng và tìm lại trong "Buổi học của tôi".
+- **Thẻ ôn tập:** từ vựng và lỗi trong ghi chú của trợ giảng tự thành thẻ để sinh viên nói to rồi tự kiểm tra.
+- **Rạn san hô từ vựng (word reef):** mỗi lớp là một cụm san hô. Từ đã thuộc quay lại sau 3, 7, 21 và 60 ngày để không bị quên.
+- **Hải đồ (sea chart):** cho thấy sinh viên đã học ngôn ngữ và trình độ nào, lớp nào sắp tới, lớp nào còn chỗ.
+- **Thư của Gió:** mỗi tuần một lá thư ngắn từ chú hải âu Gió, linh vật của trang, kèm một việc nên luyện. Nếu sinh viên đồng ý, AI viết một phần thư (xem mục 7).
 - Sinh viên đánh giá 1-5 sao; trợ giảng không thấy tên người đánh giá.
 
-### 5.5. Điểm thưởng và cửa hàng
+![Rạn san hô từ vựng và hải đồ](../images/my-classes.png)
 
-- Lớp được tính khi trợ giảng có mặt ít nhất 30 phút và ít nhất 3 sinh viên ở lại từ 75% thời gian.
+*Hình 3. Rạn san hô từ vựng và hải đồ trong trang "My classes".*
+
+### 5.5. Điểm thưởng và động lực quay lại
+
+- Lớp được tính khi trợ giảng có mặt ít nhất 30 phút và ít nhất 3 sinh viên ở lại từ 75% thời gian của trợ giảng.
 - Mặc định 10 điểm cho sinh viên, 20 điểm cho trợ giảng; tối đa 2 lớp mỗi ngày cho mỗi vai trò.
-- Đổi điểm lấy ảnh đại diện, khung tên, huy hiệu, mũ, quyền ưu tiên đặt chỗ. Vật phẩm có năm bậc hiếm (thường, hiếm, sử thi, huyền thoại, thần thoại), bậc càng cao càng đắt và có hiệu ứng riêng.
-- Trang Hồ sơ cho đổi vật phẩm đang đeo và dùng ảnh của chính mình làm ảnh đại diện (ảnh được thu nhỏ ngay trên trình duyệt trước khi tải lên).
+- **Mục tiêu tuần:** đủ 2 lớp được tính trong tuần thì được thưởng thêm điểm của một lớp.
+- **Cửa hàng:** đổi điểm lấy ảnh đại diện, khung tên, huy hiệu, mũ, quyền ưu tiên đặt chỗ. Vật phẩm có năm bậc hiếm (thường, hiếm, sử thi, huyền thoại, thần thoại).
+- **Vòng quay may mắn:** dùng điểm để quay; tỉ lệ trúng từng bậc được công khai. Mỗi lượt quay còn cho điểm may mắn để đổi thẳng vật phẩm.
+- **Thử thách mỗi ngày:** luyện nói, trả lời câu hỏi hoặc đặt một lớp; đủ 7 lần được một vật phẩm huyền thoại. Bản thu âm luyện nói chỉ nằm trên máy của người học.
+- **Quà 30 ngày** liên tiếp mở trang, và trang Sự kiện do chủ hệ thống đăng.
+- Có thể chia sẻ phần thưởng bằng một liên kết; tên và ảnh đại diện chỉ hiện khi người chia sẻ cho phép.
 
-![Cửa hàng của sinh viên](anh/4-cua-hang.png)
+![Vòng quay may mắn](../images/wheel.png)
 
-*Hình 4. Cửa hàng của sinh viên.*
+*Hình 4. Vòng quay may mắn.*
 
 ### 5.6. Kỷ luật và an toàn
 
-- **Cờ vi phạm** khi trợ giảng đến muộn hoặc huỷ sát giờ, hoặc sinh viên vắng làm lớp phải huỷ. 3 cờ trong tháng: đóng cửa hàng 30 ngày.
+- **Cờ vi phạm** khi trợ giảng đến muộn hoặc huỷ sát giờ; khi sinh viên vắng làm lớp phải huỷ; hoặc khi sinh viên có chỗ từ yêu cầu mở lớp mà vắng, hoặc bỏ chỗ khi còn dưới 6 giờ. 3 cờ trong tháng: đóng cửa hàng 30 ngày.
 - **Báo cáo vi phạm** bắt buộc có bằng chứng (ảnh, PDF hoặc tin nhắn trong lớp).
 - **Cảnh cáo gian lận:** thu hồi điểm; người bị cảnh cáo được khiếu nại trong 7 ngày, do một quản trị viên khác quyết định. 3 cảnh cáo: khoá tài khoản 1 năm.
 
 ### 5.7. Quản trị
 
-Duyệt trợ giảng, xử lý báo cáo, quản lý cờ, tài khoản, vật phẩm, mức điểm; danh sách hoạt động đáng ngờ để người quản trị xem xét; nhật ký đầy đủ, chủ hệ thống xuất được ra tệp CSV.
+Duyệt trợ giảng, xử lý báo cáo, quản lý cờ và tài khoản; danh sách hoạt động đáng ngờ để người quản trị xem xét; nhật ký đầy đủ. Chủ hệ thống còn quản lý vật phẩm (tự thiết kế hoặc tải ảnh lên), sự kiện, mức điểm, vòng quay và xuất nhật ký ra tệp CSV.
 
 ## 6. Điểm sáng tạo
 
 1. **Điểm thưởng gắn với sự tham gia thật.** Giờ vào, ra do máy chủ video gửi về, có chữ ký, không lấy từ trình duyệt. Một người ở hai lớp cùng lúc chỉ được tính một lần.
 2. **Công bằng cho cả hai phía.** Sinh viên được bảo vệ khi trợ giảng không đến (lớp tự huỷ sau 15 phút); trợ giảng được bảo vệ khi ít người đến (huỷ lớp mà không bị phạt).
 3. **Trợ giảng xác nhận người tham gia**, nên ngồi im cho đủ giờ không chắc được điểm; nếu trợ giảng quên, hệ thống tự trả sau 24 giờ.
-4. **Kỷ luật có quyền khiếu nại** và không quản trị viên nào tự xử vụ việc của mình.
-5. **Bản sắc riêng:** giao diện lấy cảm hứng từ biển Nha Trang, có logo, biểu tượng và hình động vẽ riêng cho ứng dụng.
+4. **Giúp người ngại nói ở cả ba lúc:** trước buổi học có câu hỏi chuẩn bị, trong buổi học được xin giúp hoặc nhường lượt mà bạn học không được báo, sau buổi học có thẻ ôn tập từ chính lớp của mình.
+5. **AI có giới hạn:** chỉ dùng khi sinh viên đồng ý, không gửi tên hay email, và nếu AI không trả lời thì quy tắc của trang vẫn viết được thư.
+6. **Kỷ luật có quyền khiếu nại** và không quản trị viên nào tự xử vụ việc của mình.
+7. **Bản sắc riêng:** giao diện lấy cảm hứng từ biển Nha Trang, có logo, biểu tượng và hình động vẽ riêng cho ứng dụng.
 
-So với họp trên Google Meet hay Zoom rồi điểm danh bằng tay, TalkBuddyNTU tự động hoá đặt chỗ, điểm danh, tính điểm và lưu vết.
+So với họp trên Google Meet hay Zoom rồi điểm danh bằng tay, TalkBuddyNTU tự động hoá đặt chỗ, điểm danh, tính điểm, ôn tập và lưu vết.
 
 ## 7. Công nghệ và thiết kế hệ thống
 
@@ -129,18 +141,24 @@ So với họp trên Google Meet hay Zoom rồi điểm danh bằng tay, TalkBud
 | CSDL, xác thực, lưu tệp | Supabase (PostgreSQL 17) |
 | Phòng video | LiveKit |
 | Email | Resend |
+| AI viết thư (tuỳ chọn) | DeepSeek V4.1 Flash qua Vercel AI Gateway |
+| Tệp nhạc | Vercel Blob |
 | Triển khai | Vercel, máy chủ tại Singapore |
 
-![Kiến trúc hệ thống](hinh/06-kien-truc.png)
+![Kiến trúc hệ thống](diagrams/06-architecture.png)
 
-Cơ sở dữ liệu gồm 22 bảng. Chi tiết quy trình người dùng, kiến trúc, cơ sở dữ liệu và luồng dữ liệu nằm trong tài liệu **Thiết kế hệ thống** đính kèm.
+**AI trong sản phẩm.** AI chỉ dùng cho thư hằng tuần của Gió, và chỉ khi sinh viên bấm đồng ý (đổi lại được trong Cài đặt). Dữ liệu gửi đi gồm chủ đề, ngôn ngữ, trình độ, số lớp, số phút, số lượt nói, lớp sắp tới và các dòng từ vựng, lỗi do trợ giảng ghi; không gửi tên, email, ghi chú riêng hay tin nhắn. Trợ giảng được nhắc không ghi tên người học vào ghi chú, nhưng vẫn có thể sót. Mô hình do các công ty tại Mỹ vận hành, với yêu cầu không dùng dữ liệu để huấn luyện.
+
+Chi tiết quy trình người dùng, kiến trúc, cơ sở dữ liệu và luồng dữ liệu nằm trong tài liệu **Thiết kế hệ thống** đính kèm.
 
 ## 8. Độ hoàn thiện và ổn định
 
 - Đã triển khai tại https://talkbuddyntu.com.
-- 318 ca kiểm thử tự động cho các quy tắc quan trọng: đặt chỗ, điểm danh, trả điểm, huỷ lớp, phân quyền, nhật ký.
-- Quy tắc dễ bị tranh chấp (đặt chỗ, trả điểm, mua vật phẩm) được thực hiện trong CSDL, có khoá, nên nhiều người thao tác cùng lúc không làm sai dữ liệu.
+- Có bộ kiểm thử tự động cho các quy tắc quan trọng: đặt chỗ, yêu cầu mở lớp, điểm danh, trả điểm, vòng quay, huỷ lớp, phân quyền, nhật ký.
+- Quy tắc dễ bị tranh chấp (đặt chỗ, trả điểm, mua vật phẩm, vòng quay) được thực hiện trong CSDL, có khoá, nên nhiều người thao tác cùng lúc không làm sai dữ liệu.
 - Webhook gửi trùng hoặc sai thứ tự vẫn cho kết quả đúng.
+- Trong tác vụ chạy mỗi phút, một lớp bị lỗi không làm dừng các lớp khác.
+- Mất mạng khi đang quay thưởng: bấm lại vẫn nhận đúng kết quả cũ, không bị trừ điểm hai lần.
 - Sao lưu CSDL hằng tuần, có bản mã hoá ở nơi thứ hai; đã thử khôi phục trên máy cục bộ.
 - Đã thử trên bản chạy thật: đăng nhập bằng tài khoản NTU, từ chối tài khoản Gmail, trả điểm sau lớp (tạm hạ điều kiện số người và số phút để thử, sau đó đã đặt lại).
 
@@ -150,20 +168,21 @@ Cơ sở dữ liệu gồm 22 bảng. Chi tiết quy trình người dùng, ki�
 
 - Giao diện dùng được trên điện thoại và máy tính, có chế độ sáng và tối.
 - Trang chủ song ngữ Anh - Việt, có phần giải thích cách hoạt động và hỏi đáp.
-- Hiệu ứng chuyển động được tắt khi người dùng bật chế độ giảm chuyển động.
+- Hiệu ứng chuyển động được giảm theo cài đặt của máy hoặc trong trang Cài đặt.
+- Có nhạc nền tuỳ chọn; nhạc tự dừng khi vào phòng học hoặc khi thu âm.
 - Phòng video chỉ gửi cỡ hình người xem cần, giảm lưu lượng.
 - Mã nguồn tách giao diện và nghiệp vụ; thay đổi CSDL được quản lý bằng các tệp migration.
 
 ## 10. Phần đóng góp của tác giả và việc sử dụng công cụ AI
 
-**Công cụ AI đã dùng:** Claude Code (Anthropic).
+**Công cụ AI đã dùng để làm sản phẩm:** Claude Code (Anthropic). AI chạy trong sản phẩm được mô tả ở mục 7.
 
 **AI đã làm:** viết phần lớn mã nguồn và kiểm thử; đề xuất phương án thiết kế; vẽ biểu tượng và hình động; hỗ trợ soạn tài liệu này.
 
 **Tác giả đã làm:**
 
 - Đưa ra ý tưởng, đối tượng người dùng và yêu cầu.
-- Quyết định các vấn đề chính, ví dụ: chỉ đăng nhập bằng Google của trường; mở micro cho sinh viên, trợ giảng tắt khi cần; cho vào lại người bị mời ra nhầm; chọn phong cách giao diện biển; làm lại toàn bộ giao diện.
+- Quyết định các vấn đề chính, ví dụ: chỉ đăng nhập bằng Google của trường; mở micro cho sinh viên, trợ giảng tắt khi cần; cho vào lại người bị mời ra nhầm; chọn phong cách giao diện biển; làm lại toàn bộ giao diện; thêm thẻ luyện nói; hỏi ý sinh viên trước khi gửi dữ liệu cho AI; chọn mô hình AI sau khi đọc các thư viết thử.
 - Thiết lập và vận hành hạ tầng thật: tên miền, Supabase, LiveKit, Vercel, email, sao lưu.
 - Thử trên bản chạy thật và yêu cầu sửa.
 
