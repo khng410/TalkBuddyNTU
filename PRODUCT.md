@@ -29,7 +29,7 @@ Used between and after classes, often on a phone. Points are earned slowly (10 p
 Name TalkBuddyNTU; tagline "Be brave. Start speaking."; Ocean identity with Gió the seagull, pearls (`PearlIcon`), the sea scene and rarity tags/gradients already in the shop. Must not look like an official university product (not approved by the university). English UI after sign-in; only the home page is bilingual (EN/VI).
 
 ## Evidence on Hand
-Real screens: `docs/nop-bai/anh/` (screenshots). Specs in `docs/superpowers/specs/` (ui-redesign, living-sea, lucky-wheel). Preview screenshots of the current wheel were taken 2026-12-18 (see session). No user research or analytics exist; do not invent testimonials or usage numbers.
+Real screens: `docs/images/` and `docs/nop-bai/screenshots/` (screenshots). Specs in `docs/superpowers/specs/` (ui-redesign, living-sea, lucky-wheel). Preview screenshots of the current wheel were taken 2026-12-18 (see session). No user research or analytics exist; do not invent testimonials or usage numbers.
 
 ## Product Principles
 1. The wheel is honest: the real odds and the cost are always visible, and the animation never decides anything.
