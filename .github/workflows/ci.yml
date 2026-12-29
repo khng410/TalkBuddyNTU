@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# a newer push to the same pull request replaces the older run
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  # The tests erase their database, so each part gets its own throwaway Supabase.
+  # Never add real keys here: every value below is local or made up.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    env:
+      SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: ci
+      SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start Supabase
+        run: npx supabase start -x studio,postgres-meta,logflare,vector,edge-runtime,imgproxy,realtime,supavisor
+      - name: Write .env.local
+        run: |
+          npx supabase status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            --override-name auth.secret_key=SUPABASE_SECRET_KEY \
+            --override-name db.url=DATABASE_URL \
+            | grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY|SUPABASE_SECRET_KEY|DATABASE_URL)=' > .env.local
+          cat >> .env.local <<'ENV'
+          LIVEKIT_URL=ws://127.0.0.1:7880
+          LIVEKIT_API_KEY=devkey
+          LIVEKIT_API_SECRET=devsecret-devsecret-devsecret-devsecret
+          CRON_SECRET=ci-only-not-a-real-secret
+          MAIL_DEV_URL=http://127.0.0.1:54324
+          SITE_URL=http://localhost:3000
+          ENV
+          test "$(wc -l < .env.local)" -eq 10
+      - run: npm test -- --shard=${{ matrix.part }}/3

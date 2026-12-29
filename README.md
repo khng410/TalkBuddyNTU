@@ -193,6 +193,9 @@ npm run lint    # ESLint
 npm run build   # production build, with the type check
 ```
 
+GitHub Actions runs the lint and the tests on every pull request and on `main` ([ci.yml](.github/workflows/ci.yml)), against a
+throwaway Supabase. Vercel runs the build.
+
 ## Put it online
 
 The free plans are enough for a trial. Vercel's free plan is for non-commercial use only; move off it before charging
