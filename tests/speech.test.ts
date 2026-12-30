@@ -79,6 +79,22 @@ describe('points when a connection fails', () => {
     await emptied(m.id, m.at(45));
     expect(await status(m.id)).toEqual({ status: 'ended', counted: true });
   });
+
+  test('a class nobody came back to ended when the last person left, not at minute 60', async () => {
+    const ran = async (id: string) => Number((await sql('select extract(epoch from ended_at - starts_at) / 60 as ran from meetings where id = $1', [id]))[0].ran);
+    const broke = await held([[0, 26]], [[[0, 26]], [[0, 24]], [[0, 27]]]);
+    await endMeeting(broke.id, broke.at(60));
+    expect(await ran(broke.id)).toBeCloseTo(27);
+    // someone still in the room: it ends when it is closed
+    const open = await held(all, [all, all, all]);
+    await sql('update attendance set left_at = null where meeting_id = $1 and user_id = $2', [open.id, open.students[0]]);
+    await endMeeting(open.id, open.at(60));
+    expect(await ran(open.id)).toBeCloseTo(60);
+    // everyone looked in early and left before the start
+    const never = await held([[-5, -2]], [[[-5, -3]]]);
+    await endMeeting(never.id, never.at(60));
+    expect(await ran(never.id)).toBeCloseTo(0);
+  });
 });
 
 test('ten students want the last seat: one gets it', async () => {
@@ -177,5 +193,20 @@ describe('the day a word was learned', () => {
     await sql('update word_memory set learned_at = null where user_id = $1', [m.me]);
     await practisedAll(m.me, m.id);
     expect((await learnedWords(m.me)).filter((d) => d === null)).toHaveLength(1);
+  });
+
+  test('over more than 50 classes every word counts, and one met twice counts once, from its first day', async () => {
+    const [tutor, me] = [(await createUser({ tutorStatus: 'approved' })).id, (await createUser()).id];
+    const [first, again] = ['2026-10-01T03:00:00.000Z', '2026-12-20T03:00:00.000Z'];
+    // class 0 is the newest, so class 50 is read in the second group
+    for (let i = 0; i <= 50; i++) {
+      const [{ id }] = await sql(`insert into meetings (tutor_id, topic, language, level, starts_at, ended_at, length_min, seats, status) values ($1, 'Past', 'English', 'B1', now() - $2 * interval '1 day', now() - $2 * interval '1 day' + interval '45 minutes', 45, 5, 'ended') returning id`, [tutor, i + 1]);
+      await sql(`insert into signups (meeting_id, user_id, status) values ($1, $2, 'joined')`, [id, me]);
+      await sql('insert into attendance select $1, id, $3, starts_at, ended_at from meetings where id = $2', [`PA_${id}`, id, me]);
+      await sql(`insert into tutor_notes (meeting_id, words, mistakes, practise) values ($1, $2, '', '')`, [id, i % 50 ? `own ${i}` : `own ${i}\ntip`]);
+      await sql('insert into word_memory (user_id, meeting_id, card, step, due, learned_at) values ($1, $2, $3, 1, current_date, $4)', [me, id, key(`own ${i}`), again]);
+      if (i % 50 === 0) await sql('insert into word_memory (user_id, meeting_id, card, step, due, learned_at) values ($1, $2, $3, 1, current_date, $4)', [me, id, key('tip'), i ? first : again]);
+    }
+    expect(await days(me)).toEqual([first, ...Array(51).fill(again)]);
   });
 });

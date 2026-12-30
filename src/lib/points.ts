@@ -42,8 +42,12 @@ export async function endMeeting(meetingId: string, endedAt: number): Promise<vo
   // before anything is judged, and only where not coming brings a flag
   const checked = meeting.requested && (await recordPresent(meeting.id, meeting.tutor_id));
   const { counts, tutorMinutes } = await presence(meeting, endedAt);
+  // once everybody has gone, the class ended when the last one left, not when it was closed
+  const stays = Object.values(await attendanceOf(meeting.id)).flat();
+  const last = stays.length ? Math.max(...stays.map((s) => s.leftAt ?? endedAt)) : endedAt;
+  const ended = Math.min(endedAt, Math.max(last, Date.parse(meeting.starts_at)));
   // a class that broke off early proves nothing, however late it was closed
-  await rpc('close_meeting', { p_flag_absent: checked && tutorMinutes >= 15, p_meeting: meetingId, p_counts: counts, p_ended_at: new Date(endedAt).toISOString() });
+  await rpc('close_meeting', { p_flag_absent: checked && tutorMinutes >= 15, p_meeting: meetingId, p_counts: counts, p_ended_at: new Date(ended).toISOString() });
 }
 
 /** Pays those present long enough; with a list, only the ones on it. */

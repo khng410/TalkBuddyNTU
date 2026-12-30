@@ -653,6 +653,7 @@ Design: `docs/superpowers/specs/2026-12-30-progress-vietnamese-design.md`.
 | 462 | Known limit: when LiveKit's "left" message never arrives, that person counts as present until the end | Claude, in the plan the owner approved | Rare, since LiveKit sends it again |
 | 463 | My progress is its own page (`/progress`): this week beside last week, and the last 8 weeks as one sea. No red and no grade; only "more than last week" is counted out, otherwise last week's number stands beside it, since this week is not over. Pointing at, tapping or choosing a week with the arrow keys shows all four of its numbers in one line, so a week can be read without the table. Only the student sees it | Owner chose the page and the style; Claude the rest | Easy to show and to read; shy learners should not be graded |
 | 464 | The day a word was learned is kept from now on. Words from before count in the total, not in a week; words practised before the reef count on the day of practising | Claude; the second part is the review agent's finding | Otherwise old words would show up as learned this week |
+| 465 | When everybody has left, a class's end is the moment the last person left, not the moment it was closed | The owner, from the ponytail review | A class that broke off at minute 26 and stayed open until minute 60 was shown as "60 minutes" |
 
 ## Open
 
