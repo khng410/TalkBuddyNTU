@@ -79,7 +79,7 @@ export async function Header({ user }: { user: Profile | null }) {
               <Link href="/login">Sign in</Link>
             </Button>
           )}
-          <MobileNav links={user ? [...links, { href: '/settings', label: 'Settings' }] : links} admin={admin}>
+          <MobileNav links={user ? [...links, { href: '/progress', label: 'My progress' }, { href: '/settings', label: 'Settings' }] : links} admin={admin}>
             {user && (
               <div className="mt-auto grid justify-items-start gap-2 lg:hidden">
                 {who}

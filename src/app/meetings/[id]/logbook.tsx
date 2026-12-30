@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import { SubmitButton } from '@/components/submit';
 import { Section } from '@/components/section';
 import { loadProfile, type Profile } from '@/lib/auth';
+import { count } from '@/lib/count';
 import { AppError } from '@/lib/errors';
+import { getT } from '@/lib/lang';
 import { memo, tutorNotes } from '@/lib/memo';
 import { bookedIds, listOpenMeetings, listSignups, type Meeting } from '@/lib/meetings';
 import { earnedPoints, pointsFrom } from '@/lib/points';
@@ -48,6 +50,10 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
     // the word reef sends students here when words come back, so the cards are out again then
     !!mine?.practised_at && cards.length > 0 && anyDue(user.id, id).then((due) => !due),
   ]);
+  const t = await getT();
+  // a turn is given, not taken: someone who passed has one too
+  const silent = (turns: number) =>
+    t(`No speech detected${turns ? `, given ${count(turns, 'turn')}` : ''}. Tick if you heard them.`, `Không phát hiện tiếng nói${turns ? `, được mời nói ${turns} lượt` : ''}. Đánh dấu nếu bạn đã nghe bạn ấy nói.`);
   const next = nearestClass(openClasses.filter((m) => booked.has(m.id) || m.tutor_id === user.id), new Date().getTime());
   const tutor = await loadProfile(meeting.tutor_id);
   const looks = await looksFor([meeting.tutor_id]);
@@ -107,7 +113,8 @@ export async function Logbook({ meeting, user }: { meeting: Meeting; user: Profi
                 <p>Untick anyone who did not take part. Ticked students who stayed long enough get points. If you send nothing within 24 hours, everyone who stayed long enough gets them.</p>
                 {signups.filter((s) => s.status === 'joined').map((s) => (
                   <label key={s.user_id} className="row">
-                    <input type="checkbox" name="took" value={s.user_id} defaultChecked /> {s.profiles.full_name}
+                    <input type="checkbox" name="took" value={s.user_id} defaultChecked={s.spoken_seconds !== 0} /> {s.profiles.full_name}
+                    {s.spoken_seconds === 0 && <span className="text-muted-foreground text-sm font-normal">{silent(s.turns)}</span>}
                   </label>
                 ))}
                 <SubmitButton look="cta">Confirm and give points</SubmitButton>

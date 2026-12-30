@@ -4,7 +4,7 @@ import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
 import { listChat, saveStudentNote, saveTutorNotes, sendChat, type Notes } from '@/lib/memo';
 import { hostAction, type HostAction } from '@/lib/host-actions';
-import { clearCard, lowerHand, newCard, nextSpeaker, raiseHand, roomState, signTurn, type RoomState } from '@/lib/room';
+import { addSpeech, clearCard, lowerHand, newCard, nextSpeaker, raiseHand, roomState, signTurn, type RoomState } from '@/lib/room';
 import { currentUserId } from '@/lib/session';
 
 type Result = { state?: RoomState; error?: string };
@@ -34,6 +34,16 @@ export async function hand(meetingId: string, raised: boolean) {
 }
 export async function turn(meetingId: string, sign: 'help' | 'pass') {
   return then(meetingId, (id) => signTurn(id, meetingId, sign === 'pass' ? 'pass' : 'help'));
+}
+
+/** Whether it was stored. Never an error: counting must not disturb the class. */
+export async function spoke(meetingId: string, seconds: number) {
+  try {
+    return await addSpeech((await requireUser()).id, meetingId, seconds);
+  } catch (e) {
+    if (!(e instanceof AppError)) console.error('speech', e);
+    return false;
+  }
 }
 
 async function keep(meetingId: string, run: (userId: string) => Promise<unknown>): Promise<{ error?: string }> {

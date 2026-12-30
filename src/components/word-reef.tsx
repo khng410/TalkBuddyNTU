@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { againWordAction, freshReefAction, knowWordAction } from '@/app/my-meetings/actions';
 import { count } from '@/lib/count';
+import { dayMonth } from '@/lib/time';
 import { coralState, type Coral, type Reef, type RoundCard } from '@/lib/word-reef';
 import { Gull } from './gull';
 import { CardFace } from './practice';
@@ -13,7 +14,6 @@ const SHOWN = 6;
 // a slow save dims the buttons, a quick one does not flicker
 const big = 'h-11 rounded-full px-5 font-bold aria-disabled:opacity-50 aria-disabled:delay-300';
 const LOST = 'We could not save this. Check your internet.';
-const shortDay = (day: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(day));
 
 const ink = { stroke: 'var(--line)', strokeWidth: 1.6, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 const PALE = '#fffdf6';
@@ -234,7 +234,7 @@ export function WordReef({ corals, round, next }: Reef) {
         {!card && upToDate && !round.length && (
           <p className="m-0">
             {!finished && 'Nothing to practise today. '}
-            {next ? `${count(next.words, 'word')} ${next.words === 1 ? 'comes' : 'come'} back on ${shortDay(next.day)}.` : 'You know all of these words well. New ones come with your next class.'}
+            {next ? `${count(next.words, 'word')} ${next.words === 1 ? 'comes' : 'come'} back on ${dayMonth(next.day)}.` : 'You know all of these words well. New ones come with your next class.'}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">

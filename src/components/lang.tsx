@@ -2,8 +2,8 @@
 /** The language of the home page, kept outside React so the header switch and the page share it. */
 import { usePathname } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
+import { textIn, type Lang } from '@/lib/lang';
 
-export type Lang = 'en' | 'vi';
 let current: Lang = 'en';
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
@@ -16,6 +16,9 @@ const set = (l: Lang) => {
 };
 
 export const useLang = (): [Lang, (l: Lang) => void] => [useSyncExternalStore(subscribe, () => current, () => 'en' as Lang), set];
+
+/** For components in the browser; see getT() in lib/lang.ts. */
+export const useT = () => textIn('en');
 
 /** EN / VI, next to the light/dark switch; only the home page has two languages, so it shows only there. */
 export function LangToggle() {

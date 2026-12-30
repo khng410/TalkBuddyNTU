@@ -1,6 +1,6 @@
 import 'server-only';
 import { cardFor, CARDS, type Card } from './cards';
-import { db } from './db';
+import { db, rpc } from './db';
 import { AppError } from './errors';
 import { assertNotOver, getMeeting, listSignups, ownMeeting } from './meetings';
 
@@ -107,6 +107,10 @@ export async function nextSpeaker(tutorId: string, meetingId: string, presentIds
   if (counted.error) throw counted.error;
   await setCard(meetingId, { speaker_id: next.user_id, turn_at: new Date().toISOString(), turn_sign: null });
 }
+
+/** Seconds of speech counted in the student's browser. False when they were not kept, so the browser holds on to them. */
+export const addSpeech = (userId: string, meetingId: string, seconds: number) =>
+  rpc<boolean>('add_speech', { p_user: userId, p_meeting: meetingId, p_seconds: Math.round(Number(seconds)) || 0 });
 
 /** The speaker asks the tutor for help, or passes. One update that needs the turn to still be theirs, so a late tap changes nothing. */
 export async function signTurn(userId: string, meetingId: string, sign: 'help' | 'pass') {

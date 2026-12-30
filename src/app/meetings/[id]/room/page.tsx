@@ -49,6 +49,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
       camBlocked={!state.host && state.camBlocked}
       tutorId={meeting.tutor_id}
       startsAt={meeting.starts_at}
+      live={meeting.status === 'live'}
     />
   );
 

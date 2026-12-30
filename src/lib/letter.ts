@@ -26,7 +26,7 @@ export type Body = {
   step: StepKind;
 };
 export type Letter = { week: string; body: Body; byAi: boolean; createdAt: string };
-type Attended = { id: string; topic: string; language: string; level: string; startsAt: string; minutes: number; turns: number };
+type Attended = { id: string; topic: string; language: string; level: string; startsAt: string; minutes: number; turns: number; spokenSeconds: number | null };
 /** All that Gió knows when writing, and all that the AI is ever sent. No name, no ids. */
 export type Facts = {
   recent: { classes: number; minutes: number; turns: number };
@@ -48,14 +48,14 @@ export function weekOf(now: Date) {
 /** Finished classes this person sat in as a student and came to, newest first. Asked once for each page: the letter and the word reef both need it. */
 export const attendedClasses = cache(async (userId: string): Promise<Attended[]> => {
   const [booked, came] = await Promise.all([
-    db().from('signups').select('turns, meetings!inner(id, topic, language, level, starts_at, ended_at, status)').eq('user_id', userId).eq('status', 'joined').eq('meetings.status', 'ended'),
+    db().from('signups').select('turns, spoken_seconds, meetings!inner(id, topic, language, level, starts_at, ended_at, status)').eq('user_id', userId).eq('status', 'joined').eq('meetings.status', 'ended'),
     classesOf(userId),
   ]);
   if (booked.error) throw booked.error;
-  const rows = booked.data as unknown as { turns: number; meetings: { id: string; topic: string; language: string; level: string; starts_at: string; ended_at: string } }[];
+  const rows = booked.data as unknown as { turns: number; spoken_seconds: number | null; meetings: { id: string; topic: string; language: string; level: string; starts_at: string; ended_at: string } }[];
   return rows
     .filter(({ meetings: m }) => came[m.id])
-    .map(({ turns, meetings: m }) => ({ id: m.id, topic: m.topic, language: m.language, level: m.level, startsAt: m.starts_at, turns, minutes: Math.round(minutesPresent(came[m.id], Date.parse(m.ended_at))) }))
+    .map(({ turns, spoken_seconds, meetings: m }) => ({ id: m.id, topic: m.topic, language: m.language, level: m.level, startsAt: m.starts_at, turns, spokenSeconds: spoken_seconds, minutes: Math.round(minutesPresent(came[m.id], Date.parse(m.ended_at))) }))
     .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
 });
 

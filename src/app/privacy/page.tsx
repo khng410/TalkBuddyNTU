@@ -7,7 +7,7 @@ export default function Privacy() {
   return (
     <div className="max-w-prose">
       <h1>Privacy</h1>
-      <p>TalkBuddyNTU is a site where students of Nha Trang University practise speaking with tutors. Last updated 28 December 2026.</p>
+      <p>TalkBuddyNTU is a site where students of Nha Trang University practise speaking with tutors. Last updated 30 December 2026.</p>
 
       <h2>What we store</h2>
       <ul>
@@ -15,6 +15,7 @@ export default function Privacy() {
         <li>A personal Google address, if you link one to keep your account after graduation. We use it to sign you in and to send notices.</li>
         <li>If you apply to be a tutor: your major, year, languages, certificate and your reasons, and a certificate photo if you add one. Only you and admins see them. The photo is deleted once your application is decided.</li>
         <li>Your classes: what you host or sign up for, when you join and leave, and whether you raised your hand. During your turn to speak, also whether you asked for help or passed: only the tutor sees it, and we keep only the latest one of the class.</li>
+        <li>How many seconds you spoke in each class, worked out from the video service&apos;s signal that someone is speaking, never the sound itself. Only you see the number, on My progress. When no speech was detected, the tutor sees that next to your name in the list for giving points.</li>
         <li>When you last finished practising from a class&apos;s notes, so the reminder on the Classes page goes away.</li>
         <li>Which words and mistakes from your classes&apos; notes you said you know, and the day each comes back in your word reef. We keep a code for each line, not its text.</li>
         <li>Class requests you make or join. Other people see how many are waiting, not who. Admins can see who asked, joined or left. When a tutor hosts the class, the tutor sees who is booked.</li>
