@@ -103,7 +103,7 @@ export function TapGull({ className, perch, idle = 'cheer', idleMove = '', shade
     <button
       type="button"
       data-slot="button"
-      data-play=""
+      data-gio=""
       aria-label={t('Play with Gió the seagull', 'Chơi với hải âu Gió')}
       ref={box}
       onClick={() => {
