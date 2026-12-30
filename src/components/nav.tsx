@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { ChevronDown, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,7 +13,7 @@ export type NavLink = { href: string; label: string; dot?: boolean };
 const Dot = () => (
   <>
     <span aria-hidden="true" className="bg-destructive ml-1 inline-block size-2 rounded-full align-top" />
-    <span className="sr-only">, today’s challenge is waiting</span>
+    <span className="sr-only">{useT()(', today’s challenge is waiting', ', thử thách hôm nay đang chờ bạn')}</span>
   </>
 );
 
@@ -23,13 +24,14 @@ const tag = (href: string) => (href.includes('#') ? 'a' : Link) as typeof Link;
 
 /** The wide-screen links, with the admin pages under one menu. */
 export function DesktopNav({ links, admin }: { links: NavLink[]; admin: NavLink[] }) {
+  const t = useT();
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="hidden items-center whitespace-nowrap lg:flex">
+    <nav aria-label={t('Main', 'Chính')} className="hidden items-center whitespace-nowrap lg:flex">
       {links.map((l) => {
         const To = tag(l.href);
         return (
-          <To key={l.href} href={l.href} aria-current={here(path, l.href) ? 'page' : undefined} className={cn(pill, 'lg:px-2', here(path, l.href) && 'bg-secondary text-primary')}>
+          <To key={l.href} href={l.href} aria-current={here(path, l.href) ? 'page' : undefined} className={cn(pill, 'lg:px-1.5', here(path, l.href) && 'bg-secondary text-primary')}>
             {l.label}
             {l.dot && <Dot />}
           </To>
@@ -37,7 +39,7 @@ export function DesktopNav({ links, admin }: { links: NavLink[]; admin: NavLink[
       })}
       {admin.length > 0 && (
         <DropdownMenu>
-          <DropdownMenuTrigger className={cn(pill, 'flex cursor-pointer items-center gap-1 lg:px-2', path.startsWith('/admin') && 'bg-secondary text-primary')}>
+          <DropdownMenuTrigger className={cn(pill, 'flex cursor-pointer items-center gap-1 lg:px-1.5', path.startsWith('/admin') && 'bg-secondary text-primary')}>
             Admin <ChevronDown className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent>
@@ -55,6 +57,7 @@ export function DesktopNav({ links, admin }: { links: NavLink[]; admin: NavLink[
 
 /** The same links as a slide-out menu on a phone. */
 export function MobileNav({ links, admin, children }: { links: NavLink[]; admin: NavLink[]; children?: React.ReactNode }) {
+  const t = useT();
   const path = usePathname();
   const item = (l: NavLink) => {
     const To = tag(l.href);
@@ -76,7 +79,7 @@ export function MobileNav({ links, admin, children }: { links: NavLink[]; admin:
       </SheetTrigger>
       <SheetContent className="overflow-y-auto p-4" aria-describedby={undefined}>
         <SheetTitle>Menu</SheetTitle>
-        <nav aria-label="Main" className="grid gap-1">
+        <nav aria-label={t('Main', 'Chính')} className="grid gap-1">
           {links.map(item)}
           {admin.length > 0 && <p className="text-muted-foreground mb-0 px-3 text-xs font-bold uppercase">Admin</p>}
           {admin.map(item)}

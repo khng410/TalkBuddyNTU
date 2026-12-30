@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { isMuted, setMuted, useMuted } from '@/components/muted';
 import { Button } from '@/components/ui/button';
 import { Bell, BellOff } from 'lucide-react';
@@ -32,6 +33,7 @@ export function notify(text: string, sound = true) {
 }
 
 export function Notices() {
+  const t = useT();
   const [notices, setNotices] = useState<Notice[]>([]);
   const muted = useMuted();
 
@@ -49,7 +51,7 @@ export function Notices() {
 
   return (
     <>
-      <Button variant="outline" size="icon-lg" className="in-class size-10 rounded-full" title={muted ? 'Turn sounds on' : 'Mute sounds'} aria-label={muted ? 'Turn sounds on' : 'Mute sounds'} onClick={() => setMuted(!muted)}>
+      <Button variant="outline" size="icon-lg" className="in-class size-10 rounded-full" title={muted ? t('Turn sounds on', 'Bật âm báo') : t('Mute sounds', 'Tắt âm báo')} aria-label={muted ? t('Turn sounds on', 'Bật âm báo') : t('Mute sounds', 'Tắt âm báo')} onClick={() => setMuted(!muted)}>
         {muted ? <BellOff /> : <Bell />}
       </Button>
       <ul className="notices" role="status">

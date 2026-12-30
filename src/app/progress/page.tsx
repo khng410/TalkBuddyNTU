@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Empty } from '@/components/empty';
 import { ProgressSea } from '@/components/progress-sea';
 import { count } from '@/lib/count';
-import { getT } from '@/lib/lang';
+import { getT } from '@/lib/lang-server';
 import { progressOf } from '@/lib/progress';
 import { duration } from '@/lib/time';
 import { signedIn } from '@/lib/web';

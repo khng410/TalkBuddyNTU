@@ -1,3 +1,4 @@
+import { getT } from '@/lib/lang-server';
 import { SeaAnimal } from '@/components/animals';
 import { Fold } from '@/components/fold';
 import { GioPlace } from '@/components/gio-place';
@@ -8,6 +9,7 @@ import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
 import { animalFor } from '@/lib/sea';
 import { formatVN } from '@/lib/time';
+import { languageName } from '@/lib/tutor-options';
 import { noNames, noteKinds } from './note-kinds';
 import { Messages } from './room/chat';
 
@@ -15,25 +17,27 @@ import { Messages } from './room/chat';
 type Action = (form: FormData) => Promise<void>;
 type Notes = { words: string; mistakes: string; practise: string };
 
-export function NotesForm({ notes, action }: { notes?: Notes | null; action?: Action }) {
+export async function NotesForm({ notes, action }: { notes?: Notes | null; action?: Action }) {
+  const t = await getT();
   return (
     <form action={action}>
-      {noteKinds.map(([name, label, Icon, hint]) => (
+      {noteKinds(t).map(([name, label, Icon, hint]) => (
         <label key={name} className="max-w-none!">
           <span className="flex items-center gap-2"><Icon aria-hidden="true" className="text-primary size-4" /> {label}</span>
           <textarea name={name} className="max-w-none!" maxLength={2000} placeholder={hint} defaultValue={notes?.[name]} />
         </label>
       ))}
-      <p className="text-muted-foreground m-0 text-sm">{noNames}</p>
-      <SubmitButton>Save notes</SubmitButton>
+      <p className="text-muted-foreground m-0 text-sm">{noNames(t)}</p>
+      <SubmitButton>{t('Save notes', 'Lưu ghi chú')}</SubmitButton>
     </form>
   );
 }
 
 /** The tutor's notes as a student reads them. */
-export function NotesRead({ notes }: { notes: Notes }) {
-  const written = noteKinds.filter(([name]) => notes[name]);
-  if (!written.length) return <p className="text-muted-foreground">The tutor wrote no notes.</p>;
+export async function NotesRead({ notes }: { notes: Notes }) {
+  const t = await getT();
+  const written = noteKinds(t).filter(([name]) => notes[name]);
+  if (!written.length) return <p className="text-muted-foreground">{t('The tutor wrote no notes.', 'Trợ giảng không viết ghi chú.')}</p>;
   return (
     <dl>
       {written.map(([name, label, Icon]) => (
@@ -46,45 +50,47 @@ export function NotesRead({ notes }: { notes: Notes }) {
   );
 }
 
-export function MyNote({ note, action }: { note: string; action?: Action }) {
+export async function MyNote({ note, action }: { note: string; action?: Action }) {
+  const t = await getT();
   return (
     <form action={action}>
       <label className="max-w-none!">
-        <span className="sr-only">My private notes</span>
-        <textarea name="note" className="max-w-none!" maxLength={4000} defaultValue={note} placeholder="Only you can read this." />
+        <span className="sr-only">{t('My private notes', 'Ghi chú riêng của tôi')}</span>
+        <textarea name="note" className="max-w-none!" maxLength={4000} defaultValue={note} placeholder={t('Only you can read this.', 'Chỉ bạn đọc được.')} />
       </label>
-      <SubmitButton>Save my notes</SubmitButton>
+      <SubmitButton>{t('Save my notes', 'Lưu ghi chú')}</SubmitButton>
     </form>
   );
 }
 
-export function RateForm({ action }: { action?: Action }) {
+export async function RateForm({ action }: { action?: Action }) {
+  const t = await getT();
   return (
     <form action={action}>
       <fieldset className="border-0 p-0">
-        <legend className="sr-only">Stars</legend>
+        <legend className="sr-only">{t('Stars', 'Số sao')}</legend>
         {/* drawn from 5 down and laid out backwards, so CSS can light the chosen star and all those before it */}
         <div className="stars">
           {[5, 4, 3, 2, 1].map((n) => (
             <label key={n}>
-              <input type="radio" name="stars" value={n} required aria-label={`${n} stars`} className="sr-only" />
+              <input type="radio" name="stars" value={n} required aria-label={t(`${n} stars`, `${n} sao`)} className="sr-only" />
               <span aria-hidden="true">★</span>
             </label>
           ))}
         </div>
       </fieldset>
       <label className="max-w-none!">
-        Comment (only the tutor and admins see it, without your name)
+        {t('Comment (only the tutor and admins see it, without your name)', 'Nhận xét (chỉ trợ giảng và quản trị viên thấy, không kèm tên bạn)')}
         <textarea name="comment" className="max-w-none!" maxLength={500} />
       </label>
-      <SubmitButton look="cta">Send rating</SubmitButton>
+      <SubmitButton look="cta">{t('Send rating', 'Gửi đánh giá')}</SubmitButton>
     </form>
   );
 }
 
 export type Person = { id: string; name: string; detail?: string; action?: React.ReactNode };
 
-export function LogbookView(props: {
+export async function LogbookView(props: {
   topic: string;
   about?: string;
   language: string;
@@ -112,6 +118,7 @@ export function LogbookView(props: {
   myNote?: React.ReactNode;
   pearls?: React.ComponentProps<typeof PearlDrop>;
 }) {
+  const t = await getT();
   return (
     <>
       <Section className="logbook border-t-primary from-card to-accent overflow-x-clip border-t-4 bg-linear-to-br">
@@ -120,12 +127,12 @@ export function LogbookView(props: {
           <div className="flex min-w-0 flex-[1_1_18rem] items-start gap-3">
             <SeaAnimal kind={animalFor(props.language)} className="size-14 shrink-0 sm:size-16" />
             <div className="min-w-0 flex-1">
-              <p className="text-primary m-0 text-sm font-bold">Class finished · {formatVN(props.startsAt)}</p>
+              <p className="text-primary m-0 text-sm font-bold">{t('Class finished', 'Lớp đã kết thúc')} · {formatVN(props.startsAt, t.lang)}</p>
               <h1 className="m-0 wrap-break-word">{props.topic}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant="secondary">{props.language}</Badge>
+                <Badge variant="secondary">{languageName(props.language, t)}</Badge>
                 <Badge variant="outline">{props.level}</Badge>
-                <span>with {props.tutor}</span>
+                <span>{t('with', 'cùng')} {props.tutor}</span>
               </div>
             </div>
           </div>
@@ -154,9 +161,9 @@ export function LogbookView(props: {
         <div className="min-w-0 [&>section]:first:mt-0">
           {/* the reminder on the Classes page leads here; the margin keeps it clear of the fixed header */}
           {props.practice && <div id="practise" className="mb-4 scroll-mt-20 [&>section]:mt-0">{props.practice}</div>}
-          {props.notes && <Fold title="Class notes" hint={props.notesHint} open={props.notesOpen}>{props.notes}</Fold>}
+          {props.notes && <Fold title={t('Class notes', 'Ghi chú của lớp')} hint={props.notesHint} open={props.notesOpen}>{props.notes}</Fold>}
           {props.chat && props.chat.length > 0 && (
-            <Fold title={`Chat (${props.chat.length})`} hint={`${props.chat.at(-1)!.name}: ${props.chat.at(-1)!.text}`}>
+            <Fold title={t(`Chat (${props.chat.length})`, `Tin nhắn (${props.chat.length})`)} hint={`${props.chat.at(-1)!.name}: ${props.chat.at(-1)!.text}`}>
               <div className="max-h-96 overflow-y-auto">
                 <Messages messages={props.chat} />
               </div>
@@ -164,15 +171,15 @@ export function LogbookView(props: {
           )}
         </div>
         <div className="min-w-0 [&>section]:first:mt-0">
-          {props.rate && <Section title="Rate this class" className="border-cta">{props.rate}</Section>}
+          {props.rate && <Section title={t('Rate this class', 'Đánh giá buổi học')} className="border-cta">{props.rate}</Section>}
           {props.rated && (
-            <Section title="Thanks for rating!">
-              <p className="m-0">Your rating helps your tutor. They do not see who sent it.</p>
+            <Section title={t('Thanks for rating!', 'Cảm ơn bạn đã đánh giá!')}>
+              <p className="m-0">{t('Your rating helps your tutor. They do not see who sent it.', 'Đánh giá của bạn giúp ích cho trợ giảng. Trợ giảng không biết ai đã gửi.')}</p>
             </Section>
           )}
           {props.people && (
-            <Section title="Who came">
-              {props.people.length === 0 && <p className="text-muted-foreground">Nobody.</p>}
+            <Section title={t('Who came', 'Ai đã đến')}>
+              {props.people.length === 0 && <p className="text-muted-foreground">{t('Nobody.', 'Không có ai.')}</p>}
               <div className="grid gap-2">
                 {props.people.map((p) => (
                   <div key={p.id} className="flex items-center gap-2">
@@ -190,16 +197,16 @@ export function LogbookView(props: {
             </Section>
           )}
           {props.ratings && (
-            <Section title="Ratings">
-              {props.ratings.length === 0 && <p className="text-muted-foreground">No ratings yet.</p>}
+            <Section title={t('Ratings', 'Đánh giá')}>
+              {props.ratings.length === 0 && <p className="text-muted-foreground">{t('No ratings yet.', 'Chưa có đánh giá.')}</p>}
               {props.ratings.map((r, i) => (
                 <p key={i}>
-                  <span className="text-[#e09a00]" aria-label={`${r.stars} stars`}>{'★'.repeat(r.stars)}</span> {r.comment}
+                  <span className="text-[#e09a00]" aria-label={t(`${r.stars} stars`, `${r.stars} sao`)}>{'★'.repeat(r.stars)}</span> {r.comment}
                 </p>
               ))}
             </Section>
           )}
-          {props.myNote && <Section title="My private notes">{props.myNote}</Section>}
+          {props.myNote && <Section title={t('My private notes', 'Ghi chú riêng của tôi')}>{props.myNote}</Section>}
         </div>
       </div>
     </>

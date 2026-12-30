@@ -1,4 +1,5 @@
 /** The booking moment, once: the boat drops into the water and splashes, and Gió hops. In the page, over no button. */
+import { getT } from '@/lib/lang-server';
 import { Gull } from './gull';
 import { Wave } from './ocean-scene';
 import { Boat } from './voyage';
@@ -11,7 +12,8 @@ const drops = [
   { at: '2.25rem', x: '2.75rem', y: '-2rem', tilt: 40 },
 ];
 
-export function Booked() {
+export async function Booked() {
+  const t = await getT();
   return (
     <div role="status" className="sea-scene border-primary/40 bg-secondary text-secondary-foreground my-3 rounded-2xl border shadow-sm">
       <div aria-hidden="true" className="pointer-events-none relative h-32 md:h-40 rounded-t-[inherit] bg-linear-to-b from-[var(--sky-top)] to-[var(--sky-low)]">
@@ -34,7 +36,7 @@ export function Booked() {
           <Gull pose="cheer" className="size-20 md:size-28" />
         </div>
       </div>
-      <p className="m-0 px-4 py-3 text-center text-lg font-bold">You&apos;re aboard! See you in class.</p>
+      <p className="m-0 px-4 py-3 text-center text-lg font-bold">{t('You’re aboard! See you in class.', 'Bạn đã lên thuyền! Hẹn gặp ở lớp nhé.')}</p>
     </div>
   );
 }

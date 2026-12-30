@@ -47,7 +47,7 @@ function liveShore(mark: HTMLElement | null, error: boolean) {
   const ripples = one<HTMLElement>('[data-shore=ripples]');
   const specks = one<HTMLElement>('[data-shore=specks]');
   const leaps = [...day.querySelectorAll<HTMLElement>('.sea-leap')];
-  const gio = () => [...scene.querySelectorAll<HTMLElement>('[aria-label^="Play with"]')].find((b) => b.offsetWidth > 0) ?? null;
+  const gio = () => [...scene.querySelectorAll<HTMLElement>('[data-play]')].find((b) => b.offsetWidth > 0) ?? null;
   const animations = (selector?: string) => (selector ? [...day.querySelectorAll(selector)].flatMap((e) => e.getAnimations()) : day.getAnimations({ subtree: true }).filter((a) => (a as CSSAnimation).animationName === 'sea-drift'));
   const rates = new Map<string, number>();
   const rate = (key: string, value: number, list: Animation[]) => {

@@ -1,3 +1,4 @@
+import { EN, type T } from './lang';
 import { RARITIES } from './rarity';
 import type { Item, Role } from './shop';
 
@@ -15,6 +16,13 @@ export const SORTS = [
   ['name-desc', 'Name, Z to A'],
 ] as const;
 export type Sort = (typeof SORTS)[number][0];
+
+const VI: Record<string, string> = {
+  Hats: 'Mũ', Avatars: 'Ảnh đại diện', Frames: 'Khung tên', Badges: 'Huy hiệu', All: 'Tất cả', Perks: 'Đặc quyền',
+  'Price, low to high': 'Giá thấp đến cao', 'Price, high to low': 'Giá cao đến thấp', 'Name, A to Z': 'Tên A đến Z', 'Name, Z to A': 'Tên Z đến A',
+};
+/** The label of a kind or an order from the lists above. */
+export const labelIn = (label: string, t: T = EN) => t(label, VI[label] ?? label);
 
 /** What the person has chosen in the shop. Runs in the browser too, so it imports nothing that is server-only. */
 export type Choices = { shop: Role; kind: string; rarity: string; min: string; max: string; q: string; sort: Sort; pages: Record<Role, number> };

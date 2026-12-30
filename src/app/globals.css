@@ -162,8 +162,6 @@
 
 .notices { pointer-events: none; position: fixed; right: 1rem; bottom: 8.5rem; z-index: 50; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .notices li { background: var(--card); color: var(--card-foreground); border: 1px solid var(--primary); border-radius: var(--radius); padding: 0.5rem 0.75rem; box-shadow: 0 8px 24px #0004; }
-/* class chat is ours, so it can be kept in the memo */
-.lk-control-bar .lk-chat-toggle { display: none; }
 /* the preview before class: we already know the name */
 .lk-prejoin .lk-username-container input { display: none; }
 /* and the things that only make sense once you are in */
@@ -802,17 +800,13 @@ html:not(.dark) .sea-sun, .day-rays { right: 17%; }
 /* "Done", for a blink after an action; bottom middle, where it covers no control for long */
 .done-flash { position: fixed; z-index: 60; left: 50%; bottom: 1.5rem; translate: -50%; padding: 0.375rem 1rem; border-radius: 999px; background: var(--foreground); color: var(--background); font-weight: 700; pointer-events: none; }
 
-/* on a phone the room's three buttons say what they are */
+/* on a phone the words on the room's buttons are small, so that all of them fit */
 @media (max-width: 639px) {
-  .room-video .lk-control-bar .lk-button[data-lk-source='microphone']::after { content: 'Mic'; font-size: 0.75rem; }
-  .room-video .lk-control-bar .lk-button[data-lk-source='camera']::after { content: 'Camera'; font-size: 0.75rem; }
-  .room-video .lk-control-bar .lk-disconnect-button::after { content: 'Leave'; font-size: 0.75rem; }
+  .room-video .room-word { font-size: 0.75rem; }
 }
-/* no room for the words on the narrowest phones. They are the buttons' names for screen readers, so they stay, without a size;
-   the negative margin takes back the gap in front of them */
-@media (max-width: 374px) {
-  .room-video .lk-control-bar .lk-button:is([data-lk-source='microphone'], [data-lk-source='camera'])::after { font-size: 0; margin-left: -0.5rem; }
-}
+/* the video library gives the button that makes one person larger no name; this one is only for screen readers */
+.room-video .lk-focus-toggle-button::after { content: 'Phóng to hoặc thu nhỏ'; font-size: 0; }
+html[lang='en'] .room-video .lk-focus-toggle-button::after { content: 'Make larger or smaller'; }
 /* "Reduce motion" (components/still.tsx) does what the device's own setting does: every animation ends at once, so nothing stays
    half drawn. Pausing would freeze an entrance while it is still unseen, such as the wheel's prize. */
 html[data-still] *, html[data-still] *::before, html[data-still] *::after {
@@ -836,13 +830,13 @@ html[data-still] .ink .ink-hanko { animation: ink-show 2.4s steps(1, end) forwar
 
 /* fingers need 44px: chips, pagers, menu buttons and footer links on touch screens */
 @media (pointer: coarse) {
-  [data-slot='tab'], [data-slot='clear'], [data-slot='page-link'], header button, main button:not(.sea-scene *), main nav a, nav[aria-label='Pages'] a, footer a { min-height: 2.75rem; min-width: 2.75rem; }
+  [data-slot='tab'], [data-slot='clear'], [data-slot='page-link'], header button, main button:not(.sea-scene *), main nav a, nav[data-pager] a, footer a { min-height: 2.75rem; min-width: 2.75rem; }
   header a, main nav a { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; }
   header nav a { justify-content: flex-start; }
   main summary, main label:has(> input[type='checkbox']), main label:has(> input[type='radio']):not(.stars label) { min-height: 2.75rem; min-width: 2.75rem; }
   /* a link that is a line of its own; links inside a sentence stay as they are */
   main p > a:only-child, main li > a:only-child { display: inline-block; padding-block: 0.75rem; }
-  nav[aria-label='Pages'] a { display: inline-flex; align-items: center; justify-content: center; }
+  nav[data-pager] a { display: inline-flex; align-items: center; justify-content: center; }
   main input:not([type='checkbox'], [type='radio'], [type='range']), main select { min-height: 2.75rem; }
   .sea-scene [data-slot='button']::after { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100%, 2.75rem); height: max(100%, 2.75rem); }
   input[type='checkbox'], input[type='radio']:not(.sr-only) { width: 1.25rem; height: 1.25rem; }

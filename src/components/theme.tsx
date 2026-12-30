@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { Moon, Sun } from 'lucide-react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { useState } from 'react';
@@ -17,6 +18,7 @@ export function Theme({ children }: { children: React.ReactNode }) {
 
 /** Switching plays a sunset (to dark) or a sunrise (to light); the colours change while the sky covers the page. */
 export function ThemeToggle() {
+  const t = useT();
   const { resolvedTheme, setTheme } = useTheme();
   const [sky, setSky] = useState<'set' | 'rise' | null>(null);
 
@@ -31,7 +33,7 @@ export function ThemeToggle() {
 
   return (
     <>
-      <Button type="button" variant="ghost" size="icon-lg" aria-label="Switch light or dark" onClick={toggle}>
+      <Button type="button" variant="ghost" size="icon-lg" aria-label={t('Switch light or dark', 'Đổi giao diện sáng hoặc tối')} onClick={toggle}>
         <Moon className="dark:hidden" />
         <Sun className="hidden dark:block" />
       </Button>

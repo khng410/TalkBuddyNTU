@@ -9,7 +9,8 @@ export function done() {
     const flash = document.createElement('div');
     flash.className = 'done-flash';
     flash.setAttribute('role', 'status');
-    flash.textContent = 'Done';
+    // admin pages stay English
+    flash.textContent = document.documentElement.lang === 'vi' && !location.pathname.startsWith('/admin') ? 'Xong' : 'Done';
     document.body.append(flash);
     setTimeout(() => flash.remove(), DONE_MS);
   }, 50);

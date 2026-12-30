@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Celebration } from '@/components/celebration';
@@ -34,6 +35,7 @@ type Props = {
 };
 
 export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal, font }: Props) {
+  const t = useT();
   const router = useRouter();
   const turned = useRef(0);
   const wheelEl = useRef<SVGSVGElement>(null);
@@ -50,7 +52,7 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal, 
   /** Names the spin until its answer arrives, so that pressing again after a lost one is not paid twice. */
   const spinKey = useRef('');
 
-  const why = !on ? 'The wheel is resting for now.' : closed ? 'This shop is closed to you for now.' : points < cost ? `You need ${cost - points} more points to spin.` : '';
+  const why = !on ? t('The wheel is resting for now.', 'Vòng quay đang tạm nghỉ.') : closed ? t('This shop is closed to you for now.', 'Cửa hàng này tạm đóng với bạn.') : points < cost ? t(`You need ${cost - points} more points to spin.`, `Bạn cần thêm ${cost - points} điểm để quay.`) : '';
   const prize = outcome && 'prize' in outcome ? outcome.prize : null;
 
   // on a phone the prize, or what went wrong, lands below the screen's edge, so it is brought into view
@@ -91,7 +93,7 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal, 
       spinKey.current = '';
     } catch {
       // a network or database failure: the spin may have been made. The same key asks for its prize, or makes it now
-      answer = { error: 'No answer from the server. Check your connection and press Spin again. If this spin already counted, you get its prize and do not pay twice.' };
+      answer = { error: t('No answer from the server. Check your connection and press Spin again. If this spin already counted, you get its prize and do not pay twice.', 'Máy chủ không trả lời. Bạn kiểm tra kết nối rồi bấm Quay lần nữa. Nếu lượt này đã được tính, bạn vẫn nhận quà và không bị trừ điểm hai lần.') };
     }
     if ('error' in answer) {
       setOutcome(answer);
@@ -121,23 +123,23 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal, 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 sm:px-6">
         <p className="m-0 flex items-center gap-2">
           <PearlIcon className="size-8 shrink-0" />
-          <span><strong className="text-2xl font-extrabold tabular-nums">{points}</strong> {points === 1 ? 'point' : 'points'}</span>
+          <span><strong className="text-2xl font-extrabold tabular-nums">{points}</strong> {t(points === 1 ? 'point' : 'points', 'điểm')}</span>
         </p>
         <p className="m-0 flex items-center gap-2">
           <LuckyIcon className="size-7 shrink-0" />
-          <span><strong className="text-2xl font-extrabold tabular-nums">{lucky}</strong> lucky</span>
+          <span><strong className="text-2xl font-extrabold tabular-nums">{lucky}</strong> {t('lucky', 'may mắn')}</span>
         </p>
         {goal && (
           <div className="w-full text-sm sm:ml-auto sm:w-56">
-            <div role="progressbar" aria-label={`Lucky points toward ${goal.name}`} aria-valuemin={0} aria-valuemax={goal.price} aria-valuenow={Math.min(lucky, goal.price)} className="bg-secondary h-2.5 overflow-hidden rounded-full border border-[var(--ink)]">
+            <div role="progressbar" aria-label={t(`Lucky points toward ${goal.name}`, `Điểm may mắn để đổi ${goal.name}`)} aria-valuemin={0} aria-valuemax={goal.price} aria-valuenow={Math.min(lucky, goal.price)} className="bg-secondary h-2.5 overflow-hidden rounded-full border border-[var(--ink)]">
               <div className="h-full bg-[var(--sea-gold)] transition-[width] duration-700" style={{ width: `${Math.min(100, (lucky / goal.price) * 100)}%` }} />
             </div>
-            <p className="m-0 mt-1 truncate font-bold">{lucky >= goal.price ? `You can buy ${goal.name}!` : `${goal.price - lucky} more for ${goal.name}`}</p>
+            <p className="m-0 mt-1 truncate font-bold">{lucky >= goal.price ? t(`You can buy ${goal.name}!`, `Bạn đổi được ${goal.name} rồi!`) : t(`${goal.price - lucky} more for ${goal.name}`, `Còn ${goal.price - lucky} để đổi ${goal.name}`)}</p>
           </div>
         )}
       </div>
 
-      <section ref={scene} aria-label="The wheel" className="relative isolate scroll-mt-16 scroll-mb-20 sm:scroll-mb-4 h-[calc(var(--room)+var(--w)+10.5rem)] touch-manipulation overflow-hidden [--room:9rem] [--w:min(70vw,21rem)]">
+      <section ref={scene} aria-label={t('The wheel', 'Vòng quay')} className="relative isolate scroll-mt-16 scroll-mb-20 sm:scroll-mb-4 h-[calc(var(--room)+var(--w)+10.5rem)] touch-manipulation overflow-hidden [--room:9rem] [--w:min(70vw,21rem)]">
         <WheelSea rough={spinning} rarity={prize?.rarity ?? null} win={wins} />
         <Dragon flying={spinning} wheel={discEl} />
         <Storm on={spinning} />
@@ -151,8 +153,8 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal, 
           </div>
         </div>
         <button ref={button} type="button" onClick={spin} disabled={!!why || spinning} className="ink-big absolute bottom-4 left-1/2 z-[6] -translate-x-1/2">
-          {spinning ? <span className="text-lg">Spinning…</span> : 'Spin'}
-          {!spinning && <small>{cost} points</small>}
+          {spinning ? <span className="text-lg">{t('Spinning…', 'Đang quay…')}</span> : t('Spin', 'Quay')}
+          {!spinning && <small>{cost} {t('points', 'điểm')}</small>}
         </button>
       </section>
 
@@ -164,28 +166,28 @@ export function Wheel({ role, points, lucky, closed, on, cost, odds, dup, goal, 
             <div className={cn('prize-rise bg-card text-card-foreground mx-auto my-2 flex w-full max-w-lg flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border-2 border-[var(--ink)] px-4 py-3', glow[prize.rarity])}>
               <ItemArt item={prize} />
               <div className="min-w-0 flex-1 basis-40">
-                <h2 className="m-0 mb-1 text-xl leading-snug wrap-anywhere">{prize.duplicate ? `You already have ${prize.name}` : `You won ${prize.name}!`}</h2>
+                <h2 className="m-0 mb-1 text-xl leading-snug wrap-anywhere">{prize.duplicate ? t(`You already have ${prize.name}`, `Bạn đã có ${prize.name}`) : t(`You won ${prize.name}!`, `Bạn trúng ${prize.name}!`)}</h2>
                 <RarityTag rarity={prize.rarity} className={fancy(prize.rarity) ? 'tag-sheen' : undefined} />
                 <p className="text-muted-foreground m-0 mt-1 flex items-center gap-1.5 text-sm font-bold">
-                  <LuckyIcon className="size-5" />+{prize.luckyGained} lucky {prize.luckyGained === 1 ? 'point' : 'points'}
-                  {prize.duplicate ? ' for the duplicate' : ''}
+                  <LuckyIcon className="size-5" />+{prize.luckyGained} {t(prize.luckyGained === 1 ? 'lucky point' : 'lucky points', 'điểm may mắn')}
+                  {prize.duplicate ? t(' for the duplicate', ' vì trùng vật phẩm') : ''}
                 </p>
               </div>
-              <div aria-hidden="true" className="hidden sm:block"><span className="ink-stamp">{prize.duplicate ? 'Again' : 'Won'}</span></div>
+              <div aria-hidden="true" className="hidden sm:block"><span className="ink-stamp">{prize.duplicate ? t('Again', 'Trùng') : t('Won', 'Trúng')}</span></div>
             </div>
           )}
         </div>
       </div>
 
       <section aria-labelledby="wheel-odds" className="px-4 sm:px-6">
-        <h2 id="wheel-odds" className="mt-5 mb-1">The chances</h2>
-        <p className="mt-0 mb-3">The picture of the wheel is for show. These are the real chances for every spin.</p>
+        <h2 id="wheel-odds" className="mt-5 mb-1">{t('The chances', 'Tỉ lệ trúng')}</h2>
+        <p className="mt-0 mb-3">{t('The picture of the wheel is for show. These are the real chances for every spin.', 'Hình vòng quay chỉ để minh họa. Đây là tỉ lệ thật của mỗi lượt quay.')}</p>
         <table className="w-full border-collapse bg-transparent text-base">
           <thead>
             <tr className="text-sm">
-              <th className="bg-transparent px-0">Rarity</th>
-              <th className="bg-transparent px-2">Chance</th>
-              <th className="bg-transparent px-0 text-right">Extra lucky points if you already have it</th>
+              <th className="bg-transparent px-0">{t('Rarity', 'Độ hiếm')}</th>
+              <th className="bg-transparent px-2">{t('Chance', 'Tỉ lệ')}</th>
+              <th className="bg-transparent px-0 text-right">{t('Extra lucky points if you already have it', 'Điểm may mắn thêm nếu bạn đã có')}</th>
             </tr>
           </thead>
           <tbody>

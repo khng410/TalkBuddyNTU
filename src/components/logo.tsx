@@ -9,11 +9,12 @@ export function Mark({ className = 'size-8' }: { className?: string }) {
   );
 }
 
-export function Logo() {
+/** `short` leaves the name to screen readers on a small laptop, where the links need the room. */
+export function Logo({ short }: { short?: boolean }) {
   return (
     <span className="flex items-center gap-1.5 text-base font-extrabold sm:gap-2 sm:text-lg tracking-tight">
       <Mark />
-      <span translate="no">
+      <span translate="no" className={short ? 'lg:max-xl:sr-only' : undefined}>
         TalkBuddy<span className="text-primary">NTU</span>
       </span>
     </span>

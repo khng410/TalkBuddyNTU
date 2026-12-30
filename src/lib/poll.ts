@@ -1,3 +1,5 @@
+import type { T } from './lang';
+
 /**
  * Runs `load` at once, then again `ms` after each answer. Returns a way to stop.
  * It waits for the answer because Next sends server actions one at a time: on a slow connection a plain setInterval
@@ -21,4 +23,4 @@ export function poll(load: () => Promise<void>, ms: number) {
   };
 }
 
-export const NO_ANSWER = 'No answer from the server. Check your connection and try again.';
+export const noAnswer = (t: T) => t('No answer from the server. Check your connection and try again.', 'Máy chủ không trả lời. Bạn kiểm tra kết nối rồi thử lại nhé.');

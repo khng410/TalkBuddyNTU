@@ -1,4 +1,6 @@
 'use client';
+import { useT } from '@/components/lang';
+import { mumble } from '@/components/mumbles';
 import { useEffect, useState } from 'react';
 import { Gull } from '@/components/gull';
 import { SkyBands, WoodCloud } from '@/components/hero-sky';
@@ -17,8 +19,6 @@ const fish = [
 const ink = '#050b14';
 const edge = (opacity: number) => ({ stroke: ink, strokeOpacity: opacity, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' as const, strokeLinejoin: 'round' as const });
 
-const mumbles = ['Mmm… five more minutes…', 'Is it morning yet?', 'I dreamt of a giant fish…', 'Shh… still studying… zzz'];
-
 /**
  * Gió's night on the sign-in page, drawn like the day shore and the home hero: a woodblock print (ukiyo-e) with a dark ink
  * outline, flat colour, a graded sky, scroll clouds and a wave-scale pattern on the bay, across the whole stage. She sleeps by
@@ -26,6 +26,7 @@ const mumbles = ['Mmm… five more minutes…', 'Is it morning yet?', 'I dreamt 
  * and a tap makes a wish on it. Her own drawing stays soft. The camp keeps its motion from `camp-*` in globals.css.
  */
 export function NightShore() {
+  const t = useT();
   const [taps, setTaps] = useState(0);
   const [awake, setAwake] = useState(false);
   const [wishes, setWishes] = useState(0);
@@ -178,7 +179,7 @@ export function NightShore() {
         <button
           type="button"
           data-slot="button"
-          aria-label="Wake Gió the seagull"
+          aria-label={t('Wake Gió the seagull', 'Đánh thức hải âu Gió')}
           onClick={() => {
             setTaps(taps + 1);
             setAwake(true);
@@ -191,7 +192,7 @@ export function NightShore() {
           <span aria-live="polite" className="pointer-events-none absolute top-full left-1/2 z-10 -translate-x-1/2">
             {awake && (
               <span ref={onScreen} className="block">
-                <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{mumbles[(taps - 1) % mumbles.length]}</span>
+                <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{mumble(taps, t)}</span>
               </span>
             )}
           </span>
@@ -203,7 +204,7 @@ export function NightShore() {
         <button
           type="button"
           data-slot="button"
-          aria-label="Make a wish on the shooting star"
+          aria-label={t('Make a wish on the shooting star', 'Ước một điều với sao băng')}
           className="camp-shoot pointer-events-auto absolute z-10 size-7 cursor-pointer border-0 bg-transparent p-0"
           onClick={() => {
             setWishes(wishes + 1);
@@ -217,7 +218,7 @@ export function NightShore() {
         </button>
         {wished && (
           <span key={wishes} role="status" className="gio-say bg-card text-card-foreground absolute top-[26%] left-[30%] z-10 rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">
-            Wish made ✨
+            {t('Wish made ✨', 'Đã ước ✨')}
           </span>
         )}
       </div>

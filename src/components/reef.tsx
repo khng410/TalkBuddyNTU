@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { useEffect, useRef, useState } from 'react';
 import { Lagoon } from './lagoon';
 import { LagoonLife } from './lagoon-life';
@@ -168,6 +169,7 @@ function ChestArt({ open }: { open: boolean }) {
 
 /** A chest on the sand. Each tap brings the next treasure, the sixth only a grumble, then round again. It shuts by itself. */
 function Chest() {
+  const t = useT();
   const [taps, setTaps] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -182,7 +184,7 @@ function Chest() {
     <button
       type="button"
       data-slot="button"
-      aria-label="Open the treasure chest"
+      aria-label={t('Open the treasure chest', 'Mở rương kho báu')}
       aria-expanded={open}
       onClick={() => {
         // one thing at a time: a tap while the last one is still showing does nothing
@@ -208,7 +210,7 @@ function Chest() {
         </span>
       )}
       <span aria-live="polite" className="pointer-events-none absolute bottom-full left-1/2 z-10 -translate-x-1/2">
-        {tired && <span className="gio-say bg-card text-card-foreground block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">That&apos;s enough babe!!!</span>}
+        {tired && <span className="gio-say bg-card text-card-foreground block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{t('That’s enough babe!!!', 'Đủ rồi cưng ơi!!!')}</span>}
       </span>
     </button>
   );
@@ -226,6 +228,7 @@ const Whale = () => (
 
 /** The school: it bolts when tapped, with a splash of bubbles. `ref` lets the day's water call it to food. */
 function School({ colours, ref }: { colours?: string[]; ref?: React.Ref<HTMLDivElement> }) {
+  const t = useT();
   const [taps, setTaps] = useState(0);
   const [scared, setScared] = useState(false);
   useEffect(() => {
@@ -240,7 +243,7 @@ function School({ colours, ref }: { colours?: string[]; ref?: React.Ref<HTMLDivE
       <button
         type="button"
         data-slot="button"
-        aria-label="Startle the little fish"
+        aria-label={t('Startle the little fish', 'Làm đàn cá nhỏ giật mình')}
         onClick={() => {
           setTaps(taps + 1);
           setScared(true);
@@ -269,6 +272,7 @@ function School({ colours, ref }: { colours?: string[]; ref?: React.Ref<HTMLDivE
 
 /** Under every signed-in page. By night a reef: coral, crab, clam, wreck, chest, turtle, whale, jellyfish. By day a lagoon that shares none of it. */
 export function Reef() {
+  const t = useT();
   const swim = useRef<HTMLDivElement>(null);
   const feeding = useRef(false);
   /** Food dropped at x: the day's school leaves its round, rushes there, eats, and goes back to where it was. */
@@ -302,12 +306,12 @@ export function Reef() {
       <div className="sea-night absolute inset-0">
         <div className="sea-night absolute inset-0">
           <div className="reef-wander absolute inset-0">
-            <Tap label="Tickle the jellyfish" move="gio-jump" bits="⚡" className="absolute top-7 left-[31%] h-10 w-7 md:h-11 md:w-8">
+            <Tap label={t('Tickle the jellyfish', 'Cù con sứa')} move="gio-jump" bits="⚡" className="absolute top-7 left-[31%] h-10 w-7 md:h-11 md:w-8">
           <Jelly className="inset-0 size-full" delay="0s" />
         </Tap>
           </div>
           <div className="reef-wander absolute inset-0 [animation-delay:-7s] [animation-direction:reverse]">
-            <Tap label="Tickle the little jellyfish" move="gio-spin" bits="✨" className="absolute top-8 left-[68%] h-7 w-5 md:h-8 md:w-6">
+            <Tap label={t('Tickle the little jellyfish', 'Cù con sứa nhỏ')} move="gio-spin" bits="✨" className="absolute top-8 left-[68%] h-7 w-5 md:h-8 md:w-6">
           <Jelly className="inset-0 size-full" delay="-2.5s" />
         </Tap>
           </div>
@@ -316,7 +320,7 @@ export function Reef() {
           <Whale />
         </div>
         <div className="reef-turtle absolute top-2 w-16 md:w-20">
-          <Tap label="Play with the turtle" move="gio-spin" bits="🫧" className="block h-10 w-full md:h-11">
+          <Tap label={t('Play with the turtle', 'Chơi với rùa biển')} move="gio-spin" bits="🫧" className="block h-10 w-full md:h-11">
             <Turtle />
           </Tap>
         </div>
@@ -328,32 +332,32 @@ export function Reef() {
           <path d="M0 16q150-22 320-4t330 3t300-6t250 4V40H0z" />
         </svg>
         <div className="reef-glow absolute inset-0">
-          <Tap label="Brush the orange coral" move="gio-wiggle" bits="🫧" className="absolute bottom-2 left-[4%] h-14 w-11 md:h-16 md:w-13">
+          <Tap label={t('Brush the orange coral', 'Chạm vào san hô cam')} move="gio-wiggle" bits="🫧" className="absolute bottom-2 left-[4%] h-14 w-11 md:h-16 md:w-13">
           <Branch className="inset-0 size-full" colour="#ff7a59" />
         </Tap>
-          <Tap label="Brush the purple coral" move="gio-jump" bits="✨" className="absolute bottom-2 left-[14%] h-9 w-10 md:h-12 md:w-14">
+          <Tap label={t('Brush the purple coral', 'Chạm vào san hô tím')} move="gio-jump" bits="✨" className="absolute bottom-2 left-[14%] h-9 w-10 md:h-12 md:w-14">
           <Fan className="inset-0 size-full" colour="#c86bd1" delay="-3s" />
         </Tap>
-          <Tap label="Brush the yellow coral" move="gio-hop" bits="🌟" className="absolute right-[13%] bottom-2 h-8 w-9 md:h-11 md:w-12">
+          <Tap label={t('Brush the yellow coral', 'Chạm vào san hô vàng')} move="gio-hop" bits="🌟" className="absolute right-[13%] bottom-2 h-8 w-9 md:h-11 md:w-12">
           <Fan className="inset-0 size-full" colour="#ffb627" delay="-1.5s" />
         </Tap>
-          <Tap label="Brush the pink coral" move="gio-wiggle" bits="💗" className="absolute right-[3%] bottom-2 h-14 w-11">
+          <Tap label={t('Brush the pink coral', 'Chạm vào san hô hồng')} move="gio-wiggle" bits="💗" className="absolute right-[3%] bottom-2 h-14 w-11">
           <Branch className="inset-0 size-full" colour="#ff5d8f" delay="-3s" />
         </Tap>
         </div>
-        <Tap label="Listen to the shell" move="gio-wiggle" bits="🎵" className="absolute bottom-1 left-[24%] size-6">
+        <Tap label={t('Listen to the shell', 'Nghe vỏ ốc')} move="gio-wiggle" bits="🎵" className="absolute bottom-1 left-[24%] size-6">
           <Shell className="inset-0 size-full" />
         </Tap>
-        <Tap label="Knock on the clam" move="gio-hop" bits="⚪" className="absolute bottom-1 left-[45%] h-9 w-11 md:h-10 md:w-12">
+        <Tap label={t('Knock on the clam', 'Gõ vào con trai')} move="gio-hop" bits="⚪" className="absolute bottom-1 left-[45%] h-9 w-11 md:h-10 md:w-12">
           <Clam className="inset-0 size-full" />
         </Tap>
-        <Tap label="Cheer the starfish" move="gio-jump" bits="⭐" className="absolute right-[28%] bottom-1 size-7">
+        <Tap label={t('Cheer the starfish', 'Cổ vũ sao biển')} move="gio-jump" bits="⭐" className="absolute right-[28%] bottom-1 size-7">
           <span className="reef-star block size-full">
             <Starfish className="inset-0 size-full" />
           </span>
         </Tap>
         <div className="reef-crab absolute bottom-1 w-9 md:w-11">
-          <Tap label="Poke the crab" move="gio-jump" bits="💢" className="block h-6 w-full md:h-7">
+          <Tap label={t('Poke the crab', 'Chọc con cua')} move="gio-jump" bits="💢" className="block h-6 w-full md:h-7">
             <Crab />
           </Tap>
         </div>
@@ -370,7 +374,7 @@ export function Reef() {
         </svg>
         <div aria-hidden="true" className="lagoon-ripples absolute inset-x-0 bottom-0 h-6" />
         <LagoonLife />
-        <Tap label="Say hello to the seahorse" move="gio-hop" bits="💗" className="absolute top-1 left-[31%] h-8.5 w-5.5 md:h-10 md:w-7">
+        <Tap label={t('Say hello to the seahorse', 'Chào cá ngựa')} move="gio-hop" bits="💗" className="absolute top-1 left-[31%] h-8.5 w-5.5 md:h-10 md:w-7">
           <Seahorse />
         </Tap>
         <School ref={swim} colours={['#ffd60a', '#ff4d6d', '#ffffff', '#ff8500', '#7b2cbf']} />

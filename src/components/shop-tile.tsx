@@ -1,9 +1,11 @@
+'use client';
+import { useT } from '@/components/lang';
 import { count } from '@/lib/count';
 import { PearlIcon } from '@/components/icons';
 import { fancy, glow, ItemArt } from '@/components/item-art';
 import { SubmitButton } from '@/components/submit';
 import { Badge } from '@/components/ui/badge';
-import type { Rarity } from '@/lib/rarity';
+import { rarityName, type Rarity } from '@/lib/rarity';
 import { pointsShort } from '@/lib/sea';
 import type { Item } from '@/lib/shop';
 import { cn } from '@/lib/utils';
@@ -20,13 +22,14 @@ const tag: Record<Rarity, string> = {
 };
 
 export const RarityTag = ({ rarity, className }: { rarity: Rarity; className?: string }) => (
-  <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs leading-4 font-extrabold tracking-wider whitespace-nowrap uppercase', tag[rarity], className)}>{rarity}</span>
+  <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs leading-4 font-extrabold tracking-wider whitespace-nowrap uppercase', tag[rarity], className)}>{rarityName(rarity, useT())}</span>
 );
 
-const kinds: Record<string, string> = { avatar: 'Avatar', frame: 'Frame', badge: 'Badge', hat: 'Hat', priority_booking: 'Perk' };
+const kinds: Record<string, [string, string]> = { avatar: ['Avatar', 'Ảnh đại diện'], frame: ['Frame', 'Khung tên'], badge: ['Badge', 'Huy hiệu'], hat: ['Hat', 'Mũ'], priority_booking: ['Perk', 'Đặc quyền'] };
 
 /** One thing for sale. Wearing it takes off whatever else of its kind is on. */
 export function ShopTile({ item, have, points, buy, wear, takeOff }: { item: Shown; have?: { equipped: boolean }; points: number; buy: Act; wear: Act; takeOff: Act }) {
+  const t = useT();
   const short = pointsShort(item.price, points);
   const perk = item.type === 'priority_booking';
   return (
@@ -36,29 +39,29 @@ export function ShopTile({ item, have, points, buy, wear, takeOff }: { item: Sho
         <h3 className="m-0 text-base leading-snug wrap-anywhere">{item.name}</h3>
         <p className="text-muted-foreground m-0 flex flex-wrap items-center justify-center gap-1.5 text-xs">
           <RarityTag rarity={item.rarity} className={fancy(item.rarity) ? 'tag-sheen' : undefined} />
-          <span>{kinds[item.type] ?? item.type}</span>
+          <span>{kinds[item.type] ? t(...kinds[item.type]) : item.type}</span>
         </p>
       </div>
       <div className="mt-auto grid w-full justify-items-center gap-1">
         {!have && (
           <form action={buy.bind(null, item.id)} className="m-0">
-            <SubmitButton look="cta" confirm={`Buy ${item.name} for ${count(item.price, 'point')}?`} disabled={short > 0} className={cn('gap-1 px-2 pointer-coarse:min-h-11', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
+            <SubmitButton look="cta" confirm={t(`Buy ${item.name} for ${count(item.price, 'point')}?`, `Mua ${item.name} với giá ${item.price} điểm?`)} disabled={short > 0} className={cn('gap-1 px-2 pointer-coarse:min-h-11', short > 0 && 'disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100')}>
               <PearlIcon className="size-5" />
               {item.price}
-              <span className="sr-only"> points</span>
+              <span className="sr-only"> {t('points', 'điểm')}</span>
             </SubmitButton>
           </form>
         )}
-        {!have && short > 0 && <p className="text-muted-foreground m-0 text-xs font-medium">Need {short} more</p>}
-        {have && perk && <Badge variant="secondary">Yours</Badge>}
+        {!have && short > 0 && <p className="text-muted-foreground m-0 text-xs font-medium">{t(`Need ${short} more`, `Thiếu ${short} điểm`)}</p>}
+        {have && perk && <Badge variant="secondary">{t('Yours', 'Của bạn')}</Badge>}
         {have && !perk &&
           (have.equipped ? (
             <form action={takeOff.bind(null, item.id)} className="m-0">
-              <SubmitButton look="quiet">Take off</SubmitButton>
+              <SubmitButton look="quiet">{t('Take off', 'Tháo ra')}</SubmitButton>
             </form>
           ) : (
             <form action={wear.bind(null, item.id)} className="m-0">
-              <SubmitButton look="main">Wear</SubmitButton>
+              <SubmitButton look="main">{t('Wear', 'Dùng')}</SubmitButton>
             </form>
           ))}
       </div>

@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { Gift, X } from 'lucide-react';
 import Link from 'next/link';
 import { Dialog } from 'radix-ui';
@@ -44,6 +45,7 @@ function Stamps({ done }: { done: number }) {
 
 /** How far the 30 days are, shown on opening the site. The tick is saved at once, so it holds however the page is left. */
 export function GiftPopup({ days, ticks, onClose }: { days: number; ticks: number; onClose: () => void }) {
+  const t = useT();
   const done = Math.min(days, 30);
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
@@ -53,15 +55,15 @@ export function GiftPopup({ days, ticks, onClose }: { days: number; ticks: numbe
         <Dialog.Content className="animate-in fade-in motion-reduce:animate-none fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 max-h-[calc(100svh-1.5rem)] overflow-y-auto rounded-2xl bg-[#f7f1e1] text-[#14213d] shadow-2xl sm:inset-x-0 sm:top-1/2 sm:bottom-auto sm:mx-auto sm:w-96 sm:-translate-y-1/2 dark:bg-[#102a45] dark:text-[#f3ead2]">
           <div className="relative h-36 overflow-hidden">
             <SeaBanner />
-            <Dialog.Close data-slot="button" aria-label="Close" className="focus-visible:ring-ring absolute top-2 right-2 grid size-11 cursor-pointer place-items-center rounded-full bg-[#f7f1e1] text-[#14213d] shadow-md outline-none focus-visible:ring-3">
+            <Dialog.Close data-slot="button" aria-label={t('Close', 'Đóng')} className="focus-visible:ring-ring absolute top-2 right-2 grid size-11 cursor-pointer place-items-center rounded-full bg-[#f7f1e1] text-[#14213d] shadow-md outline-none focus-visible:ring-3">
               <X aria-hidden="true" className="size-5" />
             </Dialog.Close>
           </div>
           <div className="grid gap-3 p-5 pt-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <Dialog.Title className="m-0 text-2xl font-extrabold">30-day gift</Dialog.Title>
-                <p className="m-0 font-semibold tabular-nums">Day {done} of 30{done < 30 && ` · ${30 - done} to go`}</p>
+                <Dialog.Title className="m-0 text-2xl font-extrabold">{t('30-day gift', 'Quà 30 ngày')}</Dialog.Title>
+                <p className="m-0 font-semibold tabular-nums">{t(`Day ${done} of 30`, `Ngày ${done}/30`)}{done < 30 && ` · ${t(`${30 - done} to go`, `còn ${30 - done} ngày`)}`}</p>
               </div>
               {/* "every day", on a paper slip */}
               <span lang="ja" aria-hidden="true" className="rounded-sm bg-[#c23a26] px-1.5 py-2 font-['Hiragino_Mincho_ProN','Yu_Mincho',serif] text-base leading-tight font-bold text-white [writing-mode:vertical-rl]">
@@ -70,19 +72,19 @@ export function GiftPopup({ days, ticks, onClose }: { days: number; ticks: numbe
             </div>
             <Stamps done={done} />
             <Dialog.Description className="m-0 text-sm opacity-80">
-              {done === 30 ? '30 days done. Your gift is on its way.' : 'Open the site every day. Missing a day starts again.'}
+              {done === 30 ? t('30 days done. Your gift is on its way.', 'Đủ 30 ngày rồi. Quà của bạn đang trên đường đến.') : t('Open the site every day. Missing a day starts again.', 'Mở trang mỗi ngày. Bỏ lỡ một ngày là tính lại từ đầu.')}
             </Dialog.Description>
             <Dialog.Close asChild>
-              <Link href="/events#challenge" className="flex min-h-11 items-center text-sm font-semibold tabular-nums underline underline-offset-2">Today’s challenge: {ticks} of 7 ticks</Link>
+              <Link href="/events#challenge" className="flex min-h-11 items-center text-sm font-semibold tabular-nums underline underline-offset-2">{t(`Today’s challenge: ${ticks} of 7 ticks`, `Thử thách hôm nay: ${ticks}/7 dấu`)}</Link>
             </Dialog.Close>
             <Dialog.Close asChild>
               <Button asChild className="h-11 rounded-full bg-[#c23a26] font-bold text-white hover:bg-[#a82f1e]">
-                <Link href="/events">See events</Link>
+                <Link href="/events">{t('See events', 'Xem sự kiện')}</Link>
               </Button>
             </Dialog.Close>
             <label className="flex min-h-11 cursor-pointer items-center gap-2">
               <input type="checkbox" onChange={(e) => (e.target.checked ? localStorage.setItem(key, String(Date.now() + 86_400_000)) : localStorage.removeItem(key))} />
-              Do not appear again for 24 hours
+              {t('Do not appear again for 24 hours', 'Không hiện lại trong 24 giờ')}
             </label>
           </div>
         </Dialog.Content>

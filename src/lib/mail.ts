@@ -1,6 +1,7 @@
 import 'server-only';
 import { log } from './audit';
 import { db, rpc } from './db';
+import { bothLanguages } from './mail-vi';
 
 async function deliver(to: string, subject: string, text: string): Promise<boolean> {
   const from = process.env.MAIL_FROM ?? 'no-reply@talkbuddy.local';
@@ -26,12 +27,13 @@ export async function sendPendingMail() {
   for (const mail of claimed) {
     const person = await db().from('profiles').select('email, personal_email').eq('id', mail.to_user).single();
     if (person.error) throw person.error;
-    const text = mail.body.replaceAll('{site}', process.env.SITE_URL ?? '');
+    const { subject, body } = bothLanguages(mail);
+    const text = body.replaceAll('{site}', process.env.SITE_URL ?? '');
     let sent = false;
     // one success is enough: a graduate's NTU mailbox bounces for good
     // shortcut: a linked person counts twice against Resend's free 100 a day; move to a paid plan when email.failed shows up
     for (const to of [person.data.email, person.data.personal_email]) {
-      if (to && (await deliver(to, mail.subject, text).catch(() => false))) sent = true;
+      if (to && (await deliver(to, subject, text).catch(() => false))) sent = true;
     }
     if (!sent) await log({ action: 'email.failed', subjectId: mail.to_user, reason: mail.subject });
     else {

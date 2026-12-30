@@ -5,6 +5,7 @@ import { AppError } from '@/lib/errors';
 import { listChat, saveStudentNote, saveTutorNotes, sendChat, type Notes } from '@/lib/memo';
 import { hostAction, type HostAction } from '@/lib/host-actions';
 import { addSpeech, clearCard, lowerHand, newCard, nextSpeaker, raiseHand, roomState, signTurn, type RoomState } from '@/lib/room';
+import { said } from '@/lib/lang-server';
 import { currentUserId } from '@/lib/session';
 
 type Result = { state?: RoomState; error?: string };
@@ -12,7 +13,7 @@ type Result = { state?: RoomState; error?: string };
 async function refused(e: unknown, meetingId: string) {
   if (!(e instanceof AppError)) throw e;
   await logRefusal(await currentUserId(), `/meetings/${meetingId}/room`, e.message);
-  return { error: e.message };
+  return { error: await said(e.message) };
 }
 
 /** Runs one thing and returns the room as it then is. */
@@ -85,7 +86,7 @@ async function messagesAfter(meetingId: string, run: (userId: string) => Promise
     await run(id);
     return { messages: await listChat(id, meetingId) };
   } catch (e) {
-    if (e instanceof AppError) return { error: e.message };
+    if (e instanceof AppError) return { error: await said(e.message) };
     throw e;
   }
 }

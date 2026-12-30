@@ -1,15 +1,16 @@
 'use client';
+import { useT } from '@/components/lang';
 import { useEffect, useRef, useState } from 'react';
 import { planFlight } from '@/lib/flight';
 import { Gull, type Mood } from './gull';
 import { useStill } from './still';
 
 // what each tap brings, in turn: her face, how she moves and what she says
-const reactions: { mood: Mood; move: string; says: string; bits?: string }[] = [
-  { mood: 'love', move: 'gio-hop', says: 'Aww, thank you!', bits: '💗' },
-  { mood: 'happy', move: 'gio-wiggle', says: 'Hehe, that tickles!', bits: '🎵' },
-  { mood: 'surprised', move: 'gio-jump', says: 'Whoa! A fish?!', bits: '🐟' },
-  { mood: 'dizzy', move: 'gio-spin', says: 'So dizzy…', bits: '💫' },
+const reactions: { mood: Mood; move: string; says: [string, string]; bits?: string }[] = [
+  { mood: 'love', move: 'gio-hop', says: ['Aww, thank you!', 'Ôi, cảm ơn bạn!'], bits: '💗' },
+  { mood: 'happy', move: 'gio-wiggle', says: ['Hehe, that tickles!', 'Hihi, nhột quá!'], bits: '🎵' },
+  { mood: 'surprised', move: 'gio-jump', says: ['Whoa! A fish?!', 'Ô! Cá hả?!'], bits: '🐟' },
+  { mood: 'dizzy', move: 'gio-spin', says: ['So dizzy…', 'Chóng mặt quá…'], bits: '💫' },
 ];
 
 /** Slides a speech bubble sideways as far as it takes to be wholly on the screen. */
@@ -27,6 +28,7 @@ export function onScreen(bubble: HTMLElement | null) {
  * faces you and answers; after a little while she flies on. Without motion she sits still and still answers.
  */
 export function TapGull({ className, perch, idle = 'cheer', idleMove = '', shades, tired }: { className: string; perch?: string; idle?: 'cheer' | 'wait'; idleMove?: string; shades?: boolean; tired?: boolean }) {
+  const t = useT();
   const [taps, setTaps] = useState(0);
   const [awake, setAwake] = useState(false);
   const now = awake ? reactions[(taps - 1) % reactions.length] : null;
@@ -101,7 +103,8 @@ export function TapGull({ className, perch, idle = 'cheer', idleMove = '', shade
     <button
       type="button"
       data-slot="button"
-      aria-label="Play with Gió the seagull"
+      data-play=""
+      aria-label={t('Play with Gió the seagull', 'Chơi với hải âu Gió')}
       ref={box}
       onClick={() => {
         // a tap lands her at once, where she started
@@ -134,7 +137,7 @@ export function TapGull({ className, perch, idle = 'cheer', idleMove = '', shade
       <span aria-live="polite" className="pointer-events-none absolute top-full right-1/2 z-10 translate-x-1/2">
         {now && (
           <span ref={onScreen} className="block">
-            <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{now.says}</span>
+            <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{t(...now.says)}</span>
           </span>
         )}
       </span>

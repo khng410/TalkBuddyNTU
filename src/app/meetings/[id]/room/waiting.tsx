@@ -35,8 +35,8 @@ export function Waiting({ tutorId, startsAt, live }: { tutorId: string; startsAt
     <div role="status" className="bg-card absolute inset-x-0 top-3 z-10 mx-auto flex w-fit max-w-[90%] items-center gap-3 rounded-2xl border px-4 py-2 shadow-md">
       <Gull pose="wait" className="size-10 shrink-0" />
       <div>
-        <p className="m-0 font-bold">{away ? t('Your tutor is away', 'Trợ giảng đang vắng mặt') : 'Your tutor hasn’t arrived yet'}</p>
-        {away ? <p className="text-muted-foreground m-0 text-sm">{t('Please wait; they may come back.', 'Bạn chờ một chút nhé, trợ giảng có thể quay lại.')}</p> : now !== null && <p className="text-muted-foreground m-0 text-sm">{startLabel(startsAt, now)}</p>}
+        <p className="m-0 font-bold">{away ? t('Your tutor is away', 'Trợ giảng đang vắng mặt') : t('Your tutor hasn’t arrived yet', 'Trợ giảng chưa đến')}</p>
+        {away ? <p className="text-muted-foreground m-0 text-sm">{t('Please wait; they may come back.', 'Bạn chờ một chút nhé, trợ giảng có thể quay lại.')}</p> : now !== null && <p className="text-muted-foreground m-0 text-sm">{startLabel(startsAt, now, t)}</p>}
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
+import { getT } from '@/lib/lang-server';
 import { ArrowLeft } from 'lucide-react';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ErrorBanner } from '@/components/error-banner';
+import { PageError } from '@/components/page-error';
 import { Button } from '@/components/ui/button';
 import { linkPersonal, unlinkPersonal } from '@/lib/accounts';
 import { requireUser } from '@/lib/auth';
@@ -32,28 +33,29 @@ async function remind(form: FormData) {
 }
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const t = await getT();
   const user = await signedIn('/settings');
   const [{ error }, shares] = await Promise.all([searchParams, sharesOf(user.id)]);
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1>Settings</h1>
+        <h1>{t('Settings', 'Cài đặt')}</h1>
         <Button asChild variant="outline" className="h-11 px-4">
-          <Link href="/profile"><ArrowLeft aria-hidden="true" /> Back to profile</Link>
+          <Link href="/profile"><ArrowLeft aria-hidden="true" /> {t('Back to profile', 'Về hồ sơ')}</Link>
         </Button>
       </div>
-      <ErrorBanner error={error} />
-      <Group title="On this device" hint="Saved in this browser as soon as you choose."><DeviceSettings /></Group>
-      <Group title="Emails" hint={`Sent to ${user.email}${user.personalEmail ? ` and ${user.personalEmail}` : ''}. Cancellations and warnings always arrive.`}>
+      <PageError error={error} />
+      <Group title={t('On this device', 'Trên thiết bị này')} hint={t('Saved in this browser as soon as you choose.', 'Được lưu trong trình duyệt này ngay khi bạn chọn.')}><DeviceSettings /></Group>
+      <Group title={t('Emails', 'Email')} hint={`${t('Sent to', 'Gửi đến')} ${user.email}${user.personalEmail ? ` ${t('and', 'và')} ${user.personalEmail}` : ''}. ${t('Cancellations and warnings always arrive.', 'Thông báo hủy lớp và cảnh cáo luôn được gửi.')}`}>
         <Reminder minutes={user.remindMinutes} save={remind} />
       </Group>
-      <Group title="Gió’s letters" hint="One a week, on My classes, once you have been to a class."><LetterChoice on={user.letterAi === true} /></Group>
+      <Group title={t('Gió’s letters', 'Thư của Gió')} hint={t('One a week, on My classes, once you have been to a class.', 'Mỗi tuần một lá, ở trang Lớp của tôi, sau khi bạn đã học ít nhất một buổi.')}><LetterChoice on={user.letterAi === true} /></Group>
       {shares.length > 0 && (
-        <Group title="Shared wins" hint="Anyone with the link can see these. A change shows within 5 minutes; Facebook, X and others may keep an old preview.">
+        <Group title={t('Shared wins', 'Phần thưởng đã chia sẻ')} hint={t('Anyone with the link can see these. A change shows within 5 minutes; Facebook, X and others may keep an old preview.', 'Ai có liên kết đều xem được. Thay đổi hiện ra trong vòng 5 phút; Facebook, X và nơi khác có thể giữ bản xem trước cũ.')}>
           {shares.map(({ item, ...share }) => <SharedWin key={share.id} share={share} item={item} />)}
         </Group>
       )}
-      <Group title="Account"><PersonalAccount personalEmail={user.personalEmail} link={link} unlink={unlink} /></Group>
+      <Group title={t('Account', 'Tài khoản')}><PersonalAccount personalEmail={user.personalEmail} link={link} unlink={unlink} /></Group>
     </div>
   );
 }

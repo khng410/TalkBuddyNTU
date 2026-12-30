@@ -22,6 +22,6 @@ export const stillForSale = <T>(bought: Promise<T>) =>
 export async function rpc<T = unknown>(name: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await db().rpc(name, args);
   // the database still says "meeting"; people are told "class"
-  if (error) throw error.code === 'P0001' ? new AppError(error.message.replace(/meeting/g, 'class')) : error;
+  if (error) throw error.code === 'P0001' ? new AppError(error.message.replace(/meeting(s?)/g, (_, many) => (many ? 'classes' : 'class'))) : error;
   return data as T;
 }

@@ -98,7 +98,7 @@ Add: we store how many seconds you spoke in each class, worked out from the vide
 - **Error messages** (about 120 in code, 90 in the database): keep English in the code, the log and the tests. New `src/lib/messages-vi.ts` maps each to Vietnamese, with patterns for those holding a name or number. Keep English in `?error=` too, and translate in `ErrorBanner` (admin pages opt out); this also covers sign-in errors. Where an action returns `{ error }` shown without the banner, translate at that spot. Match the text after `db.ts` changes "meeting" to "class".
 - **Emails** (about 11, written inside database functions): `src/lib/mail.ts` uses the same map and sends Vietnamese first, English below. No change to the database.
 - **Video room:** LiveKit's ready-made layout has fixed English words (Microphone, Camera, Share screen, Leave, Connecting, Disconnected), also as button names for screen readers. Replace `VideoConference` with our own small layout built from LiveKit's public parts, without its hidden chat. Pass Vietnamese labels to `PreJoin`.
-- **Gió's letter:** new letters are written in the reader's language, by the rules and by the AI (one line in the `gio-writes.ts` prompt). Older letters stay as written.
+- **Gió's letter:** always in English (changed by the owner, 2026-12-30; decision 473). Only the buttons and the notes around it are translated.
 - **Stays English on purpose:** speaking cards, quiz questions, what tutors type, shop item names, the shared-win picture (one cached picture for everyone), admin.
 - **Wording:** friendly "bạn"; tutor = "trợ giảng", as in the documents; reuse the home page's terms. The owner reads the text through before going live.
 
@@ -117,6 +117,5 @@ Add: we store how many seconds you spoke in each class, worked out from the vide
   - the language survives a reload and signing out.
 - **Also check:** a student who joins before the tutor; one who reloads while the tutor is away; everyone dropping at minute 26 and returning; a word from a class practised before the reef; more than 50 classes; a failed Google sign-in in Vietnamese.
 - Older browser scripts find buttons by English words, so they set the English cookie in release 2.
-- **AI letter in Vietnamese:** a short trial with `tests/letter-trial.test.ts`, read by the owner.
 - **Going live, only with the owner's yes each time:** back up, dry-run, apply 0047 to the live database, then push and open the pull request. The owner merges.
 - **Still needs people:** speaking time in one real class on phones, where noise can count as speech.

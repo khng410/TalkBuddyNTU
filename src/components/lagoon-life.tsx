@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { Tap } from './tap';
 
 /* What lives on the lagoon floor by day. None of it is in the night reef. */
@@ -126,6 +127,7 @@ const Butterfly = ({ className }: { className: string }) => (
 );
 
 export function LagoonLife() {
+  const t = useT();
   return (
     <>
       {litter.map(([left, kind, width]) => (
@@ -147,26 +149,26 @@ export function LagoonLife() {
       <Grass className="bottom-1 left-[1%] h-14" delay="0s" />
       <Grass className="right-[2%] bottom-1 h-16" delay="-2s" />
       <Grass className="bottom-1 left-[51%] h-9" delay="-1s" />
-      <Tap label="Brush the tube coral" move="gio-wiggle" bits="🫧" className="absolute bottom-2 left-[6%] h-14 w-12">
+      <Tap label={t('Brush the tube coral', 'Chạm vào san hô ống')} move="gio-wiggle" bits="🫧" className="absolute bottom-2 left-[6%] h-14 w-12">
         <Tubes />
       </Tap>
-      <Tap label="Visit the clownfish" move="gio-wiggle" bits="🫧" className="absolute bottom-2 left-[17%] h-11 w-15">
+      <Tap label={t('Visit the clownfish', 'Thăm cá hề')} move="gio-wiggle" bits="🫧" className="absolute bottom-2 left-[17%] h-11 w-15">
         <Anemone colour="#ff5d8f" tip="#ffd166" />
       </Tap>
-      <Tap label="Build up the sandcastle" move="gio-hop" bits="🚩" className="absolute bottom-1 left-[41%] h-13 w-16">
+      <Tap label={t('Build up the sandcastle', 'Xây lâu đài cát')} move="gio-hop" bits="🚩" className="absolute bottom-1 left-[41%] h-13 w-16">
         <Sandcastle />
       </Tap>
-      <Tap label="Surprise the octopus" move="gio-jump" bits="💨" className="absolute bottom-1 left-[58%] h-12 w-15">
+      <Tap label={t('Surprise the octopus', 'Làm bạch tuộc giật mình')} move="gio-jump" bits="💨" className="absolute bottom-1 left-[58%] h-12 w-15">
         <Octopus />
       </Tap>
-      <Tap label="Brush the brain coral" move="gio-hop" bits="✨" className="absolute right-[20%] bottom-1 h-9 w-15">
+      <Tap label={t('Brush the brain coral', 'Chạm vào san hô não')} move="gio-hop" bits="✨" className="absolute right-[20%] bottom-1 h-9 w-15">
         <Brain />
       </Tap>
-      <Tap label="Visit the second clownfish" move="gio-wiggle" bits="🫧" className="absolute right-[8%] bottom-2 h-10 w-13">
+      <Tap label={t('Visit the second clownfish', 'Thăm chú cá hề thứ hai')} move="gio-wiggle" bits="🫧" className="absolute right-[8%] bottom-2 h-10 w-13">
         <Anemone colour="#00a6a6" tip="#fff3b0" />
       </Tap>
       <div className="lagoon-puffer absolute top-3 h-9 w-11">
-        <Tap label="Poke the pufferfish" move="lagoon-puff" bits="💨" className="block size-full">
+        <Tap label={t('Poke the pufferfish', 'Chọc cá nóc')} move="lagoon-puff" bits="💨" className="block size-full">
           <Puffer />
         </Tap>
       </div>

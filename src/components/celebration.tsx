@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { Dialog } from 'radix-ui';
 import { useEffect, useRef } from 'react';
 import type { SpinOutcome } from '@/app/wheel/actions';
@@ -151,6 +152,7 @@ function Party() {
  * It opens over the page and is closed by its button or Escape. `font` is the print lettering, which a portal does not inherit.
  */
 export function Celebration({ prize, font, onClose, back }: { prize: Prize; font: string; onClose: () => void; back: React.RefObject<HTMLElement | null> }) {
+  const t = useT();
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
@@ -166,14 +168,14 @@ export function Celebration({ prize, font, onClose, back }: { prize: Prize; font
           <div className="relative z-10 grid flex-1 place-items-center px-4 pt-6 pb-3">
             <div className={cn('prize-rise bg-card text-card-foreground grid w-full max-w-sm justify-items-center gap-2 rounded-2xl px-5 py-5 text-center', glow[prize.rarity])}>
               <ItemArt item={prize} />
-              <Dialog.Title className="m-0 text-2xl leading-snug font-extrabold wrap-anywhere">You won {prize.name}!</Dialog.Title>
+              <Dialog.Title className="m-0 text-2xl leading-snug font-extrabold wrap-anywhere">{t(`You won ${prize.name}!`, `Bạn trúng ${prize.name}!`)}</Dialog.Title>
               <RarityTag rarity={prize.rarity} className="tag-sheen" />
               <Dialog.Description className="text-muted-foreground m-0 flex items-center gap-1.5 font-bold">
-                <LuckyIcon className="size-5" />+{prize.luckyGained} lucky {prize.luckyGained === 1 ? 'point' : 'points'}
+                <LuckyIcon className="size-5" />+{prize.luckyGained} {t(prize.luckyGained === 1 ? 'lucky point' : 'lucky points', 'điểm may mắn')}
               </Dialog.Description>
               <div className="mt-1 flex flex-wrap justify-center gap-2">
                 <ShareWin itemId={prize.id} name={prize.name} win="wheel" look={`${font} ink ink-theme`} />
-                <Dialog.Close data-slot="button" className="ink-btn">Continue</Dialog.Close>
+                <Dialog.Close data-slot="button" className="ink-btn">{t('Continue', 'Tiếp tục')}</Dialog.Close>
               </div>
             </div>
           </div>

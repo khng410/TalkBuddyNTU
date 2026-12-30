@@ -1,7 +1,8 @@
 'use client';
+import { useT } from '@/components/lang';
 import { Empty } from '@/components/empty';
 import { Gull } from '@/components/gull';
-import { LiveKitRoom, PreJoin, useLocalParticipant, useParticipants, useRoomContext, VideoConference } from '@livekit/components-react';
+import { LiveKitRoom, PreJoin, useLocalParticipant, useParticipants, useRoomContext } from '@livekit/components-react';
 import '@livekit/components-styles';
 import { ConnectionState, DisconnectReason, RoomEvent, VideoPreset, VideoPresets, type RemoteParticipant } from 'livekit-client';
 import Link from 'next/link';
@@ -13,6 +14,7 @@ import { setMic } from './mic';
 import { flushNotes } from './notes';
 import { notify } from './notices';
 import { useSetPresence } from './presence';
+import { Stage } from './stage';
 import { Waiting } from './waiting';
 
 type Props = { serverUrl: string; token: string; meetingId: string; preview: boolean; camBlocked: boolean; tutorId: string; startsAt: string; live: boolean };
@@ -79,17 +81,18 @@ function Speech({ meetingId, startsAt }: { meetingId: string; startsAt: string }
 
 /** Tells the tutor who comes and goes. */
 function Arrivals() {
+  const t = useT();
   const room = useRoomContext();
   useEffect(() => {
-    const joined = (p: RemoteParticipant) => notify(`${p.name} joined.`);
+    const joined = (p: RemoteParticipant) => notify(t(`${p.name} joined.`, `${p.name} đã vào lớp.`));
     // the reason is passed along with the event, though the types leave it out
     const left = (p: RemoteParticipant, reason?: DisconnectReason) => {
       // the tutor removed them, so it is not news
-      if (reason !== DisconnectReason.PARTICIPANT_REMOVED) notify(`${p.name} left.`);
+      if (reason !== DisconnectReason.PARTICIPANT_REMOVED) notify(t(`${p.name} left.`, `${p.name} đã rời lớp.`));
     };
     room.on(RoomEvent.ParticipantConnected, joined).on(RoomEvent.ParticipantDisconnected, left);
     return () => void room.off(RoomEvent.ParticipantConnected, joined).off(RoomEvent.ParticipantDisconnected, left);
-  }, [room]);
+  }, [room, t]);
   return null;
 }
 
@@ -102,6 +105,7 @@ function Presence() {
 }
 
 export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId, startsAt, live }: Props) {
+  const t = useT();
   const router = useRouter();
   // keep the first token: the page re-renders after tutor actions and must not reconnect
   const [first] = useState(token);
@@ -111,7 +115,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
   const [lost, setLost] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
   const explain = (e: Error) =>
-    setProblem(e.name === 'NotAllowedError' ? 'Allow the camera and microphone for this site in your browser settings.' : 'Something went wrong with the video connection.');
+    setProblem(e.name === 'NotAllowedError' ? t('Allow the camera and microphone for this site in your browser settings.', 'Hãy cho phép trang này dùng camera và micro trong cài đặt trình duyệt.') : t('Something went wrong with the video connection.', 'Kết nối video gặp trục trặc.'));
   // a reload throws away what is only on the page, so the notes are saved first
   const rejoin = async () => {
     if ((await flushNotes()) || unsaved) location.reload();
@@ -120,9 +124,9 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
   if (removed) {
     return (
       <div role="alert" className="room-removed">
-        <Empty title="You were removed from this class.">
-          If that was a mistake, the tutor can let you back in; then reload this page.{' '}
-          <Link href={`/meetings/${meetingId}`}>Back to the class page</Link>
+        <Empty title={t('You were removed from this class.', 'Bạn đã bị đưa ra khỏi lớp này.')}>
+          {t('If that was a mistake, the tutor can let you back in; then reload this page.', 'Nếu có nhầm lẫn, trợ giảng có thể cho bạn vào lại; sau đó hãy tải lại trang này.')}{' '}
+          <Link href={`/meetings/${meetingId}`}>{t('Back to the class page', 'Về trang lớp học')}</Link>
         </Empty>
       </div>
     );
@@ -130,17 +134,17 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
   if (lost) {
     return (
       <div role="alert" className="room-removed room-lost">
-        <Empty title="Connection lost.">
-          <button type="button" className="text-primary cursor-pointer font-bold underline" onClick={rejoin}>{unsaved ? 'Rejoin anyway' : 'Rejoin the class'}</button>{' '}
-          or <Link href={`/meetings/${meetingId}`}>go back to the class page</Link>
-          {unsaved && <span className="mt-2 block font-semibold">Your last notes were not saved. They are below: wait until it says Saved, or copy them first.</span>}
+        <Empty title={t('Connection lost.', 'Mất kết nối.')}>
+          <button type="button" className="text-primary cursor-pointer font-bold underline" onClick={rejoin}>{unsaved ? t('Rejoin anyway', 'Vẫn vào lại') : t('Rejoin the class', 'Vào lại lớp')}</button>{' '}
+          {t('or', 'hoặc')} <Link href={`/meetings/${meetingId}`}>{t('go back to the class page', 'về trang lớp học')}</Link>
+          {unsaved && <span className="mt-2 block font-semibold">{t('Your last notes were not saved. They are below: wait until it says Saved, or copy them first.', 'Ghi chú gần nhất của bạn chưa được lưu. Ghi chú nằm bên dưới: hãy chờ đến khi hiện Đã lưu, hoặc sao chép trước.')}</span>}
         </Empty>
       </div>
     );
   }
   return (
     <>
-      {problem && <p className="error" role="alert">{problem} Reload the page to try again.</p>}
+      {problem && <p className="error" role="alert">{problem} {t('Reload the page to try again.', 'Hãy tải lại trang để thử lại.')}</p>}
       {choice ? (
         <LiveKitRoom
           serverUrl={serverUrl}
@@ -154,13 +158,13 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
             if (reason === DisconnectReason.CLIENT_INITIATED || reason === DisconnectReason.ROOM_DELETED) return void flushNotes().then(() => router.push(`/meetings/${meetingId}`));
             if (reason !== DisconnectReason.PARTICIPANT_REMOVED) return setLost(true);
             setRemoved(true);
-            notify('You were removed from this class.');
+            notify(t('You were removed from this class.', 'Bạn đã bị đưa ra khỏi lớp này.'));
           }}
           onError={explain}
           data-lk-theme="default"
           className="room-video relative"
         >
-          <VideoConference />
+          <Stage />
           {!preview && <Arrivals />}
           {!preview && <Presence />}
           <MicState />
@@ -171,7 +175,7 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
         <>
           <div className="room-hello">
             <Gull pose="wait" className="sea-float" />
-            <p>Ready to dive in?</p>
+            <p>{t('Ready to dive in?', 'Sẵn sàng lặn xuống chưa?')}</p>
           </div>
           <div data-lk-theme="default">
             {/* the component insists on a name; the class already has one, so its box is hidden */}
@@ -179,7 +183,10 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
               defaults={{ username: 'me', audioEnabled: false, videoEnabled: !camBlocked }}
               persistUserChoices={false}
               onValidate={() => true}
-              joinLabel="Join class"
+              joinLabel={t('Join class', 'Vào lớp')}
+              micLabel={t('Microphone', 'Micro')}
+              camLabel="Camera"
+              userLabel={t('Name', 'Tên')}
               onSubmit={(v) => setChoice({ mic: v.audioEnabled, camera: v.videoEnabled && !camBlocked })}
               onError={explain}
             />

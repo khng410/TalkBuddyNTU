@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -18,6 +19,7 @@ type Gift = { id: string; name: string; look: string; type: string };
  * are; on the day a gift arrives, says that instead.
  */
 export function CheckIn() {
+  const t = useT();
   const path = usePathname();
   const router = useRouter();
   const sent = useRef('');
@@ -62,11 +64,11 @@ export function CheckIn() {
             {gift.type === 'frame' ? <span className="bg-card size-8 rounded-lg border-4" style={frameStyle(gift.look, 4)} /> : <ShopArt look={gift.look} className="size-10" emojiClass="text-3xl leading-none" />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="m-0 font-bold wrap-anywhere">You got {gift.name}!</p>
-            <p className="m-0 text-sm">30 days in a row. <Link href="/profile" onClick={() => setGift(null)} className="inline-block py-1 font-semibold underline underline-offset-2">Wear it on your profile</Link></p>
+            <p className="m-0 font-bold wrap-anywhere">{t(`You got ${gift.name}!`, `Bạn nhận được ${gift.name}!`)}</p>
+            <p className="m-0 text-sm">{t('30 days in a row.', '30 ngày liên tiếp.')} <Link href="/profile" onClick={() => setGift(null)} className="inline-block py-1 font-semibold underline underline-offset-2">{t('Wear it on your profile', 'Đeo ở trang hồ sơ')}</Link></p>
             <ShareWin itemId={gift.id} name={gift.name} win="streak" className="mt-1" />
           </div>
-          <button type="button" aria-label="Close" onClick={() => setGift(null)} className="hover:bg-muted grid size-11 shrink-0 cursor-pointer place-items-center self-start rounded-full">
+          <button type="button" aria-label={t('Close', 'Đóng')} onClick={() => setGift(null)} className="hover:bg-muted grid size-11 shrink-0 cursor-pointer place-items-center self-start rounded-full">
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
