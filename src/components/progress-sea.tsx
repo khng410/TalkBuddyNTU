@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { count } from '@/lib/count';
 import type { Measure, Progress } from '@/lib/progress';
 import { dayMonth, duration } from '@/lib/time';
 import { cn } from '@/lib/utils';
@@ -35,6 +36,10 @@ const Cloud = ({ className }: { className: string }) => (
 export function ProgressSea({ total, weeks, unmeasured, teaches }: Progress & { teaches: boolean }) {
   const t = useT();
   const [measure, setMeasure] = useState<Measure>('classes');
+  // the week under the mouse wins over the week chosen by a tap or the arrow keys
+  const [picked, setPicked] = useState<number | null>(null);
+  const [under, setUnder] = useState<number | null>(null);
+  const lit = under ?? picked;
   const name: Record<Measure, string> = {
     classes: t('Classes', 'Buổi học'),
     turns: t('Turns to speak', 'Lượt nói'),
@@ -63,6 +68,13 @@ export function ProgressSea({ total, weeks, unmeasured, teaches }: Progress & { 
   const short = (v: number | null) => (v === null ? '–' : measure === 'speaking' && v ? (v < 30 ? '<1' : String(Math.round(v / 60))) : String(v));
   const inWeek = best === weeks.at(-1) ? t('this week', 'tuần này') : t(`the week of ${dayMonth(best.week)}`, `tuần từ ${dayMonth(best.week, 'vi')}`);
 
+  const weekName = (i: number) => (i === weeks.length - 1 ? t('This week', 'Tuần này') : t(`Week of ${dayMonth(weeks[i].week)}`, `Tuần từ ${dayMonth(weeks[i].week, 'vi')}`));
+  const weekLine = (i: number) => {
+    const w = weeks[i];
+    const spoke = w.speaking === null ? t('speaking not measured', 'chưa đo thời lượng nói') : t(`${duration(w.speaking, t)} speaking`, `nói ${duration(w.speaking, t)}`);
+    return `${weekName(i)}: ${[t(count(w.classes, 'class', 'classes'), `${w.classes} buổi học`), t(count(w.turns, 'turn', 'turns'), `${w.turns} lượt nói`), spoke, t(count(w.words, 'word', 'words'), `${w.words} từ`)].join(', ')}.`;
+  };
+
   return (
     <>
       <section aria-label={t('Week by week', 'Theo từng tuần')} className="sea-chart bg-card text-card-foreground my-6 overflow-hidden rounded-2xl border shadow-md">
@@ -74,7 +86,7 @@ export function ProgressSea({ total, weeks, unmeasured, teaches }: Progress & { 
               type="button"
               data-slot="measure"
               aria-pressed={m === measure}
-              onClick={() => setMeasure(m)}
+              onClick={() => { setMeasure(m); setPicked(null); }}
               className={cn(
                 'focus-visible:ring-ring/50 grid cursor-pointer touch-manipulation content-start gap-0.5 rounded-xl px-2.5 py-2.5 text-left outline-none transition-colors focus-visible:ring-3 sm:px-3',
                 m === measure ? 'bg-secondary text-secondary-foreground' : 'hover:bg-muted',
@@ -90,15 +102,22 @@ export function ProgressSea({ total, weeks, unmeasured, teaches }: Progress & { 
 
         <div className="border-t px-4 pt-4 pb-3 sm:px-5">
           <h3 className="m-0">{t(`${name[measure]}, last 8 weeks`, `${name[measure]}, 8 tuần gần đây`)}</h3>
-          <p role="status" className="text-muted-foreground m-0 text-sm">
-            {most
-              ? t(`Highest wave: ${show(measure, most)}, ${inWeek}.`, `Sóng cao nhất: ${show(measure, most)}, ${inWeek}.`)
-              : t('A calm sea so far. It rises with your next class.', 'Biển đang lặng. Sóng sẽ lên sau buổi học tới của bạn.')}
-            {measure === 'speaking' && most > 0 && t(' The numbers are minutes.', ' Các số tính bằng phút.')}
+          {/* room for two lines on a phone, so the sea does not jump under the finger */}
+          <p role="status" className="text-muted-foreground m-0 min-h-10 text-sm sm:min-h-5">
+            {lit !== null ? (
+              <span className="text-foreground">{weekLine(lit)}</span>
+            ) : (
+              <>
+                {most
+                  ? t(`Highest wave: ${show(measure, most)}, ${inWeek}.`, `Sóng cao nhất: ${show(measure, most)}, ${inWeek}.`)
+                  : t('A calm sea so far. It rises with your next class.', 'Biển đang lặng. Sóng sẽ lên sau buổi học tới của bạn.')}
+                {measure === 'speaking' && most > 0 && t(' The numbers are minutes.', ' Các số tính bằng phút.')}
+              </>
+            )}
           </p>
         </div>
-        <div aria-hidden="true">
-          <div className="relative overflow-hidden border-y-[1.6px] border-[var(--line)] bg-[linear-gradient(var(--shallow),var(--deep))]" style={{ height: HEIGHT }}>
+        <div className="relative">
+          <div aria-hidden="true" className="relative overflow-hidden border-y-[1.6px] border-[var(--line)] bg-[linear-gradient(var(--shallow),var(--deep))]" style={{ height: HEIGHT }}>
             <div className="seigaiha absolute inset-0 opacity-70 dark:opacity-35" />
             {/* the sky is what is drawn: under it the fish-scale waves keep their shape at any width */}
             <svg viewBox={`0 0 ${weeks.length * 100} ${HEIGHT}`} preserveAspectRatio="none" className="absolute inset-0 size-full">
@@ -111,18 +130,33 @@ export function ProgressSea({ total, weeks, unmeasured, teaches }: Progress & { 
             </svg>
             <Cloud className="absolute top-5 left-[27%] w-14 sm:w-16" />
             <Cloud className="absolute top-2 left-[58%] w-10 sm:w-12" />
+            {lit !== null && <div className="absolute inset-y-0 bg-white/30 dark:bg-white/10" style={{ left: `${(lit * 100) / weeks.length}%`, width: `${100 / weeks.length}%` }} />}
             {weeks.map((w, i) => {
               const current = i === weeks.length - 1;
               return (
                 <div key={w.week} className={cn('absolute grid -translate-x-1/2 -translate-y-full justify-items-center transition-[top]', slide)} style={{ left: `${x(i) / weeks.length}%`, top: tops[i] + (current ? 5 : 3) }}>
-                  <span className={cn('text-foreground tabular-nums', current ? 'text-lg/6 font-extrabold' : 'text-sm font-bold')}>{short(values[i])}</span>
-                  {current ? <Boat className="sea-rock w-9" /> : <Buoy />}
+                  <span className={cn('grid justify-items-center transition-transform duration-200 ease-out', lit === i && '-translate-y-1.5')}>
+                    <span className={cn('text-foreground tabular-nums', current ? 'text-lg/6 font-extrabold' : 'text-sm font-bold')}>{short(values[i])}</span>
+                    {current ? <Boat className="sea-rock w-9" /> : <Buoy />}
+                  </span>
                 </div>
               );
             })}
           </div>
-          <div className="grid py-2.5 text-center text-xs sm:text-sm" style={{ gridTemplateColumns: `repeat(${weeks.length}, 1fr)` }}>
-            {weeks.map((w, i) => (i === weeks.length - 1 ? <b key={w.week}>{t('Now', 'Nay')}</b> : <span key={w.week} className="text-muted-foreground tabular-nums">{Number(w.week.slice(8))}/{Number(w.week.slice(5, 7))}</span>))}
+          <div aria-hidden="true" className="grid py-2.5 text-center text-xs sm:text-sm" style={{ gridTemplateColumns: `repeat(${weeks.length}, 1fr)` }}>
+            {weeks.map((w, i) => (i === weeks.length - 1 ? <b key={w.week}>{t('Now', 'Nay')}</b> : <span key={w.week} className={cn('tabular-nums', lit === i ? 'text-foreground' : 'text-muted-foreground')}>{Number(w.week.slice(8))}/{Number(w.week.slice(5, 7))}</span>))}
+          </div>
+          {/* one strip to touch for each week, over the sea and its date */}
+          <div role="radiogroup" aria-label={t('Look at one week', 'Xem từng tuần')} onPointerLeave={() => setUnder(null)} className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${weeks.length}, 1fr)` }}>
+            {weeks.map((w, i) => (
+              <label
+                key={w.week}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setUnder(i)}
+                className="has-focus-visible:ring-ring relative m-0 block cursor-pointer touch-manipulation rounded-lg has-focus-visible:ring-3 has-focus-visible:ring-inset"
+              >
+                <input type="radio" name="week" className="sr-only" aria-label={weekName(i)} checked={picked === i} onChange={() => setPicked(i)} />
+              </label>
+            ))}
           </div>
         </div>
       </section>
