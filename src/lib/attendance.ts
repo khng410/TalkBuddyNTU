@@ -25,12 +25,13 @@ async function allowed(meeting: Meeting, userId: string) {
   return signup.data?.status === 'joined' && !block.data;
 }
 
-/** An empty room is only final once the tutor was there long enough. Otherwise a lost connection may have emptied it, and people can come back until the hour is over. */
+/** An empty room is only final once the planned time is over or the tutor was there long enough. Otherwise a lost connection may have emptied it, and people can come back. */
 async function roomFinished(event: WebhookEvent) {
   const meeting = await getMeeting(event.room?.name ?? '');
   if (!meeting || meeting.status !== 'live') return;
   const endedAt = Number(event.createdAt) * 1000;
-  if (await ranLongEnough(meeting, endedAt)) await endMeeting(meeting.id, endedAt);
+  const planned = Date.parse(meeting.starts_at) + meeting.length_min * 60_000;
+  if (endedAt >= planned || (await ranLongEnough(meeting, endedAt))) await endMeeting(meeting.id, endedAt);
 }
 
 /** Safe to receive twice or out of order: one row per connection, filled in from either event. */

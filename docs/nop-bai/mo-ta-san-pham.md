@@ -107,7 +107,7 @@ Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor"
 | Mất kết nối rồi vào lại | Thời gian vắng không tính; các lần có mặt được cộng lại rồi so với mức 75% |
 | Nhiều người cùng đặt chỗ cuối cùng | Cơ sở dữ liệu xử lý lần lượt, chỉ một người được chỗ |
 | Trợ giảng thoát giữa buổi | Sinh viên được báo để chờ; phòng vẫn mở để trợ giảng quay lại. Lớp chỉ được tính khi trợ giảng có mặt tổng cộng ít nhất 30 phút |
-| Cả lớp cùng mất kết nối | Nếu trợ giảng chưa đủ 30 phút, lớp vẫn mở đến hết 60 phút để mọi người quay lại |
+| Cả lớp cùng mất kết nối | Nếu trợ giảng chưa đủ 30 phút, lớp vẫn mở ít nhất đến hết giờ dự kiến để mọi người quay lại |
 | Sinh viên có mặt nhưng không nói | Danh sách cho điểm ghi rõ và bỏ dấu sẵn; trợ giảng quyết định. Sau 24 giờ không có danh sách, ai ở lại đủ lâu đều được điểm |
 
 - Mặc định 10 điểm cho sinh viên, 20 điểm cho trợ giảng; tối đa 2 lớp mỗi ngày cho mỗi vai trò.

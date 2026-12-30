@@ -80,6 +80,15 @@ describe('points when a connection fails', () => {
     expect(await status(m.id)).toEqual({ status: 'ended', counted: true });
   });
 
+  test('an empty room closes once the planned time is over, also when the tutor came late', async () => {
+    const m = await held([[2, 30]], [[[0, 30]], [[0, 30]], [[0, 30]]], 36);
+    await sql('update meetings set length_min = 30 where id = $1', [m.id]);
+    await emptied(m.id, m.at(29));
+    expect((await status(m.id)).status).toBe('live');
+    await emptied(m.id, m.at(35));
+    expect(await status(m.id)).toEqual({ status: 'ended', counted: false });
+  });
+
   test('a class nobody came back to ended when the last person left, not at minute 60', async () => {
     const ran = async (id: string) => Number((await sql('select extract(epoch from ended_at - starts_at) / 60 as ran from meetings where id = $1', [id]))[0].ran);
     const broke = await held([[0, 26]], [[[0, 26]], [[0, 24]], [[0, 27]]]);

@@ -56,7 +56,7 @@ export function ProgressSea({ total, weeks, unmeasured, teaches }: Progress & { 
 
   const values = weeks.map((w) => w[measure]);
   const most = Math.max(...values.map((v) => v ?? 0));
-  const best = weeks.findLast((w) => w[measure] === most)!;
+  const best = weeks.findLast((w) => (w[measure] ?? 0) === most)!;
   const tops = values.map((v) => LOW - (most ? (v ?? 0) / most : 0) * (LOW - HIGH));
   const x = (i: number) => (i + 0.5) * 100;
   // flat at every week, so the curve never rises above or sinks below a real number
@@ -147,10 +147,12 @@ export function ProgressSea({ total, weeks, unmeasured, teaches }: Progress & { 
             {weeks.map((w, i) => (i === weeks.length - 1 ? <b key={w.week}>{t('Now', 'Nay')}</b> : <span key={w.week} className={cn('tabular-nums', lit === i ? 'text-foreground' : 'text-muted-foreground')}>{Number(w.week.slice(8))}/{Number(w.week.slice(5, 7))}</span>))}
           </div>
           {/* one strip to touch for each week, over the sea and its date */}
-          <div role="radiogroup" aria-label={t('Look at one week', 'Xem từng tuần')} onPointerLeave={() => setUnder(null)} className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${weeks.length}, 1fr)` }}>
+          <div role="radiogroup" aria-label={t('Look at one week', 'Xem từng tuần')} onPointerLeave={() => setUnder(null)} className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
             {weeks.map((w, i) => (
               <label
                 key={w.week}
+                // the 44px rule for fingers would push the strips off their weeks on a narrow phone
+                style={{ minWidth: 0 }}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setUnder(i)}
                 className="has-focus-visible:ring-ring relative m-0 block cursor-pointer touch-manipulation rounded-lg has-focus-visible:ring-3 has-focus-visible:ring-inset"
               >
