@@ -3,17 +3,19 @@ import { Empty } from '@/components/empty';
 import { Gull } from '@/components/gull';
 import { LiveKitRoom, PreJoin, useLocalParticipant, useParticipants, useRoomContext, VideoConference } from '@livekit/components-react';
 import '@livekit/components-styles';
-import { DisconnectReason, RoomEvent, VideoPreset, VideoPresets, type RemoteParticipant } from 'livekit-client';
+import { ConnectionState, DisconnectReason, RoomEvent, VideoPreset, VideoPresets, type RemoteParticipant } from 'livekit-client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { poll } from '@/lib/poll';
+import { spoke } from './actions';
 import { setMic } from './mic';
 import { flushNotes } from './notes';
 import { notify } from './notices';
 import { useSetPresence } from './presence';
 import { Waiting } from './waiting';
 
-type Props = { serverUrl: string; token: string; meetingId: string; preview: boolean; camBlocked: boolean; tutorId: string; startsAt: string };
+type Props = { serverUrl: string; token: string; meetingId: string; preview: boolean; camBlocked: boolean; tutorId: string; startsAt: string; live: boolean };
 
 // Send each viewer only the picture size their tile needs, and stop sending sizes nobody watches.
 // Without these, one full class can use most of a month's free video download.
@@ -42,6 +44,39 @@ function MicState() {
   return null;
 }
 
+/**
+ * Counts the seconds this student speaks and sends only that number. Asked once a second, not timed between LiveKit's
+ * "started" and "stopped": a connection lost in the middle of a word would leave it on "speaking".
+ * Closing the page can lose the last 20 seconds; an answer that gets lost can count its seconds twice. Nothing is decided by it.
+ */
+function Speech({ meetingId, startsAt }: { meetingId: string; startsAt: string }) {
+  const room = useRoomContext();
+  useEffect(() => {
+    let waiting = 0;
+    let told = false;
+    const started = () => Date.now() >= Date.parse(startsAt);
+    const timer = setInterval(() => {
+      const me = room.localParticipant;
+      if (started() && room.state === ConnectionState.Connected && me.isMicrophoneEnabled && me.isSpeaking) waiting += 1;
+    }, 1000);
+    const send = async () => {
+      // the first one goes out at 0 too: "said nothing" is not the same as "not measured"
+      if (!started() || (told && !waiting)) return;
+      const seconds = Math.min(60, waiting);
+      waiting -= seconds;
+      if (await spoke(meetingId, seconds).catch(() => false)) told = true;
+      else waiting += seconds;
+    };
+    const stop = poll(send, 20_000);
+    return () => {
+      clearInterval(timer);
+      stop();
+      void send();
+    };
+  }, [room, meetingId, startsAt]);
+  return null;
+}
+
 /** Tells the tutor who comes and goes. */
 function Arrivals() {
   const room = useRoomContext();
@@ -66,7 +101,7 @@ function Presence() {
   return null;
 }
 
-export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId, startsAt }: Props) {
+export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId, startsAt, live }: Props) {
   const router = useRouter();
   // keep the first token: the page re-renders after tutor actions and must not reconnect
   const [first] = useState(token);
@@ -129,7 +164,8 @@ export function Room({ serverUrl, token, meetingId, preview, camBlocked, tutorId
           {!preview && <Arrivals />}
           {!preview && <Presence />}
           <MicState />
-          {preview && <Waiting tutorId={tutorId} startsAt={startsAt} />}
+          {preview && <Waiting tutorId={tutorId} startsAt={startsAt} live={live} />}
+          {preview && <Speech meetingId={meetingId} startsAt={startsAt} />}
         </LiveKitRoom>
       ) : (
         <>

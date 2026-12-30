@@ -76,6 +76,7 @@ Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor"
 - Trợ giảng tắt micro, camera từng người hoặc cả lớp; mời ra và cho vào lại; chặn; khoá phòng.
 - Ghi chú ngay cạnh video và tự lưu; cả lớp thấy thời gian còn lại.
 - Mất kết nối với máy chủ thì phòng báo rõ và giữ nguyên chữ đang gõ.
+- **Đo thời lượng nói:** trình duyệt của sinh viên đếm số giây có tiếng nói theo tín hiệu của dịch vụ video và chỉ gửi con số đó.
 - **Không ghi hình, ghi âm.** Trợ giảng không thể tự bật micro hay camera của sinh viên.
 
 ![Phòng học, màn hình của trợ giảng](../images/room.png)
@@ -89,6 +90,7 @@ Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor"
 - **Rạn san hô từ vựng (word reef):** mỗi lớp là một cụm san hô. Từ đã thuộc quay lại sau 3, 7, 21 và 60 ngày để không bị quên.
 - **Hải đồ (sea chart):** cho thấy sinh viên đã học ngôn ngữ và trình độ nào, lớp nào sắp tới, lớp nào còn chỗ.
 - **Thư của Gió:** mỗi tuần một lá thư ngắn từ chú hải âu Gió, linh vật của trang, kèm một việc nên luyện. Nếu sinh viên đồng ý, AI viết một phần thư (xem mục 7).
+- **Tiến bộ của tôi (My progress):** số buổi tham gia, số lượt nói, thời lượng nói, từ vựng đã học và thời gian trong lớp; so sánh tuần này với tuần trước và xem 8 tuần gần nhất. Chỉ sinh viên xem được trang của mình.
 - Sinh viên đánh giá 1-5 sao; trợ giảng không thấy tên người đánh giá.
 
 ![Rạn san hô từ vựng và hải đồ](../images/my-classes.png)
@@ -98,6 +100,16 @@ Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor"
 ### 5.5. Điểm thưởng và động lực quay lại
 
 - Lớp được tính khi trợ giảng có mặt ít nhất 30 phút và ít nhất 3 sinh viên ở lại từ 75% thời gian của trợ giảng.
+- **Khi có sự cố trong lớp:**
+
+| Tình huống | Cách xử lý |
+|---|---|
+| Mất kết nối rồi vào lại | Thời gian vắng không tính; các lần có mặt được cộng lại rồi so với mức 75% |
+| Nhiều người cùng đặt chỗ cuối cùng | Cơ sở dữ liệu xử lý lần lượt, chỉ một người được chỗ |
+| Trợ giảng thoát giữa buổi | Sinh viên được báo để chờ; phòng vẫn mở để trợ giảng quay lại. Lớp chỉ được tính khi trợ giảng có mặt tổng cộng ít nhất 30 phút |
+| Cả lớp cùng mất kết nối | Nếu trợ giảng chưa đủ 30 phút, lớp vẫn mở đến hết 60 phút để mọi người quay lại |
+| Sinh viên có mặt nhưng không nói | Danh sách cho điểm ghi rõ và bỏ dấu sẵn; trợ giảng quyết định. Sau 24 giờ không có danh sách, ai ở lại đủ lâu đều được điểm |
+
 - Mặc định 10 điểm cho sinh viên, 20 điểm cho trợ giảng; tối đa 2 lớp mỗi ngày cho mỗi vai trò.
 - **Mục tiêu tuần:** đủ 2 lớp được tính trong tuần thì được thưởng thêm điểm của một lớp.
 - **Cửa hàng:** đổi điểm lấy ảnh đại diện, khung tên, huy hiệu, mũ, quyền ưu tiên đặt chỗ. Vật phẩm có năm bậc hiếm (thường, hiếm, sử thi, huyền thoại, thần thoại).
@@ -200,7 +212,7 @@ Mỗi quyết định, người quyết định và lý do được ghi lại tr
 - Màn hình đăng nhập Google còn hiển thị địa chỉ của Supabase.
 - Hiện chỉ có một chủ hệ thống.
 
-**Hướng phát triển:** xếp hạng trợ giảng; giao diện tiếng Việt đầy đủ; đăng nhập Google hiển thị tên TalkBuddyNTU; liên kết với điểm rèn luyện khi được phê duyệt; biên bản tạo từ lời nói (cần người dùng đồng ý).
+**Hướng phát triển:** xếp hạng trợ giảng; giao diện tiếng Việt đầy đủ; đăng nhập Google hiển thị tên TalkBuddyNTU; liên kết với điểm rèn luyện khi được phê duyệt; biên bản tạo từ lời nói (cần người dùng đồng ý); AI nhận xét phát âm, ngữ pháp và gợi ý nội dung luyện tập riêng cho từng người (cần sự đồng ý của người học, chuyển giọng nói thành văn bản và giới hạn chi phí).
 
 ## 12. Liên hệ
 

@@ -41,7 +41,12 @@ export default async function MyMeetings({ searchParams }: { searchParams: Promi
   return (
     <>
       <h1>My classes</h1>
-      {!q && page === 1 && (letters || reef || chart) && <p className="m-0"><a href="#classes" className="inline-flex min-h-11 items-center">Go to your classes</a></p>}
+      {!q && page === 1 && (letters || reef || chart) && (
+        <p className="m-0 flex flex-wrap gap-x-6">
+          <a href="#classes" className="inline-flex min-h-11 items-center">Go to your classes</a>
+          <Link href="/progress" className="inline-flex min-h-11 items-center">See your progress</Link>
+        </p>
+      )}
       {/* looking for a class: the letter would only push the answer down */}
       {letters && !q && page === 1 && <GioLetter key={letters.current?.week ?? 'sealed'} {...letters} name={user.fullName || 'friend'} asked={user.letterAi !== null} />}
       {reef && page === 1 && <WordReef {...reef} />}

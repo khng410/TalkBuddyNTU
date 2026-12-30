@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react';
+import { Settings, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 import { Empty } from '@/components/empty';
 import { ErrorBanner } from '@/components/error-banner';
@@ -30,9 +30,14 @@ export function ProfileView({ fullName, email, tutor, rarity, look, photo, worn,
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1>Your profile</h1>
-        <Button asChild variant="outline" className="h-11 px-4">
-          <Link href="/settings"><Settings aria-hidden="true" /> Settings</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" className="h-11 px-4">
+            <Link href="/progress"><TrendingUp aria-hidden="true" /> My progress</Link>
+          </Button>
+          <Button asChild variant="outline" className="h-11 px-4">
+            <Link href="/settings"><Settings aria-hidden="true" /> Settings</Link>
+          </Button>
+        </div>
       </div>
       <ErrorBanner error={error} />
       <p className="text-muted-foreground mt-0 mb-2 text-sm">This is how others see you{email ? ` (signed in as ${email})` : ''}</p>

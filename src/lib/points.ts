@@ -4,7 +4,7 @@ import { AppError } from './errors';
 import { job } from './jobs';
 import { getMeeting, listSignups, ownMeeting, type Meeting } from './meetings';
 import { attendanceOf, recordPresent } from './presence';
-import { settle } from './settle';
+import { RULES, settle } from './settle';
 
 /** What one class has put into someone's points, corrections included. */
 export async function pointsFrom(userId: string, meetingId: string) {
@@ -31,6 +31,9 @@ async function presence(meeting: Meeting, endedAt: number) {
   const students = Object.fromEntries(joined.map((s) => [s.user_id, attended[s.user_id] ?? []]));
   return settle({ startsAt: Date.parse(meeting.starts_at), endedAt, tutor: attended[meeting.tutor_id] ?? [], students });
 }
+
+/** Whether the tutor has been there long enough for the class to count. */
+export const ranLongEnough = async (meeting: Meeting, now: number) => (await presence(meeting, now)).tutorMinutes >= RULES.minMinutes;
 
 /** Closes a meeting. Points are paid later, by pay(). Safe to call any number of times. */
 export async function endMeeting(meetingId: string, endedAt: number): Promise<void> {

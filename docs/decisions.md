@@ -636,6 +636,24 @@ Nothing should look or behave differently. No migration.
 |---|---|---|---|
 | 453 | GitHub Actions runs the lint and all tests on every pull request and on `main`. The tests run in three parts at once, each with its own throwaway Supabase; no real key is stored in GitHub | Owner, on Claude's proposal | Until now they ran only by hand, and `main` goes online by itself. The tests erase their database, so the parts cannot share one |
 
+## My progress, and when things go wrong in a class (2026-12-30)
+
+Design: `docs/superpowers/specs/2026-12-30-progress-vietnamese-design.md`.
+
+| # | Decision | Who | Why |
+|---|---|---|---|
+| 454 | Do now what a reviewer asked for: personal practice statistics, a complete Vietnamese interface and a check of what happens in a class when something goes wrong. AI feedback on pronunciation and grammar is only written down as future work | Owner | The reviewer listed the AI as "if there is time" |
+| 455 | Two releases: My progress first, then Vietnamese everywhere at once. Until then the inside of the site stays English | Claude, in the plan the owner approved | Speaking time can only be collected from the day it is online; half-translated pages would confuse |
+| 456 | Real speech is counted: the student's browser asks LiveKit once a second whether they are speaking and sends only the seconds (`signups.spoken_seconds`). Empty means not measured, 0 means nothing was heard | Owner, from three options; Claude recommended it | The minutes in class or of a turn say little about speaking. No sound is recorded |
+| 457 | The database adds at most 60 seconds at a time and never more than the class has run. A lost page can lose 20 seconds, a lost answer can count its seconds twice | Claude | The number comes from a browser, so it is shown and never decides about points |
+| 458 | In the tutor's list for points, a student with no detected speech starts unticked, with a note. The tutor decides. With no list in 24 hours everyone who stayed is still paid. Changes 44 | Owner, from three options; Claude recommended it | A silent student was paid without anyone noticing; refusing by itself would punish a failed measurement |
+| 459 | The number of turns does not remove that note | Review agent's finding | A turn counts when it is given, even to someone who passes |
+| 460 | When the tutor has been away for 10 seconds, students see "Your tutor is away. Please wait; they may come back." | Owner, from three options; Claude recommended it | They saw no explanation |
+| 461 | An empty room ends the class only once the tutor was there for 30 minutes; otherwise the class stays open until its hour is over | Claude, in the plan the owner approved | When everyone lost the connection at minute 26, the class closed 5 minutes later and nobody could come back |
+| 462 | Known limit: when LiveKit's "left" message never arrives, that person counts as present until the end | Claude, in the plan the owner approved | Rare, since LiveKit sends it again |
+| 463 | My progress is its own page (`/progress`): this week beside last week, and the last 8 weeks as one sea. A week with less is said plainly, without red and without a grade. Only the student sees it | Owner chose the page and the style; Claude the rest | Easy to show and to read; shy learners should not be graded |
+| 464 | The day a word was learned is kept from now on. Words from before count in the total, not in a week; words practised before the reef count on the day of practising | Claude; the second part is the review agent's finding | Otherwise old words would show up as learned this week |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
@@ -654,6 +672,7 @@ Before inviting students:
 - [ ] Compare the free plan limits of LiveKit, Supabase, Resend and Vercel with the expected number of classes; check Vercel's terms allow this use on the free plan. Limits checked 2026-12-14 (about 10 full classes a month, set by LiveKit minutes). Still open, put off the same day: ask Vercel whether a free university service counts as non-commercial; its pages do not say.
 
 Later:
+- [ ] AI feedback (a reviewer's wish, 2026-12-30): pronunciation, grammar in what the student says, and personal practice ideas. Needs first: the student's consent to use their voice, turning speech into text, and a monthly cost limit. Already there: Gió's weekly letter explains one mistake from the tutor's notes and suggests the next step, with AI if the student agrees.
 - [ ] A bigger improvement of the UI and UX (noted 2026-12-14, the owner's request). Include a public home page: visitors and Google now land on the sign-in form with a red "Please sign in".
 
 Soon:

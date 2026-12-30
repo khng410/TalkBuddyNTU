@@ -345,6 +345,7 @@ erDiagram
     bool cam_blocked
     timestamptz hand_raised_at
     int turns
+    int spoken_seconds
     bool from_request
   }
   attendance {
@@ -381,6 +382,7 @@ erDiagram
     text card PK
     int step
     date due
+    timestamptz learned_at
   }
   letters {
     uuid user_id PK
@@ -402,7 +404,7 @@ erDiagram
 | `profile_photos` | Ảnh đại diện do người dùng tự tải lên (đã thu nhỏ); chỉ dùng thay ảnh đại diện của cửa hàng khi `in_use` |
 | `chat` | Tin nhắn trong lớp (tối đa 500 ký tự) |
 | `tutor_notes`, `student_notes` | Ghi chú của trợ giảng (chung) và của sinh viên (riêng tư) |
-| `word_memory` | Từ sinh viên đã thuộc và ngày từ đó quay lại; lưu mã băm của dòng ghi chú, không lưu nội dung |
+| `word_memory` | Từ sinh viên đã thuộc và ngày từ đó quay lại; cùng ngày học được từ đó; lưu mã băm của dòng ghi chú, không lưu nội dung |
 | `letters` | Thư hằng tuần của Gió, mỗi người một thư mỗi tuần |
 | `ratings` | Đánh giá 1-5 sao, mỗi sinh viên một lần cho mỗi lớp |
 
