@@ -666,6 +666,18 @@ Design: `docs/superpowers/specs/2026-12-30-progress-vietnamese-design.md`.
 | 475 | A refusal from the database said "classs" where it meant "classes"; it now says it right | Claude | Found by the test for the Vietnamese texts |
 | 476 | Events and the Lucky wheel use Noto Serif JP in Vietnamese; English keeps Shippori Mincho B1 | Claude, from its own review | Shippori has no Vietnamese letters, so words were drawn in two fonts at once. Noto Serif JP is in the same Japanese print style and has them |
 
+## Security check (2026-12-30)
+
+The code, the migrations and the live settings were read; no attack was tried. No critical hole and no SQL injection were found.
+
+| # | Decision | Who | Why | Risk |
+|---|---|---|---|---|
+| 477 | Next.js goes from 16.5.1 to 16.5.3, for the security release of 2026-12-15 | Claude, in the plan the owner approved | Eight advisories cover 16.5.1; no way to use them on this site was found, but the update is small. `npm audit` did not report them | None known |
+| 478 | A refusal of someone signed out is no longer logged | Claude, in the plan | Anyone could fill the free database with log rows, without an account | No trace of signed-out tries in our own log; Vercel's logs still show the requests |
+| 479 | Every page tells browsers: no other site may show it in a frame, do not guess file types, send only the site's address to other sites, and only our own pages may ask for the camera, microphone or screen. The "Next.js" header is off | Claude, in the plan | A trick page could have put ours in a frame and stolen clicks | A site that wants to embed TalkBuddyNTU cannot |
+| 480 | GitHub's Dependabot alerts and security updates are on | Claude, in the plan | Problems in packages are noticed sooner | It opens pull requests by itself; the owner merges |
+| 481 | Left out on purpose: a full script policy (it needs a new code on every page view), limits per person on chat and evidence files, and a fixed list of `?error=` texts | Claude, in the plan | No way to run foreign script was found; the other two need a named NTU account or only show plain text | Add them if user-written HTML appears or somebody abuses them |
+
 ## Open
 
 - Reopening the callback address shows "Sign-in did not finish" although still signed in.
@@ -675,6 +687,7 @@ Design: `docs/superpowers/specs/2026-12-30-progress-vietnamese-design.md`.
 ## To do (listed 2026-12-14, owner will do these later)
 
 Before inviting students:
+- [ ] In Vercel, Firewall: add a rate limit for `POST` outside `/api/`, 3000 a minute for each IP address, action Log. After a real class, change it to 429 if no class went over it. Claude's connection may not change the firewall (2026-12-30).
 - [ ] Make Google sign-in show TalkBuddyNTU, not the Supabase address: put the Google button on the site itself (test on a local copy first), verify the domain in Search Console, then apply for Google brand verification (row 62).
 - [x] Set the minimums for a counted class back to 30 minutes and 3 students (rows 56-57). Done 2026-12-14.
 - [ ] Run one full class online with other accounts: apply and approve a tutor, book, tutor controls, stay over 30 minutes, check points.

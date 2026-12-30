@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { exportLog, log, purgeLogs, searchLog } from '@/lib/audit';
 import { db } from '@/lib/db';
+import { AppError } from '@/lib/errors';
 import { appeal, confirmCheating, decideAppeal, evidenceFor, fileReport, listCases, purgeEvidence } from '@/lib/integrity';
 import { createMeeting } from '@/lib/meetings';
 import { ratingsFor } from '@/lib/safety';
@@ -56,6 +57,13 @@ describe('what is logged', () => {
     expect(await sql(`select actor_id, reason from audit where action = 'refused' and actor_id is not null`)).toEqual([
       { actor_id: mod.id, reason: '/admin/users: Only an owner can do this' },
     ]);
+  });
+
+  test('a refusal of someone signed out adds nothing, so a script cannot fill the log', async () => {
+    const before = await sql(`select count(*) from audit`);
+    vi.mocked(currentUserId).mockResolvedValue(null);
+    await expect(act('/shop', async () => { throw new AppError('Please sign in'); })).rejects.toThrow('redirect');
+    expect(await sql(`select count(*) from audit`)).toEqual(before);
   });
 
   test('admins opening ratings, cases, evidence or the log, but not a tutor reading their own ratings', async () => {
