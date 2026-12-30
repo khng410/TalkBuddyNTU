@@ -62,7 +62,7 @@ This week so far, compared with last week
  Show as a table ▸
 ```
 
-- One measure at a time, chosen by link (`?show=`), because the units differ. The table gives the same numbers to screen readers.
+- One measure at a time, chosen with four buttons, because the units differ. The table gives the same numbers to screen readers.
 - Changes are plain numbers, with no red and no grade. Older classes say "speaking time was not measured before <release day>".
 - Before the first class: the existing `Empty` with a link to Classes.
 - Counts classes joined as a student; a tutor's hosted classes are not included.

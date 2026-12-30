@@ -1,3 +1,5 @@
+import type { T } from './lang';
+
 // The university is in one time zone, so every date is read and shown in it.
 const zone = 'Asia/Ho_Chi_Minh';
 
@@ -12,6 +14,9 @@ export const dayVN = (date: Date) => new Date(date.getTime() + 7 * 3600_000).toI
 /** "26 Mar 2027", for a day written 2027-03-26. */
 export const formatDay = (day: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', dateStyle: 'medium' }).format(new Date(day));
 
+/** "28 Dec", or "28 thg 12", for a day written 2026-12-28. */
+export const dayMonth = (day: string, lang: 'en' | 'vi' = 'en') => new Intl.DateTimeFormat(lang === 'vi' ? 'vi-VN' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(day));
+
 /** "2026-12-14 12:39:04", for files: spreadsheets sort and read it. */
 export const stampVN = (date: Date | string) => new Date(date).toLocaleString('sv-SE', { timeZone: zone });
 
@@ -23,3 +28,12 @@ export const formatVN = (date: Date | string) =>
 
 /** How long a class really ran, from its start until it was ended: not the length it was booked for. */
 export const ranMinutes = (startsAt: string, endedAt: string) => Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startsAt)) / 60_000));
+
+/** "45 sec", "12 min", "1 h 5 min" */
+export function duration(seconds: number, t: T) {
+  if (seconds > 0 && seconds < 60) return t(`${seconds} sec`, `${seconds} giây`);
+  const all = Math.round(seconds / 60);
+  const [h, m] = [Math.floor(all / 60), all % 60];
+  const min = t(`${m} min`, `${m} phút`);
+  return h ? `${t(`${h} h`, `${h} giờ`)}${m ? ` ${min}` : ''}` : min;
+}

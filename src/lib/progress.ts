@@ -2,8 +2,7 @@ import 'server-only';
 import { attendedClasses, weekOf } from './letter';
 import { learnedWords } from './word-memory';
 
-export const MEASURES = ['classes', 'turns', 'speaking', 'words'] as const;
-export type Measure = (typeof MEASURES)[number];
+export type Measure = 'classes' | 'turns' | 'speaking' | 'words';
 /** Speaking is in seconds; null when there were classes but none of them was measured. */
 export type Sums = { classes: number; turns: number; speaking: number | null; minutes: number; words: number };
 type Held = { startsAt: string; turns: number; minutes: number; spokenSeconds: number | null };
