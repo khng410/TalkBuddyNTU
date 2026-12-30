@@ -98,8 +98,12 @@ export async function exportLog(ownerId: string, filter: Filter) {
 /** Removes entries older than a year, at most once a day. True when it ran. */
 export const purgeLogs = (now: Date) => rpc<boolean>('purge_logs', { p_now: now.toISOString() });
 
-/** An action the site turned down. `where` is a path; its query string may hold an email, so it is dropped. */
+/**
+ * An action the site turned down. `where` is a path; its query string may hold an email, so it is dropped.
+ * Someone signed out is not logged: a script could otherwise fill the database without an account.
+ */
 export async function logRefusal(actorId: string | null, where: string, message: string) {
+  if (!actorId) return;
   await log({ actorId, action: 'refused', reason: `${where.split('?')[0]}: ${message}` });
 }
 
