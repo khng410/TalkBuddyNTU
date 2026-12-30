@@ -5,6 +5,7 @@ import { isBlocked } from './usable';
 import { logRefusal } from './audit';
 import { loadProfile, requireUser } from './auth';
 import { AppError } from './errors';
+import { said } from './lang-server';
 import { currentUserId, liveUserId, supabaseSession } from './session';
 
 /**
@@ -31,6 +32,9 @@ export async function signedIn(next?: string) {
   return user;
 }
 
+/** For a form's own page: the admin pages stay in English. */
+const told = async (where: string, message: string) => ({ error: where.startsWith('/admin') ? message : await said(message) });
+
 /**
  * Like act(), but a refusal comes back to the form that asked, which keeps what was typed in it. Sending the
  * reader to ?error= would build the form again, empty. `run` may answer with where to go next.
@@ -43,7 +47,7 @@ export async function attempt(back: string, run: () => Promise<string | void>): 
   } catch (e) {
     if (!(e instanceof AppError)) throw e;
     await logRefusal(await currentUserId(), back, e.message);
-    return { error: e.message };
+    return told(back, e.message);
   }
   revalidatePath('/', 'layout');
   redirect(next);
@@ -60,7 +64,7 @@ export async function answer(where: string, run: () => Promise<string>, refresh 
   } catch (e) {
     if (!(e instanceof AppError)) throw e;
     await logRefusal(await currentUserId(), where, e.message);
-    return { error: e.message };
+    return told(where, e.message);
   } finally {
     // after a refusal too: the list may be out of date, which can be why it was refused
     if (refresh) revalidatePath('/', 'layout');

@@ -8,6 +8,7 @@ import { PearlIcon } from '@/components/icons';
 import { Koi, Turtle } from '@/components/sea-banner';
 import { combos, ShopArt, splitHat } from '@/components/shop-art';
 import { frameColour, graphemes, parseLook } from './look';
+import { EN, type T } from './lang';
 import type { Rarity } from './rarity';
 import { drawnLook } from './sea';
 import type { PublicShare } from './shares';
@@ -32,16 +33,18 @@ const TINT: Record<Rarity, [string, string, string]> = {
 };
 const FOR = { wheel: 'on the lucky wheel', challenge: 'for 7 daily challenges', streak: 'for 30 days in a row' } as const;
 
+const FOR_VI = { wheel: 'từ vòng quay may mắn', challenge: 'sau 7 thử thách hằng ngày', streak: 'nhờ 30 ngày liên tiếp' } as const;
+
 /** Letters with their accents joined on (the picture's fonts misplace loose ones), and no name so long that the prize is pushed out. */
 const tidy = (name: string) => {
   const letters = graphemes(name.normalize('NFC'));
   return letters.length > 48 ? `${letters.slice(0, 47).join('').trimEnd()}…` : letters.join('');
 };
 /** "Linh won Golden Koi", for the picture and the page's title. */
-export const headline = (s: Pick<PublicShare, 'name' | 'item'>) => `${s.name ? tidy(s.name) : 'An NTU student'} won ${s.item.name.normalize('NFC')}`;
+export const headline = (s: Pick<PublicShare, 'name' | 'item'>, t: T = EN) => `${s.name ? tidy(s.name) : t('An NTU student', 'Một sinh viên NTU')} ${t('won', 'nhận được')} ${s.item.name.normalize('NFC')}`;
 /** The one address of a share's picture as it stands now: the choices are in it, so a changed choice is a new picture everywhere. */
 export const pictureUrl = (id: string, shape: Shape, s: Pick<PublicShare, 'name' | 'look'>) => `/win/${id.toLowerCase()}/picture?shape=${shape}&v=${+!!s.name}${+!!s.look}`;
-export const reason = (s: Pick<PublicShare, 'win'>) => FOR[s.win];
+export const reason = (s: Pick<PublicShare, 'win'>, t: T = EN) => t(FOR[s.win], FOR_VI[s.win]);
 
 const fonts = Promise.all(
   (['Bold', 'ExtraBold'] as const).map(async (cut) => ({

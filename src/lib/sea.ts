@@ -1,4 +1,5 @@
 /** The rules behind the scenery. No server-only: the browser uses them too. */
+import { EN, type T } from './lang';
 
 const phases = ['dawn', 'day', 'sunset', 'night'] as const;
 export type SeaPhase = (typeof phases)[number];
@@ -13,7 +14,7 @@ export function seaPhase(now: Date): SeaPhase {
 
 export const asPhase = (value: string | null): SeaPhase | null => phases.find((p) => p === value) ?? null;
 
-export const seatsLeft = (seats: number, taken: number) => (taken >= seats ? 'Full' : `${seats - taken} of ${seats} left`);
+export const seatsLeft = (seats: number, taken: number, t: T = EN) => (taken >= seats ? t('Full', 'Hết chỗ') : t(`${seats - taken} of ${seats} left`, `Còn ${seats - taken}/${seats} chỗ`));
 
 export type Animal = 'turtle' | 'fish' | 'crab' | 'dolphin' | 'whale' | 'octopus';
 

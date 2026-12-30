@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Meteors } from './night';
@@ -116,24 +117,25 @@ export function BottleScene({ calm, label, open, onTap, children }: { calm?: boo
 
 /** No classes yet: a red bottle drifts past the lighthouse, and the note in it holds the way on. */
 export function BottleSea() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <div className="bg-card my-4 overflow-hidden rounded-2xl border text-center">
-      <BottleScene label="Open the message in the bottle" open={open} onTap={() => setOpen(!open)}>
+      <BottleScene label={t('Open the message in the bottle', 'Mở lời nhắn trong chai')} open={open} onTap={() => setOpen(!open)}>
         {/* the note; the box is always here so screen readers hear it fill */}
         <div aria-live="polite" className="pointer-events-none absolute inset-x-3 top-3 grid justify-items-center">
           {open && (
             <div className="gio-say bg-card text-card-foreground pointer-events-auto max-w-sm rounded-2xl border px-4 py-3 shadow-lg">
-              <p className="m-0 font-extrabold">Your first story starts here ✨</p>
-              <p className="mt-1 mb-2 text-sm">Join a small class and practise speaking with a tutor.</p>
-              <Link href="/meetings">Find a class</Link>
+              <p className="m-0 font-extrabold">{t('Your first story starts here ✨', 'Câu chuyện đầu tiên của bạn bắt đầu từ đây ✨')}</p>
+              <p className="mt-1 mb-2 text-sm">{t('Join a small class and practise speaking with a tutor.', 'Tham gia một lớp nhỏ và luyện nói cùng trợ giảng.')}</p>
+              <Link href="/meetings">{t('Find a class', 'Tìm lớp')}</Link>
             </div>
           )}
         </div>
       </BottleScene>
       <div className="grid gap-1 px-4 py-4">
-        <p className="m-0 font-semibold">No classes here yet.</p>
-        <p className="text-muted-foreground m-0 text-sm">Classes you took part in appear here after they end. Open the bottle to find one.</p>
+        <p className="m-0 font-semibold">{t('No classes here yet.', 'Chưa có lớp nào ở đây.')}</p>
+        <p className="text-muted-foreground m-0 text-sm">{t('Classes you took part in appear here after they end. Open the bottle to find one.', 'Các lớp bạn đã học sẽ hiện ở đây sau khi kết thúc. Mở chiếc chai để tìm một lớp.')}</p>
       </div>
     </div>
   );

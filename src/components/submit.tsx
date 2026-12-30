@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { LoaderCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
@@ -33,6 +34,7 @@ export function SubmitButton({
   /** what saying yes means, under that question */
   confirmNote?: string;
 }) {
+  const t = useT();
   const { pending, data } = useFormStatus();
   // with several buttons in one form, only the one that was pressed spins
   const mine = pending && (!name || data?.get(name) === value);
@@ -58,7 +60,7 @@ export function SubmitButton({
       {mine && <LoaderCircle className="animate-spin" aria-hidden="true" />}
       {children}
     </Button>
-    {confirm && <ConfirmDialog open={asking} onOpenChange={setAsking} title={confirm} note={confirmNote} variant={look === 'danger' ? 'destructive' : 'default'} confirmLabel={typeof children === 'string' ? children : 'Buy'} onConfirm={() => button.current?.form?.requestSubmit()} />}
+    {confirm && <ConfirmDialog open={asking} onOpenChange={setAsking} title={confirm} note={confirmNote} variant={look === 'danger' ? 'destructive' : 'default'} confirmLabel={typeof children === 'string' ? children : t('Buy', 'Mua')} onConfirm={() => button.current?.form?.requestSubmit()} />}
     </>
   );
 }

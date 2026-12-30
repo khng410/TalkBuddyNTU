@@ -1,8 +1,10 @@
+import { getT } from '@/lib/lang-server';
 import { Fish } from 'lucide-react';
 import { MOST_PEOPLE, shoalWords } from '@/lib/request-rules';
 
 /** One fish for each person waiting. The first three places are drawn as fish too, because three make a class. */
-export function Shoal({ people }: { people: number }) {
+export async function Shoal({ people }: { people: number }) {
+  const t = await getT();
   return (
     <div>
       <div aria-hidden="true" className="flex h-9 items-center gap-1.5">
@@ -16,7 +18,7 @@ export function Shoal({ people }: { people: number }) {
           ),
         )}
       </div>
-      <p className="m-0 mt-1 text-sm font-semibold">{shoalWords(people)}</p>
+      <p className="m-0 mt-1 text-sm font-semibold">{shoalWords(people, t)}</p>
     </div>
   );
 }

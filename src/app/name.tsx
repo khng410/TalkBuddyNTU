@@ -1,3 +1,5 @@
+'use client';
+import { useT } from '@/components/lang';
 import { ShopArt } from '@/components/shop-art';
 import { frameStyle, parseLook } from '@/lib/look';
 import type { Look } from '@/lib/shop';
@@ -7,6 +9,7 @@ const worn = (look: string) => (parseLook(look) ? <ShopArt look={look} className
 
 /** A person's name with whatever they wear from the shop. */
 export function Name({ name, look }: { name: string; look?: Look }) {
+  const t = useT();
   return (
     <span style={look?.frame ? { ...frameStyle(look.frame, 2), borderRadius: 6, padding: '0 0.3rem' } : undefined}>
       {look?.hat && <>{worn(look.hat)} </>}
@@ -18,7 +21,7 @@ export function Name({ name, look }: { name: string; look?: Look }) {
       )}
       {name}
       {look?.badge && <> {worn(look.badge)}</>}
-      {look?.alumni && <span className="ml-1.5 rounded-full border px-2 align-middle text-xs font-bold">Alumni</span>}
+      {look?.alumni && <span className="ml-1.5 rounded-full border px-2 align-middle text-xs font-bold">{t('Alumni', 'Cựu SV')}</span>}
     </span>
   );
 }

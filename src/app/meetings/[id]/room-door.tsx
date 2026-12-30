@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { Button } from '@/components/ui/button';
 import { roomOpensAt } from '@/lib/room-clock';
 import { formatVN } from '@/lib/time';
@@ -13,6 +14,7 @@ const look = 'bg-cta text-cta-foreground hover:bg-cta/85 h-11 rounded-full px-6 
 
 /** "Enter the room" from 10 minutes before the start; before that it says when. */
 export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string; startsAt: string; serverNow: number }) {
+  const t = useT();
   // the first render uses the server's clock, so a wrong clock on this computer cannot make the page jump
   const now = useNow() ?? serverNow;
   const router = useRouter();
@@ -30,13 +32,13 @@ export function RoomDoor({ meetingId, startsAt, serverNow }: { meetingId: string
   if (now < opens) {
     return (
       <p className="m-0 flex items-center gap-2 font-bold">
-        <Video aria-hidden="true" className="text-primary" /> Room opens {formatVN(new Date(opens))}
+        <Video aria-hidden="true" className="text-primary" /> {t(`Room opens ${formatVN(new Date(opens))}`, `Phòng mở lúc ${formatVN(new Date(opens), 'vi')}`)}
       </p>
     );
   }
   return (
     <>
-    {warned && <p role="alert" className="error m-0 w-full">Your notes are not saved. Copy them first, or tap again to enter without them.</p>}
+    {warned && <p role="alert" className="error m-0 w-full">{t('Your notes are not saved. Copy them first, or tap again to enter without them.', 'Ghi chú của bạn chưa được lưu. Hãy sao chép trước, hoặc chạm lần nữa để vào mà không lưu.')}</p>}
     <Button asChild className={look}>
       <Link
         href={room}

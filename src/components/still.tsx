@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { useEffect, useSyncExternalStore } from 'react';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
@@ -31,13 +32,14 @@ export function setStill(on: boolean) {
 
 /** In the footer, which is on every page, so this is also what brings the choice back on opening the site. */
 export function StillButton() {
+  const t = useT();
   const still = useStillChoice();
   useEffect(() => {
     if (chosen()) setStill(true);
   }, []);
   return (
     <button type="button" data-slot="button" className="cursor-pointer underline" onClick={() => setStill(!still)}>
-      {still ? 'Turn motion on' : 'Reduce motion'}
+      {still ? t('Turn motion on', 'Bật chuyển động') : t('Reduce motion', 'Giảm chuyển động')}
     </button>
   );
 }

@@ -2,6 +2,7 @@
 import { logRefusal } from '@/lib/audit';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
+import { said } from '@/lib/lang-server';
 import type { Rarity } from '@/lib/rarity';
 import { currentUserId } from '@/lib/session';
 import { assertSessionLive } from '@/lib/web';
@@ -23,6 +24,6 @@ export async function spinAction(role: string, key: string): Promise<SpinOutcome
   } catch (e) {
     if (!(e instanceof AppError)) throw e;
     await logRefusal(await currentUserId(), '/wheel', e.message);
-    return { error: e.message };
+    return { error: await said(e.message) };
   }
 }

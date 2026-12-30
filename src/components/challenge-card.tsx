@@ -1,7 +1,9 @@
 'use client';
+import type { T } from '@/lib/lang';
+import { useT } from '@/components/lang';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react';
-import { mincho } from '@/app/print-font';
+import { printFont } from '@/app/print-font';
 import { challengeAction, type Outcome } from '@/app/events/actions';
 import { CARDS } from '@/lib/cards';
 import type { Question, Task } from '@/lib/challenge';
@@ -45,6 +47,7 @@ function Scene({ top, action, under, analyser }: { top?: React.ReactNode; action
 
 /** Records in the browser, plays back, and only then offers the tick. Nothing is uploaded. */
 function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: number; onDone: () => void; onRefused: () => void; onRecording: (on: boolean) => void; busy: boolean; micOff: boolean }) {
+  const t = useT();
   const saved = useSavedLevel();
   const [chosen, setLevel] = useState('');
   const level = chosen || (saved in CARDS ? saved : 'B1');
@@ -140,26 +143,26 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
   // the question inks in over the 30 seconds, so it shows how far there is to go
   const inked = recording || sound ? Math.ceil(Math.min(1, seconds / SPEAK_SECONDS) * words.length) : 0;
   const short = sound !== '' && seconds < SPEAK_SECONDS;
-  const tooShort = `That was ${seconds} seconds. Speak for at least ${SPEAK_SECONDS}.`;
+  const tooShort = t(`That was ${seconds} seconds. Speak for at least ${SPEAK_SECONDS}.`, `Bạn mới nói ${seconds} giây. Hãy nói ít nhất ${SPEAK_SECONDS} giây.`);
 
   return (
     <Scene
       analyser={analyser}
       top={
         <>
-          <p className="ink-line m-0">
+          <p className="ink-line m-0" lang="en">
             {words.map((w, i) => <span key={i} className={i < inked ? 'ink-wet' : undefined}>{w} </span>)}
           </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Ways to start your answer">
-            {card.starters.map((t) => (
-              <button key={t} data-slot="button" type="button" className="ink-chip" aria-pressed={used.includes(t)}
-                onClick={() => setUsed((was) => (was.includes(t) ? was.filter((u) => u !== t) : [...was, t]))}>
-                {t}
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t('Ways to start your answer', 'Gợi ý mở đầu câu trả lời')}>
+            {card.starters.map((s) => (
+              <button key={s} data-slot="button" type="button" lang="en" className="ink-chip" aria-pressed={used.includes(s)}
+                onClick={() => setUsed((was) => (was.includes(s) ? was.filter((u) => u !== s) : [...was, s]))}>
+                {s}
               </button>
             ))}
           </div>
           <label className="flex items-center gap-2 text-sm">
-            Level
+            {t('Level', 'Trình độ')}
             <select value={level} disabled={recording} onChange={(e) => choose(e.target.value)}>
               {Object.keys(CARDS).map((l) => <option key={l}>{l}</option>)}
             </select>
@@ -169,20 +172,20 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
       action={
         <button data-slot="button" type="button" className="ink-big" onClick={recording ? stop : start}>
           {recording ? (
-            <span>Stop<small className="block tabular-nums">{Math.min(seconds, SPEAK_SECONDS)} of {SPEAK_SECONDS} s</small></span>
-          ) : sound ? 'Again' : 'Speak'}
+            <span>{t('Stop', 'Dừng')}<small className="block tabular-nums">{t(`${Math.min(seconds, SPEAK_SECONDS)} of ${SPEAK_SECONDS} s`, `${Math.min(seconds, SPEAK_SECONDS)}/${SPEAK_SECONDS} giây`)}</small></span>
+          ) : sound ? t('Again', 'Nói lại') : t('Speak', 'Nói')}
         </button>
       }
       under={
         <>
           {sound && <audio controls onPlay={() => quiet('playback', true)} onPause={() => quiet('playback', false)} src={sound} className="w-full max-w-sm" />}
-          {sound && !short && <button data-slot="button" type="button" className="ink-btn" disabled={busy} onClick={onDone}>Get my tick</button>}
+          {sound && !short && <button data-slot="button" type="button" className="ink-btn" disabled={busy} onClick={onDone}>{t('Get my tick', 'Nhận dấu')}</button>}
           {/* always here, or a screen reader may not read what is put in it */}
           <p role="status" className={short ? 'm-0' : 'sr-only'}>
-            {short ? tooShort : recording ? 'Recording.' : sound ? 'Recording ready. You can get your tick.' : ''}
+            {short ? tooShort : recording ? t('Recording.', 'Đang ghi âm.') : sound ? t('Recording ready. You can get your tick.', 'Đã ghi âm xong. Bạn có thể nhận dấu.') : ''}
           </p>
-          {micOff ? <p role="alert" className="m-0">Your microphone is blocked. Allow it in the browser, or do the quiz instead.</p>
-            : !recording && !sound && <p className="m-0 text-sm">Tap the water. Tap Speak and talk for 30 seconds.</p>}
+          {micOff ? <p role="alert" className="m-0">{t('Your microphone is blocked. Allow it in the browser, or do the quiz instead.', 'Micro của bạn đang bị chặn. Hãy cho phép trong trình duyệt, hoặc làm câu hỏi thay thế.')}</p>
+            : !recording && !sound && <p className="m-0 text-sm">{t('Tap the water. Tap Speak and talk for 30 seconds.', 'Chạm vào mặt nước cho vui. Bấm Nói và nói trong 30 giây.')}</p>}
         </>
       }
     />
@@ -190,6 +193,7 @@ function Speak({ day, onDone, onRefused, onRecording, busy, micOff }: { day: num
 }
 
 function Quiz({ questions, wrong, onDone, busy }: { questions: Question[]; wrong: number[]; onDone: (answers: string[]) => void; busy: boolean }) {
+  const t = useT();
   // a mark goes as soon as its answer is changed
   const [changed, setChanged] = useState(NONE);
   const marked = wrong.filter((i) => !changed.includes(i));
@@ -207,7 +211,7 @@ function Quiz({ questions, wrong, onDone, busy }: { questions: Question[]; wrong
       onDone(questions.map((_, i) => String(data.get(`q${i}`))));
     }}>
       {questions.map((q, i) => (
-        <fieldset key={q.text} className="m-0 grid w-full gap-1 border-0 p-0" aria-describedby={marked.includes(i) ? `q${i}-wrong` : undefined}
+        <fieldset key={q.text} lang="en" className="m-0 grid w-full gap-1 border-0 p-0" aria-describedby={marked.includes(i) ? `q${i}-wrong` : undefined}
           onChange={() => setChanged((was) => [...was, i])}>
           <legend className="mb-1 p-0 font-semibold">{q.text}</legend>
           {q.options.map((o) => (
@@ -215,20 +219,22 @@ function Quiz({ questions, wrong, onDone, busy }: { questions: Question[]; wrong
               <input type="radio" name={`q${i}`} value={o} required className="scroll-my-24" /> {o}
             </label>
           ))}
-          {marked.includes(i) && <p id={`q${i}-wrong`} className="ink-wrong m-0 text-sm font-semibold">Not this one. Try again.</p>}
+          {marked.includes(i) && <p id={`q${i}-wrong`} lang={t.lang} className="ink-wrong m-0 text-sm font-semibold">{t('Not this one. Try again.', 'Chưa đúng. Thử lại nhé.')}</p>}
         </fieldset>
       ))}
       <p role="alert" className={marked.length ? 'ink-wrong m-0 font-semibold' : 'sr-only'}>
-        {marked.length > 0 && `${marked.length} of 3 answers ${marked.length === 1 ? 'is' : 'are'} not right yet.`}
+        {marked.length > 0 && t(`${marked.length} of 3 answers ${marked.length === 1 ? 'is' : 'are'} not right yet.`, `${marked.length}/3 câu trả lời chưa đúng.`)}
       </p>
-      <button data-slot="button" type="submit" className="ink-btn" disabled={busy}>Check my answers</button>
+      <button data-slot="button" type="submit" className="ink-btn" disabled={busy}>{t('Check my answers', 'Kiểm tra câu trả lời')}</button>
     </form>
   );
 }
 
-const titles: Record<Task, string> = { speak: 'Speak for 30 seconds', quiz: 'Answer 3 questions', book: 'Book a class today' };
+const titleOf = (task: Task, t: T) =>
+  ({ speak: t('Speak for 30 seconds', 'Nói trong 30 giây'), quiz: t('Answer 3 questions', 'Trả lời 3 câu hỏi'), book: t('Book a class today', 'Đặt một lớp hôm nay') })[task];
 
 export function ChallengeCard({ task, day, ticks, done, booked, questions }: { task: Task; day: number; ticks: number; done: boolean; booked: boolean; questions: Question[] }) {
+  const t = useT();
   const [recording, setRecording] = useState(false);
   const [instead, setInstead] = useState(false);
   const [micOff, setMicOff] = useState(false);
@@ -240,7 +246,7 @@ export function ChallengeCard({ task, day, ticks, done, booked, questions }: { t
       try {
         setOutcome(await challengeAction(attempt));
       } catch {
-        setOutcome({ error: 'That did not reach us. Check your connection and try again.' });
+        setOutcome({ error: t('That did not reach us. Check your connection and try again.', 'Chưa gửi được. Bạn kiểm tra kết nối rồi thử lại nhé.') });
       }
     });
   const stamped = outcome && 'gift' in outcome ? outcome : null;
@@ -249,23 +255,23 @@ export function ChallengeCard({ task, day, ticks, done, booked, questions }: { t
     <section id="challenge" className="ink-paper relative scroll-mt-24">
       <header className="flex items-start justify-between gap-3 px-5 pt-5">
         <div>
-          <h2 className="m-0 text-lg font-bold tabular-nums">Today’s challenge · {ticks} of 7</h2>
+          <h2 className="m-0 text-lg font-bold tabular-nums">{t(`Today’s challenge · ${ticks} of 7`, `Thử thách hôm nay · ${ticks}/7`)}</h2>
           <Seals ticks={ticks} />
           <p className="ink-muted m-0 mt-2 text-sm">
             {ticks >= 7
-              ? 'All 7 ticks are in, but there is no new legendary item for you yet. It comes with your next challenge after one is added.'
-              : '7 ticks give you a random legendary item. One a day; missing a day costs nothing.'}
+              ? t('All 7 ticks are in, but there is no new legendary item for you yet. It comes with your next challenge after one is added.', 'Bạn đã đủ 7 dấu, nhưng hiện chưa có vật phẩm huyền thoại mới cho bạn. Quà sẽ đến cùng thử thách kế tiếp sau khi có vật phẩm mới.')
+              : t('7 ticks give you a random legendary item. One a day; missing a day costs nothing.', 'Đủ 7 dấu, bạn nhận một vật phẩm huyền thoại ngẫu nhiên. Mỗi ngày một dấu; bỏ lỡ một ngày không mất gì.')}
           </p>
         </div>
         {/* "a line a day", on a red slip */}
         <span lang="ja" aria-hidden="true" className="ink-slip">毎日の一句</span>
       </header>
       <div role="status" className={stamped || (outcome && 'error' in outcome) ? 'px-5 pt-3' : 'sr-only'}>
-        {stamped && !stamped.gift && 'Stamped. Your tick is in.'}
+        {stamped && !stamped.gift && t('Stamped. Your tick is in.', 'Đã đóng dấu cho hôm nay.')}
         {stamped?.gift && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-bold">
-            <p className="m-0">You got {stamped.gift.name}! <Link href="/profile" className="inline-block py-2 underline underline-offset-2">Wear it on your profile</Link></p>
-            <ShareWin itemId={stamped.gift.id} name={stamped.gift.name} win="challenge" look={`${mincho.className} ink ink-theme`} />
+            <p className="m-0">{t(`You got ${stamped.gift.name}!`, `Bạn nhận được ${stamped.gift.name}!`)} <Link href="/profile" className="inline-block py-2 underline underline-offset-2">{t('Wear it on your profile', 'Dùng ở trang hồ sơ')}</Link></p>
+            <ShareWin itemId={stamped.gift.id} name={stamped.gift.name} win="challenge" look={`${printFont(t.lang)} ink ink-theme`} />
           </div>
         )}
         {outcome && 'error' in outcome && <p className="ink-wrong m-0 font-semibold">{outcome.error}</p>}
@@ -273,14 +279,14 @@ export function ChallengeCard({ task, day, ticks, done, booked, questions }: { t
       {stamped && (
         <div aria-hidden="true" className="ink-hanko">
           <span lang="ja">{stamped.gift ? '宝' : '合格'}</span>
-          <span>{stamped.gift ? 'Yours!' : `${ticks} of 7`}</span>
+          <span>{stamped.gift ? t('Yours!', 'Của bạn!') : t(`${ticks} of 7`, `${ticks}/7`)}</span>
         </div>
       )}
       {done ? (
-        <Scene top={<p className="ink-line ink-wet m-0">Done for today. Come back tomorrow.</p>} />
+        <Scene top={<p className="ink-line ink-wet m-0">{t('Done for today. Come back tomorrow.', 'Hôm nay xong rồi. Mai bạn quay lại nhé.')}</p>} />
       ) : (
         <>
-          <h3 className="m-0 px-5 pt-3 text-base">{titles[showing]}</h3>
+          <h3 className="m-0 px-5 pt-3 text-base">{titleOf(showing, t)}</h3>
           {/* hidden, not removed, so a recording is still there on the way back */}
           {task === 'speak' && (
             <div hidden={instead}>
@@ -290,16 +296,16 @@ export function ChallengeCard({ task, day, ticks, done, booked, questions }: { t
           {showing === 'quiz' && <Scene top={<Quiz questions={questions} busy={busy} wrong={outcome && 'wrong' in outcome ? outcome.wrong : NONE} onDone={(answers) => send({ task: 'quiz', answers })} />} />}
           {showing === 'book' && (
             <Scene
-              top={<p className="ink-line ink-wet m-0">{booked ? 'You booked a class today.' : 'Book a seat, then come back for your tick.'}</p>}
+              top={<p className="ink-line ink-wet m-0">{booked ? t('You booked a class today.', 'Hôm nay bạn đã đặt một lớp.') : t('Book a seat, then come back for your tick.', 'Đặt một chỗ, rồi quay lại nhận dấu.')}</p>}
               action={booked
-                ? <button data-slot="button" type="button" className="ink-big" disabled={busy} onClick={() => send({ task: 'book' })}>Get my tick</button>
-                : <Link href="/meetings" data-slot="button" className="ink-big">Find a class</Link>}
+                ? <button data-slot="button" type="button" className="ink-big" disabled={busy} onClick={() => send({ task: 'book' })}>{t('Get my tick', 'Nhận dấu')}</button>
+                : <Link href="/meetings" data-slot="button" className="ink-big">{t('Find a class', 'Tìm lớp')}</Link>}
             />
           )}
           {task !== 'quiz' && (
             <div className="ink-deep grid justify-items-center px-5">
               <button data-slot="button" type="button" className="min-h-11 cursor-pointer underline underline-offset-4 disabled:opacity-50" disabled={recording} onClick={() => { setInstead(!instead); setOutcome(undefined); }}>
-                {instead ? `Back to “${titles[task]}”` : 'Do the quiz instead'}
+                {instead ? `${t('Back to', 'Quay lại')} “${titleOf(task, t)}”` : t('Do the quiz instead', 'Trả lời câu hỏi thay thế')}
               </button>
             </div>
           )}

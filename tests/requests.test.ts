@@ -376,7 +376,7 @@ describe('flags on requested seats', () => {
 });
 
 test('the count in words', () => {
-  expect([1, 2, 3, 7].map(shoalWords)).toEqual([
+  expect([1, 2, 3, 7].map((n) => shoalWords(n))).toEqual([
     '1 person. 2 more make a class.',
     '2 people. 1 more makes a class.',
     '3 people. Enough for a class.',

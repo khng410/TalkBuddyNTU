@@ -2,6 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth';
 import { AppError } from '@/lib/errors';
+import { said } from '@/lib/lang-server';
 import { deleteShare, setShare, shareWin, type Share } from '@/lib/shares';
 import { act, assertSessionLive } from '@/lib/web';
 
@@ -12,7 +13,7 @@ export async function shareAction(itemId: string): Promise<{ error: string } | {
     const { id } = await requireUser();
     return { share: await shareWin(id, itemId) };
   } catch (e) {
-    if (e instanceof AppError) return { error: e.message };
+    if (e instanceof AppError) return { error: await said(e.message) };
     throw e;
   }
 }
@@ -24,7 +25,7 @@ export async function showAction(id: string, show: { name: boolean; avatar: bool
     revalidatePath('/settings');
     return {};
   } catch (e) {
-    if (e instanceof AppError) return { error: e.message };
+    if (e instanceof AppError) return { error: await said(e.message) };
     throw e;
   }
 }

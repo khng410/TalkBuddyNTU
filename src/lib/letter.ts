@@ -5,6 +5,7 @@ import { count } from './count';
 import { db } from './db';
 import { AppError } from './errors';
 import { gioWrites } from './gio-writes';
+import { EN, type T } from './lang';
 import { bookedIds, listOpenMeetings } from './meetings';
 import { practiceCards, toPractise, type PracticeCard } from './practice';
 import { classesOf } from './presence';
@@ -59,7 +60,8 @@ export const attendedClasses = cache(async (userId: string): Promise<Attended[]>
     .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
 });
 
-async function factsFor(userId: string, classes: Attended[], now: Date) {
+/** `t` is only for the button's label: the letter itself is always in English, for practice. */
+async function factsFor(userId: string, classes: Attended[], now: Date, t: T = EN) {
   const last = classes.slice(0, 5);
   const [notes, practise, open, mine, challenge] = await Promise.all([
     db().from('tutor_notes').select('meeting_id, words, mistakes').in('meeting_id', last.map((c) => c.id)),
@@ -86,10 +88,10 @@ async function factsFor(userId: string, classes: Attended[], now: Date) {
     next: next ? { topic: next.topic, language: next.language, level: next.level } : null,
   };
   const steps: Step[] = [];
-  if (practise) steps.push({ kind: 'practise', label: `Practise ${count(practise.cards, 'card')}`, href: `/meetings/${practise.id}#practise` });
-  if (next) steps.push({ kind: 'prepare', label: 'Get ready for your next class', href: `/meetings/${next.id}` });
-  else steps.push({ kind: 'book', label: 'Find a class', href: '/meetings' });
-  if (!challenge.done) steps.push({ kind: 'challenge', label: 'Do today’s challenge', href: '/events#challenge' });
+  if (practise) steps.push({ kind: 'practise', label: t(`Practise ${count(practise.cards, 'card')}`, `Ôn ${practise.cards} thẻ`), href: `/meetings/${practise.id}#practise` });
+  if (next) steps.push({ kind: 'prepare', label: t('Get ready for your next class', 'Chuẩn bị cho buổi học tới'), href: `/meetings/${next.id}` });
+  else steps.push({ kind: 'book', label: t('Find a class', 'Tìm lớp học'), href: '/meetings' });
+  if (!challenge.done) steps.push({ kind: 'challenge', label: t('Do today’s challenge', 'Làm thử thách hôm nay'), href: '/events#challenge' });
   return { facts, steps };
 }
 
@@ -170,7 +172,7 @@ export async function setLetterAi(userId: string, on: boolean) {
 }
 
 /** What My classes shows of the letters; null for someone who has not been to a class as a student. */
-export async function letterBox(userId: string, now = new Date()) {
+export async function letterBox(userId: string, now = new Date(), t: T = EN) {
   const classes = await attendedClasses(userId);
   if (!classes.length) return null;
   const { data, error } = await db().from('letters').select('week, body, by_ai, created_at').eq('user_id', userId).order('week', { ascending: false });
@@ -178,6 +180,6 @@ export async function letterBox(userId: string, now = new Date()) {
   const letters: Letter[] = data.map((l) => ({ week: l.week, body: l.body, byAi: l.by_ai, createdAt: l.created_at }));
   const current = letters[0]?.week === weekOf(now) ? letters[0] : null;
   // the button is worked out anew: cards may be practised by now, or a class booked
-  const steps = current ? (await factsFor(userId, classes, now)).steps : [];
+  const steps = current ? (await factsFor(userId, classes, now, t)).steps : [];
   return { current, older: current ? letters.slice(1) : letters, step: steps.find((s) => s.kind === current?.body.step) ?? steps[0] ?? null };
 }

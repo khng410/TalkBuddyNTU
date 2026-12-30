@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { LoaderCircle, Music, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { Popover } from 'radix-ui';
@@ -43,6 +44,7 @@ const settled = (s: State): State => (s === 'broken' || s === 'held' ? s : 'off'
 
 /** The music button in the header and its panel. The sound stays outside the panel, so it goes on when the panel closes and from page to page. */
 export function MusicButton() {
+  const t = useT();
   const path = usePathname();
   const chosen = useSyncExternalStore(watch, () => localStorage.getItem(GENRE), () => null);
   const genre = genreFor(path, chosen);
@@ -112,14 +114,14 @@ export function MusicButton() {
       {genre && (
         <Popover.Root onOpenChange={() => setState((s) => (s === 'held' ? 'off' : s))}>
           <Popover.Trigger asChild>
-            <Button ref={button} type="button" variant="ghost" size="icon-lg" className={cn('relative overflow-hidden rounded-full', active && 'bg-secondary text-primary')} aria-label={active && song ? `Music, playing ${song}` : state === 'broken' ? 'Music, not available right now' : 'Music'}>
+            <Button ref={button} type="button" variant="ghost" size="icon-lg" className={cn('relative overflow-hidden rounded-full', active && 'bg-secondary text-primary')} aria-label={active && song ? t(`Music, playing ${song}`, `Nhạc, đang phát ${song}`) : state === 'broken' ? t('Music, not available right now', 'Nhạc, hiện chưa dùng được') : t('Music', 'Nhạc')}>
               <span data-fill="" aria-hidden="true" className="music-fill bg-primary/30 absolute inset-0" />
               <Music className="relative" />
             </Button>
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Content
-              aria-label="Music"
+              aria-label={t('Music', 'Nhạc')}
               align="end"
               sideOffset={8}
               collisionPadding={12}
@@ -140,6 +142,7 @@ export function MusicButton() {
 
 /** The sea that moves with the song, with Gió on it and the buttons in the water. */
 function Scene({ genre, song, state, print, onPlay, onStep }: { genre: Genre; song: string; state: State; print: boolean; onPlay: () => void; onStep: (by: number) => void }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   useBeat(box);
   const active = state === 'on' || state === 'loading';
@@ -156,31 +159,32 @@ function Scene({ genre, song, state, print, onPlay, onStep }: { genre: Genre; so
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 p-5 pr-[38%] text-[var(--music-text)]">
         <p className="m-0 text-lg leading-tight font-bold wrap-anywhere">{song || genre}</p>
-        <p className="m-0 mt-1 text-sm">{song ? 'Kevin MacLeod' : 'Press play'}</p>
+        <p className="m-0 mt-1 text-sm">{song ? 'Kevin MacLeod' : t('Press play', 'Bấm phát')}</p>
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-4 flex items-center justify-center gap-5">
-        <button type="button" data-slot="button" aria-label="Previous song" className={cn(round, 'size-11')} onClick={() => onStep(-1)}><SkipBack aria-hidden="true" className="size-5" /></button>
-        <button type="button" data-slot="button" aria-label={active ? 'Pause' : 'Play'} className={cn(round, 'size-16')} onClick={onPlay}>
+        <button type="button" data-slot="button" aria-label={t('Previous song', 'Bài trước')} className={cn(round, 'size-11')} onClick={() => onStep(-1)}><SkipBack aria-hidden="true" className="size-5" /></button>
+        <button type="button" data-slot="button" aria-label={active ? t('Pause', 'Tạm dừng') : t('Play', 'Phát')} className={cn(round, 'size-16')} onClick={onPlay}>
           {state === 'loading' ? <LoaderCircle aria-hidden="true" className="size-7 animate-spin" /> : active ? <Pause aria-hidden="true" className="size-7 fill-current" /> : <Play aria-hidden="true" className="size-7 translate-x-0.5 fill-current" />}
         </button>
-        <button type="button" data-slot="button" aria-label="Next song" className={cn(round, 'size-11')} onClick={() => onStep(1)}><SkipForward aria-hidden="true" className="size-5" /></button>
+        <button type="button" data-slot="button" aria-label={t('Next song', 'Bài tiếp theo')} className={cn(round, 'size-11')} onClick={() => onStep(1)}><SkipForward aria-hidden="true" className="size-5" /></button>
       </div>
       {/* always here, or a screen reader may not read what is put in it */}
       <p role="status" className={state === 'broken' || state === 'held' ? 'bg-card text-destructive absolute inset-x-4 bottom-22 m-0 rounded-lg px-3 py-2 text-center text-sm font-semibold shadow-md' : 'sr-only'}>
-        {state === 'broken' ? 'Music is not available right now. Try again later.' : state === 'held' ? 'Music waits while you record or listen to yourself.' : active && song ? `Playing ${song}` : ''}
+        {state === 'broken' ? t('Music is not available right now. Try again later.', 'Hiện chưa phát được nhạc. Bạn thử lại sau nhé.') : state === 'held' ? t('Music waits while you record or listen to yourself.', 'Nhạc tạm dừng khi bạn ghi âm hoặc nghe lại giọng mình.') : active && song ? t(`Playing ${song}`, `Đang phát ${song}`) : ''}
       </p>
     </div>
   );
 }
 
 function Choices({ genre, matched, song, active, onSong, onVolume }: { genre: Genre; matched: boolean; song: string; active: boolean; onSong: (song: string) => void; onVolume: (v: number) => void }) {
+  const t = useT();
   const [volume, setVolume] = useState(savedVolume);
   const canSetVolume = useCanSetVolume();
   return (
     <div className="grid gap-3 p-4">
       {canSetVolume && (
         <label className="grid min-h-11 grid-cols-[4.5rem_1fr] items-center gap-3 font-semibold">
-          Volume
+          {t('Volume', 'Âm lượng')}
           <input type="range" min="0" max="1" step="0.05" value={volume} aria-valuetext={`${Math.round(volume * 100)}%`} className="accent-primary h-11 w-full min-w-0 cursor-pointer"
             onChange={(e) => {
               const v = Number(e.target.value);
@@ -191,13 +195,13 @@ function Choices({ genre, matched, song, active, onSong, onVolume }: { genre: Ge
         </label>
       )}
       <label className="grid grid-cols-[4.5rem_1fr] items-center gap-3 font-semibold">
-        Genre
+        {t('Genre', 'Thể loại')}
         <select className="border-border min-h-11 w-full min-w-0 font-normal" value={matched ? '' : genre} onChange={(e) => save(GENRE, e.target.value)}>
-          <option value="">Match the page</option>
+          <option value="">{t('Match the page', 'Theo trang đang mở')}</option>
           {Object.keys(GENRES).map((g) => <option key={g}>{g}</option>)}
         </select>
       </label>
-      <ul className="m-0 grid list-none gap-0.5 p-0" aria-label={`${genre} songs`}>
+      <ul className="m-0 grid list-none gap-0.5 p-0" aria-label={t(`${genre} songs`, `Các bài ${genre}`)}>
         {GENRES[genre].map((s) => (
           <li key={s}>
             <button type="button" data-slot="button" aria-current={s === song || undefined} onClick={() => onSong(s)}
@@ -209,8 +213,8 @@ function Choices({ genre, matched, song, active, onSong, onVolume }: { genre: Ge
         ))}
       </ul>
       <p className="text-muted-foreground m-0 text-sm">
-        Music by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noreferrer" className="underline">incompetech.com</a>), licensed under{' '}
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline">Creative Commons: By Attribution 4.0</a>. Files made smaller and evened in volume.
+        {t('Music by Kevin MacLeod', 'Nhạc của Kevin MacLeod')} (<a href="https://incompetech.com" target="_blank" rel="noreferrer" className="underline">incompetech.com</a>), {t('licensed under', 'theo giấy phép')}{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline">Creative Commons: By Attribution 4.0</a>. {t('Files made smaller and evened in volume.', 'Tệp đã được nén nhỏ và cân bằng âm lượng.')}
       </p>
     </div>
   );

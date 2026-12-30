@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { count } from '@/lib/count';
 import { useEffect, useState } from 'react';
 
@@ -9,6 +10,7 @@ type Props = { points: number; waiting?: boolean; once?: string };
  * their way. With `once`, it plays one time per tab for that name.
  */
 export function PearlDrop({ points, waiting, once }: Props) {
+  const t = useT();
   const [shown, setShown] = useState(false);
   // a new key when the points arrive, so they get their own show after the "coming" one
   const key = once && `${once}:${points}:${waiting ? 'waiting' : 'done'}`;
@@ -33,11 +35,11 @@ export function PearlDrop({ points, waiting, once }: Props) {
   if (!shown) return null;
   // one pearl a point, up to what the jar holds; five to a row, from the bottom
   const pearls = Math.min(Math.max(points, 0), 25);
-  const says = points > 0 ? `+${count(points, 'point')}` : 'Your pearls are on the way!';
+  const says = points > 0 ? `+${t(count(points, 'point'), `${points} điểm`)}` : t('Your pearls are on the way!', 'Ngọc trai của bạn đang trên đường đến!');
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">
-      <button type="button" data-slot="button" onClick={() => setShown(false)} title="Close" className="pearl-card bg-card text-card-foreground pointer-events-auto grid cursor-pointer justify-items-center gap-2 rounded-3xl border-2 px-8 py-5 text-center shadow-2xl">
+      <button type="button" data-slot="button" onClick={() => setShown(false)} title={t('Close', 'Đóng')} className="pearl-card bg-card text-card-foreground pointer-events-auto grid cursor-pointer justify-items-center gap-2 rounded-3xl border-2 px-8 py-5 text-center shadow-2xl">
         <svg viewBox="0 0 120 140" className="h-48 overflow-visible" aria-hidden="true">
           <path d="M32 14h56v12q22 10 22 34v56q0 18-18 18H28q-18 0-18-18V60q0-24 22-34z" fill="var(--sea-water)" fillOpacity="0.12" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round" />
           <rect x="28" y="6" width="64" height="12" rx="5" fill="#c99a62" stroke="#8a5a3b" strokeWidth="2" />

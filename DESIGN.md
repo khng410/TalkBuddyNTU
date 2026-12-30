@@ -147,7 +147,7 @@ The site must read as a student project with its own character, never as an offi
 - White or deep-navy cards floating over a living sea.
 - One rounded, Vietnamese-ready typeface in heavy headings and plain body text.
 - Movement that is decoration only, and stops completely when asked.
-- Short, plain English for people who are still learning it.
+- Short, plain words, in Vietnamese and in English, for people who are still learning the second.
 
 ## Colors
 
@@ -181,7 +181,7 @@ Clear seawater with one warm accent: teal and aqua carry the interface, coral is
 ## Typography
 
 **Display and Body Font:** Be Vietnam Pro (400 to 800), with system-ui. Round, friendly and drawn for Vietnamese accents.
-**Print Font:** Shippori Mincho B1 (500, 700, 800), on Events and the Lucky wheel only.
+**Print Font:** Shippori Mincho B1 (500, 700, 800) in English and Noto Serif JP in Vietnamese, because Shippori has no Vietnamese letters; on Events and the Lucky wheel only.
 
 ### Hierarchy
 - **Display** (800, 26px on a small phone to 50px on a laptop, tight line-height): the home headline only.
@@ -195,7 +195,7 @@ Clear seawater with one warm accent: teal and aqua carry the interface, coral is
 ### Named Rules
 **The Plain Elements Rule.** `h1`, `h2`, `p`, `label`, `input` and `table` are styled in the base layer. Write the plain element first; add classes only for a real difference.
 
-**The Learner's English Rule.** Short words, short sentences. A button names its action ("Link a personal Google account"), and an error says what to do next.
+**The Learner's English Rule.** Short words, short sentences. A button names its action ("Link a personal Google account"), and an error says what to do next. The Vietnamese says the same as shortly, to a friend ("bạn"); labels must fit in both, so check the header, the tab bar and the chips at 320 and 1024 px.
 
 ## Layout
 
@@ -285,6 +285,6 @@ The picture of a shared win (`src/lib/win-picture.tsx`) is a print too: the priz
 - **Don't** make it look like an official university site; the university has not approved it.
 - **Don't** let movement delay or hide a task, a result, a price or the odds.
 - **Don't** pause an entrance animation to stop movement; it can freeze while still invisible. End it instead.
-- **Don't** use the print colours or Shippori Mincho B1 outside Events, the Lucky wheel and the picture of a shared win. That picture takes the colours only; its words are in Be Vietnam Pro.
+- **Don't** use the print colours or the print fonts outside Events, the Lucky wheel and the picture of a shared win. That picture takes the colours only; its words are in Be Vietnam Pro.
 - **Don't** put white text on coral, or a glow on an ordinary control.
 - **Don't** add a new font, icon set or animation library.

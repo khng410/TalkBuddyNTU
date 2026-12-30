@@ -1,4 +1,5 @@
-import { ErrorBanner } from '@/components/error-banner';
+import { getT } from '@/lib/lang-server';
+import { PageError } from '@/components/page-error';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prepFor } from '@/lib/cards';
@@ -19,6 +20,7 @@ import { TimeLeft } from './time-left';
 import { RoomTitle } from './title';
 
 export default async function RoomPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getT();
   const user = await signedIn();
   const { id } = await params;
   const meeting = await getMeeting(id);
@@ -31,8 +33,8 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     if (!(e instanceof AppError)) throw e;
     return (
       <>
-        <ErrorBanner error={e.message} />
-        <Link href={`/meetings/${id}`}>Back to the class</Link>
+        <PageError error={e.message} />
+        <Link href={`/meetings/${id}`}>{t('Back to the class', 'Về trang lớp học')}</Link>
       </>
     );
   }

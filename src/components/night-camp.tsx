@@ -1,4 +1,6 @@
 'use client';
+import { useT } from '@/components/lang';
+import { mumble } from '@/components/mumbles';
 import { useEffect, useState } from 'react';
 import { Gull } from './gull';
 import { Fish, Wave } from './ocean-scene';
@@ -14,10 +16,9 @@ const fish = [
   [40, 0.6, 4, -2, '#ff5d8f'],
 ] as const;
 
-const mumbles = ['Mmm… five more minutes…', 'Is it morning yet?', 'I dreamt of a giant fish…', 'Shh… still studying… zzz'];
-
 /** Gió's night: she sleeps by a campfire under the lighthouse. Tap her and she wakes, mumbles and dozes off again. */
 export function NightCamp({ scene = 'w-40', tier = 5 }: { scene?: string; tier?: number }) {
+  const t = useT();
   const [taps, setTaps] = useState(0);
   const [awake, setAwake] = useState(false);
   const [wishes, setWishes] = useState(0);
@@ -128,7 +129,7 @@ export function NightCamp({ scene = 'w-40', tier = 5 }: { scene?: string; tier?:
         <button
           type="button"
           data-slot="button"
-          aria-label="Make a wish on the shooting star"
+          aria-label={t('Make a wish on the shooting star', 'Ước một điều với sao băng')}
           className="camp-shoot absolute z-10 size-7 cursor-pointer border-0 bg-transparent p-0"
           onClick={() => {
             setWishes(wishes + 1);
@@ -142,13 +143,13 @@ export function NightCamp({ scene = 'w-40', tier = 5 }: { scene?: string; tier?:
         </button>
         {wished && (
           <span key={wishes} role="status" className="gio-say bg-card text-card-foreground absolute top-[8%] left-1/2 z-10 -translate-x-1/2 rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">
-            Wish made ✨
+            {t('Wish made ✨', 'Đã ước ✨')}
           </span>
         )}
         <button
           type="button"
           data-slot="button"
-          aria-label="Wake Gió the seagull"
+          aria-label={t('Wake Gió the seagull', 'Đánh thức hải âu Gió')}
           onClick={() => {
             setTaps(taps + 1);
             setAwake(true);
@@ -161,7 +162,7 @@ export function NightCamp({ scene = 'w-40', tier = 5 }: { scene?: string; tier?:
           <span aria-live="polite" className="pointer-events-none absolute top-full left-1/2 z-10 -translate-x-1/2">
             {awake && (
               <span ref={onScreen} className="block">
-                <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{mumbles[(taps - 1) % mumbles.length]}</span>
+                <span className="bg-card text-card-foreground gio-say block rounded-2xl border px-3 py-1 text-sm font-bold whitespace-nowrap shadow-lg">{mumble(taps, t)}</span>
               </span>
             )}
           </span>

@@ -1,3 +1,4 @@
+import { useT } from '@/components/lang';
 import type { Rarity } from '@/lib/rarity';
 
 /** The wheel as a wagasa, a Japanese paper umbrella seen from above: one paper panel per slice, bamboo ribs, a lacquered cap. */
@@ -40,11 +41,12 @@ export const Crest = ({ rarity, className }: { rarity: Rarity; className?: strin
 );
 
 export function Umbrella({ slices, ref, style }: { slices: Rarity[]; ref: React.Ref<SVGSVGElement>; style: React.CSSProperties }) {
+  const t = useT();
   const step = 360 / slices.length;
   /** A line from rib to rib, sagging towards the middle as stretched paper does. */
   const hem = (i: number, r: number, dip: number) => `${at(i * step, r)}Q${at((i + 0.5) * step, r - dip)} ${at((i + 1) * step, r)}`;
   return (
-    <svg ref={ref} viewBox="0 0 200 200" role="img" aria-label="The lucky wheel" className="block w-full overflow-visible" style={style}>
+    <svg ref={ref} viewBox="0 0 200 200" role="img" aria-label={t('The lucky wheel', 'Vòng quay may mắn')} className="block w-full overflow-visible" style={style}>
       {slices.map((r, i) => (
         <g key={i}>
           <path d={`M100 100L${hem(i, 97, 11)}z`} fill={PAPER[r]} stroke={INK} strokeWidth="1.800" strokeLinejoin="round" />

@@ -38,4 +38,4 @@ Real screens: `docs/images/` (screenshots). Specs in `docs/superpowers/specs/` (
 4. Never block the task: spin, result, balance and the way back to the shop stay one glance away, also on a phone.
 
 ## Accessibility & Inclusion
-Honor `prefers-reduced-motion`; results announced in a live region; contrast on tinted rarity cards; touch targets for phones. Learners are non-native English speakers: short, plain copy.
+Honor `prefers-reduced-motion`; results announced in a live region; contrast on tinted rarity cards; touch targets for phones. The site is Vietnamese by default, with English one tap away; every text is written in both, side by side: `t('English', 'Tiếng Việt')`. Speaking cards, quiz questions, Gió's letter, item names and admin pages stay English. Friendly "bạn"; a tutor is "trợ giảng". Learners are non-native English speakers: short, plain copy in both languages.

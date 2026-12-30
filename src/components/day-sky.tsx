@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { useState } from 'react';
 import { Fish } from './ocean-scene';
 import { Tap } from './tap';
@@ -101,12 +102,13 @@ const TowerArt = () => (
 
 /** Tap the tower and fireworks go off around its crown. */
 function Tower() {
+  const t = useT();
   const [shows, setShows] = useState(0);
   return (
     <button
       type="button"
       data-slot="button"
-      aria-label="Set off fireworks over the Trầm Hương tower"
+      aria-label={t('Set off fireworks over the Trầm Hương tower', 'Bắn pháo hoa trên tháp Trầm Hương')}
       onClick={() => setShows(shows + 1)}
       className="focus-visible:ring-ring/50 pointer-events-auto absolute bottom-2 left-[35%] h-15 w-9 cursor-pointer touch-manipulation rounded-lg border-0 bg-transparent p-0 outline-none select-none focus-visible:ring-3 md:bottom-3 md:h-22 md:w-13"
     >
@@ -143,6 +145,7 @@ const Pylon = ({ left }: { left: number }) => (
 
 /** The cable car over the bay: a sagging cable, and cabins that dip along it and swing. Tap it and they all swing wide. */
 function CableCar() {
+  const t = useT();
   const [swings, setSwings] = useState(0);
   return (
     <>
@@ -155,7 +158,7 @@ function CableCar() {
       <button
         type="button"
         data-slot="button"
-        aria-label="Swing the cable car"
+        aria-label={t('Swing the cable car', 'Đu đưa cáp treo')}
         onClick={() => setSwings(swings + 1)}
         className="focus-visible:ring-ring/50 pointer-events-auto absolute top-7 left-1/2 h-10 w-[36%] cursor-pointer touch-manipulation rounded-lg border-0 bg-transparent p-0 outline-none select-none focus-visible:ring-3 md:top-11 md:h-13"
       >
@@ -231,14 +234,15 @@ export function Skyline() {
 
 /** In front of the waves: the landmarks, each answering a tap, the cable car crossing, fish and light on the water. */
 export function BeachDay() {
+  const t = useT();
   return (
     <div className="sea-day absolute inset-0">
-      <Tap label="Splash the rocks of Hòn Chồng" move="gio-wiggle" bits="💦" className="absolute bottom-0 left-[14%] h-9 w-17 md:bottom-1 md:left-[15%] md:h-17 md:w-33">
+      <Tap label={t('Splash the rocks of Hòn Chồng', 'Té nước vào Hòn Chồng')} move="gio-wiggle" bits="💦" className="absolute bottom-0 left-[14%] h-9 w-17 md:bottom-1 md:left-[15%] md:h-17 md:w-33">
         <Rocks />
       </Tap>
       <Tower />
       <CableCar />
-      <Tap label="Spin the Sky Wheel faster" move="day-whirl" bits="🎡" className="absolute right-[1%] bottom-5 size-11 md:bottom-6 md:size-20">
+      <Tap label={t('Spin the Sky Wheel faster', 'Quay vòng đu quay nhanh hơn')} move="day-whirl" bits="🎡" className="absolute right-[1%] bottom-5 size-11 md:bottom-6 md:size-20">
         <SkyWheel />
       </Tap>
       <div aria-hidden="true">

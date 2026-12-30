@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/lang';
 import { useEffect, useState } from 'react';
 import { Island } from './island';
 import { Cloud, Wave } from './ocean-scene';
@@ -50,6 +51,7 @@ const Sailboat = ({ bright }: { bright: boolean }) => (
 
 /** The reef by day: a bay seen from above and below. A boat and a dolphin at the surface; tap the water to feed the fish. */
 export function Lagoon({ onFeed }: { onFeed: (x: number) => boolean }) {
+  const t = useT();
   const [jumps, setJumps] = useState(0);
   const [toots, setToots] = useState(0);
   const [food, setFood] = useState<{ x: number; n: number } | null>(null);
@@ -100,7 +102,7 @@ export function Lagoon({ onFeed }: { onFeed: (x: number) => boolean }) {
       <button
         type="button"
         data-slot="button"
-        aria-label="Feed the fish"
+        aria-label={t('Feed the fish', 'Cho cá ăn')}
         className={`${button} absolute inset-x-0 top-14 bottom-0 md:top-16`}
         onClick={(e) => {
           const { left, width } = e.currentTarget.getBoundingClientRect();
@@ -121,7 +123,7 @@ export function Lagoon({ onFeed }: { onFeed: (x: number) => boolean }) {
       )}
 
       <div className="lagoon-boat absolute top-4 w-12 md:top-5 md:w-14">
-        <button type="button" data-slot="button" aria-label="Sound the boat's horn" className={`${button} block w-full`} onClick={() => setToots(toots + 1)}>
+        <button type="button" data-slot="button" aria-label={t("Sound the boat's horn", 'Bấm còi tàu')} className={`${button} block w-full`} onClick={() => setToots(toots + 1)}>
           <span key={toots} className={`block ${toots ? 'gio-wiggle' : ''}`}>
             <Sailboat bright={toots % 2 === 1} />
           </span>
@@ -134,7 +136,7 @@ export function Lagoon({ onFeed }: { onFeed: (x: number) => boolean }) {
       </div>
 
       <div className="lagoon-dolphin absolute top-14 w-20 md:top-16 md:w-24">
-        <button type="button" data-slot="button" aria-label="Make the dolphin leap" className={`${button} block w-full`} onClick={(e) => {
+        <button type="button" data-slot="button" aria-label={t('Make the dolphin leap', 'Cho cá heo nhảy lên')} className={`${button} block w-full`} onClick={(e) => {
             // already out of the water on its own round: a second leap on top would carry it off the strip
             const [, y = '0'] = getComputedStyle(e.currentTarget.parentElement!).translate.split(' ');
             if (parseFloat(y) > -8) setJumps(jumps + 1);

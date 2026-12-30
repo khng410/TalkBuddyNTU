@@ -1,3 +1,4 @@
+import { EN, type T } from './lang';
 import type { PracticeCard } from './practice';
 
 /** How well one word is known: step 0 is new, then one step for each time it came back. `due` is a day in Vietnam, null when it does not come back. */
@@ -29,7 +30,7 @@ export function coral({ id, topic, words }: ReefClass, today: string): Coral {
 }
 
 /** The state of a coral in words: "8 new", "3 today" or "all known". */
-export const coralState = ({ due, fresh }: Coral) => (due ? `${due + fresh} today` : fresh ? `${fresh} new` : 'all known');
+export const coralState = ({ due, fresh }: Coral, t: T = EN) => (due ? t(`${due + fresh} today`, `${due + fresh} hôm nay`) : fresh ? t(`${fresh} new`, `${fresh} từ mới`) : t('all known', 'đã thuộc hết'));
 
 /** `classes` newest first. */
 export function wordReef(classes: ReefClass[], today: string) {

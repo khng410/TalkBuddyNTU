@@ -1,4 +1,6 @@
 'use client';
+import type { T } from '@/lib/lang';
+import { useT } from '@/components/lang';
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +15,7 @@ import { Button } from './ui/button';
 const SHOWN = 6;
 // a slow save dims the buttons, a quick one does not flicker
 const big = 'h-11 rounded-full px-5 font-bold aria-disabled:opacity-50 aria-disabled:delay-300';
-const LOST = 'We could not save this. Check your internet.';
+const lost = (t: T) => t('We could not save this. Check your internet.', 'Chưa lưu được. Bạn kiểm tra mạng nhé.');
 
 const ink = { stroke: 'var(--line)', strokeWidth: 1.6, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 const PALE = '#fffdf6';
@@ -86,20 +88,21 @@ const Ledge = () => (
 );
 
 function Bed({ corals, here, grown, cheer }: { corals: Coral[]; here?: string; grown: string[]; cheer: boolean }) {
+  const t = useT();
   const [phone, wide] = [3, 6].map((columns) => (columns - (corals.length % columns)) % columns);
   return (
     <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(var(--shallow),color-mix(in_oklab,var(--deep)_45%,var(--shallow)))]">
       <div aria-hidden="true" className="seigaiha absolute inset-0 opacity-70 dark:opacity-35" />
       <ul className="relative m-0 grid list-none grid-cols-3 p-0 md:grid-cols-6">
         {corals.map((c) => {
-          const state = coralState(c);
+          const state = coralState(c, t);
           const lit = c.id === here;
           return (
             <li key={c.id} className="relative">
               <Link
                 data-slot="reef"
                 href={`/meetings/${c.id}#practise`}
-                aria-label={`${c.topic}: ${state}. Open its practice cards`}
+                aria-label={`${c.topic}: ${state}. ${t('Open its practice cards', 'Mở thẻ luyện tập')}`}
                 aria-current={lit || undefined}
                 className="group/coral grid h-full grid-rows-[6rem_1fr] text-[#14213d] outline-none"
               >
@@ -136,6 +139,7 @@ type Card = RoundCard & { again?: boolean };
 
 /** One coral for each class: it grows as its words are known. A round is a short mix of cards from all of them, under the corals. */
 export function WordReef({ corals, round, next }: Reef) {
+  const t = useT();
   // null: no round. The pile keeps its own cards, so a page drawn anew does not swap the one being read
   const [pile, setPile] = useState<Card[] | null>(null);
   const [from, setFrom] = useState<RoundCard[]>([]);
@@ -184,9 +188,9 @@ export function WordReef({ corals, round, next }: Reef) {
   async function know(card: Card, rest: Card[]) {
     if (saving) return;
     setSaving(true);
-    const result = await knowWordAction(card.classId, card.key, !card.again, !rest.length).catch(() => ({ error: LOST, coral: undefined }));
+    const result = await knowWordAction(card.classId, card.key, !card.again, !rest.length).catch(() => ({ error: lost(t), coral: undefined }));
     setSaving(false);
-    if (result.error || !result.coral) return setError(result.error ?? LOST);
+    if (result.error || !result.coral) return setError(result.error ?? lost(t));
     const now = result.coral;
     if (now.size > all.find((c) => c.id === now.id)!.size) setGrown((ids) => [...ids, now.id]);
     setNewer((others) => ({ ...others, [now.id]: now }));
@@ -203,20 +207,21 @@ export function WordReef({ corals, round, next }: Reef) {
   const rest = all.slice(SHOWN);
   // after a round, wait for the page to bring what is next
   const upToDate = round !== from;
+  const minutes = Math.max(1, Math.round(round.length / 5));
 
   return (
     <section aria-labelledby="word-reef" className="word-reef my-6">
-      <h2 id="word-reef" className="m-0">Your word reef</h2>
-      <p className="text-muted-foreground m-0 mt-1 mb-3">Words from your tutors’ notes. Say them aloud to keep them.</p>
+      <h2 id="word-reef" className="m-0">{t('Your word reef', 'Rạn từ vựng của bạn')}</h2>
+      <p className="text-muted-foreground m-0 mt-1 mb-3">{t('Words from your tutors’ notes. Say them aloud to keep them.', 'Từ trong ghi chú của trợ giảng. Hãy đọc to để nhớ lâu.')}</p>
       <Bed corals={front} here={card?.classId} grown={grown} cheer={finished} />
 
       <div ref={place} tabIndex={-1} className={`mt-3 outline-none ${card || finished ? 'bg-card rounded-2xl border p-4 shadow-sm sm:p-5' : ''}`}>
         {card && (
           <>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-muted-foreground m-0 min-w-0 text-sm wrap-anywhere tabular-nums">{pile!.length === 1 ? 'Last card' : `${pile!.length} cards left`}, from “{card.topic}”</p>
+              <p className="text-muted-foreground m-0 min-w-0 text-sm wrap-anywhere tabular-nums">{pile!.length === 1 ? t('Last card', 'Thẻ cuối') : t(`${pile!.length} cards left`, `Còn ${pile!.length} thẻ`)}, {t('from', 'từ lớp')} “{card.topic}”</p>
               {/* up here, away from the thumb and from the button that scrolls to the top */}
-              <Button variant="ghost" className="-mr-2 h-11 shrink-0 rounded-full px-3" aria-disabled={saving} onClick={() => !saving && stop()}>Stop here</Button>
+              <Button variant="ghost" className="-mr-2 h-11 shrink-0 rounded-full px-3" aria-disabled={saving} onClick={() => !saving && stop()}>{t('Stop here', 'Dừng ở đây')}</Button>
             </div>
             <CardFace card={card} shown={shown} />
           </>
@@ -225,35 +230,37 @@ export function WordReef({ corals, round, next }: Reef) {
           <div className="mb-3 flex items-center gap-4">
             <Gull pose="cheer" className="size-16 shrink-0" />
             <p className="m-0">
-              <strong className="block text-lg">Well done!</strong>
-              You said {count(from.length, 'card')} aloud.
+              <strong className="block text-lg">{t('Well done!', 'Giỏi lắm!')}</strong>
+              {t(`You said ${count(from.length, 'card')} aloud.`, `Bạn đã đọc to ${from.length} thẻ.`)}
             </p>
           </div>
         )}
         {error && <p role="alert" className="error mt-0 mb-3">{error}</p>}
         {!card && upToDate && !round.length && (
           <p className="m-0">
-            {!finished && 'Nothing to practise today. '}
-            {next ? `${count(next.words, 'word')} ${next.words === 1 ? 'comes' : 'come'} back on ${dayMonth(next.day)}.` : 'You know all of these words well. New ones come with your next class.'}
+            {!finished && t('Nothing to practise today. ', 'Hôm nay không có gì để luyện. ')}
+            {next
+              ? t(`${count(next.words, 'word')} ${next.words === 1 ? 'comes' : 'come'} back on ${dayMonth(next.day)}.`, `${next.words} từ sẽ quay lại vào ngày ${dayMonth(next.day, 'vi')}.`)
+              : t('You know all of these words well. New ones come with your next class.', 'Bạn đã thuộc hết các từ này. Buổi học tới sẽ có từ mới.')}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
           {card ? (
             <>
               {card.back && !shown ? (
-                <Button className={big} onClick={() => { setShown(true); setMoves((n) => n + 1); }}>Show the answer</Button>
+                <Button className={big} onClick={() => { setShown(true); setMoves((n) => n + 1); }}>{t('Show the answer', 'Xem đáp án')}</Button>
               ) : (
                 <>
-                  <Button className={big} aria-disabled={saving} onClick={() => know(card, pile!.slice(1))}>{error ? 'Try again' : 'I know it'}</Button>
-                  <Button variant="outline" className={big} aria-disabled={saving} onClick={() => again(card, pile!.slice(1))}>Again</Button>
+                  <Button className={big} aria-disabled={saving} onClick={() => know(card, pile!.slice(1))}>{error ? t('Try again', 'Thử lại') : t('I know it', 'Đã thuộc')}</Button>
+                  <Button variant="outline" className={big} aria-disabled={saving} onClick={() => again(card, pile!.slice(1))}>{t('Again', 'Luyện lại')}</Button>
                 </>
               )}
             </>
           ) : (
             upToDate && round.length > 0 && (
               <>
-                <Button className={big} onClick={start}>Practise {finished ? `${round.length} more` : count(round.length, 'card')}</Button>
-                <span className="text-muted-foreground">about {count(Math.max(1, Math.round(round.length / 5)), 'minute')}</span>
+                <Button className={big} onClick={start}>{finished ? t(`Practise ${round.length} more`, `Luyện thêm ${round.length} thẻ`) : t(`Practise ${count(round.length, 'card')}`, `Luyện ${round.length} thẻ`)}</Button>
+                <span className="text-muted-foreground">{t(`about ${count(minutes, 'minute')}`, `khoảng ${minutes} phút`)}</span>
               </>
             )
           )}
@@ -263,7 +270,7 @@ export function WordReef({ corals, round, next }: Reef) {
       {rest.length > 0 && !card && (
         <details className="group mt-2">
           <summary className="focus-visible:ring-ring/50 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg font-bold outline-none focus-visible:ring-3 [&::-webkit-details-marker]:hidden">
-            All corals ({all.length})
+            {t('All corals', 'Tất cả san hô')} ({all.length})
             <ChevronDown aria-hidden="true" className="size-5 transition-transform duration-300 group-open:rotate-180" />
           </summary>
           <div className="mt-2"><Bed corals={rest} grown={grown} cheer={false} /></div>

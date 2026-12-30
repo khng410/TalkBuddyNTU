@@ -58,7 +58,9 @@ TalkBuddyNTU là website nơi sinh viên NTU luyện nói ngoại ngữ trong c�
 
 Đăng nhập bằng Google, chỉ dành cho sinh viên và cựu sinh viên NTU: tài khoản đầu tiên phải là email `@ntu.edu.vn`, sau đó có thể liên kết một tài khoản Google cá nhân để tiếp tục dùng sau khi tốt nghiệp. Họ tên lấy từ tài khoản trường. Không có mật khẩu riêng.
 
-Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor" (ngôn ngữ, trình độ, ảnh chứng chỉ); quản trị viên duyệt hoặc từ chối kèm lý do, và ảnh chứng chỉ bị xoá ngay sau khi có quyết định.
+Muốn làm trợ giảng, sinh viên điền đơn trên trang "Làm trợ giảng" (ngôn ngữ, trình độ, ảnh chứng chỉ); quản trị viên duyệt hoặc từ chối kèm lý do, và ảnh chứng chỉ bị xoá ngay sau khi có quyết định.
+
+**Ngôn ngữ:** toàn bộ giao diện cho sinh viên và trợ giảng bằng tiếng Việt, đổi sang tiếng Anh bằng nút EN / VI. Email gửi bằng cả hai thứ tiếng. Thẻ luyện nói, câu hỏi thử thách và thư của Gió giữ tiếng Anh vì đó là phần để luyện; các trang quản trị cũng bằng tiếng Anh.
 
 ### 5.2. Trước buổi học
 
@@ -71,8 +73,8 @@ Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor"
 ### 5.3. Trong phòng học
 
 - Gọi video nhóm, nhắn tin, giơ tay, chia sẻ màn hình (khi trợ giảng cho phép).
-- **Thẻ luyện nói và lượt nói:** trợ giảng đưa câu hỏi lên cho cả lớp; nút "Next speaker" chọn người có ít lượt nói nhất. Câu hỏi có sẵn dành cho tiếng Anh, từ A1 đến C2, kèm mẫu câu mở đầu; ngôn ngữ khác thì trợ giảng tự nhập.
-- **Không bị ép nói:** đến lượt mình, sinh viên có thể bấm "Help me" để xin giúp hoặc "Pass this time" để nhường lượt. Chỉ trợ giảng được báo, và không bị trừ điểm.
+- **Thẻ luyện nói và lượt nói:** trợ giảng đưa câu hỏi lên cho cả lớp; nút "Người tiếp theo" chọn người có ít lượt nói nhất. Câu hỏi có sẵn dành cho tiếng Anh, từ A1 đến C2, kèm mẫu câu mở đầu; ngôn ngữ khác thì trợ giảng tự nhập.
+- **Không bị ép nói:** đến lượt mình, sinh viên có thể bấm "Giúp mình với" để xin giúp hoặc "Nhường lượt" để nhường lượt. Chỉ trợ giảng được báo, và không bị trừ điểm.
 - Trợ giảng tắt micro, camera từng người hoặc cả lớp; mời ra và cho vào lại; chặn; khoá phòng.
 - Ghi chú ngay cạnh video và tự lưu; cả lớp thấy thời gian còn lại.
 - Mất kết nối với máy chủ thì phòng báo rõ và giữ nguyên chữ đang gõ.
@@ -89,13 +91,13 @@ Muốn làm trợ giảng, sinh viên điền đơn trên trang "Become a tutor"
 - **Thẻ ôn tập:** từ vựng và lỗi trong ghi chú của trợ giảng tự thành thẻ để sinh viên nói to rồi tự kiểm tra.
 - **Rạn san hô từ vựng (word reef):** mỗi lớp là một cụm san hô. Từ đã thuộc quay lại sau 3, 7, 21 và 60 ngày để không bị quên.
 - **Hải đồ (sea chart):** cho thấy sinh viên đã học ngôn ngữ và trình độ nào, lớp nào sắp tới, lớp nào còn chỗ.
-- **Thư của Gió:** mỗi tuần một lá thư ngắn từ chú hải âu Gió, linh vật của trang, kèm một việc nên luyện. Nếu sinh viên đồng ý, AI viết một phần thư (xem mục 7).
+- **Thư của Gió:** mỗi tuần một lá thư ngắn bằng tiếng Anh từ chú hải âu Gió, linh vật của trang, kèm một việc nên luyện. Nếu sinh viên đồng ý, AI viết một phần thư (xem mục 7).
 - **Tiến bộ của tôi (My progress):** số buổi tham gia, số lượt nói, thời lượng nói, từ vựng đã học và thời gian trong lớp; so sánh tuần này với tuần trước và xem 8 tuần gần nhất. Chỉ sinh viên xem được trang của mình.
 - Sinh viên đánh giá 1-5 sao; trợ giảng không thấy tên người đánh giá.
 
 ![Rạn san hô từ vựng và hải đồ](../images/my-classes.png)
 
-*Hình 3. Rạn san hô từ vựng và hải đồ trong trang "My classes".*
+*Hình 3. Rạn san hô từ vựng và hải đồ trong trang "Lớp của tôi" (ảnh chụp bản tiếng Anh).*
 
 ### 5.5. Điểm thưởng và động lực quay lại
 
@@ -208,11 +210,10 @@ Mỗi quyết định, người quyết định và lý do được ghi lại tr
 - Chưa được nhà trường phê duyệt chính thức; chưa mời sinh viên sử dụng rộng rãi.
 - Gói miễn phí đáp ứng khoảng 10 lớp đầy đủ mỗi tháng (ước tính theo giới hạn số phút của LiveKit).
 - Gói miễn phí của Vercel chỉ dành cho mục đích phi thương mại; cần xác nhận trước khi dùng rộng.
-- Phần lớn giao diện bên trong bằng tiếng Anh.
 - Màn hình đăng nhập Google còn hiển thị địa chỉ của Supabase.
 - Hiện chỉ có một chủ hệ thống.
 
-**Hướng phát triển:** xếp hạng trợ giảng; giao diện tiếng Việt đầy đủ; đăng nhập Google hiển thị tên TalkBuddyNTU; liên kết với điểm rèn luyện khi được phê duyệt; biên bản tạo từ lời nói (cần người dùng đồng ý); AI nhận xét phát âm, ngữ pháp và gợi ý nội dung luyện tập riêng cho từng người (cần sự đồng ý của người học, chuyển giọng nói thành văn bản và giới hạn chi phí).
+**Hướng phát triển:** xếp hạng trợ giảng; đăng nhập Google hiển thị tên TalkBuddyNTU; liên kết với điểm rèn luyện khi được phê duyệt; biên bản tạo từ lời nói (cần người dùng đồng ý); AI nhận xét phát âm, ngữ pháp và gợi ý nội dung luyện tập riêng cho từng người (cần sự đồng ý của người học, chuyển giọng nói thành văn bản và giới hạn chi phí).
 
 ## 12. Liên hệ
 

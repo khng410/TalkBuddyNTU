@@ -1,4 +1,5 @@
-import { ErrorBanner } from '@/components/error-banner';
+import { getT } from '@/lib/lang-server';
+import { PageError } from '@/components/page-error';
 import { SubmitButton } from '@/components/submit';
 import { notFound } from 'next/navigation';
 import { appellant } from '../appellant';
@@ -12,6 +13,7 @@ async function send(warningId: string, form: FormData) {
 }
 
 export default async function Appeal({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+  const t = await getT();
   const user = await appellant();
   const { id } = await params;
   const { error } = await searchParams;
@@ -21,27 +23,27 @@ export default async function Appeal({ params, searchParams }: { params: Promise
   const open = !warning.removed_at && !warning.appeals && new Date().getTime() < Date.parse(warning.created_at) + 7 * 86_400_000;
   return (
     <>
-      <h1>Integrity warning</h1>
-      <p>{formatVN(warning.created_at)}: {warning.reason}</p>
-      <ErrorBanner error={error} />
-      {warning.removed_at && <p>This warning was removed.</p>}
+      <h1>{t('Integrity warning', 'Cảnh cáo vi phạm')}</h1>
+      <p>{formatVN(warning.created_at, t.lang)}: {warning.reason}</p>
+      <PageError error={error} />
+      {warning.removed_at && <p>{t('This warning was removed.', 'Cảnh cáo này đã được gỡ.')}</p>}
       {warning.appeals && (
         <>
-          <p>Your appeal: {warning.appeals.text}</p>
+          <p>{t('Your appeal:', 'Khiếu nại của bạn:')} {warning.appeals.text}</p>
           <p>
             {warning.appeals.upheld === null
-              ? 'A different admin will decide it.'
-              : `${warning.appeals.upheld ? 'Accepted' : 'Not accepted'}: ${warning.appeals.decision_reason}`}
+              ? t('A different admin will decide it.', 'Một quản trị viên khác sẽ quyết định.')
+              : `${warning.appeals.upheld ? t('Accepted', 'Chấp nhận') : t('Not accepted', 'Không chấp nhận')}: ${warning.appeals.decision_reason}`}
           </p>
         </>
       )}
       {open && (
         <form action={send.bind(null, id)}>
-          <label>Why this is wrong <textarea name="text" maxLength={2000} required /></label>
-          <SubmitButton>Send appeal</SubmitButton>
+          <label>{t('Why this is wrong', 'Vì sao cảnh cáo này không đúng')} <textarea name="text" maxLength={2000} required /></label>
+          <SubmitButton>{t('Send appeal', 'Gửi khiếu nại')}</SubmitButton>
         </form>
       )}
-      {!open && !warning.appeals && !warning.removed_at && <p>The 7 days for an appeal are over.</p>}
+      {!open && !warning.appeals && !warning.removed_at && <p>{t('The 7 days for an appeal are over.', 'Đã hết 7 ngày để khiếu nại.')}</p>}
     </>
   );
 }

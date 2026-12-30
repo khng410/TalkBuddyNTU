@@ -7,9 +7,12 @@ import { Hero } from './hero';
 import { useLang } from './lang';
 import { DawnIcon, LighthouseIcon, SilentIcon } from './icons';
 import { OceanScene } from './ocean-scene';
+import { languageName } from '@/lib/tutor-options';
+import { textIn } from '@/lib/lang';
 import { useStill } from './still';
 import { SubmitButton } from './submit';
 import { Voyage } from './voyage';
+import { formatVN } from '@/lib/time';
 
 const text = {
   en: {
@@ -19,7 +22,7 @@ const text = {
     go: 'Go to classes',
     comingTitle: 'Coming up',
     comingLead: 'Sign in to take a seat.',
-    locale: 'en-GB',
+
     seeClasses: 'See upcoming classes',
     pause: 'Pause motion',
     play: 'Play motion',
@@ -61,7 +64,7 @@ const text = {
     go: 'Vào danh sách lớp',
     comingTitle: 'Sắp diễn ra',
     comingLead: 'Đăng nhập để giữ chỗ.',
-    locale: 'vi-VN',
+
     seeClasses: 'Xem các lớp sắp diễn ra',
     pause: 'Dừng chuyển động',
     play: 'Bật chuyển động',
@@ -87,9 +90,9 @@ const text = {
     faq: [
       ['Ai được tham gia và có mất phí không?', 'Sinh viên và cựu sinh viên NTU, đăng nhập bằng tài khoản Google của NTU hoặc tài khoản cá nhân đã liên kết. Hoàn toàn miễn phí.'],
       ['Lớp học có bị ghi lại không?', 'Hình ảnh và âm thanh không bao giờ bị ghi lại. Tin nhắn trong lớp và ghi chú của trợ giảng được lưu để người trong lớp xem lại.'],
-      ['Làm sao để trở thành trợ giảng?', 'Đăng nhập, chọn “Become a tutor” và điền đơn ngắn. Trợ giảng là sinh viên hoặc giảng viên ngành ngoại ngữ, và được quản trị viên xét duyệt từng đơn.'],
+      ['Làm sao để trở thành trợ giảng?', 'Đăng nhập, chọn “Làm trợ giảng” và điền đơn ngắn. Trợ giảng là sinh viên hoặc giảng viên ngành ngoại ngữ, và được quản trị viên xét duyệt từng đơn.'],
       ['Tích điểm thế nào và điểm dùng để làm gì?', 'Buổi học được tính khi kéo dài ít nhất 30 phút và có ít nhất 3 sinh viên ở lại ba phần tư thời gian. Mỗi ngày có giới hạn. Điểm dùng để đổi trong cửa hàng, ví dụ ảnh đại diện, huy hiệu hoặc khung tên.'],
-      ['Nếu không có lớp nào phù hợp thì sao?', 'Hãy yêu cầu một lớp: chọn ngôn ngữ, chủ đề và giờ học, rồi để bạn khác cùng tham gia. Khi có trợ giảng nhận, mọi người trong yêu cầu đều được đặt chỗ. Bạn được trả chỗ miễn phí đến 6 giờ trước khi lớp bắt đầu. Sau đó, hoặc nếu vắng mặt, bạn sẽ bị gắn một cờ.'],
+      ['Nếu không có lớp nào phù hợp thì sao?', 'Hãy yêu cầu một lớp: chọn ngôn ngữ, chủ đề và giờ học, rồi để bạn khác cùng tham gia. Khi có trợ giảng nhận, mọi người trong yêu cầu đều được đặt chỗ. Bạn được trả chỗ miễn phí chậm nhất 6 tiếng trước khi lớp bắt đầu. Sau đó, hoặc nếu vắng mặt, bạn sẽ bị gắn một cờ.'],
       ['Nếu tôi không tham gia được thì sao?', 'Hãy trả chỗ trên trang lớp học để người khác đăng ký. Nếu sau 15 phút chưa đến 70% sinh viên đã đặt chỗ có mặt, trợ giảng có thể hủy lớp và gắn cờ cho người vắng. Ba cờ trong một tháng sẽ đóng cửa hàng của bạn 30 ngày.'],
       ['Nếu có người cư xử không đúng mực?', 'Báo cáo từ trang lớp học, kèm tệp hoặc tin nhắn làm bằng chứng. Quản trị viên xem xét, có thể cảnh cáo và thu hồi điểm. Người bị cảnh cáo có 7 ngày khiếu nại tới một quản trị viên khác; bị cảnh cáo nhiều lần sẽ bị khóa tài khoản.'],
     ],
@@ -105,11 +108,11 @@ const rise = { initial: { y: 20 }, whileInView: { y: 0 }, viewport: { once: true
 export type Coming = { language: string; level: string; startsAt: string; minutes: number; left: number; seats: number };
 
 export function Home({ signedIn = false, classes = [] }: { signedIn?: boolean; classes?: Coming[] }) {
-  const [lang] = useLang();
+  const lang = useLang();
   const t = text[lang];
   const still = useStill();
   // always Vietnam time, in the visitor's language, so the server and the browser print the same text
-  const when = (iso: string) => new Intl.DateTimeFormat(t.locale, { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  const when = (iso: string) => formatVN(iso, lang);
 
   return (
     // a new key when the choice changes: Motion reads it only when it first draws each part
@@ -123,7 +126,7 @@ export function Home({ signedIn = false, classes = [] }: { signedIn?: boolean; c
             <ul className="my-5 grid list-none gap-4 p-0 sm:grid-cols-3">
               {classes.map((c, i) => (
                 <li key={i} className="bg-card min-w-0 rounded-2xl border p-5 shadow-sm break-words">
-                  <p className="m-0 text-lg font-bold">{c.language}</p>
+                  <p className="m-0 text-lg font-bold">{languageName(c.language, textIn(lang))}</p>
                   <p className="text-muted-foreground m-0 text-sm">{c.level}</p>
                   <p className="mt-3 mb-0 font-semibold" suppressHydrationWarning>{when(c.startsAt)}</p>
                   <p className="text-muted-foreground m-0 text-sm">{t.minutes(c.minutes)}</p>

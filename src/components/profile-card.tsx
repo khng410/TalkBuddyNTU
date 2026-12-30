@@ -1,3 +1,4 @@
+import { getT } from '@/lib/lang-server';
 import { frameColour, frameStyle } from '@/lib/look';
 import { Gull } from '@/components/gull';
 import { ShopArt, splitHat } from '@/components/shop-art';
@@ -13,7 +14,8 @@ const rim: Partial<Record<Rarity, string>> = { epic: 'card-epic', legendary: 'ca
  * on its head, the badge on a light chip at its corner, then the name and what they are here. Wearing something epic
  * or better lights the whole card up, with the turning light and embers of the shop.
  */
-export function ProfileCard({ name, look, tutor, rarity = 'normal' }: { name: string; look?: Look; tutor?: boolean; rarity?: Rarity }) {
+export async function ProfileCard({ name, look, tutor, rarity = 'normal' }: { name: string; look?: Look; tutor?: boolean; rarity?: Rarity }) {
+  const t = await getT();
   const frame = look?.frame;
   const hat = look?.hat ? splitHat(look.hat) : null;
   const rimmed = rim[rarity];
@@ -66,9 +68,9 @@ export function ProfileCard({ name, look, tutor, rarity = 'normal' }: { name: st
         </div>
         <h2 className="mt-5 mb-1.5 text-2xl font-extrabold wrap-anywhere sm:text-3xl">{name}</h2>
         <p className="m-0 flex flex-wrap items-center justify-center gap-1.5">
-          <span className="bg-background/70 text-foreground rounded-full border px-3 py-0.5 text-xs font-bold">Student</span>
-          {tutor && <span className="bg-primary text-primary-foreground rounded-full px-3 py-0.5 text-xs font-bold">Tutor</span>}
-          {look?.alumni && <span className="bg-background/70 text-foreground rounded-full border px-3 py-0.5 text-xs font-bold">Alumni</span>}
+          <span className="bg-background/70 text-foreground rounded-full border px-3 py-0.5 text-xs font-bold">{t('Student', 'Sinh viên')}</span>
+          {tutor && <span className="bg-primary text-primary-foreground rounded-full px-3 py-0.5 text-xs font-bold">{t('Tutor', 'Trợ giảng')}</span>}
+          {look?.alumni && <span className="bg-background/70 text-foreground rounded-full border px-3 py-0.5 text-xs font-bold">{t('Alumni', 'Cựu SV')}</span>}
           {rarity !== 'normal' && <RarityTag rarity={rarity} className={rimmed ? 'tag-sheen' : undefined} />}
         </p>
       </div>

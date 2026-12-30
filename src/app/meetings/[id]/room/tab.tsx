@@ -1,3 +1,4 @@
+import { useT } from '@/components/lang';
 import { Button } from '@/components/ui/button';
 
 /** One of the switches over the card beside the video. */
@@ -9,4 +10,4 @@ export function RoomTab({ on, onClick, children }: { on: boolean; onClick: () =>
   );
 }
 
-export const NewMessages = () => <span className="bg-cta size-2.5 rounded-full" role="img" aria-label="new messages" />;
+export const NewMessages = () => <span className="bg-cta size-2.5 rounded-full" role="img" aria-label={useT()('new messages', 'tin nhắn mới')} />;

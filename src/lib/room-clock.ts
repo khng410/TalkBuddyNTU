@@ -1,3 +1,5 @@
+import { EN, type T } from './lang';
+
 const MINUTE = 60_000;
 
 export const ROOM_OPENS_BEFORE = 10 * MINUTE;
@@ -13,10 +15,10 @@ export function nearestClass<T extends { starts_at: string; length_min: number; 
   return classes.find((m) => m.status === 'live') ?? next;
 }
 
-export function startLabel(startsAt: string, now: number): string {
+export function startLabel(startsAt: string, now: number, t: T = EN): string {
   const min = Math.round((now - Date.parse(startsAt)) / MINUTE);
-  if (min < 0) return `Starts in ${-min} min`;
-  return min === 0 ? 'Starting now' : `Started ${min} min ago`;
+  if (min < 0) return t(`Starts in ${-min} min`, `Còn ${-min} phút nữa bắt đầu`);
+  return min === 0 ? t('Starting now', 'Bắt đầu ngay bây giờ') : t(`Started ${min} min ago`, `Đã bắt đầu ${min} phút trước`);
 }
 
 /** How many of the booked people are in the room; a second tab or a reconnect counts once. */
@@ -33,17 +35,17 @@ export const poorTurnout = (here: number, booked: number, minutesIn: number) =>
   booked > 0 && inTurnoutWindow(minutesIn) && here < 0.7 * booked;
 
 /** Information only: who may really cancel is decided by turnout() in cancel.ts. */
-export const turnoutNote = (here: number, booked: number, minutesIn: number) =>
+export const turnoutNote = (here: number, booked: number, minutesIn: number, t: T = EN) =>
   poorTurnout(here, booked, minutesIn)
-    ? 'Fewer than 70% are here. You may be able to cancel for poor turnout on the class page.'
+    ? t('Fewer than 70% are here. You may be able to cancel for poor turnout on the class page.', 'Chưa đến 70% sinh viên có mặt. Bạn có thể hủy lớp vì vắng nhiều ở trang lớp học.')
     : null;
 
 /** Until the planned end; nothing before the start. */
-export function timeLeft(startsAt: string, lengthMin: number, now: number): string | null {
+export function timeLeft(startsAt: string, lengthMin: number, now: number, t: T = EN): string | null {
   const start = Date.parse(startsAt);
   if (now < start) return null;
   const left = Math.ceil((start + lengthMin * MINUTE - now) / MINUTE);
-  return left > 0 ? `${left} min left` : 'Time is up';
+  return left > 0 ? t(`${left} min left`, `Còn ${left} phút`) : t('Time is up', 'Đã hết giờ');
 }
 
 export function turnLength(turnAt: string, now: number): string {
